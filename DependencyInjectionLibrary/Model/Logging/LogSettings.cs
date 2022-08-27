@@ -1,0 +1,54 @@
+﻿using Serilog;
+using Serilog.Events;
+
+namespace DependencyInjectionLibrary.Model.Logging;
+
+/// <summary>
+///     LogSettings class.
+/// </summary>
+public class LogSettings
+{
+    /// <summary>
+    ///     The path
+    /// </summary>
+    private string _path = null!;
+
+    /// <summary>
+    ///     Gets or sets the log level.
+    /// </summary>
+    /// <value>The log level.</value>
+    public LogEventLevel LogLevel { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the rolling interval.
+    /// </summary>
+    /// <value>The rolling interval.</value>
+    public RollingInterval RollingInterval { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the retained file count limit.
+    /// </summary>
+    /// <value>The retained file count limit.</value>
+    public int RetainedFileCountLimit { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the path.
+    /// </summary>
+    /// <value>The path.</value>
+    public string Path
+    {
+        get => _path;
+        set
+        {
+            var path = Environment.ExpandEnvironmentVariables(value);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            _path = path;
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the flush interval.
+    /// </summary>
+    /// <value>The flush interval.</value>
+    public TimeSpan FlushInterval { get; set; }
+}

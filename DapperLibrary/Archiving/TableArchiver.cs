@@ -1,0 +1,91 @@
+using System.Data;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data;
+using DapperLibrary.Interfaces;
+using DapperLibrary.Model;
+using Microsoft.Extensions.Logging;
+
+namespace DapperLibrary.Archiving;
+
+/// <summary>
+///     TableArchiver class.
+/// </summary>
+/// <seealso cref="DapperLibrary.Interfaces.ITableArchiver" />
+public class TableArchiver : ITableArchiver
+{
+    /// <summary>
+    ///     Archives the old table.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="tableName">Name of the table.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="archiveSetting">The archive setting.</param>
+    /// <param name="columnsToAdd">The columns to add.</param>
+    public void ArchiveOldTable(DapperContext dapperContext, string connectionStringName, string tableName,
+        ILogger logger, ArchiveSetting archiveSetting, params string[] columnsToAdd)
+    {
+        if (!archiveSetting.IsArchiveEnabled)
+        {
+            return;
+        }
+
+        if (tableName.StartsWith(archiveSetting.PrefixToArchive) ||
+            tableName.StartsWith(archiveSetting.PrefixArchived))
+        {
+            return;
+        }
+
+        var loadTable = dapperContext.LoadTable(connectionStringName, tableName, true);
+        CreateArchiveTableIfNotExists(dapperContext, connectionStringName, tableName, logger, archiveSetting,
+            columnsToAdd);
+        loadTable.TableName = $"{archiveSetting.PrefixArchived}{loadTable.TableName}";
+        archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable);
+        EnrichPrimaryKeyWithModifiedDate(loadTable, columnsToAdd);
+        dapperContext.DeleteRowsByPrimaryKeys(loadTable, connectionStringName);
+        dapperContext.SaveDataTable(connectionStringName, loadTable, logger, false, ConflictOption.OverwriteChanges);
+    }
+
+    /// <summary>
+    ///     Creates the archive table if not exists.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="tableName">Name of the table.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="archiveSetting">The archive setting.</param>
+    /// <param name="columnsToAdd">The columns to add.</param>
+    public void CreateArchiveTableIfNotExists(DapperContext dapperContext, string connectionStringName,
+        string tableName,
+        ILogger logger, ArchiveSetting archiveSetting, params string[] columnsToAdd)
+    {
+        if (tableName.StartsWith(archiveSetting.PrefixToArchive) ||
+            tableName.StartsWith(archiveSetting.PrefixArchived))
+        {
+            return;
+        }
+
+        var loadTable = dapperContext.LoadTable(connectionStringName, tableName, false, "0=1");
+        archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable);
+        EnrichPrimaryKeyWithModifiedDate(loadTable, columnsToAdd);
+        loadTable.TableName = $"{archiveSetting.PrefixArchived}{loadTable.TableName}";
+        dapperContext.CreateDataTableIfNotExists(connectionStringName, loadTable, logger);
+    }
+
+    /// <summary>
+    ///     Enriches the primary key with modified date.
+    /// </summary>
+    /// <param name="loadTable">The load table.</param>
+    /// <param name="columnsToAdd">The columns to add.</param>
+    private static void EnrichPrimaryKeyWithModifiedDate(DataTable loadTable, params string[] columnsToAdd)
+    {
+        var list = loadTable.PrimaryKey.ToList();
+        foreach (var columnToAdd in columnsToAdd)
+        {
+            list.Add(loadTable.Columns.Cast<DataColumn>()
+                .FirstOrDefault(c => c.ColumnName == columnToAdd));
+        }
+
+        loadTable.PrimaryKey = list.ToArray();
+    }
+}

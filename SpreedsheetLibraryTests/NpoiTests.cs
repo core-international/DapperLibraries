@@ -1,0 +1,61 @@
+using System.Data;
+using Microsoft.Extensions.Logging;
+using Moq;
+using SpreadsheetLibrary.Extensions.Data;
+
+namespace SpreedsheetLibrary.Test;
+
+public class NpoiTests
+{
+    private const string Out = "Out";
+    private const string OutTable = "OutTable";
+
+    [SetUp]
+    public void Setup()
+    {
+        if (File.Exists($"{Out}.xlsx"))
+        {
+            File.Delete($"{Out}.xlsx");
+        }
+
+        if (File.Exists($"{OutTable}.xlsx"))
+        {
+            File.Delete($"{OutTable}.xlsx");
+        }
+    }
+
+    [Test]
+    public void WhenADatasetHasToBeSaved_ExcelFileIsProduced()
+    {
+        var ds = new DataSet();
+        ds.Tables.Add(new DataTable("Test1"));
+        ds.Tables[0].Columns.Add("Test11");
+        ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
+
+        ds.Tables.Add(new DataTable("Test2"));
+        ds.Tables[1].Columns.Add("Test21");
+        ds.Tables[1].Columns.Add("Test22");
+        var dataRow = ds.Tables[1].NewRow();
+        dataRow[0] = "A";
+        dataRow[1] = "B";
+        ds.Tables[1].Rows.Add(dataRow);
+
+        ds.SaveToExcel($"{Out}.xlsx", new Mock<ILogger>().Object);
+        Assert.IsTrue(File.Exists($"{Out}.xlsx"));
+    }
+
+    [Test]
+    public void WhenADataTableHasToBeSaved_ExcelFileIsProduced()
+    {
+        var dataTable = new DataTable("Test2");
+        dataTable.Columns.Add("Test21");
+        dataTable.Columns.Add("Test22");
+        var dataRow = dataTable.NewRow();
+        dataRow[0] = "A";
+        dataRow[1] = "B";
+        dataTable.Rows.Add(dataRow);
+
+        dataTable.SaveToExcel($"{OutTable}.xlsx", new Mock<ILogger>().Object);
+        Assert.IsTrue(File.Exists($"{OutTable}.xlsx"));
+    }
+}

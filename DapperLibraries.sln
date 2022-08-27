@@ -1,0 +1,90 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.3.32811.315
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyInjectionLibrary", "DependencyInjectionLibrary\DependencyInjectionLibrary.csproj", "{C7C00241-D141-4E36-A40B-9217567791DD}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary", "DapperLibrary\DapperLibrary.csproj", "{5F81D8F7-9A88-448F-AB98-C934C769F9C8}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PropertyBagLibrary", "PropertyBagLibrary\PropertyBagLibrary.csproj", "{AA583B6A-CD0E-47CA-B160-11BCD11A7770}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreadsheetLibrary", "SpreadsheetLibrary\SpreadsheetLibrary.csproj", "{5F7B6278-1647-47A2-949B-36D06A81FCCB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{4F9AF043-9CB9-4135-9ADE-0712FF659F76}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ExcelReader.Tests", "ExcelReader.Tests\ExcelReader.Tests.csproj", "{7B514E6B-9A3D-4CDB-A7C5-671377681C04}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreedsheetLibrary.Tests", "SpreedsheetLibrary.Tests\SpreedsheetLibrary.Tests.csproj", "{9F5B962D-0B4D-431B-AFA2-BB98346DD20C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{D8A076A8-66ED-40D6-8592-CAD2D526DD37}"
+	ProjectSection(SolutionItems) = preProject
+		NuSpecs\DapperLibrary.nuspec = NuSpecs\DapperLibrary.nuspec
+		NuSpecs\DependencyInjectionLibrary.nuspec = NuSpecs\DependencyInjectionLibrary.nuspec
+		NuSpecs\PropertyBagLibrary.nuspec = NuSpecs\PropertyBagLibrary.nuspec
+		NuSpecs\SpreadsheetLibrary.nuspec = NuSpecs\SpreadsheetLibrary.nuspec
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.Debug", "{EFAAB8FD-A50A-46C2-B53D-DE46596BE7EB}"
+	ProjectSection(SolutionItems) = preProject
+		NuSpecs.Debug\DapperLibrary.nuspec = NuSpecs.Debug\DapperLibrary.nuspec
+		NuSpecs.Debug\DependencyInjectionLibrary.nuspec = NuSpecs.Debug\DependencyInjectionLibrary.nuspec
+		NuSpecs.Debug\PropertyBagLibrary.nuspec = NuSpecs.Debug\PropertyBagLibrary.nuspec
+		NuSpecs.Debug\SpreadsheetLibrary.nuspec = NuSpecs.Debug\SpreadsheetLibrary.nuspec
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{0710592C-0F3F-4BEC-963A-7B3D3FEEB940}"
+	ProjectSection(SolutionItems) = preProject
+		Build.bat = Build.bat
+		Build.Debug.bat = Build.Debug.bat
+	EndProjectSection
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyInjectionLibrary.Test", "DependencyInjectionLibrary.Test\DependencyInjectionLibrary.Test.csproj", "{D82367A2-3879-4447-AB82-3E05B605CA02}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C7C00241-D141-4E36-A40B-9217567791DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C7C00241-D141-4E36-A40B-9217567791DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C7C00241-D141-4E36-A40B-9217567791DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C7C00241-D141-4E36-A40B-9217567791DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F81D8F7-9A88-448F-AB98-C934C769F9C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F81D8F7-9A88-448F-AB98-C934C769F9C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F81D8F7-9A88-448F-AB98-C934C769F9C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F81D8F7-9A88-448F-AB98-C934C769F9C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AA583B6A-CD0E-47CA-B160-11BCD11A7770}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AA583B6A-CD0E-47CA-B160-11BCD11A7770}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AA583B6A-CD0E-47CA-B160-11BCD11A7770}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AA583B6A-CD0E-47CA-B160-11BCD11A7770}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F7B6278-1647-47A2-949B-36D06A81FCCB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F7B6278-1647-47A2-949B-36D06A81FCCB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F7B6278-1647-47A2-949B-36D06A81FCCB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F7B6278-1647-47A2-949B-36D06A81FCCB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B514E6B-9A3D-4CDB-A7C5-671377681C04}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B514E6B-9A3D-4CDB-A7C5-671377681C04}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B514E6B-9A3D-4CDB-A7C5-671377681C04}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B514E6B-9A3D-4CDB-A7C5-671377681C04}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F5B962D-0B4D-431B-AFA2-BB98346DD20C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F5B962D-0B4D-431B-AFA2-BB98346DD20C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F5B962D-0B4D-431B-AFA2-BB98346DD20C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F5B962D-0B4D-431B-AFA2-BB98346DD20C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D82367A2-3879-4447-AB82-3E05B605CA02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D82367A2-3879-4447-AB82-3E05B605CA02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D82367A2-3879-4447-AB82-3E05B605CA02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D82367A2-3879-4447-AB82-3E05B605CA02}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7B514E6B-9A3D-4CDB-A7C5-671377681C04} = {4F9AF043-9CB9-4135-9ADE-0712FF659F76}
+		{9F5B962D-0B4D-431B-AFA2-BB98346DD20C} = {4F9AF043-9CB9-4135-9ADE-0712FF659F76}
+		{D82367A2-3879-4447-AB82-3E05B605CA02} = {4F9AF043-9CB9-4135-9ADE-0712FF659F76}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0423FD35-D410-45A5-95B7-088865713FC7}
+	EndGlobalSection
+EndGlobal

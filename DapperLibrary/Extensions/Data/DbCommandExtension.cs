@@ -1,0 +1,72 @@
+﻿using System.Data;
+using System.Data.Common;
+using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Model;
+using Microsoft.Extensions.Logging;
+
+namespace DapperLibrary.Extensions.Data;
+
+/// <summary>
+///     DbCommandExtension class.
+/// </summary>
+public static class DbCommandExtension
+{
+    /// <summary>
+    ///     Creates the data table.
+    /// </summary>
+    /// <param name="dbCommand">The database command.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="logger">The logger.</param>
+    public static void CreateDataTable(this IDbCommand dbCommand, DataTable dataTable, ILogger logger)
+    {
+        var createTableSql = dataTable.GetCreateTableSql(logger);
+        var notOpen = dbCommand.Connection.State != ConnectionState.Open;
+        if (notOpen)
+        {
+            dbCommand.Connection.Open();
+        }
+
+        dbCommand.CommandText = createTableSql;
+#if LOGCREATE
+            logger.LogDebug($"Create table statement: {createTableSql}");
+#endif
+        dbCommand.ExecuteNonQuery();
+        if (notOpen)
+        {
+            dbCommand.Connection.Close();
+        }
+    }
+
+    /// <summary>
+    ///     Empties the data table.
+    /// </summary>
+    /// <param name="dbCommand">The database command.</param>
+    /// <param name="tableName">Name of the table.</param>
+    public static void EmptyDataTable(this IDbCommand dbCommand, string tableName)
+    {
+        dbCommand.CommandText = $"delete from {tableName.EncloseInIdentifiers()}";
+        dbCommand.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    ///     Prepares the command parameters.
+    /// </summary>
+    /// <param name="dbCommand">The database command.</param>
+    /// <param name="commandText">The command text.</param>
+    /// <param name="values">The values.</param>
+    public static void PrepareCommandParameters(this IDbCommand dbCommand, string commandText, object[] values)
+    {
+        dbCommand.CommandText = commandText;
+        for (var index = 0; index < values.Length; index++)
+        {
+            var value = values[index];
+            var dbDataParameter = dbCommand.CreateParameter();
+            dbDataParameter.ParameterName = $"{ParameterModel.Instance.ParameterPrefix}Par{index}";
+            dbDataParameter.Value = value;
+            dbCommand.Parameters.Add(dbDataParameter);
+        }
+
+        dbCommand.CommandText = string.Format(dbCommand.CommandText,
+            dbCommand.Parameters.Cast<DbParameter>().Select(p => (object)p.ParameterName).ToArray());
+    }
+}
