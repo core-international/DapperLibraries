@@ -16,10 +16,12 @@ public static class DbCommandExtension
     /// </summary>
     /// <param name="dbCommand">The database command.</param>
     /// <param name="dataTable">The data table.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
-    public static void CreateDataTable(this IDbCommand dbCommand, DataTable dataTable, ILogger logger)
+    public static void CreateDataTable(this IDbCommand dbCommand, DataTable dataTable,
+        int primaryKeySize, ILogger? logger)
     {
-        var createTableSql = dataTable.GetCreateTableSql(logger);
+        var createTableSql = dataTable.GetCreateTableSql(primaryKeySize, logger);
         var notOpen = dbCommand.Connection.State != ConnectionState.Open;
         if (notOpen)
         {

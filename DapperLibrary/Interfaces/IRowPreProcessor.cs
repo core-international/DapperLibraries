@@ -10,12 +10,13 @@ namespace DapperLibrary.Interfaces;
 public interface IRowPreProcessor
 {
     /// <summary>
-    ///     Pre processes rows before saving them.
+    ///     Pre-processes before save.
     /// </summary>
     /// <param name="dataTable">The data table.</param>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="logger">The logger.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
     void PreProcessBeforeSave(DataTable dataTable, DapperContext dapperContext, string connectionStringName,
-        ILogger logger);
+        ILogger? logger=null, IProgressNotifier? progressNotifier=null);
 }

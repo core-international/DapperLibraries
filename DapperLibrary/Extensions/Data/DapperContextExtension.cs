@@ -16,19 +16,28 @@ namespace DapperLibrary.Extensions.Data;
 public static class DapperContextExtension
 {
     /// <summary>
+    ///     Gets or sets the size of the chunk.
+    /// </summary>
+    /// <value>
+    ///     The size of the chunk.
+    /// </value>
+    public static int ChunkSize { get; set; } = 100;
+
+    /// <summary>
     ///     Creates the data table if not exists.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="loadTable">The load table.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     public static void CreateDataTableIfNotExists(this DapperContext dapperContext, string connectionStringName,
-        DataTable loadTable, ILogger logger)
+        DataTable dataTable, int primaryKeySize, ILogger? logger)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        if (!dbConnection.TableExists(loadTable.TableName))
+        if (!dbConnection.TableExists(dataTable.TableName))
         {
-            dbConnection.CreateCommand().CreateDataTable(loadTable, logger);
+            dbConnection.CreateCommand().CreateDataTable(dataTable, primaryKeySize, logger);
         }
 
         dbConnection.Close();
@@ -42,23 +51,27 @@ public static class DapperContextExtension
     /// <param name="dataTable">The data table.</param>
     /// <param name="tableArchiver">The table archiver.</param>
     /// <param name="archiveSetting">The archive setting.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="emptyTable">if set to <c>true</c> cleans the table.</param>
     /// <param name="logger">The logger.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
     public static void CreateOrEmptyDatabaseTable(this DapperContext dapperContext, string connectionStringName,
-        DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, ILogger logger)
+        DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
+        bool emptyTable, ILogger? logger=null, IProgressNotifier? progressNotifier=null)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         dbConnection.Open();
         var dbCommand = dbConnection.CreateCommand();
         if (!dbConnection.TableExists(dataTable.TableName))
         {
-            dbCommand.CreateDataTable(dataTable, logger);
+            dbCommand.CreateDataTable(dataTable, primaryKeySize, logger);
         }
-        else
+        else if (emptyTable)
         {
             if (tableArchiver != null)
             {
-                tableArchiver.ArchiveOldTable(dapperContext, connectionStringName, dataTable.TableName, logger,
-                    archiveSetting);
+                tableArchiver.ArchiveOldTable(dapperContext, connectionStringName, dataTable.TableName,
+                    archiveSetting, primaryKeySize, logger, progressNotifier);
             }
 
             dbCommand.EmptyDataTable(dataTable.TableName);
@@ -73,15 +86,19 @@ public static class DapperContextExtension
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="table">The table.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="logger">The logger.</param>
     /// <param name="conflictOption">The conflict option.</param>
     /// <param name="archiveSetting">The archive setting.</param>
+    /// <param name="primaryKeySize">The primaryKeySize.</param>
+    /// <param name="emptyTable">The emptyTable.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
     /// <param name="tableArchiver">The table archiver.</param>
     /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
-    /// <returns>System.Int32.</returns>
+    /// <param name="addDateSuffix">if set to <c>true</c> add date suffix.</param>
+    /// <returns></returns>
     public static int CreateOrEmptyOriginalAndSaveDataTable(this DapperContext dapperContext, DataTable table,
-        string connectionStringName, ILogger logger, ConflictOption conflictOption, ArchiveSetting archiveSetting,
+        string connectionStringName, ConflictOption conflictOption, ArchiveSetting archiveSetting, int primaryKeySize,
+        bool emptyTable, ILogger? logger=null, IProgressNotifier? progressNotifier=null,
         ITableArchiver? tableArchiver = null, IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
     {
         if (addDateSuffix)
@@ -91,35 +108,55 @@ public static class DapperContextExtension
 
         var dataTable = table.CloneWithName();
         var list = table.PrimaryKey.Select(p => p.ColumnName).ToList();
-        dataTable.PrimaryKey = dataTable.Columns.Cast<DataColumn>().Where(c => list.Contains(c.ColumnName))
-            .ToArray();
+        dataTable.PrimaryKey = dataTable.Columns.Cast<DataColumn>().Where(c => list.Contains(c.ColumnName)).ToArray();
         dataTable.LoadTableAsInsert(table.ToDataReader());
 
         dapperContext.CreateOrEmptyDatabaseTable(connectionStringName, dataTable, tableArchiver, archiveSetting,
-            logger);
+            primaryKeySize, emptyTable, logger, progressNotifier);
         if (rowPreProcessor != null)
         {
-            logger.LogInformation($"Generating new UUIDs for table {dataTable.TableName}.");
-            rowPreProcessor.PreProcessBeforeSave(dataTable, dapperContext, connectionStringName, logger);
+            if (logger != null)
+            {
+                logger.LogInformation($"Generating new UUIDs for table {dataTable.TableName}.");
+            }
+                rowPreProcessor.PreProcessBeforeSave(dataTable, dapperContext, connectionStringName, logger,
+                    progressNotifier);
         }
 
-        return dapperContext.SaveDataTable(connectionStringName, dataTable, logger, false, conflictOption);
+        var changes = dataTable.GetChanges();
+        var hasChanges = changes != null;
+        SavingContainer? savingContainer = null;
+        if (hasChanges)
+        {
+            savingContainer = new SavingContainer(changes!.Rows.Count, progressNotifier);
+            dapperContext.Factory.RowUpdated += savingContainer.Factory_RowUpdated;
+        }
+
+        var saveDataTable = dapperContext.SaveDataTable(connectionStringName, dataTable,
+            logger, progressNotifier, false, conflictOption);
+        if (savingContainer != null)
+        {
+            dapperContext.Factory.RowUpdated -= savingContainer.Factory_RowUpdated;
+        }
+
+        return saveDataTable;
     }
 
     /// <summary>
     ///     Creates the table if not exists.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="tableName">Name of the reference table.</param>
-    /// <param name="loadedEntityTable">The loaded table.</param>
+    /// <param name="tableName">Name of the table.</param>
+    /// <param name="dataTable">The loaded table.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="primaryKeySize">The primaryKeySize.</param>
     /// <param name="logger">The logger.</param>
     /// <returns>IDbCommand.</returns>
     public static IDbCommand CreateTableIfNotExists(this DapperContext dapperContext, string tableName,
-        DataTable loadedEntityTable, string connectionStringName, ILogger logger)
+        DataTable dataTable, string connectionStringName, int primaryKeySize, ILogger? logger=null)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        var command = dbConnection.CreateTableIfNotExists(loadedEntityTable, tableName, logger);
+        var command = dbConnection.CreateTableIfNotExists(dataTable, tableName, primaryKeySize, logger);
         return command;
     }
 
@@ -127,28 +164,31 @@ public static class DapperContextExtension
     ///     Deletes the row by primary key.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="loadedEntityTableRow">The loaded table row.</param>
+    /// <param name="tableRow">The loaded entity table row.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
-    public static void DeleteRowByPrimaryKey(this DapperContext dapperContext, DataRow loadedEntityTableRow,
-        string connectionStringName)
+    /// <param name="progressNotifier">The progress notifier.</param>
+    public static void DeleteRowByPrimaryKey(this DapperContext dapperContext, DataRow tableRow,
+        string connectionStringName, IProgressNotifier progressNotifier)
     {
-        var clonedTable = loadedEntityTableRow.Table.Clone();
+        var clonedTable = tableRow.Table.Clone();
 
         var dataRow = clonedTable.NewRow();
-        dataRow.ItemArray = loadedEntityTableRow.ItemArray;
+        dataRow.ItemArray = tableRow.ItemArray;
         clonedTable.Rows.Add(dataRow);
-        dapperContext.DeleteRowsByPrimaryKeys(clonedTable, connectionStringName);
-        loadedEntityTableRow.AcceptChanges();
+        dapperContext.DeleteRowsByPrimaryKeys(connectionStringName, clonedTable, progressNotifier);
+        tableRow.AcceptChanges();
     }
 
     /// <summary>
     ///     Deletes the rows by primary keys.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
-    public static void DeleteRowsByPrimaryKeys(this DapperContext dapperContext, DataTable dataTable,
-        string connectionStringName)
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
+    public static void DeleteRowsByPrimaryKeys(this DapperContext dapperContext,
+        string connectionStringName, DataTable dataTable,
+        IProgressNotifier? progressNotifier=null)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         dbConnection.Open();
@@ -156,19 +196,27 @@ public static class DapperContextExtension
         var where = string.Empty;
         for (var index = 0; index < dataTable.Rows.Count; index++)
         {
+            progressNotifier?.SetProgress(index + 1, dataTable.Rows.Count);
             var loadedEntityTableRow = dataTable.Rows[index];
             var join = string.Join(" AND ", dataTable.PrimaryKey.Select(pk =>
             {
                 var argColumnName = pk.ColumnName;
+                var value = loadedEntityTableRow[pk];
+                if (value is DateTime d)
+                {
+                    value = d.ToString("yyyy-MM-ddTHH:mm:ss");
+                }
+
                 return
-                    $"{argColumnName.EncloseInIdentifiers()}='{loadedEntityTableRow[pk]}'";
+                    $"{argColumnName.EncloseInIdentifiers()}='{value}'";
             }));
-            where += string.IsNullOrEmpty(where) ? join : $" OR {join}";
-            if ((index % 100 == 0 && index != 0) || index == dataTable.Rows.Count - 1)
+            where += string.IsNullOrEmpty(where) ? join : $" OR\n {join}";
+            if ((index % ChunkSize == 0 && index != 0) || index == dataTable.Rows.Count - 1)
             {
-                dbCommand.CommandText = $"DELETE FROM {dataTable.TableName} WHERE {where}";
+                dbCommand.CommandText = $"DELETE FROM {dataTable.TableName} WHERE\n {where}";
                 dbCommand.ExecuteNonQuery();
                 where = "";
+                progressNotifier?.SetProgress(index, dataTable.Rows.Count);
             }
         }
 
@@ -259,14 +307,21 @@ public static class DapperContextExtension
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="overwriteChanges">The overwrite changes.</param>
-    /// <returns>DbDataAdapter.</returns>
+    /// <param name="rowUpdatedHandler">The row updated handler.</param>
+    /// <returns></returns>
     public static DbDataAdapter InitializeDataAdapter(this DapperContext dapperContext, string connectionStringName,
-        DataTable dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues)
+        DataTable dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues,
+        EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         dbConnection.Open();
         var dbCommand = dbConnection.CreateCommand();
         var dbDataAdapter = dapperContext.Factory.CreateDataAdapter();
+        if (rowUpdatedHandler != null)
+        {
+            dapperContext.Factory.RowUpdated += new RowUpdatedContainer(rowUpdatedHandler).Factory_RowUpdated;
+        }
+
         dbDataAdapter!.SelectCommand = (DbCommand)dbCommand;
         dbCommand.CommandText = dataTable.ToSelect();
         var dbCommandBuilder = dapperContext.Factory.CreateCommandBuilder();
@@ -417,34 +472,57 @@ public static class DapperContextExtension
     /// <param name="tableArchiver">The table archiver.</param>
     /// <param name="rowPreProcessor">The row pre processor.</param>
     /// <param name="archiveSetting">The archive setting.</param>
+    /// <param name="primaryKeySize">The primaryKeySize.</param>
     /// <param name="logger">The logger.</param>
-    /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
-    /// <returns>System.Int32.</returns>
+    /// <param name="progressNotifier">The progress notifier.</param>
+    /// <param name="emptyTable">The emptyTable.</param>
+    /// <param name="addDateSuffix">if set to <c>true</c> adds the date suffix.</param>
+    /// <returns></returns>
     public static int SaveDataSet(this DapperContext dapperContext, DataSet dataSet, string connectionStringName,
-        ITableArchiver? tableArchiver, IRowPreProcessor? rowPreProcessor,
-        ArchiveSetting archiveSetting,
-        ILogger logger,
-        bool addDateSuffix = false)
+        ITableArchiver? tableArchiver, IRowPreProcessor? rowPreProcessor, ArchiveSetting archiveSetting,
+        int primaryKeySize, ILogger logger, IProgressNotifier progressNotifier, bool emptyTable, bool addDateSuffix = false)
     {
         var n = 0;
         for (var i = 0; i < dataSet.Tables.Count; i++)
         {
-            try
+            var saveDataTable = SaveDataTable(dapperContext, dataSet.Tables[i], connectionStringName, tableArchiver,
+                rowPreProcessor, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix);
+            n += saveDataTable;
+            if (saveDataTable < 0)
             {
-                var table = dataSet.Tables[i];
-                logger.LogInformation($"Saving worksheet: '{table.TableName}' ");
-                var saved = dapperContext.CreateOrEmptyOriginalAndSaveDataTable(table, connectionStringName, logger,
-                    ConflictOption.OverwriteChanges, archiveSetting, tableArchiver, rowPreProcessor, addDateSuffix);
-                if (saved >= 0)
-                {
-                    n += saved;
-                }
+                return -1;
             }
-            catch (Exception e)
+        }
+
+        return n;
+    }
+
+    public static int SaveDataTable(this DapperContext dapperContext, DataTable table, string connectionStringName,
+        ITableArchiver? tableArchiver, IRowPreProcessor? rowPreProcessor, ArchiveSetting archiveSetting,
+        int primaryKeySize, bool emptyTable,
+        ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
+    {
+        var n = 0;
+        try
+        {
+            logger.LogInformation($"Saving worksheet: '{table.TableName}' ");
+            var saved = dapperContext.CreateOrEmptyOriginalAndSaveDataTable(table, connectionStringName,
+                ConflictOption.OverwriteChanges, archiveSetting, primaryKeySize, emptyTable,
+                logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix);
+            if (saved >= 0)
+            {
+                n += saved;
+            }
+        }
+        catch (Exception e)
+        {
+            if (logger != null)
             {
                 logger.LogError(e, e.Message);
                 return -1;
             }
+
+            throw;
         }
 
         return n;
@@ -457,16 +535,20 @@ public static class DapperContextExtension
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="logger">The logger.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
     /// <param name="logSavedRows">if set to <c>true</c> [log saved rows].</param>
     /// <param name="conflictOption">The conflict option.</param>
-    /// <returns>System.Int32.</returns>
-    public static int SaveDataTable(this DapperContext dapperContext, string connectionStringName,
-        DataTable dataTable, ILogger logger, bool logSavedRows = false,
-        ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues)
+    /// <param name="rowUpdatedHandler">The row updated handler.</param>
+    /// <returns></returns>
+    public static int SaveDataTable(this DapperContext dapperContext, string connectionStringName, DataTable dataTable,
+        ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool logSavedRows = false,
+        ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
+        EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
     {
         var columns = dapperContext.GetTableColumnsFromDb(connectionStringName, dataTable);
         dataTable.PatchBoolColumns(columns);
-        var dbDataAdapter = InitializeDataAdapter(dapperContext, connectionStringName, dataTable, conflictOption);
+        var dbDataAdapter = InitializeDataAdapter(dapperContext, connectionStringName, dataTable, conflictOption,
+            rowUpdatedHandler);
 
         var dataSet = new DataSet();
         if (dataTable.DataSet != null)
@@ -480,18 +562,35 @@ public static class DapperContextExtension
 
         try
         {
-            logger.LogInformation($"Saving table {dataTable.TableName}");
+            logger?.LogInformation($"Saving table {dataTable.TableName}");
             if (logSavedRows)
             {
-                dataTable.DumpRowsInState(logger, DataRowState.Added);
-                dataTable.DumpRowsInState(logger, DataRowState.Modified);
+                if (logger != null)
+                {
+                    dataTable.DumpRowsInState(logger, DataRowState.Added);
+                    dataTable.DumpRowsInState(logger, DataRowState.Modified);
+                }
             }
 
             dataTable.PutNullOnEmptyValue();
-
+            SavingContainer? savingContainer = null;
+            var changes = dataTable.GetChanges();
+            var hasChanges = changes != null;
+            if (hasChanges)
+            {
+                savingContainer = new SavingContainer(changes!.Rows.Count, progressNotifier);
+                dapperContext.Factory.RowUpdated += savingContainer.Factory_RowUpdated;
+            }
             var n = dbDataAdapter.Update(dataSet, dataTable.TableName);
+            if (savingContainer != null)
+            {
+                dapperContext.Factory.RowUpdated -= savingContainer.Factory_RowUpdated;
+            }
+
             logger.LogInformation($"Saved {n} rows for table {dataTable.TableName}");
             beginTransaction.Commit();
+
+            dapperContext.Factory.RemoveAllEvents();
             return n;
         }
         catch (Exception e)
@@ -522,7 +621,40 @@ public static class DapperContextExtension
         dbConnection.Open();
         dbCommand.PrepareCommandParameters(commandText, values);
 
-        var dataReader = dbCommand.ExecuteNonQuery();
-        return dataReader;
+        return dbCommand.ExecuteNonQuery();
+    }
+
+    private class SavingContainer
+    {
+        private readonly int _numberOfChanges;
+        private readonly IProgressNotifier? _progressNotifier;
+        private int _currentProgress;
+
+        public SavingContainer(int numberOfChanges, IProgressNotifier? progressNotifier)
+        {
+            _numberOfChanges = numberOfChanges;
+            _progressNotifier = progressNotifier;
+        }
+
+        public void Factory_RowUpdated(object sender, RowUpdatedEventArgs e)
+        {
+            _currentProgress++;
+            _progressNotifier?.SetProgress(_currentProgress, _numberOfChanges);
+        }
+    }
+
+    private class RowUpdatedContainer
+    {
+        private readonly EventHandler<RowUpdatedEventArgs> _rowUpdatedHandler;
+
+        public RowUpdatedContainer(EventHandler<RowUpdatedEventArgs> rowUpdatedHandler)
+        {
+            _rowUpdatedHandler = rowUpdatedHandler;
+        }
+
+        public void Factory_RowUpdated(object sender, RowUpdatedEventArgs e)
+        {
+            _rowUpdatedHandler.Invoke(sender, e);
+        }
     }
 }

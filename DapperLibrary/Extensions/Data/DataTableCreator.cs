@@ -15,10 +15,11 @@ public static class DataTableCreator
     /// <summary>
     ///     Inspects a DataTable and return a SQL string that can be used to CREATE a TABLE in SQL Server.
     /// </summary>
-    /// <param name="table">System.Data.DataTable object to be inspected for building the SQL CREATE TABLE statement.</param>
+    /// <param name="table">The table.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
-    /// <returns>String of SQL</returns>
-    public static string GetCreateTableSql(this DataTable table, ILogger logger)
+    /// <returns></returns>
+    public static string GetCreateTableSql(this DataTable table, int primaryKeySize, ILogger? logger=null)
     {
         var sql = new StringBuilder();
         var alterSql = new StringBuilder();
@@ -27,7 +28,8 @@ public static class DataTableCreator
 
         string GetColumnSize(int index)
         {
-            return table.PrimaryKey.Select(c => c.ColumnName).Contains(table.Columns[index].ColumnName) ? "100" : "MAX";
+            return table.PrimaryKey.Select(c => c.ColumnName).Contains(table.Columns[index].ColumnName)
+                ? primaryKeySize.ToString() : "MAX";
         }
 
         for (var i = 0; i < table.Columns.Count; i++)
@@ -90,7 +92,7 @@ public static class DataTableCreator
             }
             else
             {
-                AddDefaultConstraint(table, logger, i, usesColumnDefault, isNumeric, alterSql);
+                AddDefaultConstraint(table, i, usesColumnDefault, isNumeric, alterSql, logger);
             }
 
             if (!table.Columns[i].AllowDBNull)
@@ -112,10 +114,10 @@ public static class DataTableCreator
     ///     Adds the default.
     /// </summary>
     /// <param name="table">The table.</param>
-    /// <param name="logger">The logger.</param>
     /// <param name="i">The i.</param>
     /// <param name="alterSql">The alter SQL.</param>
-    private static void AddDefault(DataTable table, ILogger logger, int i, StringBuilder alterSql)
+    /// <param name="logger">The logger.</param>
+    private static void AddDefault(DataTable table, int i, StringBuilder alterSql, ILogger? logger)
     {
         // Default values on Date columns, e.g., "DateTime.Now" will not translate to SQL.
         // This inspects the caption for a simple XML string to see if there is a SQL compliant default value, e.g., "GETDATE()".
@@ -132,7 +134,14 @@ public static class DataTableCreator
         }
         catch (Exception ex)
         {
-            logger.LogError(ex.Message);
+            if (logger != null)
+            {
+                logger.LogError(ex.Message);
+            }
+            else
+            {
+                throw;
+            }
         }
     }
 
@@ -140,14 +149,13 @@ public static class DataTableCreator
     ///     Adds the default constraint.
     /// </summary>
     /// <param name="table">The table.</param>
-    /// <param name="logger">The logger.</param>
     /// <param name="i">The i.</param>
     /// <param name="usesColumnDefault">if set to <c>true</c> [uses column default].</param>
     /// <param name="isNumeric">if set to <c>true</c> [is numeric].</param>
     /// <param name="alterSql">The alter SQL.</param>
-    private static void AddDefaultConstraint(DataTable table, ILogger logger, int i, bool usesColumnDefault,
-        bool isNumeric,
-        StringBuilder alterSql)
+    /// <param name="logger">The logger.</param>
+    private static void AddDefaultConstraint(DataTable table, int i, bool usesColumnDefault,
+        bool isNumeric, StringBuilder alterSql, ILogger? logger=null)
     {
         // DataColumns will add a blank DefaultValue for any AutoIncrement column. 
         // We only want to create an ALTER statement for those columns that are not set to AutoIncrement. 
@@ -172,7 +180,7 @@ public static class DataTableCreator
             }
             else
             {
-                AddDefault(table, logger, i, alterSql);
+                AddDefault(table, i, alterSql, logger);
             }
         }
     }

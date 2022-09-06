@@ -1,9 +1,8 @@
 ﻿using DependencyInjectionLibrary.Test.Interfaces;
 
-namespace DependencyInjectionLibrary.Test.Model
+namespace DependencyInjectionLibrary.Test.Model;
+
+public class DependencyInjectionTestModel : IDependencyInjectionTestModel
 {
-    public class DependencyInjectionTestModel : IDependencyInjectionTestModel
-    {
-        public int Id { get; set; }
-    }
+    public int Id { get; set; }
 }

@@ -103,6 +103,7 @@ public static class DataTableExtension
     /// <param name="dataTable">The data table.</param>
     public static void MarkRowsAsInserted(this DataTable dataTable)
     {
+        dataTable.AcceptChanges();
         foreach (DataRow row in dataTable.Rows)
         {
             row.SetAdded();

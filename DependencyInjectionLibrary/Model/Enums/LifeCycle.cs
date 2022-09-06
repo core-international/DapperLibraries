@@ -1,23 +1,22 @@
-﻿namespace DependencyInjectionLibrary.Model.Enums
+﻿namespace DependencyInjectionLibrary.Model.Enums;
+
+/// <summary>
+///     LifeCycle enum
+/// </summary>
+public enum LifeCycle
 {
     /// <summary>
-    ///     LifeCycle enum
+    ///     The transient
     /// </summary>
-    public enum LifeCycle
-    {
-        /// <summary>
-        ///     The transient
-        /// </summary>
-        Transient,
+    Transient,
 
-        /// <summary>
-        ///     The scoped
-        /// </summary>
-        Scoped,
+    /// <summary>
+    ///     The scoped
+    /// </summary>
+    Scoped,
 
-        /// <summary>
-        ///     The singleton
-        /// </summary>
-        Singleton
-    }
+    /// <summary>
+    ///     The singleton
+    /// </summary>
+    Singleton
 }

@@ -27,4 +27,14 @@ public interface IProviderFactory
     /// </summary>
     /// <returns>A new instance of <see cref="T:System.Data.Common.DbDataAdapter" />.</returns>
     DbDataAdapter? CreateDataAdapter();
+
+    /// <summary>
+    ///     Removes all events.
+    /// </summary>
+    void RemoveAllEvents();
+
+    /// <summary>
+    ///     Occurs when a row is updated.
+    /// </summary>
+    event EventHandler<RowUpdatedEventArgs>? RowUpdated;
 }

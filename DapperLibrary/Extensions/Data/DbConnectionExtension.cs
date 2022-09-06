@@ -15,17 +15,18 @@ public static class DbConnectionExtension
     /// <param name="dbConnection">The database connection.</param>
     /// <param name="loadedEntityTable">The loaded table.</param>
     /// <param name="tableName">Name of the table.</param>
+    /// <param name="primaryKeySize">The primaryKeySize.</param>
     /// <param name="logger">The logger.</param>
     /// <returns>IDbCommand.</returns>
     public static IDbCommand CreateTableIfNotExists(this IDbConnection dbConnection,
-        DataTable loadedEntityTable, string tableName, ILogger logger)
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger)
     {
         var dbCommand = dbConnection.CreateCommand();
         if (!dbConnection.TableExists(tableName))
         {
             var dataTable = loadedEntityTable.Clone();
             dataTable.TableName = tableName;
-            dbCommand.CommandText = dataTable.GetCreateTableSql(logger);
+            dbCommand.CommandText = dataTable.GetCreateTableSql(primaryKeySize, logger);
             var isClosed = dbConnection.State != ConnectionState.Open;
             if (isClosed)
             {
