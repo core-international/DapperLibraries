@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using SpreadsheetLibrary.Extensions.BaseTypes;
 
 namespace SpreadsheetLibrary.Extensions.Csv;
 
@@ -34,12 +35,13 @@ public static class CsvExtension
     {
         var dt = new DataTable();
         using var sr = new StreamReader(filePath);
-        var headers = sr.ReadLine()?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None);
+        var headers = sr.ReadLine()?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList();
         if (headers == null)
         {
             return dt;
         }
 
+        headers.CleanEscapedComma();
         foreach (var header in headers)
         {
             dt.Columns.Add(header);
@@ -48,14 +50,13 @@ public static class CsvExtension
         while (!sr.EndOfStream)
         {
             var line = sr.ReadLine();
-            var values = line?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None);
+            var values = line?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList() ??
+                         new List<string>();
+            values.CleanEscapedComma();
             var dr = dt.NewRow();
-            for (var i = 0; i < headers.Length; i++)
+            for (var i = 0; i < Math.Min(headers.Count, values.Count); i++)
             {
-                if (values != null)
-                {
-                    dr[i] = values[i];
-                }
+                dr[i] = values[i];
             }
 
             dt.Rows.Add(dr);
