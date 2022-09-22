@@ -33,8 +33,26 @@ public static class CsvExtension
     /// <returns>DataTable.</returns>
     public static DataTable CsvToDataTable(this CultureInfo culture, string filePath)
     {
-        var dt = new DataTable();
         using var sr = new StreamReader(filePath);
+        var dt = CsvToDataTable(culture, sr);
+        dt.TableName = Path.GetFileNameWithoutExtension(filePath);
+        sr.Close();
+        return dt;
+    }
+
+    /// <summary>
+    /// CSVs to data table.
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <param name="sr">The sr.</param>
+    /// <returns></returns>
+    public static DataTable CsvToDataTable(this CultureInfo culture, TextReader? sr)
+    {
+        var dt = new DataTable();
+        if (sr == null)
+        {
+            return dt;
+        }
         var headers = sr.ReadLine()?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList();
         if (headers == null)
         {
@@ -47,11 +65,9 @@ public static class CsvExtension
             dt.Columns.Add(header);
         }
 
-        while (!sr.EndOfStream)
+        while (sr.ReadLine() is { } line)
         {
-            var line = sr.ReadLine();
-            var values = line?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList() ??
-                         new List<string>();
+            var values = line.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList();
             values.CleanEscapedComma();
             var dr = dt.NewRow();
             for (var i = 0; i < Math.Min(headers.Count, values.Count); i++)
@@ -62,7 +78,6 @@ public static class CsvExtension
             dt.Rows.Add(dr);
         }
 
-        dt.TableName = Path.GetFileNameWithoutExtension(filePath);
         return dt;
     }
 
@@ -83,54 +98,7 @@ public static class CsvExtension
             }
 
             var sw = new StreamWriter(filePath, false);
-            for (var i = 0; i < dataTable.Columns.Count; i++)
-            {
-                sw.Write(dataTable.Columns[i]);
-                if (i < dataTable.Columns.Count - 1)
-                {
-                    sw.Write(cultureInfo.TextInfo.ListSeparator);
-                }
-            }
-
-            sw.Write(sw.NewLine);
-            foreach (DataRow dr in dataTable.Rows)
-            {
-                for (var i = 0; i < dataTable.Columns.Count; i++)
-                {
-                    if (!Convert.IsDBNull(dr[i]))
-                    {
-                        var value = dr[i].ToString()!;
-                        if (value.Contains(cultureInfo.TextInfo.ListSeparator))
-                        {
-                            if (value.ToLower() == "true")
-                            {
-                                value = "1";
-                            }
-                            else if (value.ToLower() == "false")
-                            {
-                                value = "0";
-                            }
-                            else
-                            {
-                                value = $"\"{value}\"";
-                            }
-
-                            sw.Write(value);
-                        }
-                        else
-                        {
-                            sw.Write(dr[i].ToString());
-                        }
-                    }
-
-                    if (i < dataTable.Columns.Count - 1)
-                    {
-                        sw.Write(cultureInfo.TextInfo.ListSeparator);
-                    }
-                }
-
-                sw.Write(sw.NewLine);
-            }
+            ToCsv(cultureInfo, dataTable, sw);
 
             sw.Close();
         }
@@ -138,5 +106,68 @@ public static class CsvExtension
         {
             logger.LogError(e, e.Message);
         }
+    }
+
+    /// <summary>
+    /// Converts to csv.
+    /// </summary>
+    /// <param name="cultureInfo">The culture information.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="sw">The sw.</param>
+    public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, TextWriter sw)
+    {
+        WriteColumnHeader(cultureInfo, dataTable, sw);
+        foreach (DataRow dr in dataTable.Rows)
+        {
+            for (var i = 0; i < dataTable.Columns.Count; i++)
+            {
+                if (!Convert.IsDBNull(dr[i]))
+                {
+                    var value = Convert.ToString(dr[i], cultureInfo) ?? "";
+                    if (value.Contains(cultureInfo.TextInfo.ListSeparator))
+                    {
+                        if (value.ToLower() == "true")
+                        {
+                            value = "1";
+                        }
+                        else if (value.ToLower() == "false")
+                        {
+                            value = "0";
+                        }
+                        else
+                        {
+                            value = $"\"{value}\"";
+                        }
+
+                        sw.Write(value.Trim());
+                    }
+                    else
+                    {
+                        sw.Write(value.Trim());
+                    }
+                }
+
+                if (i < dataTable.Columns.Count - 1)
+                {
+                    sw.Write(cultureInfo.TextInfo.ListSeparator);
+                }
+            }
+
+            sw.Write(sw.NewLine);
+        }
+    }
+
+    public static void WriteColumnHeader(this CultureInfo cultureInfo, DataTable dataTable, TextWriter sw)
+    {
+        for (var i = 0; i < dataTable.Columns.Count; i++)
+        {
+            sw.Write(dataTable.Columns[i]);
+            if (i < dataTable.Columns.Count - 1)
+            {
+                sw.Write(cultureInfo.TextInfo.ListSeparator);
+            }
+        }
+
+        sw.Write(sw.NewLine);
     }
 }

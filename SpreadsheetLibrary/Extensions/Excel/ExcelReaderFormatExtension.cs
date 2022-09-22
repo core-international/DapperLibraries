@@ -1,5 +1,6 @@
 using System.Data;
 using Microsoft.Extensions.Logging;
+using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Excel;
@@ -12,6 +13,57 @@ namespace SpreadsheetLibrary.Extensions.Excel;
 /// </summary>
 public static class ExcelReaderFormatExtension
 {
+    public static void ConvertToDataSet(ExcelReaderFormat excelReaderFormat, ILogger logger,
+        IWorkbook workbook, DataSet dataSet, byte[] content)
+    {
+        for (var i = 0; i < workbook.NumberOfSheets; i++)
+        {
+            var dataTable = excelReaderFormat.ToDataTable(content, logger, i);
+            if (dataTable != null)
+            {
+                dataSet.Tables.Add(dataTable);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Loads the workbook.
+    /// </summary>
+    /// <param name="format">The format.</param>
+    /// <param name="stream">The stream.</param>
+    /// <returns></returns>
+    public static IWorkbook LoadWorkbook(this ExcelReaderFormat format, byte[] stream)
+    {
+        var memoryStream = new MemoryStream(stream);
+        var loadWorkbook = LoadWorkbook(format, memoryStream);
+        memoryStream.Close();
+        return loadWorkbook;
+    }
+
+    /// <summary>
+    ///     Loads the workbook.
+    /// </summary>
+    /// <param name="format">The format.</param>
+    /// <param name="stream">The stream.</param>
+    /// <returns></returns>
+    /// <exception cref="System.NotSupportedException"></exception>
+    public static IWorkbook LoadWorkbook(this ExcelReaderFormat format, Stream stream)
+    {
+        switch (format)
+        {
+            case ExcelReaderFormat.Xlsx:
+                return new XSSFWorkbook(stream);
+
+            case ExcelReaderFormat.Xls:
+                return new HSSFWorkbook(stream);
+
+            case ExcelReaderFormat.Xlsm:
+                return new XSSFWorkbook(stream);
+        }
+
+        throw new NotSupportedException();
+    }
+
     /// <summary>
     ///     Converts to data set.
     /// </summary>
@@ -29,15 +81,7 @@ public static class ExcelReaderFormatExtension
             xlsStream.CopyTo(memoryStream);
             memoryStream.Seek(0, SeekOrigin.Begin);
             IWorkbook workbook = new XSSFWorkbook(memoryStream);
-            var array = memoryStream.ToArray();
-            for (var i = 0; i < workbook.NumberOfSheets; i++)
-            {
-                var dataTable = excelReaderFormat.ToDataTable(array, logger, i);
-                if (dataTable != null)
-                {
-                    dataSet.Tables.Add(dataTable);
-                }
-            }
+            ConvertToDataSet(excelReaderFormat, logger, workbook, dataSet, memoryStream.ToArray());
         }
 
         return dataSet;

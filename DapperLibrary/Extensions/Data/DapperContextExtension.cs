@@ -59,7 +59,7 @@ public static class DapperContextExtension
     /// <param name="progressNotifier">The progress notifier.</param>
     public static void CreateOrEmptyDatabaseTable(this DapperContext dapperContext, string connectionStringName,
         DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
-        bool emptyTable, ILogger? logger=null, IProgressNotifier? progressNotifier=null)
+        bool emptyTable, ILogger? logger = null, IProgressNotifier? progressNotifier = null)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         dbConnection.Open();
@@ -100,7 +100,7 @@ public static class DapperContextExtension
     /// <returns></returns>
     public static int CreateOrEmptyOriginalAndSaveDataTable(this DapperContext dapperContext, DataTable table,
         string connectionStringName, ConflictOption conflictOption, ArchiveSetting archiveSetting, int primaryKeySize,
-        bool emptyTable, ILogger? logger=null, IProgressNotifier? progressNotifier=null,
+        bool emptyTable, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         ITableArchiver? tableArchiver = null, IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
     {
         if (addDateSuffix)
@@ -121,8 +121,8 @@ public static class DapperContextExtension
             {
                 logger.LogInformation($"Generating new UUIDs for table {dataTable.TableName}.");
             }
-                rowPreProcessor.PreProcessBeforeSave(dataTable, dapperContext, connectionStringName, logger,
-                    progressNotifier);
+            rowPreProcessor.PreProcessBeforeSave(dataTable, dapperContext, connectionStringName, logger,
+                progressNotifier);
         }
 
         var changes = dataTable.GetChanges();
@@ -155,7 +155,7 @@ public static class DapperContextExtension
     /// <param name="logger">The logger.</param>
     /// <returns>IDbCommand.</returns>
     public static IDbCommand CreateTableIfNotExists(this DapperContext dapperContext, string tableName,
-        DataTable dataTable, string connectionStringName, int primaryKeySize, ILogger? logger=null)
+        DataTable dataTable, string connectionStringName, int primaryKeySize, ILogger? logger = null)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         var command = dbConnection.CreateTableIfNotExists(dataTable, tableName, primaryKeySize, logger);
@@ -190,7 +190,7 @@ public static class DapperContextExtension
     /// <param name="progressNotifier">The progress notifier.</param>
     public static void DeleteRowsByPrimaryKeys(this DapperContext dapperContext,
         string connectionStringName, DataTable dataTable,
-        IProgressNotifier? progressNotifier=null)
+        IProgressNotifier? progressNotifier = null)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         dbConnection.Open();

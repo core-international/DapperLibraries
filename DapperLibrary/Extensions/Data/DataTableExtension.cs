@@ -294,4 +294,37 @@ public static class DataTableExtension
     {
         return SelectCommandUtility.ToSelect(dataTable.TableName, where, columns);
     }
+
+    /// <summary>
+    /// Removes the empty columns.
+    /// </summary>
+    /// <param name="dataTable">The data table.</param>
+    public static void RemoveEmptyColumns(this DataTable dataTable)
+    {
+        var filledColumns = new bool[dataTable.Columns.Count];
+        for (int r = 0; r < dataTable.Rows.Count; r++)
+        {
+            for (int c = 0; c < dataTable.Columns.Count; c++)
+            {
+                if (filledColumns[c])
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrEmpty(dataTable.Rows[r][c]?.ToString()))
+                {
+                    filledColumns[c] = true;
+                }
+            }
+        }
+
+        var columnNames = dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray();
+        for (var i = 0; i < filledColumns.Length; i++)
+        {
+            if (!filledColumns[i])
+            {
+                dataTable.Columns.Remove(columnNames[i]);
+            }
+        }
+    }
 }

@@ -1,8 +1,7 @@
 ﻿using System.Data;
 using System.Globalization;
-using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
-using NPOI.XSSF.UserModel;
+using SpreadsheetLibrary.Extensions.Excel;
 using SpreadsheetLibrary.Extensions.Npoi;
 using SpreadsheetLibrary.Model.Excel;
 
@@ -184,19 +183,7 @@ public static class ExcelReader
     /// <exception cref="System.NotSupportedException"></exception>
     private static IWorkbook LoadWorkbook(Stream stream, ExcelReaderOptions options)
     {
-        switch (options.Format)
-        {
-            case ExcelReaderFormat.Xlsx:
-                return new XSSFWorkbook(stream);
-
-            case ExcelReaderFormat.Xls:
-                return new HSSFWorkbook(stream);
-
-            case ExcelReaderFormat.Xlsm:
-                return new XSSFWorkbook(stream);
-        }
-
-        throw new NotSupportedException();
+        return options.Format.LoadWorkbook(stream);
     }
 
     /// <summary>
