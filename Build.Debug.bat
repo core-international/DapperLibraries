@@ -1,6 +1,8 @@
-del Packages\CoreLibrary.Base.PieroViano.*
-rmdir /s /q %userprofile%\.nuget\Packages\DapperLibrary.PieroViano
 del Packages\DapperLibrary.PieroViano.*
+rmdir /s /q %userprofile%\.nuget\Packages\DapperLibrary.PieroViano
+del Packages\DapperLibrary.SqlServer.PieroViano.*
+rmdir /s /q %userprofile%\.nuget\Packages\DapperLibrary.SqlServer.PieroViano
+del Packages\DapperLibrary.SqlServer.PieroViano.*
 rmdir /s /q %userprofile%\.nuget\Packages\DependencyInjectionLibrary.PieroViano
 del Packages\DependencyInjectionLibrary.PieroViano.*
 rmdir /s /q %userprofile%\.nuget\Packages\PropertyBagLibrary.PieroViano
@@ -11,6 +13,7 @@ nuget.exe restore DapperLibraries.sln
 MSBuild.exe DapperLibraries.sln /property:Configuration=Debug
 cd NuSpecs.Debug
 nuget pack -OutputDirectory ..\Packages DapperLibrary.nuspec
+nuget pack -OutputDirectory ..\Packages DapperLibrary.SqlServer.nuspec
 nuget pack -OutputDirectory ..\Packages DependencyInjectionLibrary.nuspec
 nuget pack -OutputDirectory ..\Packages PropertyBagLibrary.nuspec
 nuget pack -OutputDirectory ..\Packages SpreadsheetLibrary.nuspec

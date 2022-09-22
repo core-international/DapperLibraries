@@ -19,6 +19,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreedsheetLibrary.Tests", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{D8A076A8-66ED-40D6-8592-CAD2D526DD37}"
 	ProjectSection(SolutionItems) = preProject
+		NuSpecs\DappeerLibrary.SqlServer.nuspec = NuSpecs\DappeerLibrary.SqlServer.nuspec
 		NuSpecs\DapperLibrary.nuspec = NuSpecs\DapperLibrary.nuspec
 		NuSpecs\DependencyInjectionLibrary.nuspec = NuSpecs\DependencyInjectionLibrary.nuspec
 		NuSpecs\PropertyBagLibrary.nuspec = NuSpecs\PropertyBagLibrary.nuspec
@@ -27,6 +28,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{D8A0
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.Debug", "{EFAAB8FD-A50A-46C2-B53D-DE46596BE7EB}"
 	ProjectSection(SolutionItems) = preProject
+		NuSpecs.Debug\DappeerLibrary.SqlServer.nuspec = NuSpecs.Debug\DappeerLibrary.SqlServer.nuspec
 		NuSpecs.Debug\DapperLibrary.nuspec = NuSpecs.Debug\DapperLibrary.nuspec
 		NuSpecs.Debug\DependencyInjectionLibrary.nuspec = NuSpecs.Debug\DependencyInjectionLibrary.nuspec
 		NuSpecs.Debug\PropertyBagLibrary.nuspec = NuSpecs.Debug\PropertyBagLibrary.nuspec
@@ -43,7 +45,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyInjectionLibrary.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DappeerLibrary.SqlServer", "DappeerLibrary.SqlServer\DappeerLibrary.SqlServer.csproj", "{89D4B392-A360-47CE-87AA-E1A2E4A616ED}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DappeerLibrary.SqlServer.Test", "DappeerLibrary.SqlServer.Test\DappeerLibrary.SqlServer.Test.csproj", "{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DappeerLibrary.SqlServer.Test", "DappeerLibrary.SqlServer.Test\DappeerLibrary.SqlServer.Test.csproj", "{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Test", "DappeerLibrary.Test\DapperLibrary.Test.csproj", "{17862483-5D15-4EC7-88BF-1A11699BEE9C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -87,6 +91,10 @@ Global
 		{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{17862483-5D15-4EC7-88BF-1A11699BEE9C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{17862483-5D15-4EC7-88BF-1A11699BEE9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{17862483-5D15-4EC7-88BF-1A11699BEE9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{17862483-5D15-4EC7-88BF-1A11699BEE9C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -96,6 +104,7 @@ Global
 		{9F5B962D-0B4D-431B-AFA2-BB98346DD20C} = {4F9AF043-9CB9-4135-9ADE-0712FF659F76}
 		{D82367A2-3879-4447-AB82-3E05B605CA02} = {4F9AF043-9CB9-4135-9ADE-0712FF659F76}
 		{3FBE9108-A95D-473D-AD71-A4CCA4DB293A} = {4F9AF043-9CB9-4135-9ADE-0712FF659F76}
+		{17862483-5D15-4EC7-88BF-1A11699BEE9C} = {4F9AF043-9CB9-4135-9ADE-0712FF659F76}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0423FD35-D410-45A5-95B7-088865713FC7}
