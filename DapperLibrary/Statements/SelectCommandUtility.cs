@@ -1,4 +1,5 @@
-﻿using DapperLibrary.Extensions.BaseTypes;
+﻿using System.Linq;
+using DapperLibrary.Extensions.BaseTypes;
 
 namespace DapperLibrary.Statements;
 
@@ -24,7 +25,7 @@ public static class SelectCommandUtility
         var join = "*";
         if (columns != null && columns.Length > 0)
         {
-            join = string.Join(", ", columns.Select(c => c.EncloseInIdentifiers()));
+            join = string.Join(", ", columns.Select(c => c.EncloseInIdentifiers()).ToArray());
         }
 
         return $"select {join} from {tableName.EncloseInIdentifiers()} where {where}";
@@ -39,6 +40,6 @@ public static class SelectCommandUtility
     public static string ToSelectCommandText(string tableName, params string[] columns)
     {
         return
-            $"select {string.Join(", ", columns.Select(c => c.EncloseInIdentifiers()))} from {tableName.EncloseInIdentifiers()}";
+            $"select {string.Join(", ", columns.Select(c => c.EncloseInIdentifiers()).ToArray())} from {tableName.EncloseInIdentifiers()}";
     }
 }

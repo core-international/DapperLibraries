@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using System.Data.Common;
+using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Model;
 using Microsoft.Extensions.Logging;

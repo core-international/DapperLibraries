@@ -1,5 +1,7 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Data.Common;
+using System.Linq;
 using Dapper;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
@@ -209,7 +211,7 @@ public static class DapperContextExtension
 
                 return
                     $"{argColumnName.EncloseInIdentifiers()}='{value}'";
-            }));
+            }).ToArray());
             where += string.IsNullOrEmpty(where) ? join : $" OR\n {join}";
             if ((index % ChunkSize == 0 && index != 0) || index == dataTable.Rows.Count - 1)
             {
@@ -416,7 +418,9 @@ public static class DapperContextExtension
         dbConnection.Open();
 
         var tableColumnsFromDb = SelectCommandUtility.ToSelect(tableName, where);
-        var reader = dbConnection.ExecuteReader(tableColumnsFromDb);
+        var command = dbConnection.CreateCommand();
+        command.CommandText = tableColumnsFromDb;
+        var reader = command.ExecuteReader();
         var dataTable = new DataTable(tableName);
         if (asInserted)
         {
@@ -518,7 +522,7 @@ public static class DapperContextExtension
         {
             if (logger != null)
             {
-                logger.LogError(e, e.Message);
+                logger.LogError(0, e, e.Message);
                 return -1;
             }
 
@@ -595,7 +599,7 @@ public static class DapperContextExtension
         }
         catch (Exception e)
         {
-            logger.LogError(e, $"Error saving data: {e.Message}");
+            logger.LogError(0, e, $"Error saving data: {e.Message}");
             beginTransaction.Rollback();
             return -1;
         }

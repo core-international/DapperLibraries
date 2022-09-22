@@ -1,4 +1,5 @@
 using System.Data;
+using System.Linq;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data;
 using DapperLibrary.Interfaces;

@@ -1,4 +1,6 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using DapperLibrary.Extensions.BaseTypes;
@@ -136,7 +138,7 @@ public static class DataTableCreator
         {
             if (logger != null)
             {
-                logger.LogError(ex.Message);
+                logger.LogError(0, ex, ex.Message);
             }
             else
             {

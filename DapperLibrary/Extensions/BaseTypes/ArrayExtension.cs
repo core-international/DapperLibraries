@@ -1,4 +1,8 @@
-﻿namespace DapperLibrary.Extensions.BaseTypes;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DapperLibrary.Extensions.BaseTypes;
 
 /// <summary>
 /// ArrayExtension class.

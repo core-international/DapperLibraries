@@ -1,4 +1,7 @@
 ﻿using System.Data;
+#if NET35 || NET45
+using DapperLibrary.Configuration;
+#endif
 using DapperLibrary.Interfaces;
 using Microsoft.Extensions.Configuration;
 
@@ -14,6 +17,17 @@ public class DapperContext
     /// </summary>
     private readonly IConfiguration _configuration;
 
+#if NET35 || NET45
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
+    /// </summary>
+    /// <param name="factory">The factory.</param>
+    public DapperContext(IProviderFactory factory)
+    {
+        _configuration = new NetConfiguration();
+        Factory = factory;
+    }
+#else
     /// <summary>
     ///     Initializes a new instance of the <see cref="DapperContext" /> class.
     /// </summary>
@@ -24,6 +38,7 @@ public class DapperContext
         _configuration = configuration;
         Factory = factory;
     }
+#endif
 
     /// <summary>
     ///     Gets the factory.

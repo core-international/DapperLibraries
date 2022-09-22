@@ -1,4 +1,7 @@
-﻿using System.Data;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Statements;
 using Microsoft.Extensions.Logging;
@@ -36,7 +39,7 @@ public static class DataTableExtension
         {
             var name = names[i];
             return $"{name.EncloseInIdentifiers()}:{itemArray[i]}";
-        }));
+        }).ToArray());
     }
 
     /// <summary>
@@ -125,7 +128,13 @@ public static class DataTableExtension
                 for (var r = 0; r < dataTable.Rows.Count; r++)
                 {
                     var found = false;
-                    foreach (var value in splitCamelCase ?? Array.Empty<string>())
+                    foreach (var value in splitCamelCase ??
+#if NET35 || NET45
+                                          new string[0]
+#else
+                                          Array.Empty<string>()
+#endif
+                                          )
                     {
                         if (dataTable.Rows[r][column.ColumnName]?.ToString() == value)
                         {
@@ -173,7 +182,13 @@ public static class DataTableExtension
             {
                 for (var r = 0; r < dataTable.Rows.Count; r++)
                 {
-                    if (dataTable.Rows[r][i] is string && string.IsNullOrWhiteSpace((string)dataTable.Rows[r][i]))
+                    if (dataTable.Rows[r][i] is string &&
+#if NET35
+                        string.IsNullOrEmpty((string)dataTable.Rows[r][i])
+#else
+                        string.IsNullOrWhiteSpace((string)dataTable.Rows[r][i])
+#endif
+                        )
                     {
                         if (dataTable.Columns[i].AllowDBNull)
                         {
