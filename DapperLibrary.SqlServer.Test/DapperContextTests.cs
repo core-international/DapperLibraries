@@ -1,10 +1,10 @@
 using System;
-using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data;
+using DapperLibrary.SqlServer.DbContexts;
 #if !NET45
 using DependencyInjectionLibrary.Utility;
 #endif
-namespace DappeerLibrary.SqlServer.Test
+namespace DapperLibrary.SqlServer.Test
 {
     public class DapperContextTests
     {
@@ -22,12 +22,16 @@ namespace DappeerLibrary.SqlServer.Test
         [Test]
         public void TestDapperContext()
         {
-            var dapperContext = new DapperContext(
+            var dapperContext = new SqlDapperContext(
 #if !NET45               
-                _dependencyInjectionUtility.Configuration, 
+                _dependencyInjectionUtility.Configuration
 #endif
-                new SqlProviderFactory());
-            var dateTime = dapperContext.GetScalar<DateTime>("DefaultConnection", "select getdate()");
+            );
+            dapperContext.GetScalar<DateTime>("DefaultConnection", "select getdate()");
+#if NET45
+            dapperContext.ConnectionStringToRead = "DefaultConnection";
+            dapperContext.GetScalar<DateTime>("select getdate()");
+#endif
             Assert.Pass();
         }
     }

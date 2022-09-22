@@ -8,26 +8,26 @@ namespace DapperLibrary.Providers;
 public abstract class ProviderFactoryBase : IProviderFactory
 {
     private readonly List<EventHandler<RowUpdatedEventArgs>> _delegates = new();
-    protected DbProviderFactory _clientFactory;
+    protected DbProviderFactory ClientFactory;
 
     public ProviderFactoryBase(DbProviderFactory clientFactory)
     {
-        _clientFactory = clientFactory;
+        ClientFactory = clientFactory;
     }
 
     public virtual DbDataAdapter CreateDataAdapter()
     {
-        return _clientFactory.CreateDataAdapter()!;
+        return ClientFactory.CreateDataAdapter()!;
     }
 
     public DbCommandBuilder? CreateCommandBuilder()
     {
-        return _clientFactory.CreateCommandBuilder();
+        return ClientFactory.CreateCommandBuilder();
     }
 
     public DbConnection? CreateConnection()
     {
-        return _clientFactory.CreateConnection();
+        return ClientFactory.CreateConnection();
     }
 
     public event EventHandler<RowUpdatedEventArgs>? RowUpdated
@@ -60,5 +60,5 @@ public abstract class ProviderFactoryBase : IProviderFactory
         _delegates.Clear();
     }
 
-    protected virtual event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
+    protected abstract event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
 }

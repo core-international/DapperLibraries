@@ -23,6 +23,14 @@ public class DependencyInjectionUtility
     private IConfigurationRoot _config = null!;
 
     /// <summary>
+    /// Gets the services.
+    /// </summary>
+    /// <value>
+    /// The services.
+    /// </value>
+    public ServiceCollection Services { get; private set; } = null!;
+
+    /// <summary>
     ///     Gets the service provider.
     /// </summary>
     /// <value>The service provider.</value>
@@ -51,10 +59,10 @@ public class DependencyInjectionUtility
         _config = builder.Build();
 
 
-        var serviceCollection = new ServiceCollection();
-        ConfigureServices(serviceCollection, addClassesToDependencyInjection);
+        Services = new ServiceCollection();
+        ConfigureServices(Services, addClassesToDependencyInjection);
 
-        ServiceProvider = serviceCollection.BuildServiceProvider();
+        ServiceProvider = Services.BuildServiceProvider();
 
         Configuration = _builder.Build();
         return ServiceProvider;

@@ -7,12 +7,12 @@ using Microsoft.Extensions.Primitives;
 
 namespace DapperLibrary.Configuration
 {
-    public class NetConfiguration: IConfiguration
+    public class NetConfiguration : IConfiguration
     {
         public string this[string key]
         {
             get => ConfigurationManager.AppSettings[key];
-            set => ConfigurationManager.AppSettings[key]=value;
+            set => ConfigurationManager.AppSettings[key] = value;
         }
 
         public IConfigurationSection GetSection(string key)

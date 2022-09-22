@@ -1,5 +1,6 @@
 ﻿#if NET35 || NET45
 using System.Collections.Generic;
+using System.Configuration;
 using Microsoft.Extensions.Primitives;
 
 // ReSharper disable once CheckNamespace

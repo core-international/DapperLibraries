@@ -1,8 +1,10 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 #if NET35 || NET45
 using DapperLibrary.Configuration;
 #endif
 using DapperLibrary.Interfaces;
+using DapperLibrary.Model;
 using Microsoft.Extensions.Configuration;
 
 namespace DapperLibrary.DbContexts;
@@ -40,6 +42,14 @@ public class DapperContext
     }
 #endif
 
+    public event EventHandler<ConnectionStringEventArgs>? PatchConnectionString;
+
+    /// <summary>
+    /// Gets or sets the connection string to read.
+    /// </summary>
+    /// <value>The connection string to read.</value>
+    public string ConnectionStringToRead { get; set; } = "ConnectionString";
+
     /// <summary>
     ///     Gets the factory.
     /// </summary>
@@ -55,6 +65,9 @@ public class DapperContext
     {
         var dbConnection = Factory.CreateConnection();
         var connectionString = _configuration.GetConnectionString(connectionStringName);
+        var connectionStringEventArgs = new ConnectionStringEventArgs(connectionString);
+        PatchConnectionString?.Invoke(this, connectionStringEventArgs);
+        connectionString = connectionStringEventArgs.ConnectionString;
         if (dbConnection != null)
         {
             dbConnection.ConnectionString = connectionString;

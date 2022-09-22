@@ -41,13 +41,20 @@ public static class DbCommandExtension
     }
 
     /// <summary>
-    ///     Empties the data table.
+    /// Empties the data table.
     /// </summary>
     /// <param name="dbCommand">The database command.</param>
     /// <param name="tableName">Name of the table.</param>
-    public static void EmptyDataTable(this IDbCommand dbCommand, string tableName)
+    /// <param name="where">The where.</param>
+    /// <param name="values">The values.</param>
+    public static void EmptyDataTable(this IDbCommand dbCommand, string tableName, string where, params object[] values)
     {
-        dbCommand.CommandText = $"delete from {tableName.EncloseInIdentifiers()}";
+        if (string.IsNullOrEmpty(where))
+        {
+            where = "1=1";
+        }
+        dbCommand.CommandText = $"delete from {tableName.EncloseInIdentifiers()} where {where}";
+        dbCommand.PrepareCommandParameters(dbCommand.CommandText, values);
         dbCommand.ExecuteNonQuery();
     }
 
@@ -57,7 +64,7 @@ public static class DbCommandExtension
     /// <param name="dbCommand">The database command.</param>
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
-    public static void PrepareCommandParameters(this IDbCommand dbCommand, string commandText, object[] values)
+    public static string PrepareCommandParameters(this IDbCommand dbCommand, string commandText, object[] values)
     {
         dbCommand.CommandText = commandText;
         for (var index = 0; index < values.Length; index++)
@@ -71,5 +78,6 @@ public static class DbCommandExtension
 
         dbCommand.CommandText = string.Format(dbCommand.CommandText,
             dbCommand.Parameters.Cast<DbParameter>().Select(p => (object)p.ParameterName).ToArray());
+        return dbCommand.CommandText;
     }
 }

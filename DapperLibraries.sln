@@ -19,8 +19,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreedsheetLibrary.Tests", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{D8A076A8-66ED-40D6-8592-CAD2D526DD37}"
 	ProjectSection(SolutionItems) = preProject
-		NuSpecs\DappeerLibrary.SqlServer.nuspec = NuSpecs\DappeerLibrary.SqlServer.nuspec
 		NuSpecs\DapperLibrary.nuspec = NuSpecs\DapperLibrary.nuspec
+		NuSpecs\DapperLibrary.SqlServer.nuspec = NuSpecs\DapperLibrary.SqlServer.nuspec
 		NuSpecs\DependencyInjectionLibrary.nuspec = NuSpecs\DependencyInjectionLibrary.nuspec
 		NuSpecs\PropertyBagLibrary.nuspec = NuSpecs\PropertyBagLibrary.nuspec
 		NuSpecs\SpreadsheetLibrary.nuspec = NuSpecs\SpreadsheetLibrary.nuspec
@@ -28,8 +28,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{D8A0
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.Debug", "{EFAAB8FD-A50A-46C2-B53D-DE46596BE7EB}"
 	ProjectSection(SolutionItems) = preProject
-		NuSpecs.Debug\DappeerLibrary.SqlServer.nuspec = NuSpecs.Debug\DappeerLibrary.SqlServer.nuspec
 		NuSpecs.Debug\DapperLibrary.nuspec = NuSpecs.Debug\DapperLibrary.nuspec
+		NuSpecs.Debug\DapperLibrary.SqlServer.nuspec = NuSpecs.Debug\DapperLibrary.SqlServer.nuspec
 		NuSpecs.Debug\DependencyInjectionLibrary.nuspec = NuSpecs.Debug\DependencyInjectionLibrary.nuspec
 		NuSpecs.Debug\PropertyBagLibrary.nuspec = NuSpecs.Debug\PropertyBagLibrary.nuspec
 		NuSpecs.Debug\SpreadsheetLibrary.nuspec = NuSpecs.Debug\SpreadsheetLibrary.nuspec
@@ -43,11 +43,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyInjectionLibrary.Test", "DependencyInjectionLibrary.Test\DependencyInjectionLibrary.Test.csproj", "{D82367A2-3879-4447-AB82-3E05B605CA02}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DappeerLibrary.SqlServer", "DappeerLibrary.SqlServer\DappeerLibrary.SqlServer.csproj", "{89D4B392-A360-47CE-87AA-E1A2E4A616ED}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SqlServer.Test", "DapperLibrary.SqlServer.Test\DapperLibrary.SqlServer.Test.csproj", "{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DappeerLibrary.SqlServer.Test", "DappeerLibrary.SqlServer.Test\DappeerLibrary.SqlServer.Test.csproj", "{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Test", "DapperLibrary.Test\DapperLibrary.Test.csproj", "{17862483-5D15-4EC7-88BF-1A11699BEE9C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Test", "DappeerLibrary.Test\DapperLibrary.Test.csproj", "{17862483-5D15-4EC7-88BF-1A11699BEE9C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SqlServer", "DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj", "{3724AAD4-6A2F-47D1-9311-D5867106993A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -83,10 +83,6 @@ Global
 		{D82367A2-3879-4447-AB82-3E05B605CA02}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D82367A2-3879-4447-AB82-3E05B605CA02}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D82367A2-3879-4447-AB82-3E05B605CA02}.Release|Any CPU.Build.0 = Release|Any CPU
-		{89D4B392-A360-47CE-87AA-E1A2E4A616ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{89D4B392-A360-47CE-87AA-E1A2E4A616ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{89D4B392-A360-47CE-87AA-E1A2E4A616ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{89D4B392-A360-47CE-87AA-E1A2E4A616ED}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -95,6 +91,10 @@ Global
 		{17862483-5D15-4EC7-88BF-1A11699BEE9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{17862483-5D15-4EC7-88BF-1A11699BEE9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{17862483-5D15-4EC7-88BF-1A11699BEE9C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3724AAD4-6A2F-47D1-9311-D5867106993A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3724AAD4-6A2F-47D1-9311-D5867106993A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3724AAD4-6A2F-47D1-9311-D5867106993A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3724AAD4-6A2F-47D1-9311-D5867106993A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

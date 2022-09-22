@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFrameworks>net45;net6.0</TargetFrameworks>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DappeerLibrary.SqlServer\DappeerLibrary.SqlServer.csproj" />
+    <ProjectReference Include="..\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">

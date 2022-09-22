@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using SpreadsheetLibrary.Csv;
 using SpreadsheetLibrary.Extensions.BaseTypes;
 
 namespace SpreadsheetLibrary.Extensions.Csv;
@@ -33,10 +34,23 @@ public static class CsvExtension
     /// <returns>DataTable.</returns>
     public static DataTable CsvToDataTable(this CultureInfo culture, string filePath)
     {
-        using var sr = new StreamReader(filePath);
+        var readAllBytes = File.ReadAllBytes(filePath);
+        var readAllText = EncodingDetector.Decode(readAllBytes);
+        var dataTable = CsvContentToDataTable(culture, readAllText);
+        dataTable.TableName = Path.GetFileNameWithoutExtension(filePath);
+        return dataTable;
+    }
+
+    /// <summary>
+    /// Convert the string containing CSV to data table.
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <param name="readAllText">The read all text.</param>
+    /// <returns></returns>
+    public static DataTable CsvContentToDataTable(this CultureInfo culture, string readAllText)
+    {
+        using var sr = new StringReader(readAllText);
         var dt = CsvToDataTable(culture, sr);
-        dt.TableName = Path.GetFileNameWithoutExtension(filePath);
-        sr.Close();
         return dt;
     }
 
@@ -53,6 +67,7 @@ public static class CsvExtension
         {
             return dt;
         }
+
         var headers = sr.ReadLine()?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList();
         if (headers == null)
         {

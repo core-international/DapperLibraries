@@ -96,8 +96,7 @@ public static class DataTableExtensions
     /// <returns></returns>
     private static DataColumn[] GetColumnsToPutInPropertyBag(DataTable dataTable, string[] mandatoryFields)
     {
-        return dataTable.Columns.Cast<DataColumn>().Where(c => !mandatoryFields.Contains(c.ColumnName)).ToArray()
-            ;
+        return dataTable.Columns.Cast<DataColumn>().Where(c => !mandatoryFields.Contains(c.ColumnName)).ToArray();
     }
 
     /// <summary>

@@ -209,7 +209,7 @@ public static class PrimaryKeyPatchRestore
                 foreach (var valueTuple in valueTuples)
                 {
                     if (processColumn(dapperContext, dataColumn, row, valueTuple.Item1!,
-                            valueTuple.Item2!, columnToFind, columnToPut, out oldPrimaryKeys[index]))
+                            valueTuple.Item2!, columnToFind, columnToPut, out oldPrimaryKeys[index]!))
                     {
                         break;
                     }

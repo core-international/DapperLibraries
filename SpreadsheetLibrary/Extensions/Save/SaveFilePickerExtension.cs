@@ -60,7 +60,7 @@ public static class SaveFilePickerExtension
     public static async Task SaveDataTablesToExcel(this ISaveFilePicker saveFilePicker, DataSet dataSet, ILogger logger,
         bool saveOverlappings, List<DataTable> dataTables, List<string> list)
     {
-        if (dataTables.Count > 0 && saveOverlappings)
+        if (dataTables.Count > 0 && dataTables.Any(t => t.Rows.Count > 0) && saveOverlappings)
         {
             var (any, saveFile) = await saveFilePicker.SaveDataTablesToExcel(logger, dataTables, list);
 

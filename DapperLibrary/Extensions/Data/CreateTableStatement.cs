@@ -10,9 +10,9 @@ using Microsoft.Extensions.Logging;
 namespace DapperLibrary.Extensions.Data;
 
 /// <summary>
-///     DataTableCreator class.
+///     CreateTableStatement class.
 /// </summary>
-public static class DataTableCreator
+public static class CreateTableStatement
 {
     /// <summary>
     ///     Inspects a DataTable and return a SQL string that can be used to CREATE a TABLE in SQL Server.

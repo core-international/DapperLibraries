@@ -1,16 +1,88 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using System;
+using DapperLibrary.Internals;
+using DapperLibrary.Model;
+using Microsoft.Extensions.Configuration;
 
 namespace DapperLibrary.Providers
 {
     /// <summary>
-    /// Class ConfigurationHolder.
+    ///     Class ConfigurationHolder.
     /// </summary>
-    public static class ConfigurationHolder
+    public class ConfigurationHolder
     {
         /// <summary>
-        /// Gets or sets the configuration.
+        ///     The service provider
+        /// </summary>
+        private IServiceProvider? _serviceProvider = null!;
+
+        /// <summary>
+        ///     Initializes static members of the <see cref="ConfigurationHolder" /> class.
+        /// </summary>
+        static ConfigurationHolder()
+        {
+            Instance = new ConfigurationHolder();
+        }
+
+        /// <summary>
+        ///     Prevents a default instance of the <see cref="ConfigurationHolder" /> class from being created.
+        /// </summary>
+        private ConfigurationHolder()
+        {
+        }
+
+        /// <summary>
+        ///     Gets or sets the configuration.
         /// </summary>
         /// <value>The configuration.</value>
-        public static IConfiguration Configuration { get; set; } = null!;
+        public IConfiguration Configuration { get; set; } = null!;
+
+        /// <summary>
+        ///     Gets the instance.
+        /// </summary>
+        /// <value>The instance.</value>
+        public static ConfigurationHolder Instance { get; }
+
+        /// <summary>
+        ///     Gets or sets the service provider.
+        /// </summary>
+        /// <value>The service provider.</value>
+        public IServiceProvider? ServiceProvider
+        {
+            get => _serviceProvider;
+            set
+            {
+                if (_serviceProvider != null)
+                {
+                    var serviceProvider = (ServiceProviderWrapper)_serviceProvider;
+                    serviceProvider.ServiceReturned -= ServiceProviderWrapper_ServiceReturned;
+                }
+
+                if (value != null)
+                {
+                    var serviceProviderWrapper = new ServiceProviderWrapper(value);
+                    serviceProviderWrapper.ServiceReturned += ServiceProviderWrapper_ServiceReturned;
+                    _serviceProvider = serviceProviderWrapper;
+                }
+                else
+                {
+                    _serviceProvider = null;
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Occurs when service returned.
+        /// </summary>
+        public event EventHandler<ServiceReturnedEventArgs>? ServiceReturned;
+
+        /// <summary>
+        ///     Handles the ServiceReturned event of the ServiceProviderWrapper control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="ServiceReturnedEventArgs" /> instance containing the event data.</param>
+        private void ServiceProviderWrapper_ServiceReturned(object sender, ServiceReturnedEventArgs e)
+        {
+            ServiceReturned?.Invoke(this, e);
+        }
     }
 }

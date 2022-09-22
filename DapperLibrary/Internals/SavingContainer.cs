@@ -6,10 +6,10 @@ namespace DapperLibrary.Internals;
 internal class SavingContainer
 {
     private readonly int _numberOfChanges;
-    private readonly IProgressNotifier _progressNotifier;
+    private readonly IProgressNotifier? _progressNotifier;
     private int _currentProgress;
 
-    public SavingContainer(int numberOfChanges, IProgressNotifier progressNotifier)
+    public SavingContainer(int numberOfChanges, IProgressNotifier? progressNotifier)
     {
         _numberOfChanges = numberOfChanges;
         _progressNotifier = progressNotifier;
@@ -18,6 +18,6 @@ internal class SavingContainer
     public void Factory_RowUpdated(object sender, RowUpdatedEventArgs e)
     {
         _currentProgress++;
-        _progressNotifier.SetProgress(_currentProgress, _numberOfChanges);
+        _progressNotifier?.SetProgress(_currentProgress, _numberOfChanges);
     }
 }

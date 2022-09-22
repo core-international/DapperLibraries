@@ -48,7 +48,10 @@ public static class PropertyBagHelper
         foreach (var column in loadedEntityTableRow!.Table.Columns.Cast<DataColumn>()
                      .Where(c => !strings.Contains(c.ColumnName)))
         {
-            propertyBags.Add(column.ColumnName, loadedEntityTableRow[column.ColumnName]);
+            if (!propertyBags.ContainsKey(column.ColumnName))
+            {
+                propertyBags.Add(column.ColumnName, loadedEntityTableRow[column.ColumnName]);
+            }
         }
 
         consolidatedTableRow[modifiedDateName] = dateTime;
