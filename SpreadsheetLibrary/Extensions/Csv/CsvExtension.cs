@@ -1,8 +1,13 @@
-﻿using System.Data;
+﻿#if NET40
+using System;
+using System.Linq;
+using System.IO;
+#endif
+using System.Data;
 using System.Globalization;
-using Microsoft.Extensions.Logging;
 using SpreadsheetLibrary.Csv;
 using SpreadsheetLibrary.Extensions.BaseTypes;
+using SpreadsheetLibrary.Interfaces;
 
 namespace SpreadsheetLibrary.Extensions.Csv;
 
@@ -12,14 +17,14 @@ namespace SpreadsheetLibrary.Extensions.Csv;
 public static class CsvExtension
 {
     /// <summary>
-    ///     CSVs to data set.
+    ///     Converts CSV to data set.
     /// </summary>
     /// <param name="culture">The culture.</param>
     /// <param name="filePath">The file path.</param>
     /// <returns>DataSet.</returns>
-    public static DataSet CsvToDataSet(this CultureInfo culture, string filePath)
+    public static DataSet ToDataSet(this CultureInfo culture, string filePath)
     {
-        var dataTable = culture.CsvToDataTable(filePath);
+        var dataTable = culture.ToDataTable(filePath);
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
         dataSet.Tables.Add(dataTable);
@@ -27,17 +32,48 @@ public static class CsvExtension
     }
 
     /// <summary>
-    ///     CSVs to data table.
+    /// Converts CSV to data set.
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <param name="tableName">Name of the table.</param>
+    /// <param name="bytes">The bytes.</param>
+    /// <returns></returns>
+    public static DataSet ToDataSet(this CultureInfo culture, string tableName, byte[] bytes)
+    {
+        var dataTable = culture.ToDataTable(tableName, bytes);
+        var dataSet = new DataSet();
+        dataSet.Tables.Clear();
+        dataSet.Tables.Add(dataTable);
+        return dataSet;
+    }
+
+    /// <summary>
+    ///     Converts CSV to data table.
     /// </summary>
     /// <param name="culture">The culture.</param>
     /// <param name="filePath">The file path.</param>
     /// <returns>DataTable.</returns>
-    public static DataTable CsvToDataTable(this CultureInfo culture, string filePath)
+    public static DataTable ToDataTable(this CultureInfo culture, string filePath)
     {
-        var readAllBytes = File.ReadAllBytes(filePath);
-        var readAllText = EncodingDetector.Decode(readAllBytes);
-        var dataTable = CsvContentToDataTable(culture, readAllText);
-        dataTable.TableName = Path.GetFileNameWithoutExtension(filePath);
+        var memoryStream = new MemoryStream();
+        new FileInfo(filePath).CopyTo(memoryStream);
+        memoryStream.Close();
+        var readAllBytes = memoryStream.GetBuffer();
+        return ToDataTable(culture, Path.GetFileNameWithoutExtension(filePath), readAllBytes);
+    }
+
+    /// <summary>
+    /// Converts CSV stream to data table.
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <param name="tableName"></param>
+    /// <param name="bytes">The bytes.</param>
+    /// <returns></returns>
+    public static DataTable ToDataTable(this CultureInfo culture, string tableName, byte[] bytes)
+    {
+        var decoded = EncodingDetector.Decode(bytes);
+        var dataTable = CsvContentToDataTable(culture, decoded);
+        dataTable.TableName = tableName;
         return dataTable;
     }
 
@@ -45,22 +81,22 @@ public static class CsvExtension
     /// Convert the string containing CSV to data table.
     /// </summary>
     /// <param name="culture">The culture.</param>
-    /// <param name="readAllText">The read all text.</param>
+    /// <param name="csvContent">The CSV content.</param>
     /// <returns></returns>
-    public static DataTable CsvContentToDataTable(this CultureInfo culture, string readAllText)
+    public static DataTable CsvContentToDataTable(this CultureInfo culture, string csvContent)
     {
-        using var sr = new StringReader(readAllText);
-        var dt = CsvToDataTable(culture, sr);
+        using var sr = new StringReader(csvContent);
+        var dt = ToDataTable(culture, sr);
         return dt;
     }
 
     /// <summary>
-    /// CSVs to data table.
+    /// Converts CSV to data table.
     /// </summary>
     /// <param name="culture">The culture.</param>
     /// <param name="sr">The sr.</param>
     /// <returns></returns>
-    public static DataTable CsvToDataTable(this CultureInfo culture, TextReader? sr)
+    public static DataTable ToDataTable(this CultureInfo culture, TextReader? sr)
     {
         var dt = new DataTable();
         if (sr == null)
@@ -96,93 +132,4 @@ public static class CsvExtension
         return dt;
     }
 
-    /// <summary>
-    ///     Converts to csv.
-    /// </summary>
-    /// <param name="cultureInfo">The culture information.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="filePath">The file path.</param>
-    /// <param name="logger">The logger.</param>
-    public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, string filePath, ILogger logger)
-    {
-        try
-        {
-            if (File.Exists(filePath))
-            {
-                File.Delete(filePath);
-            }
-
-            var sw = new StreamWriter(filePath, false);
-            ToCsv(cultureInfo, dataTable, sw);
-
-            sw.Close();
-        }
-        catch (Exception e)
-        {
-            logger.LogError(e, e.Message);
-        }
-    }
-
-    /// <summary>
-    /// Converts to csv.
-    /// </summary>
-    /// <param name="cultureInfo">The culture information.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="sw">The sw.</param>
-    public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, TextWriter sw)
-    {
-        WriteColumnHeader(cultureInfo, dataTable, sw);
-        foreach (DataRow dr in dataTable.Rows)
-        {
-            for (var i = 0; i < dataTable.Columns.Count; i++)
-            {
-                if (!Convert.IsDBNull(dr[i]))
-                {
-                    var value = Convert.ToString(dr[i], cultureInfo) ?? "";
-                    if (value.Contains(cultureInfo.TextInfo.ListSeparator))
-                    {
-                        if (value.ToLower() == "true")
-                        {
-                            value = "1";
-                        }
-                        else if (value.ToLower() == "false")
-                        {
-                            value = "0";
-                        }
-                        else
-                        {
-                            value = $"\"{value}\"";
-                        }
-
-                        sw.Write(value.Trim());
-                    }
-                    else
-                    {
-                        sw.Write(value.Trim());
-                    }
-                }
-
-                if (i < dataTable.Columns.Count - 1)
-                {
-                    sw.Write(cultureInfo.TextInfo.ListSeparator);
-                }
-            }
-
-            sw.Write(sw.NewLine);
-        }
-    }
-
-    public static void WriteColumnHeader(this CultureInfo cultureInfo, DataTable dataTable, TextWriter sw)
-    {
-        for (var i = 0; i < dataTable.Columns.Count; i++)
-        {
-            sw.Write(dataTable.Columns[i]);
-            if (i < dataTable.Columns.Count - 1)
-            {
-                sw.Write(cultureInfo.TextInfo.ListSeparator);
-            }
-        }
-
-        sw.Write(sw.NewLine);
-    }
 }

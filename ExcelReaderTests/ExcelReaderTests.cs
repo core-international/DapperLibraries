@@ -15,7 +15,7 @@ namespace ExcelReaderTests
         public void Load_excel_and_remove_empty_header_rows()
         {
             // Act
-            var dataTable = ExcelReader.ToDataTable(@"TestData\EmptyRowsFromTop.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\EmptyRowsFromTop.xlsx",
                 new ExcelReaderOptions { HeaderRowIndex = 2 });
 
             // Assert
@@ -41,7 +41,7 @@ namespace ExcelReaderTests
         public void Load_excel_and_remove_empty_rows()
         {
             // Act
-            var dataTable = ExcelReader.ToDataTable(@"TestData\EmptyRows.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\EmptyRows.xlsx",
                 new ExcelReaderOptions { RemoveEmptyRows = true });
 
             // Assert
@@ -69,7 +69,7 @@ namespace ExcelReaderTests
             // Act
             static void Act()
             {
-                ExcelReader.ToDataTable(@"TestData\EmptyRowsFromTop.xlsx",
+                ExcelReader.Instance.ToDataTable(@"TestData\EmptyRowsFromTop.xlsx",
                     new ExcelReaderOptions { HeaderRowIndex = 0 });
             }
 
@@ -87,7 +87,7 @@ namespace ExcelReaderTests
             var options = new ExcelReaderOptions { HeaderRowIndex = 1, SheetIndex = 1 };
 
             // Act
-            var dataTable = ExcelReader.ToDataTable(bytes, options);
+            var dataTable = ExcelReader.Instance.ToDataTable(bytes, options);
 
             // Assert
             var dt = new DataTable();
@@ -123,7 +123,7 @@ namespace ExcelReaderTests
         public void Load_excel_via_sheet_name()
         {
             // Act
-            var dataTable = ExcelReader.ToDataTable(@"TestData\CustomSheetNameAndPosition.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\CustomSheetNameAndPosition.xlsx",
                 new ExcelReaderOptions { SheetName = "Custom Sheet Name" });
 
             // Assert
@@ -149,7 +149,7 @@ namespace ExcelReaderTests
         public void Load_excel_via_sheet_position()
         {
             // Act
-            var dataTable = ExcelReader.ToDataTable(@"TestData\CustomSheetNameAndPosition.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\CustomSheetNameAndPosition.xlsx",
                 new ExcelReaderOptions { SheetIndex = 1 });
 
             // Assert
@@ -177,7 +177,7 @@ namespace ExcelReaderTests
             // Act
             static void Act()
             {
-                ExcelReader.ToDataTable(@"TestData\CustomSheetNameAndPosition.xlsx",
+                ExcelReader.Instance.ToDataTable(@"TestData\CustomSheetNameAndPosition.xlsx",
                     new ExcelReaderOptions { SheetName = "Custom Sheet Name", SheetIndex = 1 });
             }
 
@@ -189,7 +189,7 @@ namespace ExcelReaderTests
         public void Load_excel_with_duplicated_columns()
         {
             // Act
-            var dataTable = ExcelReader.ToDataTable(@"TestData\DuplicatedColumns.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\DuplicatedColumns.xlsx",
                 new ExcelReaderOptions { AllowDuplicateColumns = true });
 
             // Assert
@@ -218,7 +218,7 @@ namespace ExcelReaderTests
         {
             // Act
             // Each empty row contains formatting so that excel also knows that it is the row to include.
-            var dataTable = ExcelReader.ToDataTable(@"TestData\EmptyRows.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\EmptyRows.xlsx",
                 new ExcelReaderOptions { RemoveEmptyRows = false });
 
             // Assert
@@ -251,7 +251,7 @@ namespace ExcelReaderTests
         {
             // Act
             // Excel has first sheet hidden.
-            var dataTable = ExcelReader.ToDataTable(@"TestData\KnownEdgeCases.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\KnownEdgeCases.xlsx",
                 new ExcelReaderOptions { HeaderRowIndex = 1, SheetIndex = 1 });
 
             // Assert
@@ -289,7 +289,7 @@ namespace ExcelReaderTests
         public void Load_excel_with_max_column_option_that_is_larger_than_the_existing_columns()
         {
             // Act
-            var dataTable = ExcelReader.ToDataTable(@"TestData\AdditionalColumns.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\AdditionalColumns.xlsx",
                 new ExcelReaderOptions { MaxColumns = 20 });
 
             // Assert
@@ -317,7 +317,7 @@ namespace ExcelReaderTests
         public void Load_excel_with_max_columns_option()
         {
             // Act
-            var dataTable = ExcelReader.ToDataTable(@"TestData\AdditionalColumns.xlsx",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\AdditionalColumns.xlsx",
                 new ExcelReaderOptions { MaxColumns = 3 });
 
             // Assert
@@ -345,7 +345,7 @@ namespace ExcelReaderTests
             // Act
             static void Act()
             {
-                ExcelReader.ToDataTable(@"TestData\DuplicatedColumns.xlsx",
+                ExcelReader.Instance.ToDataTable(@"TestData\DuplicatedColumns.xlsx",
                     new ExcelReaderOptions { AllowDuplicateColumns = false });
             }
 
@@ -358,7 +358,7 @@ namespace ExcelReaderTests
         {
             // Act
             // Excel has first sheet hidden.
-            var dataTable = ExcelReader.ToDataTable(@"TestData\KnownEdgeCases.xls",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\KnownEdgeCases.xls",
                 new ExcelReaderOptions { HeaderRowIndex = 1, SheetIndex = 1, Format = ExcelReaderFormat.Xls });
 
             // Assert
@@ -397,7 +397,7 @@ namespace ExcelReaderTests
         {
             // Act
             // Excel has first sheet hidden.
-            var dataTable = ExcelReader.ToDataTable(@"TestData\KnownEdgeCases.xlsm",
+            var dataTable = ExcelReader.Instance.ToDataTable(@"TestData\KnownEdgeCases.xlsm",
                 new ExcelReaderOptions { HeaderRowIndex = 1, SheetIndex = 1, Format = ExcelReaderFormat.Xlsm });
 
             // Assert

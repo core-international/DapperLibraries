@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFrameworks>net45;net6.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
@@ -14,12 +14,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\DependencyInjectionLibraryTest\DependencyInjectionUtilityTests.cs"
-             Link="DependencyInjectionUtilityTests.cs" />
-    <Compile Include="..\DependencyInjectionLibraryTest\Interfaces\IDependencyInjectionTestModel.cs"
-             Link="Interfaces\IDependencyInjectionTestModel.cs" />
-    <Compile Include="..\DependencyInjectionLibraryTest\Model\DependencyInjectionDependencyInjectionTestModel.cs"
-             Link="Model\DependencyInjectionDependencyInjectionTestModel.cs" />
+    <Compile Include="..\DependencyInjectionLibraryTest\DependencyInjectionUtilityTests.cs" Link="DependencyInjectionUtilityTests.cs" />
+    <Compile Include="..\DependencyInjectionLibraryTest\Interfaces\IDependencyInjectionTestModel.cs" Link="Interfaces\IDependencyInjectionTestModel.cs" />
+    <Compile Include="..\DependencyInjectionLibraryTest\Model\DependencyInjectionDependencyInjectionTestModel.cs" Link="Model\DependencyInjectionDependencyInjectionTestModel.cs" />
     <Compile Include="..\DependencyInjectionLibraryTest\Usings.cs" Link="Usings.cs" />
   </ItemGroup>
 
@@ -29,8 +26,17 @@
     </Content>
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net45'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.8.3" />
+
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="NUnit" Version="3.13.3" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.2.1" />
     <PackageReference Include="NUnit.Analyzers" Version="3.3.0" />

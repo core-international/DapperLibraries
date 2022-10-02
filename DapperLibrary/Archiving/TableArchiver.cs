@@ -4,7 +4,11 @@ using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
-using Microsoft.Extensions.Logging;
+#if NETSTANDARD || NET45 || NET40
+using ILogger=Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
 
 namespace DapperLibrary.Archiving;
 
@@ -40,14 +44,14 @@ public class TableArchiver : ITableArchiver
             return;
         }
 
-        var loadTable = dapperContext.LoadTable(connectionStringName, tableName, true);
+        var loadTable = dapperContext.LoadTableWithConnection(connectionStringName, tableName, true);
         CreateArchiveTableIfNotExists(dapperContext, connectionStringName, tableName, archiveSetting, primaryKeySize,
             logger, columnsToAdd);
         loadTable.TableName = $"{archiveSetting.PrefixArchived}{loadTable.TableName}";
         archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable);
         EnrichPrimaryKeyWithModifiedDate(loadTable, columnsToAdd);
-        dapperContext.DeleteRowsByPrimaryKeys(connectionStringName, loadTable, progressNotifier);
-        dapperContext.SaveDataTable(connectionStringName, loadTable, logger, progressNotifier,
+        dapperContext.DeleteRowsByPrimaryKeysWithConnection(connectionStringName, loadTable, progressNotifier);
+        dapperContext.SaveDataTableWithConnection(connectionStringName, loadTable, logger, progressNotifier,
             false, ConflictOption.OverwriteChanges);
     }
 
@@ -71,11 +75,11 @@ public class TableArchiver : ITableArchiver
             return;
         }
 
-        var loadTable = dapperContext.LoadTable(connectionStringName, tableName, false, "0=1");
+        var loadTable = dapperContext.LoadTableWithConnection(connectionStringName, tableName, false, "0=1");
         archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable);
         EnrichPrimaryKeyWithModifiedDate(loadTable, columnsToAdd);
         loadTable.TableName = $"{archiveSetting.PrefixArchived}{loadTable.TableName}";
-        dapperContext.CreateDataTableIfNotExists(connectionStringName, loadTable, primaryKeySize, logger);
+        dapperContext.CreateDataTableIfNotExistsWithConnection(connectionStringName, loadTable, primaryKeySize, logger);
     }
 
     /// <summary>

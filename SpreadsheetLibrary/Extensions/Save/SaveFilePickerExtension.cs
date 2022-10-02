@@ -1,3 +1,9 @@
+#if NET40
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+#endif
 using System.Data;
 using Microsoft.Extensions.Logging;
 using SpreadsheetLibrary.Extensions.Data;
@@ -18,7 +24,7 @@ public static class SaveFilePickerExtension
     /// <param name="dataTables">The data tables.</param>
     /// <param name="list">The list.</param>
     /// <returns>System.ValueTuple&lt;System.Boolean, System.String&gt;.</returns>
-    public static async Task<(bool, string)> SaveDataTablesToExcel(this ISaveFilePicker saveFilePicker, ILogger logger,
+    public static async Task<Tuple<bool, string>> SaveDataTablesToExcel(this ISaveFilePicker saveFilePicker, ILogger logger,
         List<DataTable> dataTables, List<string> list)
     {
         var saveFile = "";
@@ -45,7 +51,7 @@ public static class SaveFilePickerExtension
             list.Add(dataTable.TableName);
         }
 
-        return (any, saveFile);
+        return new Tuple<bool, string>(any, string.IsNullOrWhiteSpace(saveFile) ? string.Empty : saveFile);
     }
 
     /// <summary>
@@ -62,13 +68,15 @@ public static class SaveFilePickerExtension
     {
         if (dataTables.Count > 0 && dataTables.Any(t => t.Rows.Count > 0) && saveOverlappings)
         {
-            var (any, saveFile) = await saveFilePicker.SaveDataTablesToExcel(logger, dataTables, list);
+            Tuple<bool, string> r = await saveFilePicker.SaveDataTablesToExcel(logger, dataTables, list);
+            var any = r.Item1;
+            var saveFile=r.Item2;
 
             try
             {
-                if (any)
+                if (any && !string.IsNullOrEmpty(saveFile))
                 {
-                    dataSet.SaveToExcel(saveFile, logger);
+                    dataSet.ToExcelFile(saveFile, logger);
                 }
             }
             catch (Exception e)

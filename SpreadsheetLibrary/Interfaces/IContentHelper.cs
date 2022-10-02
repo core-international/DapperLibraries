@@ -1,4 +1,8 @@
-﻿namespace SpreadsheetLibrary.Interfaces;
+﻿#if NET40
+using System.IO;
+#endif
+
+namespace SpreadsheetLibrary.Interfaces;
 
 /// <summary>
 ///     IContentHelper interface.

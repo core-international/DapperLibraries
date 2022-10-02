@@ -1,9 +1,13 @@
-﻿namespace SpreadsheetLibrary.Extensions.BaseTypes;
+﻿#if NET40
+using System.Collections.Generic;
+#endif
+
+namespace SpreadsheetLibrary.Extensions.BaseTypes;
 
 /// <summary>
-///     StringExtension class.
+///     CommaExtension class.
 /// </summary>
-public static class StringExtension
+public static class CommaExtension
 {
     public const string Apice = "\"";
 

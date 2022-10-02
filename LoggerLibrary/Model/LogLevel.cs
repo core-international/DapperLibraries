@@ -1,6 +1,6 @@
-﻿// ReSharper disable CheckNamespace
-#if NET35
-namespace Microsoft.Extensions.Logging;
+﻿#if NET35
+
+namespace LoggerLibrary.Model;
 
 public enum LogLevel
 {

@@ -1,6 +1,10 @@
 using DapperLibrary.DbContexts;
 using DapperLibrary.Model;
-using Microsoft.Extensions.Logging;
+#if NETSTANDARD || NET45 || NET40
+using ILogger =Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
 
 namespace DapperLibrary.Interfaces;
 

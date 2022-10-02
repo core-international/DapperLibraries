@@ -5,7 +5,12 @@ using System.Text;
 using System.Xml;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Model;
+#if NETSTANDARD || NET45 || NET40
 using Microsoft.Extensions.Logging;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
 
 namespace DapperLibrary.Extensions.Data;
 

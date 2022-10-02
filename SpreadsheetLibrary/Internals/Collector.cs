@@ -1,4 +1,10 @@
-﻿namespace SpreadsheetLibrary.Internals;
+﻿#if NET40
+using System;
+using System.Threading.Tasks;
+using System.Threading;
+#endif
+
+namespace SpreadsheetLibrary.Internals;
 
 /// <summary>
 ///     Collector class.
@@ -18,7 +24,12 @@ internal class Collector
     {
         while (!Finished)
         {
-            await Task.Delay(1000);
+            var task = new Task(() =>
+            {
+                Thread.Sleep(1000);
+            });
+            task.Start();
+            await task;
             GC.Collect();
         }
     }

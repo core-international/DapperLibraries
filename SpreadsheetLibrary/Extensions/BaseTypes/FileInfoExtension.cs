@@ -1,4 +1,9 @@
-﻿using System.Data;
+﻿#if NET40
+using System;
+using System.IO;
+using System.Threading.Tasks;
+#endif
+using System.Data;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using SpreadsheetLibrary.Extensions.Csv;
@@ -26,7 +31,9 @@ public static class FileInfoExtension
     /// <param name="memoryStream">The memory stream.</param>
     public static void CopyTo(this FileInfo info, MemoryStream memoryStream)
     {
-        var bytes = File.ReadAllBytes(info.FullName);
+        var copyLocked = info.CopyLocked();
+        var bytes = File.ReadAllBytes(copyLocked);
+        File.Delete(copyLocked);
         bytes.CopyTo(memoryStream);
     }
 
@@ -97,7 +104,7 @@ public static class FileInfoExtension
         var dataSet = new DataSet();
         try
         {
-            await Task.Run(() =>
+            var run = new Task(() =>
             {
                 if (fileToProcess.IsExcelFile())
                 {
@@ -107,10 +114,12 @@ public static class FileInfoExtension
 
                 else if (fileToProcess.IsCsvFile())
                 {
-                    dataSet = CultureInfo.InvariantCulture.CsvToDataSet(fileToProcess.FullName);
+                    dataSet = CultureInfo.InvariantCulture.ToDataSet(fileToProcess.FullName);
                     tableNameSetter.SetTableNames(true, dataSet);
                 }
             });
+            run.Start();
+            await run;
         }
         catch (Exception e)
         {

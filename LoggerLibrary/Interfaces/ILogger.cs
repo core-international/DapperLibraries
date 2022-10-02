@@ -1,8 +1,9 @@
 ﻿#if NET35
-using System;
-// ReSharper disable CheckNamespace
 
-namespace Microsoft.Extensions.Logging
+using System;
+using LoggerLibrary.Model;
+
+namespace LoggerLibrary.Interfaces
 {
     /// <summary>Represents a type used to perform logging.</summary>
     /// <remarks>Aggregates most logging patterns to a single method.</remarks>

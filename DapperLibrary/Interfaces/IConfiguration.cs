@@ -1,10 +1,7 @@
-﻿#if NET35 || NET45
+﻿#if NET35 || NET40
 using System.Collections.Generic;
-using System.Configuration;
-using Microsoft.Extensions.Primitives;
 
-// ReSharper disable once CheckNamespace
-namespace Microsoft.Extensions.Configuration
+namespace DapperLibrary.Interfaces
 {
     /// <summary>
     /// Represents a set of key/value application configuration properties.

@@ -1,5 +1,5 @@
-﻿using DependencyInjectionLibrary.Extensions;
-using DependencyInjectionLibrary.Extensions.Logger;
+﻿using System.Runtime.InteropServices;
+using DependencyInjectionLibrary.Extensions;
 using DependencyInjectionLibrary.Interfaces;
 using DependencyInjectionLibrary.Model;
 using DependencyInjectionLibrary.Model.Enums;
@@ -12,13 +12,20 @@ namespace DependencyInjectionLibrary.Internals;
 ///     ServiceProviderContainer class.
 /// </summary>
 /// <seealso cref="DependencyInjectionLibrary.Interfaces.IServiceProviderContainer" />
-internal class ServiceProviderContainer : IServiceProviderContainer
+internal class ServiceProviderContainerInternal : IServiceProviderContainer
 {
+
     /// <summary>
     ///     Gets or sets the service provider.
     /// </summary>
     /// <value>The service provider.</value>
     public IServiceProvider ServiceProvider { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the services.
+    /// </summary>
+    /// <value>The services.</value>
+    public IServiceCollection Services { get; set; } = null!;
 
     /// <summary>
     ///     Gets or sets the dependency injection items.
@@ -35,6 +42,8 @@ internal class ServiceProviderContainer : IServiceProviderContainer
     public void AddClassesToDependencyInjection(IServiceCollection services,
         DependencyInjectionConfigurationBuilder builder, IConfigurationRoot config)
     {
+        Builder = builder;
+        Config = config;
         foreach (var dependencyInjectionItem in DependencyInjectionItems)
         {
             switch (dependencyInjectionItem.LifeCycle)
@@ -51,6 +60,24 @@ internal class ServiceProviderContainer : IServiceProviderContainer
             }
         }
 
-        services.ConfigureLogger(builder, config);
+        Services = services;
+        InjectServices?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// Occurs when [inject services].
+    /// </summary>
+    public event EventHandler? InjectServices;
+
+    /// <summary>
+    /// Gets the configuration.
+    /// </summary>
+    /// <value>The configuration.</value>
+    public IConfigurationRoot Config { get; private set; }
+
+    /// <summary>
+    /// Gets the builder.
+    /// </summary>
+    /// <value>The builder.</value>
+    public ConfigurationBuilder Builder { get; private set; }
 }

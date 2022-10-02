@@ -1,7 +1,10 @@
 ﻿using System;
+using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
 using DapperLibrary.Model;
+#if NET45 || NETSTANDARD
 using Microsoft.Extensions.Configuration;
+#endif
 
 namespace DapperLibrary.Providers
 {

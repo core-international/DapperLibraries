@@ -9,15 +9,8 @@ namespace DapperLibrary.Extensions.Data;
 /// </summary>
 public static class GetExtension
 {
-    /// <summary>
-    ///     Gets a data reader using the commandText.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>IDataReader.</returns>
-    public static IDataReader GetDataReader(this DapperContext dapperContext, string connectionStringName,
+
+    public static IDataReader GetDataReaderWithConnection(this DapperContext dapperContext, string connectionStringName,
         string commandText, params object[] values)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
@@ -37,10 +30,10 @@ public static class GetExtension
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
     /// <returns>DataTable.</returns>
-    public static DataTable GetDataTable(this DapperContext dapperContext, string connectionStringName,
+    public static DataTable GetDataTableWithConnection(this DapperContext dapperContext, string connectionStringName,
         string commandText, params object[] values)
     {
-        var dataReader = dapperContext.GetDataReader(connectionStringName, commandText, values);
+        var dataReader = dapperContext.GetDataReaderWithConnection(connectionStringName, commandText, values);
         var dataTable = dataReader.ToDataTable();
         return dataTable;
     }
@@ -54,7 +47,7 @@ public static class GetExtension
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
     /// <returns>System.Nullable&lt;T&gt;.</returns>
-    public static T? GetScalar<T>(this DapperContext dapperContext, string connectionStringName,
+    public static T? GetScalarWithConnection<T>(this DapperContext dapperContext, string connectionStringName,
         string commandText, params object[] values)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
@@ -74,7 +67,7 @@ public static class GetExtension
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="dataTable">The data table.</param>
     /// <returns>DataColumnCollection.</returns>
-    public static DataColumnCollection GetTableColumnsFromDb(this DapperContext dapperContext,
+    public static DataColumnCollection GetTableColumnsFromDbWithConnection(this DapperContext dapperContext,
         string connectionStringName, DataTable dataTable)
     {
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
@@ -85,4 +78,5 @@ public static class GetExtension
         var table = dataReader.ToDataTable();
         return table.Columns;
     }
+
 }

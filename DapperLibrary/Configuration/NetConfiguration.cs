@@ -1,9 +1,10 @@
-﻿#if NET35 || NET45
+﻿#if NET35 || NET40
+
 using System;
 using System.Collections.Generic;
 using System.Configuration;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Primitives;
+
+using DapperLibrary.Interfaces;
 
 namespace DapperLibrary.Configuration
 {

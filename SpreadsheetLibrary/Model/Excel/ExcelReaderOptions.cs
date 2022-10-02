@@ -1,4 +1,8 @@
-﻿namespace SpreadsheetLibrary.Model.Excel;
+﻿#if NET40
+using System;
+#endif
+
+namespace SpreadsheetLibrary.Model.Excel;
 
 /// <summary>
 ///     Class ExcelReaderOptions.

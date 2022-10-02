@@ -1,6 +1,5 @@
-﻿#if NET35 || NET45
-// ReSharper disable CheckNamespace
-namespace Microsoft.Extensions.Configuration
+﻿#if NET35 || NET40
+namespace DapperLibrary.Interfaces
 {
     /// <summary>
     /// Represents a section of application configuration values.

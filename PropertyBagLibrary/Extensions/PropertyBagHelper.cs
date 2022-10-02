@@ -20,14 +20,17 @@ public static class PropertyBagHelper
     /// <param name="loadedEntityTableRow">The loaded entity table row.</param>
     /// <param name="propertyBagColumnName">Name of the property bag.</param>
     /// <param name="modifiedDateName">Name of the modified date.</param>
-    public static void EnrichConsolidatedTableWithValuesFromLoadedTable(this DataTable consolidatedTable, DataRow consolidatedTableRow,
+    public static bool EnrichConsolidatedTableWithValuesFromLoadedTable(this DataTable consolidatedTable, DataRow consolidatedTableRow,
         DateTime dateTime, DataRow loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
     {
+        var modified = false;
         foreach (DataColumn column in consolidatedTable.Columns)
         {
-            consolidatedTableRow.EnrichConsolidatedTableColumnWithValuesFromLoadedTable(dateTime, column,
+            modified |= consolidatedTableRow.EnrichConsolidatedTableColumnWithValuesFromLoadedTable(dateTime, column,
                 loadedEntityTableRow, propertyBagColumnName, modifiedDateName);
         }
+
+        return modified;
     }
 
     /// <summary>
@@ -39,9 +42,10 @@ public static class PropertyBagHelper
     /// <param name="loadedEntityTableRow">The loaded entity table row.</param>
     /// <param name="propertyBagColumnName">Name of the property bag.</param>
     /// <param name="modifiedDateName">Name of the modified date.</param>
-    public static void EnrichPropertyBagWithNonAvailableProperties(this DataTable consolidatedTable, DataRow consolidatedTableRow,
+    public static bool EnrichPropertyBagWithNonAvailableProperties(this DataTable consolidatedTable, DataRow consolidatedTableRow,
         DateTime dateTime, DataRow loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
     {
+        var modified = false;
         var strings = consolidatedTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList();
         var propertyBags = consolidatedTableRow.GetDictionariesFromPropertyBags(
             consolidatedTable.Columns[propertyBagColumnName]);
@@ -51,12 +55,18 @@ public static class PropertyBagHelper
             if (!propertyBags.ContainsKey(column.ColumnName))
             {
                 propertyBags.Add(column.ColumnName, loadedEntityTableRow[column.ColumnName]);
+                modified = true;
             }
         }
 
-        consolidatedTableRow[modifiedDateName] = dateTime;
-        consolidatedTableRow.SavePatchedDictionaryToPropertyBag(consolidatedTable.Columns[propertyBagColumnName],
-            propertyBags);
+        if (modified)
+        {
+            consolidatedTableRow[modifiedDateName] = dateTime;
+            consolidatedTableRow.SavePatchedDictionaryToPropertyBag(consolidatedTable.Columns[propertyBagColumnName],
+                propertyBags);
+        }
+
+        return modified;
     }
 
     /// <summary>
@@ -82,8 +92,8 @@ public static class PropertyBagHelper
     /// <param name="loadedEntityTableRow">The loaded entity table row.</param>
     /// <param name="column">The column.</param>
     /// <param name="modifiedDateName">Name of the modified date.</param>
-    public static void ManagePropertyBagProperties(this DataRow consolidatedTableRow, object dateTime,
-        DataRow loadedEntityTableRow, DataColumn column, string modifiedDateName)
+    public static bool ManagePropertyBagProperties(this DataRow consolidatedTableRow, object dateTime,
+        DataRow? loadedEntityTableRow, DataColumn column, string modifiedDateName)
     {
         var modified = false;
         if (loadedEntityTableRow != null)
@@ -102,6 +112,8 @@ public static class PropertyBagHelper
                 SavePatchedDictionaryToPropertyBag(consolidatedTableRow, column, consolidatedDictionary);
             }
         }
+
+        return modified;
     }
 
     /// <summary>
@@ -116,13 +128,13 @@ public static class PropertyBagHelper
         tableRow[column.ColumnName] = JsonConvert.SerializeObject(consolidatedDictionary);
     }
 
-    private static void EnrichConsolidatedTableColumnWithValuesFromLoadedTable(this DataRow consolidatedTableRow,
+    private static bool EnrichConsolidatedTableColumnWithValuesFromLoadedTable(this DataRow consolidatedTableRow,
         DateTime dateTime,
         DataColumn column, DataRow loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
     {
         if (column.ColumnName == propertyBagColumnName)
         {
-            consolidatedTableRow.ManagePropertyBagProperties(dateTime, loadedEntityTableRow, column, modifiedDateName);
+            return consolidatedTableRow.ManagePropertyBagProperties(dateTime, loadedEntityTableRow, column, modifiedDateName);
         }
         else if (loadedEntityTableRow != null &&
                  string.IsNullOrWhiteSpace(consolidatedTableRow[column.ColumnName].ToString()) &&
@@ -131,7 +143,10 @@ public static class PropertyBagHelper
         {
             consolidatedTableRow[column.ColumnName] = loadedEntityTableRow[column.ColumnName];
             consolidatedTableRow[modifiedDateName] = dateTime;
+            return true;
         }
+
+        return false;
     }
 
     /// <summary>

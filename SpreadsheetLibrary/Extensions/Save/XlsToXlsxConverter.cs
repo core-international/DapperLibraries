@@ -1,4 +1,9 @@
-﻿using NPOI.HSSF.UserModel;
+﻿#if NET40
+using System.Linq;
+using System.IO;
+using System.Collections.Generic;
+#endif
+using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;

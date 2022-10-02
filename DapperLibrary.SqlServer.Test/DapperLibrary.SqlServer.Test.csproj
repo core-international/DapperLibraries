@@ -17,9 +17,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">
     <ProjectReference Include="..\DependencyInjectionLibrary\DependencyInjectionLibrary.csproj" />
   </ItemGroup>
 

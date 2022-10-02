@@ -1,3 +1,7 @@
+#if NET40
+using System;
+using System.IO;
+#endif
 using System.Data;
 using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
@@ -13,7 +17,7 @@ namespace SpreadsheetLibrary.Extensions.Excel;
 /// </summary>
 public static class ExcelReaderFormatExtension
 {
-    public static void ConvertToDataSet(ExcelReaderFormat excelReaderFormat, ILogger logger,
+    public static void ToDataSet(ExcelReaderFormat excelReaderFormat, ILogger logger,
         IWorkbook workbook, DataSet dataSet, byte[] content)
     {
         for (var i = 0; i < workbook.NumberOfSheets; i++)
@@ -32,22 +36,8 @@ public static class ExcelReaderFormatExtension
     /// <param name="format">The format.</param>
     /// <param name="stream">The stream.</param>
     /// <returns></returns>
-    public static IWorkbook LoadWorkbook(this ExcelReaderFormat format, byte[] stream)
-    {
-        var memoryStream = new MemoryStream(stream);
-        var loadWorkbook = LoadWorkbook(format, memoryStream);
-        memoryStream.Close();
-        return loadWorkbook;
-    }
-
-    /// <summary>
-    ///     Loads the workbook.
-    /// </summary>
-    /// <param name="format">The format.</param>
-    /// <param name="stream">The stream.</param>
-    /// <returns></returns>
     /// <exception cref="System.NotSupportedException"></exception>
-    public static IWorkbook LoadWorkbook(this ExcelReaderFormat format, Stream stream)
+    internal static IWorkbook LoadWorkbook(this ExcelReaderFormat format, Stream stream)
     {
         switch (format)
         {
@@ -81,7 +71,7 @@ public static class ExcelReaderFormatExtension
             xlsStream.CopyTo(memoryStream);
             memoryStream.Seek(0, SeekOrigin.Begin);
             IWorkbook workbook = new XSSFWorkbook(memoryStream);
-            ConvertToDataSet(excelReaderFormat, logger, workbook, dataSet, memoryStream.ToArray());
+            ToDataSet(excelReaderFormat, logger, workbook, dataSet, memoryStream.ToArray());
         }
 
         return dataSet;
@@ -110,7 +100,7 @@ public static class ExcelReaderFormatExtension
         };
         try
         {
-            return ExcelReader.ToDataTable(array, options);
+            return ExcelReader.Instance.ToDataTable(array, options);
         }
         catch (Exception e)
         {

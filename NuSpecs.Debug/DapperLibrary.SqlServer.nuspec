@@ -14,6 +14,9 @@
       <group targetFramework=".NETFramework3.5">
         <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
       </group>
+      <group targetFramework=".NETFramework4.0">
+        <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
+      </group>
       <group targetFramework=".NETFramework4.5">
         <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
       </group>
@@ -34,6 +37,9 @@
     <file src="..\DapperLibrary.SqlServer\bin\debug\net35\DapperLibrary.SqlServer.dll" target="lib\net35\DapperLibrary.SqlServer.dll" />
     <file src="..\DapperLibrary.SqlServer\bin\debug\net35\DapperLibrary.SqlServer.pdb" target="lib\net35\DapperLibrary.SqlServer.pdb" />
     
+    <file src="..\DapperLibrary.SqlServer\bin\debug\net40\DapperLibrary.SqlServer.dll" target="lib\net40\DapperLibrary.SqlServer.dll" />
+    <file src="..\DapperLibrary.SqlServer\bin\debug\net40\DapperLibrary.SqlServer.pdb" target="lib\net40\DapperLibrary.SqlServer.pdb" />
+
     <file src="..\DapperLibrary.SqlServer\bin\debug\net45\DapperLibrary.SqlServer.dll" target="lib\net45\DapperLibrary.SqlServer.dll" />
     <file src="..\DapperLibrary.SqlServer\bin\debug\net45\DapperLibrary.SqlServer.pdb" target="lib\net45\DapperLibrary.SqlServer.pdb" />
 

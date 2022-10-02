@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Data;
-#if NET35 || NET45
+#if NET35 || NET40
 using DapperLibrary.Configuration;
+#else
+using Microsoft.Extensions.Configuration;
 #endif
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
-using Microsoft.Extensions.Configuration;
 
 namespace DapperLibrary.DbContexts;
 
@@ -19,7 +20,7 @@ public class DapperContext
     /// </summary>
     private readonly IConfiguration _configuration;
 
-#if NET35 || NET45
+#if NET35 || NET40
     /// <summary>
     ///     Initializes a new instance of the <see cref="DapperContext" /> class.
     /// </summary>
@@ -27,6 +28,17 @@ public class DapperContext
     public DapperContext(IProviderFactory factory)
     {
         _configuration = new NetConfiguration();
+        Factory = factory;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DapperContext"/> class.
+    /// </summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="configuration">The configuration.</param>
+    public DapperContext(IProviderFactory factory, IConfiguration configuration)
+    {
+        _configuration = configuration;
         Factory = factory;
     }
 #else

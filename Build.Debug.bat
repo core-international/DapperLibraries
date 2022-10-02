@@ -1,5 +1,9 @@
 del Packages\DapperLibrary.PieroViano.*
 rmdir /s /q %userprofile%\.nuget\Packages\DapperLibrary.PieroViano
+del Packages\LoggerLibrary.PieroViano.*
+rmdir /s /q %userprofile%\.nuget\Packages\LoggerLibrary.PieroViano
+del Packages\SerilogLibrary.PieroViano.*
+rmdir /s /q %userprofile%\.nuget\Packages\SerilogLibrary.PieroViano
 del Packages\DapperLibrary.SqlServer.PieroViano.*
 rmdir /s /q %userprofile%\.nuget\Packages\DapperLibrary.SqlServer.PieroViano
 del Packages\DapperLibrary.SqlServer.PieroViano.*
@@ -12,6 +16,8 @@ del Packages\SpreadsheetLibrary.PieroViano.*
 nuget.exe restore DapperLibraries.sln
 MSBuild.exe DapperLibraries.sln /property:Configuration=Debug
 cd NuSpecs.Debug
+nuget pack -OutputDirectory ..\Packages LoggerLibrary.nuspec
+nuget pack -OutputDirectory ..\Packages SerilogLibrary.nuspec
 nuget pack -OutputDirectory ..\Packages DapperLibrary.nuspec
 nuget pack -OutputDirectory ..\Packages DapperLibrary.SqlServer.nuspec
 nuget pack -OutputDirectory ..\Packages DependencyInjectionLibrary.nuspec

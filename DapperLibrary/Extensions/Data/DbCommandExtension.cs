@@ -3,7 +3,11 @@ using System.Data.Common;
 using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Model;
-using Microsoft.Extensions.Logging;
+#if NETSTANDARD || NET45 || NET40
+using ILogger =Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
 
 namespace DapperLibrary.Extensions.Data;
 
@@ -66,18 +70,6 @@ public static class DbCommandExtension
     /// <param name="values">The values.</param>
     public static string PrepareCommandParameters(this IDbCommand dbCommand, string commandText, object[] values)
     {
-        dbCommand.CommandText = commandText;
-        for (var index = 0; index < values.Length; index++)
-        {
-            var value = values[index];
-            var dbDataParameter = dbCommand.CreateParameter();
-            dbDataParameter.ParameterName = $"{ParameterModel.Instance.ParameterPrefix}Par{index}";
-            dbDataParameter.Value = value;
-            dbCommand.Parameters.Add(dbDataParameter);
-        }
-
-        dbCommand.CommandText = string.Format(dbCommand.CommandText,
-            dbCommand.Parameters.Cast<DbParameter>().Select(p => (object)p.ParameterName).ToArray());
-        return dbCommand.CommandText;
+        return ParameterModel.Instance.PrepareCommandParameters.Invoke(dbCommand, commandText, values);
     }
 }

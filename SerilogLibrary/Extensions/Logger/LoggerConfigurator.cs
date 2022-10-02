@@ -1,21 +1,38 @@
 using System.Reflection;
 using System.Text;
-using DependencyInjectionLibrary.Model.Logging;
+using DependencyInjectionLibrary.Extensions;
+using DependencyInjectionLibrary.Utility;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Serilog;
 using Serilog.Events;
+using SerilogLibrary.Model.Logging;
 using Serilog.Extensions.Logging;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-namespace DependencyInjectionLibrary.Extensions.Logger;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+#if NET45
+using SerilogLibrary.Logger;
+#endif
+
+namespace SerilogLibrary.Extensions.Logger;
 
 /// <summary>
 ///     LoggerConfigurator class.
 /// </summary>
 public static class LoggerConfigurator
 {
+    public static void AddSerilog()
+    {
+        ServiceProviderContainer.Instance.InjectServices += (_, _) =>
+        {
+            ServiceProviderContainer.Instance.Services.ConfigureLogger(ServiceProviderContainer.Instance.Builder,
+                ServiceProviderContainer.Instance.Config);
+        };
+    }
+
     /// <summary>
     ///     Configures the logger.
     /// </summary>
@@ -23,10 +40,10 @@ public static class LoggerConfigurator
     /// <param name="builder">The builder.</param>
     /// <param name="config">The configuration.</param>
     public static void ConfigureLogger(this IServiceCollection services,
-        DependencyInjectionConfigurationBuilder builder,
+        ConfigurationBuilder builder,
         IConfigurationRoot config)
     {
-        var microsoftLogger = services.ConfigureLogging(builder, config);
+        var microsoftLogger = services.ConfigureLogging((DependencyInjectionConfigurationBuilder)builder, config);
         services.AddSingleton(microsoftLogger);
     }
 
@@ -37,14 +54,14 @@ public static class LoggerConfigurator
     /// <param name="builder">The builder.</param>
     /// <param name="config">The configuration.</param>
     /// <returns>ILogger.</returns>
-    public static ILogger ConfigureLogging(this IServiceCollection services,
+    public static Microsoft.Extensions.Logging.ILogger ConfigureLogging(this IServiceCollection services,
         DependencyInjectionConfigurationBuilder builder,
         IConfigurationRoot config)
     {
         builder.Logging = new DependencyInjectionConfigurationBuilder.LoggingBuilder(services);
         builder.Logging.ClearProviders();
 
-        var logSettings = config.GetSection("LogSettings").Get<LogSettings>();
+        var logSettings = JsonConvert.DeserializeObject<LogSettingsEx>(config.GetSection("LogSettings").Value).ToLogSetting();
         var flushInterval = logSettings?.FlushInterval ?? new TimeSpan(0, 0, 1);
         string file;
         if (logSettings != null && Path.IsPathRooted(logSettings.Path))

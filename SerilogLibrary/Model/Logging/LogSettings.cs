@@ -1,7 +1,7 @@
 ﻿using Serilog;
 using Serilog.Events;
 
-namespace DependencyInjectionLibrary.Model.Logging;
+namespace SerilogLibrary.Model.Logging;
 
 /// <summary>
 ///     LogSettings class.

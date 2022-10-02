@@ -11,10 +11,28 @@ namespace DependencyInjectionLibrary.Interfaces;
 public interface IServiceProviderContainer
 {
     /// <summary>
+    /// Gets the configuration.
+    /// </summary>
+    /// <value>The configuration.</value>
+    IConfigurationRoot Config { get; }
+
+    /// <summary>
+    /// Gets the builder.
+    /// </summary>
+    /// <value>The builder.</value>
+    ConfigurationBuilder Builder { get; }
+    
+    /// <summary>
     ///     Gets or sets the service provider.
     /// </summary>
     /// <value>The service provider.</value>
     IServiceProvider ServiceProvider { get; set; }
+
+    /// <summary>
+    /// Gets or sets the services.
+    /// </summary>
+    /// <value>The services.</value>
+    IServiceCollection Services { get; set; }
 
     /// <summary>
     ///     Gets or sets the dependency injection items.
@@ -30,4 +48,9 @@ public interface IServiceProviderContainer
     /// <param name="config">The configuration.</param>
     void AddClassesToDependencyInjection(IServiceCollection services,
         DependencyInjectionConfigurationBuilder builder, IConfigurationRoot config);
+
+    /// <summary>
+    /// Occurs when [inject services].
+    /// </summary>
+    event EventHandler InjectServices;
 }

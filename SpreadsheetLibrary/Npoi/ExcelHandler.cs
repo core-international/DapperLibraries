@@ -1,4 +1,7 @@
-﻿using NPOI.HSSF.UserModel;
+﻿#if NET40
+using System.IO;
+#endif
+using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Model.Excel;

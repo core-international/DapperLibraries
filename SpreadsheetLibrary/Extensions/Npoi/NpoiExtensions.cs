@@ -1,4 +1,9 @@
-﻿using System.Data;
+﻿#if NET40
+using System;
+using System.IO;
+using System.Threading.Tasks;
+#endif
+using System.Data;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
@@ -137,7 +142,8 @@ public static class NpoiExtensions
             var i = 0;
 
             var collector = new Collector();
-            Task.Run(collector.DoCollect);
+            var task = new Task(()=>collector.DoCollect());
+            task.Start();
             do
             {
                 if (sheet.GetRow(i + 1) == null)

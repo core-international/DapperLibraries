@@ -1,4 +1,7 @@
-﻿using System.Text;
+﻿#if NET40
+using System.IO;
+#endif
+using System.Text;
 
 namespace SpreadsheetLibrary.Csv;
 
@@ -78,6 +81,7 @@ public class EncodingDetector
         return Encoding.GetEncoding(codepage).GetString(data);
     }
 
+#if !NETFRAMEWORK
     /// <summary>
     /// Initializes the <see cref="EncodingDetector"/> class.
     /// </summary>
@@ -85,4 +89,5 @@ public class EncodingDetector
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
     }
+#endif
 }

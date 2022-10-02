@@ -1,8 +1,7 @@
-﻿#if NET35 || NET45
+﻿#if NET35 || NET40
 using System;
-// ReSharper disable CheckNamespace
 
-namespace Microsoft.Extensions.Primitives
+namespace DapperLibrary.Interfaces
 {
     /// <summary>
     /// Propagates notifications that a change has occurred.

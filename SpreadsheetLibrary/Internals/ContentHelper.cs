@@ -1,4 +1,7 @@
-﻿using SpreadsheetLibrary.Extensions.BaseTypes;
+﻿#if NET40
+using System.IO;
+#endif
+using SpreadsheetLibrary.Extensions.BaseTypes;
 using SpreadsheetLibrary.Interfaces;
 using SpreadsheetLibrary.Model.Excel;
 

@@ -1,4 +1,9 @@
 ﻿using System.Data;
+using System.Globalization;
+#if NET40 || NET45
+using System;
+using System.IO;
+#endif
 using Microsoft.Extensions.Logging;
 using NPOI.SS.UserModel;
 using SpreadsheetLibrary.Extensions.Npoi;
@@ -11,13 +16,40 @@ namespace SpreadsheetLibrary.Extensions.Data;
 public static class DataSetExtensions
 {
     /// <summary>
+    ///     Converts to csv.
+    /// </summary>
+    /// <param name="cultureInfo">The culture information.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="filePath">The file path.</param>
+    /// <param name="logger">The logger.</param>
+    public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, string filePath, ILogger logger)
+    {
+        try
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+
+            var sw = new StreamWriter(filePath, false);
+            DataTableExtension.ToCsv(dataTable, cultureInfo, sw);
+
+            sw.Close();
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, e.Message);
+        }
+    }
+
+    /// <summary>
     ///     Exports to excel.
     /// </summary>
     /// <param name="dataset">The dataset.</param>
     /// <param name="autosizeColumns">if set to <c>true</c> auto size columns.</param>
     /// <param name="colorColumnNames">if set to <c>true</c> color column names.</param>
     /// <returns>System.Nullable&lt;IWorkbook&gt;.</returns>
-    public static IWorkbook? ExportToExcel(this DataSet dataset, bool autosizeColumns = true,
+    public static IWorkbook? ToExcel(this DataSet dataset, bool autosizeColumns = true,
         bool colorColumnNames = true)
     {
         IWorkbook? workbook = null;
@@ -33,28 +65,14 @@ public static class DataSetExtensions
     }
 
     /// <summary>
-    ///     Gets the workbook from data table.
-    /// </summary>
-    /// <param name="sourceWorkbook">The source workbook.</param>
-    /// <param name="sheetName">Name of the sheet.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <returns>IWorkbook.</returns>
-    public static IWorkbook GetWorkbookFromDataTable(this IWorkbook sourceWorkbook, string sheetName,
-        DataTable dataTable)
-    {
-        var workbook = sourceWorkbook.CreateNewWorkbook(sheetName, 0, dataTable.Columns.Count);
-        return workbook;
-    }
-
-    /// <summary>
     ///     Saves to excel.
     /// </summary>
     /// <param name="dataSet">The table.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
-    public static void SaveToExcel(this DataSet dataSet, string fileName, ILogger logger)
+    public static void ToExcelFile(this DataSet dataSet, string fileName, ILogger logger)
     {
-        var worksheet = dataSet.ExportToExcel();
+        var worksheet = dataSet.ToExcel();
         worksheet!.SaveWorkbookToFile(fileName, logger);
     }
 
@@ -64,8 +82,8 @@ public static class DataSetExtensions
     /// <param name="table">The table.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
-    public static void SaveToExcel(this DataTable table, string fileName, ILogger logger)
+    public static void ToExcelFile(this DataTable table, string fileName, ILogger logger)
     {
-        table.SaveWorksheetToFile(fileName, table.TableName, logger);
+        table.ToWorksheetToFile(fileName, table.TableName, logger);
     }
 }

@@ -1,4 +1,8 @@
-﻿namespace SpreadsheetLibrary.Interfaces;
+﻿#if NET40
+using System.Threading.Tasks;
+#endif
+
+namespace SpreadsheetLibrary.Interfaces;
 
 /// <summary>
 ///     ISaveFilePicker interface

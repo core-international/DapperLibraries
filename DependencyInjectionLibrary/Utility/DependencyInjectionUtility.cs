@@ -1,7 +1,9 @@
 ﻿using System.Reflection;
-using System.Text;
 using DependencyInjectionLibrary.Extensions;
+#if NETSTANDARD
+using System.Text;
 using DependencyInjectionLibrary.Internals;
+#endif
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -55,7 +57,13 @@ public class DependencyInjectionUtility
         var json = GetJsonConfiguration(variable);
 
         _builder = new DependencyInjectionConfigurationBuilder();
-        var builder = _builder.AddJsonStream(new MemoryStreamDisposedAtCollection(Encoding.ASCII.GetBytes(json)));
+        var builder = _builder.AddInMemoryCollection(JsonConfigurationParser.Parse(json));
+#if !NET35 && !NET40 && !NET45 
+        builder = _builder.AddJsonStream(new MemoryStreamDisposedAtCollection(Encoding.ASCII.GetBytes(json)));
+#endif
+#if NET40
+        builder = _builder.AddJsonFile(GetJsonPath(variable));
+#endif
         _config = builder.Build();
 
 
@@ -75,10 +83,22 @@ public class DependencyInjectionUtility
     /// <returns>System.String.</returns>
     public static string GetJsonConfiguration(string variable)
     {
+        var combine = GetJsonPath(variable);
+        return File.ReadAllText(combine);
+    }
+
+    /// <summary>
+    /// Gets the json path.
+    /// </summary>
+    /// <param name="variable">The variable.</param>
+    /// <returns>System.String.</returns>
+    public static string GetJsonPath(string variable)
+    {
         var directoryName = string.IsNullOrEmpty(Environment.GetEnvironmentVariable(variable))
             ? Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)
             : Environment.GetEnvironmentVariable(variable);
-        return File.ReadAllText(Path.Combine(directoryName!, "appsettings.json"));
+        var combine = Path.Combine(directoryName!, "appsettings.json");
+        return combine;
     }
 
     /// <summary>

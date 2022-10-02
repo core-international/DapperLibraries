@@ -1,8 +1,12 @@
-﻿using System;
+﻿#if NETSTANDARD || NET45 || NET40
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
+using System;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
-using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Extensions.Data;
 
@@ -43,6 +47,21 @@ public static class DbConnectionExtension
         }
 
         return dbCommand;
+    }
+
+    /// <summary>
+    ///     Executes the reader.
+    /// </summary>
+    /// <param name="dbConnection">The database connection.</param>
+    /// <param name="commandText">The command text.</param>
+    /// <param name="commandBehavior">The command behavior.</param>
+    /// <returns>DbDataReader.</returns>
+    public static DbDataReader ExecuteReader(this DbConnection dbConnection, string commandText,
+        CommandBehavior commandBehavior)
+    {
+        var dbCommand = dbConnection.CreateCommand();
+        dbCommand.CommandText = commandText;
+        return dbCommand.ExecuteReader(commandBehavior);
     }
 
     /// <summary>

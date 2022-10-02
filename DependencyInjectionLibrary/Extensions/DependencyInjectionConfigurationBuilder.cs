@@ -1,6 +1,11 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using DependencyInjectionLibrary.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+#if !NETFRAMEWORK
 using Microsoft.Extensions.Logging;
+#else
+using ILoggingBuilder = DependencyInjectionLibrary.Interfaces.ILoggingBuilder;
+#endif
 
 namespace DependencyInjectionLibrary.Extensions;
 
@@ -10,6 +15,8 @@ namespace DependencyInjectionLibrary.Extensions;
 /// <seealso cref="Microsoft.Extensions.Configuration.ConfigurationBuilder" />
 public class DependencyInjectionConfigurationBuilder : ConfigurationBuilder
 {
+#if !NET35
+
     /// <summary>
     ///     A collection of logging providers for the application to compose. This is useful for adding new logging providers.
     /// </summary>
@@ -19,7 +26,7 @@ public class DependencyInjectionConfigurationBuilder : ConfigurationBuilder
     /// <summary>
     ///     LoggingBuilder class.
     /// </summary>
-    /// <seealso cref="Microsoft.Extensions.Logging.ILoggingBuilder" />
+    /// <seealso cref="ILoggingBuilder" />
     public sealed class LoggingBuilder : ILoggingBuilder
     {
         /// <summary>
@@ -38,4 +45,5 @@ public class DependencyInjectionConfigurationBuilder : ConfigurationBuilder
         /// <value>The services.</value>
         public IServiceCollection Services { get; }
     }
+#endif
 }

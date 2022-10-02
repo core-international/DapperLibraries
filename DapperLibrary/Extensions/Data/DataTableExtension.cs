@@ -4,7 +4,12 @@ using System.Data;
 using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Statements;
+#if NETSTANDARD || NET45 || NET40
 using Microsoft.Extensions.Logging;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
 
 namespace DapperLibrary.Extensions.Data;
 
@@ -84,7 +89,7 @@ public static class DataTableExtension
     /// <param name="dataReader">The data reader.</param>
     public static void LoadTableAsInsert(this DataTable dataTable, IDataReader dataReader)
     {
-        LoadTable(dataTable, dataReader);
+        dataReader.ToDataTable();
         MarkRowsAsInserted(dataTable);
     }
 
@@ -129,7 +134,7 @@ public static class DataTableExtension
                 {
                     var found = false;
                     foreach (var value in splitCamelCase ??
-#if NET35 || NET45
+#if NET35 || NET40 || NET45
                                           new string[0]
 #else
                                           Array.Empty<string>()

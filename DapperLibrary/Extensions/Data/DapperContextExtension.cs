@@ -4,7 +4,11 @@ using System.Data.Common;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
-using Microsoft.Extensions.Logging;
+#if NETSTANDARD || NET45 || NET40
+using ILogger =Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
 
 namespace DapperLibrary.Extensions.Data;
 
@@ -23,7 +27,7 @@ public static class DapperContextExtension
     public static void CreateDataTableIfNotExists(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize, ILogger? logger)
     {
-        dapperContext.CreateDataTableIfNotExists(dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, logger);
+        dapperContext.CreateDataTableIfNotExistsWithConnection(dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, logger);
     }
 
     /// <summary>
@@ -41,7 +45,7 @@ public static class DapperContextExtension
         DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
         bool emptyTable, ILogger? logger = null, IProgressNotifier? progressNotifier = null)
     {
-        dapperContext.CreateOrEmptyDatabaseTable(dapperContext.ConnectionStringToRead, dataTable, tableArchiver, archiveSetting, primaryKeySize, emptyTable,
+        dapperContext.CreateOrEmptyDatabaseTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, tableArchiver, archiveSetting, primaryKeySize, emptyTable,
             logger, progressNotifier);
     }
 
@@ -65,9 +69,9 @@ public static class DapperContextExtension
         bool emptyTable, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         ITableArchiver? tableArchiver = null, IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
     {
-        return dapperContext.CreateOrEmptyOriginalAndSaveDataTable(table, dapperContext.ConnectionStringToRead, conflictOption, archiveSetting,
-            primaryKeySize,
-            emptyTable, logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix);
+        return dapperContext.CreateOrEmptyOriginalAndSaveDataTableWithConnection(dapperContext.ConnectionStringToRead, table, conflictOption,
+            archiveSetting,
+            primaryKeySize, emptyTable, logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix);
     }
 
     /// <summary>
@@ -82,7 +86,7 @@ public static class DapperContextExtension
     public static IDbCommand CreateTableIfNotExists(this DapperContext dapperContext, int primaryKeySize, string tableName,
         DataTable dataTable, ILogger? logger = null)
     {
-        return dapperContext.CreateTableIfNotExists(dapperContext.ConnectionStringToRead, dataTable, tableName, primaryKeySize, logger);
+        return dapperContext.CreateTableIfNotExistsWithConnection(tableName, dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, logger);
     }
 
     /// <summary>
@@ -94,7 +98,7 @@ public static class DapperContextExtension
     public static void DeleteRowByPrimaryKey(this DapperContext dapperContext, DataRow tableRow,
         IProgressNotifier progressNotifier)
     {
-        dapperContext.DeleteRowByPrimaryKey(tableRow, dapperContext.ConnectionStringToRead, progressNotifier);
+        dapperContext.DeleteRowByPrimaryKeyWithConnection(dapperContext.ConnectionStringToRead, tableRow, progressNotifier);
     }
 
     /// <summary>
@@ -106,7 +110,7 @@ public static class DapperContextExtension
     public static void DeleteRowsByPrimaryKeys(this DapperContext dapperContext, DataTable dataTable,
         IProgressNotifier? progressNotifier = null)
     {
-        dapperContext.DeleteRowsByPrimaryKeys(dapperContext.ConnectionStringToRead, dataTable, progressNotifier);
+        dapperContext.DeleteRowsByPrimaryKeysWithConnection(dapperContext.ConnectionStringToRead, dataTable, progressNotifier);
     }
 
     /// <summary>
@@ -119,7 +123,7 @@ public static class DapperContextExtension
     public static IDataReader GetDataReader(this DapperContext dapperContext,
         string commandText, params object[] values)
     {
-        return dapperContext.GetDataReader(dapperContext.ConnectionStringToRead, commandText, values);
+        return dapperContext.GetDataReaderWithConnection(dapperContext.ConnectionStringToRead, commandText, values);
     }
 
     /// <summary>
@@ -132,7 +136,7 @@ public static class DapperContextExtension
     public static DataTable GetDataTable(this DapperContext dapperContext,
         string commandText, params object[] values)
     {
-        return dapperContext.GetDataTable(dapperContext.ConnectionStringToRead, commandText, values);
+        return dapperContext.GetDataTableWithConnection(dapperContext.ConnectionStringToRead, commandText, values);
     }
 
     /// <summary>
@@ -146,7 +150,7 @@ public static class DapperContextExtension
     public static T? GetScalar<T>(this DapperContext dapperContext,
         string commandText, params object[] values)
     {
-        return dapperContext.GetScalar<T>(dapperContext.ConnectionStringToRead, commandText, values);
+        return dapperContext.GetScalarWithConnection<T>(dapperContext.ConnectionStringToRead, commandText, values);
     }
 
     /// <summary>
@@ -158,7 +162,7 @@ public static class DapperContextExtension
     public static DataColumnCollection GetTableColumnsFromDb(this DapperContext dapperContext,
         DataTable dataTable)
     {
-        return dapperContext.GetTableColumnsFromDb(dapperContext.ConnectionStringToRead, dataTable);
+        return dapperContext.GetTableColumnsFromDbWithConnection(dapperContext.ConnectionStringToRead, dataTable);
     }
 
     /// <summary>
@@ -173,7 +177,7 @@ public static class DapperContextExtension
         DataTable dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
     {
-        return dapperContext.InitializeDataAdapter(dapperContext.ConnectionStringToRead, dataTable, overwriteChanges, rowUpdatedHandler);
+        return dapperContext.InitializeDataAdapterWithConnection(dapperContext.ConnectionStringToRead, dataTable, overwriteChanges, rowUpdatedHandler);
     }
 
     /// <summary>
@@ -252,7 +256,7 @@ public static class DapperContextExtension
     public static DataTable LoadTableAsInserted(this DapperContext context,
         string tableName, string where = "1=1")
     {
-        return context.LoadTableAsInserted(context.ConnectionStringToRead, tableName, where);
+        return context.LoadTableAsInsertedWithConnection(context.ConnectionStringToRead, tableName, where);
     }
 
     /// <summary>
@@ -265,7 +269,7 @@ public static class DapperContextExtension
     public static DataTable LoadTableFromSelect(this DapperContext context, string select,
         params object[] values)
     {
-        return context.LoadTableFromSelect(context.ConnectionStringToRead, select, values);
+        return context.LoadTableFromSelectWithConnection(context.ConnectionStringToRead, select, values);
     }
 
     /// <summary>
@@ -287,8 +291,8 @@ public static class DapperContextExtension
         int primaryKeySize, ILogger logger, IProgressNotifier progressNotifier, bool emptyTable,
         bool addDateSuffix = false)
     {
-        return dapperContext.SaveDataSet(dataSet, dapperContext.ConnectionStringToRead, tableArchiver, rowPreProcessor, archiveSetting,
-            primaryKeySize, logger, progressNotifier, emptyTable, addDateSuffix);
+        return dapperContext.SaveDataSetWithConnection(dapperContext.ConnectionStringToRead, dataSet, tableArchiver, rowPreProcessor,
+            archiveSetting, primaryKeySize, logger, progressNotifier, emptyTable, addDateSuffix);
     }
 
     /// <summary>
@@ -310,9 +314,9 @@ public static class DapperContextExtension
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return dapperContext.SaveDataTable(table, dapperContext.ConnectionStringToRead,
-            tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier,
-            addDateSuffix);
+        return dapperContext.SaveDataTableWithConnection(dapperContext.ConnectionStringToRead,
+            table, tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize, emptyTable, logger,
+            progressNotifier, addDateSuffix);
     }
 
     /// <summary>
@@ -331,25 +335,20 @@ public static class DapperContextExtension
         ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
     {
-        return dapperContext.SaveDataTable(dapperContext.ConnectionStringToRead, dataTable, logger, progressNotifier, logSavedRows, conflictOption,
+        return dapperContext.SaveDataTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, logger, progressNotifier, logSavedRows, conflictOption,
             rowUpdatedHandler);
     }
 
     /// <summary>
-    /// Executes the non query.
+    /// Saves the table in chunks.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>System.Int32.</returns>
-    public static int SetData(this DapperContext dapperContext, string commandText, params object[] values)
-    {
-        return dapperContext.SetData(dapperContext.ConnectionStringToRead, commandText, values);
-    }
-
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="batchSize">Size of the batch.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
     public static void SaveTableInChunks(this DapperContext dapperContext, DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
     {
-        dapperContext.SaveTableInChunks(dapperContext.ConnectionStringToRead, dataTable, batchSize, progressNotifier);
+        dapperContext.SaveTableInChunksWithConnection(dapperContext.ConnectionStringToRead, dataTable, batchSize, progressNotifier);
     }
 
 }

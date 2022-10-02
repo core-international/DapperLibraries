@@ -1,4 +1,8 @@
-﻿namespace SpreadsheetLibrary.Extensions.BaseTypes;
+﻿#if NET40
+using System.IO;
+#endif
+
+namespace SpreadsheetLibrary.Extensions.BaseTypes;
 
 /// <summary>
 ///     StreamExtension class.
