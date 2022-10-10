@@ -1,0 +1,96 @@
+using System.Data;
+using System.Data.Common;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Interfaces;
+using DapperLibrary.Model;
+#if NET35
+using LoggerLibrary.Interfaces;
+#else
+using Microsoft.Extensions.Logging;
+#endif
+namespace DapperLibrary.Extensions.Data.Context;
+
+public static partial class CreateTableExtension
+{
+    /// <summary>
+    /// Creates the data table if not exists.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="logger">The logger.</param>
+    public static void CreateDataTableIfNotExistsWithConnection(this DapperContext dapperContext, string connectionStringName,
+        DataTable dataTable, int primaryKeySize, ILogger? logger)
+    {
+        dapperContext.CreateDataTableIfNotExistsWithConnectionAsync(connectionStringName, dataTable, primaryKeySize, logger).Wait();
+    }
+
+    /// <summary>
+    /// Creates the or empty original and save data table.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="table">The table.</param>
+    /// <param name="conflictOption">The conflict option.</param>
+    /// <param name="archiveSetting">The archive setting.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
+    /// <param name="tableArchiver">The table archiver.</param>
+    /// <param name="rowPreProcessor">The row pre processor.</param>
+    /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
+    /// <returns></returns>
+    public static int CreateOrEmptyOriginalAndSaveDataTableWithConnection(this DapperContext dapperContext,
+        string connectionStringName, DataTable table,
+        ConflictOption conflictOption, ArchiveSetting archiveSetting, int primaryKeySize,
+        bool emptyTable, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
+        ITableArchiver? tableArchiver = null, IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
+    {
+        return dapperContext.CreateOrEmptyOriginalAndSaveDataTableWithConnectionAsync(table, connectionStringName, conflictOption,
+            archiveSetting,
+            primaryKeySize, emptyTable, logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix).Result;
+
+    }
+
+    /// <summary>
+    /// Creates the or empty database table with connection.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="tableArchiver">The table archiver.</param>
+    /// <param name="archiveSetting">The archive setting.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
+    public static void CreateOrEmptyDatabaseTableWithConnection(this DapperContext dapperContext, string connectionStringName,
+        DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
+        bool emptyTable, ILogger? logger = null, IProgressNotifier? progressNotifier = null)
+    {
+        SetExtension.CreateOrEmptyDatabaseTableWithConnection(dapperContext, connectionStringName, dataTable, tableArchiver, archiveSetting, primaryKeySize, emptyTable,
+            logger, progressNotifier);
+    }
+
+    /// <summary>
+    /// Creates the table if not exists.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="tableName">Name of the table.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="logger">The logger.</param>
+    /// <returns></returns>
+    public static DbCommand CreateTableIfNotExistsWithConnection(this DapperContext dapperContext,
+        string connectionStringName,
+        DataTable dataTable, string tableName,
+        int primaryKeySize, ILogger? logger = null)
+    {
+        return dapperContext.CreateTableIfNotExistsWithConnectionAsync(tableName, dataTable, connectionStringName, primaryKeySize, logger).Result;
+    }
+
+
+}

@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace DapperLibrary.Extensions.Data;
+namespace DapperLibrary.Extensions.Data.Conversion;
 
 /// <summary>
 ///     DataReaderExtension class
@@ -19,4 +19,5 @@ public static class DataReaderExtension
         reader.Close();
         return table;
     }
+
 }

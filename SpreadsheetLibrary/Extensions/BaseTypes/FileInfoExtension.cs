@@ -98,7 +98,7 @@ public static class FileInfoExtension
     /// <param name="logger">The logger.</param>
     /// <param name="tableNameSetter">The table name setter.</param>
     /// <returns>DataSet.</returns>
-    public static async Task<DataSet> ProcessToDataSet(this FileInfo fileToProcess,
+    public static async Task<DataSet> ProcessToDataSetAsync(this FileInfo fileToProcess,
         ILogger logger, ITableNameSetter tableNameSetter)
     {
         var dataSet = new DataSet();

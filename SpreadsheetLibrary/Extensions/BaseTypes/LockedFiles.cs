@@ -43,13 +43,11 @@ public static class LockedFiles
             copyTarget = Path.ChangeExtension(copyTarget, Path.GetExtension(fileName));
         }
 
-        using (var inputFile = new FileStream(fileName, FileMode.Open,
-                   FileAccess.Read, FileShare.ReadWrite))
-        using (var outputFile = new FileStream(copyTarget, FileMode.Create))
-        {
-            inputFile.CopyTo(outputFile, 0x10000);
-        }
+        using var inputFile = new FileStream(fileName, FileMode.Open,
+            FileAccess.Read, FileShare.ReadWrite);
+        using var outputFile = new FileStream(copyTarget, FileMode.Create);
+        inputFile.CopyTo(outputFile, 0x10000);
 
-        return copyTarget;
+        return copyTarget!;
     }
 }

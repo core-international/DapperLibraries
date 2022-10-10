@@ -12,7 +12,7 @@ using ILogger = Microsoft.Extensions.Logging.ILogger;
 using ILogger = LoggerLibrary.Interfaces.ILogger;
 #endif
 
-namespace DapperLibrary.Extensions.Data;
+namespace DapperLibrary.Extensions.Data.Create;
 
 /// <summary>
 ///     CreateTableStatement class.
@@ -26,7 +26,7 @@ public static class CreateTableStatement
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     /// <returns></returns>
-    public static string GetCreateTableSql(this DataTable table, int primaryKeySize, ILogger? logger=null)
+    public static string GetCreateTableSql(this DataTable table, int primaryKeySize, ILogger? logger = null)
     {
         var sql = new StringBuilder();
         var alterSql = new StringBuilder();
@@ -162,7 +162,7 @@ public static class CreateTableStatement
     /// <param name="alterSql">The alter SQL.</param>
     /// <param name="logger">The logger.</param>
     private static void AddDefaultConstraint(DataTable table, int i, bool usesColumnDefault,
-        bool isNumeric, StringBuilder alterSql, ILogger? logger=null)
+        bool isNumeric, StringBuilder alterSql, ILogger? logger = null)
     {
         // DataColumns will add a blank DefaultValue for any AutoIncrement column. 
         // We only want to create an ALTER statement for those columns that are not set to AutoIncrement. 

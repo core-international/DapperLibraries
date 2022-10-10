@@ -1,4 +1,5 @@
 using System.Data;
+using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 #if NETSTANDARD || NET45 || NET40
 using ILogger =Microsoft.Extensions.Logging.ILogger;
@@ -21,6 +22,6 @@ public interface IRowPreProcessor
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
-    void PreProcessBeforeSave(DataTable tableToProcess, DapperContext dapperContext, string connectionStringName,
+    Task PreProcessBeforeSaveAsync(DataTable tableToProcess, DapperContext dapperContext, string connectionStringName,
         ILogger? logger=null, IProgressNotifier? progressNotifier=null);
 }

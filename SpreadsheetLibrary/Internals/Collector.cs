@@ -20,7 +20,7 @@ internal class Collector
     /// <summary>
     ///     Does the collect.
     /// </summary>
-    public async Task DoCollect()
+    public async Task DoCollectAsync()
     {
         while (!Finished)
         {

@@ -1,4 +1,5 @@
-﻿#if NETSTANDARD || NET45 || NET40
+﻿using System.Threading.Tasks;
+#if NETSTANDARD || NET45 || NET40
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 #else
 using ILogger = LoggerLibrary.Interfaces.ILogger;
@@ -7,14 +8,47 @@ using System;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
+using DapperLibrary.Extensions.Data.Create;
 
-namespace DapperLibrary.Extensions.Data;
+namespace DapperLibrary.Extensions.Data.Access;
 
 /// <summary>
 ///     DbConnectionExtension class.
 /// </summary>
 public static class DbConnectionExtension
 {
+
+#if NET35 || NET40
+
+    public static async Task OpenAsync(this DbConnection connection)
+    {
+        var task = new Task(connection.Open);
+#pragma warning disable CS0618
+        task.Start();
+#pragma warning restore CS0618
+        await task;
+    }
+
+#endif
+
+#if NET35 || NET40
+    public static async Task<DbDataReader> ExecuteReaderAsync(this DbConnection connection, string commandText)
+    {
+        DbCommand dbCommand = connection.CreateCommand();
+        dbCommand.CommandText = commandText;
+        if (connection.State != ConnectionState.Open)
+        {
+            await connection.OpenAsync();
+        }
+        var task = new Task<DbDataReader>(() => { return dbCommand.ExecuteReader(CommandBehavior.CloseConnection); });
+#pragma warning disable CS0618
+        task.Start();
+#pragma warning restore CS0618
+        return await task;
+    }
+
+#endif
+
     /// <summary>
     ///     Creates the table if not exists.
     /// </summary>
@@ -23,8 +57,8 @@ public static class DbConnectionExtension
     /// <param name="tableName">Name of the table.</param>
     /// <param name="primaryKeySize">The primaryKeySize.</param>
     /// <param name="logger">The logger.</param>
-    /// <returns>IDbCommand.</returns>
-    public static IDbCommand CreateTableIfNotExists(this IDbConnection dbConnection,
+    /// <returns>DbCommand.</returns>
+    public static async Task<DbCommand> CreateTableIfNotExistsAsync(this DbConnection dbConnection,
         DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger)
     {
         var dbCommand = dbConnection.CreateCommand();
@@ -36,10 +70,10 @@ public static class DbConnectionExtension
             var isClosed = dbConnection.State != ConnectionState.Open;
             if (isClosed)
             {
-                dbConnection.Open();
+                await dbConnection.OpenAsync();
             }
 
-            dbCommand.ExecuteNonQuery();
+            await dbCommand.ExecuteNonQueryAsync();
             if (isClosed)
             {
                 dbConnection.Close();
@@ -50,18 +84,18 @@ public static class DbConnectionExtension
     }
 
     /// <summary>
-    ///     Executes the reader.
+    /// Creates the table if not exists.
     /// </summary>
     /// <param name="dbConnection">The database connection.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="commandBehavior">The command behavior.</param>
-    /// <returns>DbDataReader.</returns>
-    public static DbDataReader ExecuteReader(this DbConnection dbConnection, string commandText,
-        CommandBehavior commandBehavior)
+    /// <param name="loadedEntityTable">The loaded entity table.</param>
+    /// <param name="tableName">Name of the table.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="logger">The logger.</param>
+    /// <returns></returns>
+    public static DbCommand CreateTableIfNotExists(this DbConnection dbConnection,
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger)
     {
-        var dbCommand = dbConnection.CreateCommand();
-        dbCommand.CommandText = commandText;
-        return dbCommand.ExecuteReader(commandBehavior);
+        return dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, logger).Result;
     }
 
     /// <summary>
@@ -70,12 +104,12 @@ public static class DbConnectionExtension
     /// <param name="connection">The connection.</param>
     /// <param name="tableName">Name of the table.</param>
     /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
-    /// <exception cref="System.ArgumentException">connection</exception>
-    /// <exception cref="System.ApplicationException">
+    /// <exception cref="ArgumentException">connection</exception>
+    /// <exception cref="ApplicationException">
     ///     Failed to spot which column holds the names of the tables in the
     ///     dictionary-table of the DB
     /// </exception>
-    public static bool TableExists(this IDbConnection connection, string tableName)
+    public static bool TableExists(this DbConnection connection, string tableName)
     {
         if (connection == null)
         {
@@ -88,7 +122,7 @@ public static class DbConnectionExtension
             connection.Open();
         }
 
-        var tableInfoOnTables = ((DbConnection)connection) //0
+        var tableInfoOnTables = connection //0
             .GetSchema("Tables")
             .Columns
             .Cast<DataColumn>()
@@ -113,7 +147,7 @@ public static class DbConnectionExtension
         var constraints = new string[tableNameColumnIndex + 1];
         constraints[tableNameColumnIndex] = tableName;
 
-        var tableExists = ((DbConnection)connection).GetSchema("Tables", constraints)?.Rows.Count > 0;
+        var tableExists = connection.GetSchema("Tables", constraints)?.Rows.Count > 0;
         if (isClosed)
         {
             connection.Close();

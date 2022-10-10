@@ -5,6 +5,7 @@ using DapperLibrary.Configuration;
 #else
 using Microsoft.Extensions.Configuration;
 #endif
+using System.Data.Common;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
 
@@ -73,7 +74,7 @@ public class DapperContext
     /// </summary>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <returns>IDbConnection.</returns>
-    public IDbConnection CreateConnection(string connectionStringName)
+    public DbConnection CreateConnection(string connectionStringName)
     {
         var dbConnection = Factory.CreateConnection();
         var connectionString = _configuration.GetConnectionString(connectionStringName);

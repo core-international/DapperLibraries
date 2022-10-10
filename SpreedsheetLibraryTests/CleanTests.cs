@@ -1,5 +1,5 @@
 ﻿using SpreadsheetLibrary.Extensions.BaseTypes;
-using SpreadsheetLibrary.Extensions.Csv;
+using static NUnit.Framework.Assert;
 
 namespace SpreedsheetLibrary.Test
 {
@@ -11,9 +11,8 @@ namespace SpreedsheetLibrary.Test
         {
             var values = new List<string>(new[] { "Value1", "\"Value2", " Value3", " Value4\"" });
             values.CleanEscapedComma();
-
-            Assert.AreEqual(2, values.Count);
-            Assert.AreEqual("Value2, Value3, Value4", values[1]);
+            That(values.Count, Is.EqualTo(2));
+            That(values[1], Is.EqualTo("Value2, Value3, Value4"));
         }
     }
 }

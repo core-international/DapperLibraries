@@ -1,5 +1,5 @@
 using System;
-using DapperLibrary.Extensions.Data;
+using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.SqlServer.DbContexts;
 using DependencyInjectionLibrary.Utility;
 

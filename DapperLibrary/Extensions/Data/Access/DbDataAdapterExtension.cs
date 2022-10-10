@@ -1,6 +1,6 @@
 ﻿using System.Data.Common;
 
-namespace DapperLibrary.Extensions.Data;
+namespace DapperLibrary.Extensions.Data.Access;
 
 /// <summary>
 ///     DbDataAdapterExtension class.

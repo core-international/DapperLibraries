@@ -1,4 +1,5 @@
 ﻿#if NET40
+using System;
 using System.Threading.Tasks;
 #endif
 
@@ -14,5 +15,11 @@ public interface ISaveFilePicker
     /// </summary>
     /// <param name="fileName">Name of the file.</param>
     /// <returns>Task&lt;System.String&gt;.</returns>
-    Task<string> PickFile(string fileName);
+    Task<
+#if NET40 || NET45
+        Tuple<bool, string>
+#else
+        (bool, string)
+#endif
+    > PickFile(string fileName);
 }

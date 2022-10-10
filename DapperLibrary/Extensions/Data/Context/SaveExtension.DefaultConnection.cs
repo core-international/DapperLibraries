@@ -5,17 +5,18 @@ using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
 #if NETSTANDARD || NET45 || NET40
-using ILogger =Microsoft.Extensions.Logging.ILogger;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
 #else
 using ILogger = LoggerLibrary.Interfaces.ILogger;
 #endif
 
-namespace DapperLibrary.Extensions.Data;
+namespace DapperLibrary.Extensions.Data.Context;
 
 /// <summary>
 /// SaveExtension class
 /// </summary>
-public static class SaveExtensionDefaultConnection
+public static partial 
+    class SaveExtension
 {
     /// <summary>
     ///     Saves the data set.
@@ -36,8 +37,8 @@ public static class SaveExtensionDefaultConnection
         int primaryKeySize, ILogger logger, IProgressNotifier progressNotifier, bool emptyTable,
         bool addDateSuffix = false)
     {
-        return dapperContext.SaveDataSetWithConnection(dapperContext.ConnectionStringToRead,dataSet,
-            tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize,  logger, progressNotifier, emptyTable, addDateSuffix);
+        return dapperContext.SaveDataSetWithConnection(dataSet, dapperContext.ConnectionStringToRead,
+            tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize, logger, progressNotifier, emptyTable, addDateSuffix);
     }
 
     /// <summary>
@@ -59,8 +60,8 @@ public static class SaveExtensionDefaultConnection
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return dapperContext.SaveDataTableWithConnection(dapperContext.ConnectionStringToRead, table, 
-            tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize,emptyTable ,logger, progressNotifier, addDateSuffix);
+        return dapperContext.SaveDataTableWithConnection(table, dapperContext.ConnectionStringToRead,
+            tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix);
     }
 
     /// <summary>
@@ -78,24 +79,9 @@ public static class SaveExtensionDefaultConnection
     public static int SaveDataTable(this DapperContext dapperContext, DataTable dataTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool logSavedRows = false,
         ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
-        EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null, bool useTransaction=false)
+        EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null, bool useTransaction = false)
     {
-        return dapperContext.SaveDataTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, logger,
-            progressNotifier, logSavedRows, conflictOption, rowUpdatedHandler, useTransaction);
+        return dapperContext.SaveDataTableWithConnectionAsync(dapperContext.ConnectionStringToRead, dataTable, logger,
+            progressNotifier, logSavedRows, conflictOption, rowUpdatedHandler, useTransaction).Result;
     }
-
-    /// <summary>
-    /// Saves the table in chunks.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="batchSize">Size of the batch.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    public static void SaveTableInChunksWithConnection(this DapperContext dapperContext,
-        DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
-    {
-        dapperContext.SaveTableInChunksWithConnection(dapperContext.ConnectionStringToRead, dataTable, batchSize,
-            progressNotifier);
-    }
-
 }

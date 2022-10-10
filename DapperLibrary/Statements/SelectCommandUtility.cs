@@ -13,9 +13,10 @@ public static class SelectCommandUtility
     /// </summary>
     /// <param name="tableName">Name of the table.</param>
     /// <param name="where">The where.</param>
+    /// <param name="objects"></param>
     /// <param name="columns">The columns.</param>
     /// <returns>System.String.</returns>
-    public static string ToSelect(string tableName, string where, params string[]? columns)
+    public static string ToSelect(string tableName, string where, object[] objects, params string[]? columns)
     {
         if (string.IsNullOrEmpty(where))
         {

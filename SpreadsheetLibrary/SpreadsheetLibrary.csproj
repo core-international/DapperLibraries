@@ -38,6 +38,9 @@
     <PackageReference Include="Microsoft.Bcl" PrivateAssets="all" Version="1.1.8">
       <IncludeAssets>all</IncludeAssets>
     </PackageReference>
+    <Reference Include="System.ValueType" >
+      <HintPath>$(windir)\Microsoft.NET\Framework64\v4.0.30319\System.ValueTuple.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

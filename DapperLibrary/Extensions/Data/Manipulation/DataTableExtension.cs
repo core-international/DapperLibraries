@@ -11,7 +11,7 @@ using ILogger = Microsoft.Extensions.Logging.ILogger;
 using ILogger = LoggerLibrary.Interfaces.ILogger;
 #endif
 
-namespace DapperLibrary.Extensions.Data;
+namespace DapperLibrary.Extensions.Data.Manipulation;
 
 /// <summary>
 ///     DataTableExtension class.
@@ -57,7 +57,7 @@ public static class DataTableExtension
     {
         foreach (var dataRow in dataTable.GetRowsInState(dataRowState))
         {
-            logger.LogInformation($"Row {dataRowState} => {DumpRow(dataRow, dataRow.ItemArray)}");
+            logger.LogInformation($"Row {dataRowState} => {dataRow.DumpRow(dataRow.ItemArray)}");
         }
     }
 
@@ -73,24 +73,14 @@ public static class DataTableExtension
     }
 
     /// <summary>
-    ///     Loads the table.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="dataReader">The data reader.</param>
-    public static void LoadTable(this DataTable dataTable, IDataReader dataReader)
-    {
-        dataTable.Load(dataReader);
-    }
-
-    /// <summary>
     ///     Loads the table as insert.
     /// </summary>
     /// <param name="dataTable">The data table.</param>
     /// <param name="dataReader">The data reader.</param>
     public static void LoadTableAsInsert(this DataTable dataTable, IDataReader dataReader)
     {
-        dataReader.ToDataTable();
-        MarkRowsAsInserted(dataTable);
+        dataTable.Load(dataReader);
+        dataTable.MarkRowsAsInserted();
     }
 
     /// <summary>
@@ -221,83 +211,6 @@ public static class DataTableExtension
         }
 
         dataTable.PrimaryKey = dataColumns.ToArray();
-    }
-
-    /// <summary>
-    ///     Converts to chunks.
-    /// </summary>
-    /// <param name="originalTable">The original table.</param>
-    /// <param name="batchSize">Size of the batch.</param>
-    /// <returns>List&lt;DataTable&gt;.</returns>
-    public static List<DataTable> ToChunks(this DataTable originalTable, int batchSize)
-    {
-        var tables = new List<DataTable>();
-        var i = 0;
-        var j = 1;
-        var newDt = originalTable.Clone();
-        newDt.TableName = "Table_" + j;
-        newDt.Clear();
-        foreach (DataRow row in originalTable.Rows)
-        {
-            var newRow = newDt.NewRow();
-            newRow.ItemArray = row.ItemArray;
-            newDt.Rows.Add(newRow);
-            i++;
-            if (i == batchSize)
-            {
-                tables.Add(newDt);
-                j++;
-                newDt = originalTable.Clone();
-                newDt.TableName = "Table_" + j;
-                newDt.Clear();
-                i = 0;
-            }
-        }
-
-        if (newDt.Rows.Count > 0)
-        {
-            tables.Add(newDt);
-            j++;
-            newDt = originalTable.Clone();
-            newDt.TableName = "Table_" + j;
-            newDt.Clear();
-        }
-
-        return tables;
-    }
-
-    /// <summary>
-    ///     Converts to data reader.
-    /// </summary>
-    /// <param name="table">The table.</param>
-    /// <returns>IDataReader.</returns>
-    public static IDataReader ToDataReader(this DataTable table)
-    {
-        return new DataTableReader(table);
-    }
-
-    /// <summary>
-    ///     Converts to select.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="where">The where.</param>
-    /// <returns>System.String.</returns>
-    public static string ToSelect(this DataTable dataTable, string where = "0=1")
-    {
-        var columns = dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName.EncloseInIdentifiers()).ToArray();
-        return ToSelect(dataTable, where, columns);
-    }
-
-    /// <summary>
-    ///     Converts to select.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="where">The where.</param>
-    /// <param name="columns">The columns.</param>
-    /// <returns>System.String.</returns>
-    public static string ToSelect(this DataTable dataTable, string where, string[] columns)
-    {
-        return SelectCommandUtility.ToSelect(dataTable.TableName, where, columns);
     }
 
     /// <summary>

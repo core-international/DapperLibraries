@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Model;
 #if NETSTANDARD || NET45 || NET40
@@ -24,7 +25,7 @@ public interface ITableArchiver
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
     /// <param name="columnsToAdd">The columns to add.</param>
-    void ArchiveOldTable(DapperContext dapperContext, string connectionStringName, string tableName,
+    Task ArchiveOldTableAsync(DapperContext dapperContext, string connectionStringName, string tableName,
         ArchiveSetting archiveSetting, int primaryKeySize, ILogger? logger, IProgressNotifier? progressNotifier,
         params string[] columnsToAdd);
 
@@ -38,6 +39,6 @@ public interface ITableArchiver
     /// <param name="primaryKeySize"></param>
     /// <param name="logger">The logger.</param>
     /// <param name="columnsToAdd">The columns to add.</param>
-    void CreateArchiveTableIfNotExists(DapperContext dapperContext, string connectionStringName, string tableName,
+    Task CreateArchiveTableIfNotExists(DapperContext dapperContext, string connectionStringName, string tableName,
         ArchiveSetting archiveSetting, int primaryKeySize, ILogger? logger, params string[] columnsToAdd);
 }

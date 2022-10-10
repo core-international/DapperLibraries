@@ -142,8 +142,11 @@ public static class NpoiExtensions
             var i = 0;
 
             var collector = new Collector();
-            var task = new Task(()=>collector.DoCollect());
-            task.Start();
+#if NET40
+            new Task(async ()=>await collector.DoCollectAsync()).Start();
+#else
+            Task.Run(collector.DoCollectAsync);
+#endif
             do
             {
                 if (sheet.GetRow(i + 1) == null)

@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Data;
 using System.Data.Common;
+using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Access;
+using DapperLibrary.Extensions.Data.Context.Operate;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
 #if NETSTANDARD || NET45 || NET40
@@ -10,13 +13,14 @@ using ILogger = Microsoft.Extensions.Logging.ILogger;
 using ILogger = LoggerLibrary.Interfaces.ILogger;
 #endif
 
-namespace DapperLibrary.Extensions.Data;
+namespace DapperLibrary.Extensions.Data.Context;
 
 /// <summary>
 ///     SetExtension class.
 /// </summary>
-public static class SetExtensionDefaultConnection
+public static partial class SetExtension
 {
+
     /// <summary>
     ///     Creates the data table if not exists.
     /// </summary>
@@ -29,6 +33,25 @@ public static class SetExtensionDefaultConnection
     {
         dapperContext.CreateDataTableIfNotExistsWithConnection(dapperContext.ConnectionStringToRead,
             dataTable, primaryKeySize, logger);
+    }
+
+    /// <summary>
+    ///     Creates the data table if not exists.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="logger">The logger.</param>
+    public static async Task CreateDataTableIfNotExistsAsync(this DapperContext dapperContext,
+        DataTable dataTable, int primaryKeySize, ILogger? logger)
+    {
+        var dbConnection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
+        if (!dbConnection.TableExists(dataTable.TableName))
+        {
+            await dbConnection.CreateCommand().CreateDataTableAsync(dataTable, primaryKeySize, logger);
+        }
+
+        dbConnection.Close();
     }
 
     /// <summary>
@@ -47,7 +70,7 @@ public static class SetExtensionDefaultConnection
         bool emptyTable, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
-        dapperContext.CreateOrEmptyDatabaseTableWithConnection(dapperContext.ConnectionStringToRead,
+        CreateOrEmptyDatabaseTableWithConnection(dapperContext, dapperContext.ConnectionStringToRead,
             dataTable, tableArchiver, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier);
     }
 
@@ -95,8 +118,8 @@ public static class SetExtensionDefaultConnection
         ITableArchiver? tableArchiver = null, IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
     {
         return dapperContext.CreateOrEmptyOriginalAndSaveDataTableWithConnection(dapperContext.ConnectionStringToRead,
-            table, conflictOption, archiveSetting, primaryKeySize,
-            emptyTable, logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix);
+            table, conflictOption, archiveSetting,
+            primaryKeySize, emptyTable, logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix);
     }
 
     /// <summary>
@@ -123,7 +146,7 @@ public static class SetExtensionDefaultConnection
         IProgressNotifier? progressNotifier = null,
         ITableArchiver? tableArchiver = null, IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
     {
-        return dapperContext.CreateOrEmptyOriginalAndSaveDataTableWithConnection(dapperContext.ConnectionStringToRead, table, conflictOption,
+        return dapperContext.CreateOrEmptyOriginalAndSaveDataTableWithConnection(table, dapperContext.ConnectionStringToRead, conflictOption,
             archiveSetting, primaryKeySize, emptyTable, where, values, logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix);
     }
 
@@ -140,8 +163,7 @@ public static class SetExtensionDefaultConnection
         string tableName,
         DataTable dataTable, int primaryKeySize, ILogger? logger = null)
     {
-        return dapperContext.CreateTableIfNotExistsWithConnection(dapperContext.ConnectionStringToRead, tableName,
-            dataTable, primaryKeySize, logger);
+        return dapperContext.CreateTableIfNotExistsWithConnection(dapperContext.ConnectionStringToRead, dataTable, tableName, primaryKeySize, logger);
     }
 
     /// <summary>
@@ -153,8 +175,8 @@ public static class SetExtensionDefaultConnection
     public static void DeleteRowByPrimaryKey(this DapperContext dapperContext, DataRow tableRow,
         IProgressNotifier progressNotifier)
     {
-        dapperContext.DeleteRowByPrimaryKeyWithConnection(dapperContext.ConnectionStringToRead,
-            tableRow, progressNotifier);
+        dapperContext.DeleteRowByPrimaryKeyWithConnection(tableRow, dapperContext.ConnectionStringToRead,
+            progressNotifier);
     }
 
     /// <summary>
@@ -200,21 +222,4 @@ public static class SetExtensionDefaultConnection
         return dapperContext.SetDataWithConnection(dapperContext.ConnectionStringToRead,
             commandText, values);
     }
-
-    /// <summary>
-    /// Saves the changes in data table.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="conflictOption">The conflict option.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <returns></returns>
-    public static int SaveChangesInDataTable(DapperContext dapperContext,
-        ConflictOption conflictOption, ILogger? logger, IProgressNotifier? progressNotifier, DataTable dataTable)
-    {
-        return dapperContext.SaveChangesInDataTableWithConnection(dapperContext.ConnectionStringToRead, conflictOption, logger,
-            progressNotifier, dataTable);
-    }
-
 }
