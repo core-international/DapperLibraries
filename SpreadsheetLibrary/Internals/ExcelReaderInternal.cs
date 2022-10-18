@@ -27,11 +27,11 @@ internal class ExcelReaderInternal : IExcelReader
     /// <exception cref="ArgumentNullException">bytes</exception>
     public DataTable ToDataTable(byte[] bytes, ExcelReaderOptions? options = null)
     {
-        if (bytes == null)
-        {
-            throw new ArgumentNullException(nameof(bytes));
-        }
-
+#if NET40 || NET35 || NET45 || NETSTANDARD
+        if(bytes==null) throw new ArgumentNullException("bytes");
+#else
+        ArgumentNullException.ThrowIfNull(bytes);
+#endif
         options = LoadOptions(options);
 
         using var stream = new MemoryStream(bytes);
@@ -217,10 +217,11 @@ internal class ExcelReaderInternal : IExcelReader
     /// <exception cref="ArgumentException">HeaderRowIndex is not valid. - options</exception>
     private DataTable ToDataTable(ISheet sheet, ExcelReaderOptions options)
     {
-        if (sheet is null)
-        {
-            throw new ArgumentNullException(nameof(sheet));
-        }
+#if NET40 || NET35 || NET45 || NETSTANDARD
+        if (sheet == null) throw new ArgumentNullException("bytes");
+#else
+        ArgumentNullException.ThrowIfNull(sheet);
+#endif
 
         if (sheet.LastRowNum < options.HeaderRowIndex)
         {

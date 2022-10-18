@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Extensions.Data.Access;
+using DapperLibrary.Interfaces;
+using DapperLibrary.Internals;
+
+namespace DapperLibrary.Extensions.Data.Context;
+
+public static partial class DeleteRowsByPrimaryKeysExtension
+{
+    public static int DeleteRowsByPrimaryKeysWithConnection(this DapperContext dapperContext,
+        string connectionStringName, DataTable dataTable,
+        IProgressNotifier? progressNotifier = null)
+    {
+        return dapperContext
+            .DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, dataTable, progressNotifier).Result;
+    }
+
+    /// <summary>
+    ///     Deletes the rows by primary keys.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
+    public static async Task<int> DeleteRowsByPrimaryKeysWithConnectionAsync(this DapperContext dapperContext,
+        string connectionStringName, DataTable dataTable,
+        IProgressNotifier? progressNotifier = null)
+    {
+        var n = 0;
+        var dbConnection = dapperContext.CreateConnection(connectionStringName);
+        await DbConnectionUtility.OpenConnectionAsync(dbConnection);
+        var dbCommand = dbConnection.CreateCommand();
+        var where = string.Empty;
+        var i = 0;
+        var values = new List<object>();
+        var dataRowCollection = dataTable.Rows.Cast<DataRow>().ToArray();
+        for (var index = 0; index < dataRowCollection.Length; index++)
+        {
+            progressNotifier?.SetProgress(index + 1, dataRowCollection.Length);
+            var loadedEntityTableRow = dataRowCollection[index];
+            var join = string.Join(" AND ", dataTable.PrimaryKey.Select(pk =>
+            {
+                var argColumnName = pk.ColumnName;
+                var value = loadedEntityTableRow[pk];
+                values.Add(value);
+
+                var s = $"{argColumnName.EncloseInIdentifiers()}={{{i}}}";
+                i++;
+                return s;
+            }).ToArray());
+            where += string.IsNullOrEmpty(where) ? join : $" OR\n {join}";
+            if ((index % SaveDataTableInChunksExtension.ChunkSize != 0 || index == 0) &&
+                index != dataTable.Rows.Count - 1)
+            {
+                continue;
+            }
+
+            dbCommand.Parameters.Clear();
+            if (string.IsNullOrEmpty(where))
+            {
+                where = "0=1";
+            }
+
+            dbCommand.CommandText = $"DELETE FROM {dataTable.TableName} WHERE\n {where}";
+            dbCommand.PrepareCommandParameters(dbCommand.CommandText, values.ToArray());
+            n += await dbCommand.ExecuteNonQueryAsync();
+            where = "";
+            i = 0;
+            values.Clear();
+            progressNotifier?.SetProgress(index, dataTable.Rows.Count);
+        }
+
+        if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
+        {
+            if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
+            dbConnection.CloseConnection();
+        }
+
+        return n;
+    }
+}

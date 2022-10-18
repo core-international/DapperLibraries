@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.3.32811.315
+VisualStudioVersion = 17.3.32825.248
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyInjectionLibrary", "DependencyInjectionLibrary\DependencyInjectionLibrary.csproj", "{C7C00241-D141-4E36-A40B-9217567791DD}"
 EndProject
@@ -19,24 +19,28 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreedsheetLibrary.Tests", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs", "NuSpecs", "{D8A076A8-66ED-40D6-8592-CAD2D526DD37}"
 	ProjectSection(SolutionItems) = preProject
+		NuSpecs\DapperLibrary.Generic.nuspec = NuSpecs\DapperLibrary.Generic.nuspec
 		NuSpecs\DapperLibrary.nuspec = NuSpecs\DapperLibrary.nuspec
+		NuSpecs\DapperLibrary.OleDb.nuspec = NuSpecs\DapperLibrary.OleDb.nuspec
 		NuSpecs\DapperLibrary.SqlServer.nuspec = NuSpecs\DapperLibrary.SqlServer.nuspec
 		NuSpecs\DependencyInjectionLibrary.nuspec = NuSpecs\DependencyInjectionLibrary.nuspec
-		NuSpecs\PropertyBagLibrary.nuspec = NuSpecs\PropertyBagLibrary.nuspec
 		NuSpecs\LoggerLibrary.nuspec = NuSpecs\LoggerLibrary.nuspec
-		NuSpecs\SpreadsheetLibrary.nuspec = NuSpecs\SpreadsheetLibrary.nuspec
+		NuSpecs\PropertyBagLibrary.nuspec = NuSpecs\PropertyBagLibrary.nuspec
 		NuSpecs\SerilogLibrary.nuspec = NuSpecs\SerilogLibrary.nuspec
+		NuSpecs\SpreadsheetLibrary.nuspec = NuSpecs\SpreadsheetLibrary.nuspec
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuSpecs.Debug", "NuSpecs.Debug", "{EFAAB8FD-A50A-46C2-B53D-DE46596BE7EB}"
 	ProjectSection(SolutionItems) = preProject
+		NuSpecs.Debug\DapperLibrary.Generic.nuspec = NuSpecs.Debug\DapperLibrary.Generic.nuspec
 		NuSpecs.Debug\DapperLibrary.nuspec = NuSpecs.Debug\DapperLibrary.nuspec
+		NuSpecs.Debug\DapperLibrary.OleDb.nuspec = NuSpecs.Debug\DapperLibrary.OleDb.nuspec
 		NuSpecs.Debug\DapperLibrary.SqlServer.nuspec = NuSpecs.Debug\DapperLibrary.SqlServer.nuspec
 		NuSpecs.Debug\DependencyInjectionLibrary.nuspec = NuSpecs.Debug\DependencyInjectionLibrary.nuspec
-		NuSpecs.Debug\PropertyBagLibrary.nuspec = NuSpecs.Debug\PropertyBagLibrary.nuspec
 		NuSpecs.Debug\LoggerLibrary.nuspec = NuSpecs.Debug\LoggerLibrary.nuspec
-		NuSpecs.Debug\SpreadsheetLibrary.nuspec = NuSpecs.Debug\SpreadsheetLibrary.nuspec
+		NuSpecs.Debug\PropertyBagLibrary.nuspec = NuSpecs.Debug\PropertyBagLibrary.nuspec
 		NuSpecs.Debug\SerilogLibrary.nuspec = NuSpecs.Debug\SerilogLibrary.nuspec
+		NuSpecs.Debug\SpreadsheetLibrary.nuspec = NuSpecs.Debug\SpreadsheetLibrary.nuspec
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{0710592C-0F3F-4BEC-963A-7B3D3FEEB940}"
@@ -55,7 +59,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SqlServer", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SerilogLibrary", "SerilogLibrary\SerilogLibrary.csproj", "{798F057A-CD63-4BCB-96C1-AECDAE48D2D1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LoggerLibrary", "LoggerLibrary\LoggerLibrary.csproj", "{3405520C-E988-495B-BB68-D8D9234B4208}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LoggerLibrary", "LoggerLibrary\LoggerLibrary.csproj", "{3405520C-E988-495B-BB68-D8D9234B4208}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.OleDb", "DapperLibrary.OleDb\DapperLibrary.OleDb.csproj", "{0E7E2599-FF91-4007-A0B7-B762C18D9D85}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Generic", "DapperLibrary.Generic\DapperLibrary.Generic.csproj", "{ACFA0445-92DE-45B4-A201-0489BA371C5A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -111,6 +119,14 @@ Global
 		{3405520C-E988-495B-BB68-D8D9234B4208}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3405520C-E988-495B-BB68-D8D9234B4208}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3405520C-E988-495B-BB68-D8D9234B4208}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0E7E2599-FF91-4007-A0B7-B762C18D9D85}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0E7E2599-FF91-4007-A0B7-B762C18D9D85}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0E7E2599-FF91-4007-A0B7-B762C18D9D85}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0E7E2599-FF91-4007-A0B7-B762C18D9D85}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ACFA0445-92DE-45B4-A201-0489BA371C5A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ACFA0445-92DE-45B4-A201-0489BA371C5A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ACFA0445-92DE-45B4-A201-0489BA371C5A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ACFA0445-92DE-45B4-A201-0489BA371C5A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

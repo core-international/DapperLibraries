@@ -11,7 +11,7 @@ namespace DapperLibrary.Extensions.Data.Context.Operate;
 internal static class SaveTableInChunksUsingConnectionExtension
 {
     /// <summary>
-    /// Saves the table in chunks.
+    ///     Saves the table in chunks.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="connection">The connection.</param>
@@ -25,7 +25,7 @@ internal static class SaveTableInChunksUsingConnectionExtension
     }
 
     /// <summary>
-    /// Saves the table in chunks asynchronous.
+    ///     Saves the table in chunks asynchronous.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="connection">The connection.</param>

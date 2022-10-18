@@ -6,12 +6,12 @@ using System.Data;
 namespace DapperLibrary.Extensions.BaseTypes;
 
 /// <summary>
-/// DataTableExtensions class.
+///     DataTableExtensions class.
 /// </summary>
 public static class DataTableExtensions
 {
     /// <summary>
-    /// Converts to data table.
+    ///     Converts to data table.
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="data">The data.</param>

@@ -16,7 +16,7 @@ namespace DapperLibrary.Providers
         /// <summary>
         ///     The service provider
         /// </summary>
-        private IServiceProvider? _serviceProvider = null!;
+        private IServiceProvider? _serviceProvider;
 
         /// <summary>
         ///     Initializes static members of the <see cref="ConfigurationHolder" /> class.

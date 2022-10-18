@@ -4,19 +4,19 @@ using DapperLibrary.Model;
 namespace DapperLibrary.Internals;
 
 /// <summary>
-/// Class ServiceProviderWrapper.
-/// Implements the <see cref="IServiceProvider" />
+///     Class ServiceProviderWrapper.
+///     Implements the <see cref="IServiceProvider" />
 /// </summary>
 /// <seealso cref="IServiceProvider" />
 internal class ServiceProviderWrapper : IServiceProvider
 {
     /// <summary>
-    /// The inner provider
+    ///     The inner provider
     /// </summary>
     private readonly IServiceProvider _innerProvider;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ServiceProviderWrapper"/> class.
+    ///     Initializes a new instance of the <see cref="ServiceProviderWrapper" /> class.
     /// </summary>
     /// <param name="innerProvider">The inner provider.</param>
     public ServiceProviderWrapper(IServiceProvider innerProvider)
@@ -25,7 +25,7 @@ internal class ServiceProviderWrapper : IServiceProvider
     }
 
     /// <summary>
-    /// Gets the service.
+    ///     Gets the service.
     /// </summary>
     /// <param name="serviceType">Type of the service.</param>
     /// <returns>System.Object.</returns>
@@ -37,7 +37,7 @@ internal class ServiceProviderWrapper : IServiceProvider
     }
 
     /// <summary>
-    /// Occurs when service returned.
+    ///     Occurs when service returned.
     /// </summary>
     public event EventHandler<ServiceReturnedEventArgs> ServiceReturned = null!;
 }

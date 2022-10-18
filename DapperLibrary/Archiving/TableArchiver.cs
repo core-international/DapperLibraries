@@ -1,3 +1,6 @@
+#if NET35
+#endif
+
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
@@ -5,10 +8,6 @@ using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
-#if NET35
-using System.Threading.Tasks;
-using DapperLibrary.Extensions.Data.Context;
-#endif
 #if NETSTANDARD || NET45 || NET40
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 #else
@@ -49,13 +48,16 @@ public class TableArchiver : ITableArchiver
             return;
         }
 
-        var loadTable = dapperContext.LoadTableWithConnection(connectionStringName, tableName, true);
-        await CreateArchiveTableIfNotExists(dapperContext, connectionStringName, tableName, archiveSetting, primaryKeySize,
+        var loadTable =
+            await dapperContext.LoadDataTableFromNameWithConnectionAsync(connectionStringName, tableName, true);
+        await CreateArchiveTableIfNotExists(dapperContext, connectionStringName, tableName, archiveSetting,
+            primaryKeySize,
             logger, columnsToAdd);
         loadTable.TableName = $"{archiveSetting.PrefixArchived}{loadTable.TableName}";
         archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable);
         EnrichPrimaryKeyWithModifiedDate(loadTable, columnsToAdd);
-        dapperContext.DeleteRowsByPrimaryKeysWithConnection(connectionStringName, loadTable , progressNotifier);
+        await dapperContext.DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, loadTable,
+            progressNotifier);
         await dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, loadTable, logger, progressNotifier,
             false, ConflictOption.OverwriteChanges);
     }
@@ -70,7 +72,8 @@ public class TableArchiver : ITableArchiver
     /// <param name="primaryKeySize">The primaryKeySize.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="columnsToAdd">The columns to add.</param>
-    public async Task CreateArchiveTableIfNotExists(DapperContext dapperContext, string connectionStringName, string tableName,
+    public async Task CreateArchiveTableIfNotExists(DapperContext dapperContext, string connectionStringName,
+        string tableName,
         ArchiveSetting archiveSetting, int primaryKeySize,
         ILogger? logger, params string[] columnsToAdd)
     {
@@ -80,11 +83,13 @@ public class TableArchiver : ITableArchiver
             return;
         }
 
-        var loadTable = dapperContext.LoadTableWithConnection(connectionStringName, tableName, false, "0=1");
+        var loadTable =
+            await dapperContext.LoadDataTableFromNameWithConnectionAsync(connectionStringName, tableName, false, "0=1");
         archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable);
         EnrichPrimaryKeyWithModifiedDate(loadTable, columnsToAdd);
         loadTable.TableName = $"{archiveSetting.PrefixArchived}{loadTable.TableName}";
-        await dapperContext.CreateDataTableIfNotExistsWithConnectionAsync(connectionStringName, loadTable, primaryKeySize, logger);
+        await dapperContext.CreateTableIfNotExistsWithConnectionAsync(connectionStringName, loadTable, primaryKeySize,
+            logger);
     }
 
     /// <summary>

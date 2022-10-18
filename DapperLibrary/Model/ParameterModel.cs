@@ -6,17 +6,17 @@ using System.Linq;
 namespace DapperLibrary.Model;
 
 /// <summary>
-/// ParameterModel class.
+///     ParameterModel class.
 /// </summary>
 public class ParameterModel
 {
     /// <summary>
-    /// The prepare command parameters
+    ///     The prepare command parameters
     /// </summary>
     private Func<IDbCommand, string, object[], string>? _prepareCommandParameters;
 
     /// <summary>
-    /// Initializes the <see cref="ParameterModel" /> class.
+    ///     Initializes the <see cref="ParameterModel" /> class.
     /// </summary>
     static ParameterModel()
     {
@@ -24,26 +24,34 @@ public class ParameterModel
     }
 
     /// <summary>
-    /// Prevents a default instance of the <see cref="ParameterModel" /> class from being created.
+    ///     Prevents a default instance of the <see cref="ParameterModel" /> class from being created.
     /// </summary>
     private ParameterModel()
     {
     }
 
     /// <summary>
-    /// Gets the instance.
+    ///     Gets the instance.
     /// </summary>
     /// <value>The instance.</value>
     public static ParameterModel Instance { get; }
 
     /// <summary>
-    /// Gets or sets the parameter prefix.
+    ///     Gets or sets the parameter prefix.
     /// </summary>
     /// <value>The parameter prefix.</value>
     public string ParameterPrefix { get; set; } = "@";
 
     /// <summary>
-    /// Gets or sets the prepare command parameters.
+    /// Gets or sets a value indicating whether [add index].
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if [add index]; otherwise, <c>false</c>.
+    /// </value>
+    public bool AddIndex { get; set; } = true;
+
+    /// <summary>
+    ///     Gets or sets the prepare command parameters.
     /// </summary>
     /// <value>The prepare command parameters.</value>
     public Func<IDbCommand, string, object[], string> PrepareCommandParameters
@@ -61,7 +69,7 @@ public class ParameterModel
     }
 
     /// <summary>
-    /// Defaults the prepare command parameters.
+    ///     Defaults the prepare command parameters.
     /// </summary>
     /// <param name="dbCommand">The database command.</param>
     /// <param name="commandText">The command text.</param>

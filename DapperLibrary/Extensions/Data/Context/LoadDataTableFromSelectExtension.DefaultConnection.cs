@@ -1,14 +1,10 @@
-﻿using DapperLibrary.DbContexts;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
+﻿using System.Data;
 using System.Threading.Tasks;
+using DapperLibrary.DbContexts;
 
 namespace DapperLibrary.Extensions.Data.Context
 {
-    public static partial class LoadFromSelect
+    public static partial class LoadDataTableFromSelectExtension
     {
         /// <summary>
         ///     Loads the table from select.
@@ -17,23 +13,23 @@ namespace DapperLibrary.Extensions.Data.Context
         /// <param name="select">The select.</param>
         /// <param name="values">The values.</param>
         /// <returns>DataTable.</returns>
-        public static DataTable LoadTableFromSelect(this DapperContext context, string select,
+        public static DataTable LoadDataTableFromSelect(this DapperContext context, string select,
             params object[] values)
         {
-            return context.LoadTableFromSelectWithConnection(context.ConnectionStringToRead, select, values);
+            return context.LoadDataTableFromSelectWithConnection(context.ConnectionStringToRead, select, values);
         }
 
         /// <summary>
-        /// Loads the table from select asynchronous.
+        ///     Loads the table from select asynchronous.
         /// </summary>
         /// <param name="context">The context.</param>
         /// <param name="select">The select.</param>
         /// <param name="values">The values.</param>
         /// <returns>Task&lt;DataTable&gt;.</returns>
-        public static Task<DataTable> LoadTableFromSelectAsync(this DapperContext context, string select,
+        public static Task<DataTable> LoadDataTableFromSelectAsync(this DapperContext context, string select,
             params object[] values)
         {
-            return context.LoadTableFromSelectWithConnectionAsync(context.ConnectionStringToRead, select, values);
+            return context.LoadDataTableFromSelectWithConnectionAsync(context.ConnectionStringToRead, select, values);
         }
     }
 }

@@ -12,7 +12,7 @@
     <copyright>Copyright (c) Piero Viano 2022. All rights reserved.</copyright>
     <description>Dependency Injection Library</description>
     <dependencies>
-      <group targetFramework=".NETFramework4.0">
+      <group targetFramework="net40">
         <dependency id="LoggerLibrary.PieroViano" version="1.0.0.0" />
         <dependency id="NetFx.Extensions.Configuration" version="2.2.0" exclude="Build,Analyzers" />
         <dependency id="NetFx.Extensions.Configuration.Binder" version="2.2.0" exclude="Build,Analyzers" />
@@ -22,7 +22,7 @@
         <dependency id="NetFx.Extensions.Primitives" version="2.2.0" exclude="Build,Analyzers" />
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETFramework4.5">
+      <group targetFramework="net45">
         <dependency id="LoggerLibrary.PieroViano" version="1.0.0.0" />
         <dependency id="Microsoft.Extensions.Configuration" version="1.0.2" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Extensions.Configuration.Binder" version="1.0.2" exclude="Build,Analyzers" />
@@ -32,7 +32,7 @@
         <dependency id="Microsoft.Extensions.Primitives" version="1.1.0" exclude="Build,Analyzers" />
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETStandard2.0">
+      <group targetFramework="netstandard2.0">
         <dependency id="LoggerLibrary.PieroViano" version="1.0.0.0" />
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Extensions.Configuration.Binder" version="6.0.0" exclude="Build,Analyzers" />
@@ -41,7 +41,7 @@
         <dependency id="Microsoft.Extensions.Logging.Configuration" version="6.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Extensions.Options.ConfigurationExtensions" version="6.0.0" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETStandard2.1">
+      <group targetFramework="netstandard2.1">
         <dependency id="LoggerLibrary.PieroViano" version="1.0.0.0" />
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Extensions.Configuration.Binder" version="6.0.0" exclude="Build,Analyzers" />

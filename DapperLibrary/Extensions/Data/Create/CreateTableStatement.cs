@@ -1,16 +1,16 @@
-﻿using System;
+﻿#if NETSTANDARD || NET45 || NET40
+using Microsoft.Extensions.Logging;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
+using System;
 using System.Data;
 using System.Linq;
 using System.Text;
 using System.Xml;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Model;
-#if NETSTANDARD || NET45 || NET40
-using Microsoft.Extensions.Logging;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
-#else
-using ILogger = LoggerLibrary.Interfaces.ILogger;
-#endif
 
 namespace DapperLibrary.Extensions.Data.Create;
 
@@ -36,7 +36,8 @@ public static class CreateTableStatement
         string GetColumnSize(int index)
         {
             return table.PrimaryKey.Select(c => c.ColumnName).Contains(table.Columns[index].ColumnName)
-                ? primaryKeySize.ToString() : "MAX";
+                ? primaryKeySize.ToString()
+                : DatabaseModel.Instance.Max;
         }
 
         for (var i = 0; i < table.Columns.Count; i++)
@@ -49,45 +50,81 @@ public static class CreateTableStatement
             switch (table.Columns[i].DataType.ToString().ToUpper())
             {
                 case "SYSTEM.BOOLEAN":
-                    sql.Append($" {DbTypesModel.Instance.BitType}");
+                    sql.Append($" {DatabaseModel.Instance.BitType}");
                     isNumeric = true;
                     break;
                 case "SYSTEM.INT16":
-                    sql.Append($" {DbTypesModel.Instance.SmallIntType}");
+                    sql.Append($" {DatabaseModel.Instance.SmallIntType}");
                     isNumeric = true;
                     break;
                 case "SYSTEM.INT32":
-                    sql.Append($" {DbTypesModel.Instance.IntType}");
+                    sql.Append($" {DatabaseModel.Instance.IntType}");
                     isNumeric = true;
                     break;
                 case "SYSTEM.INT64":
-                    sql.Append($" {DbTypesModel.Instance.BigIntType}");
+                    sql.Append($" {DatabaseModel.Instance.BigIntType}");
                     isNumeric = true;
                     break;
                 case "SYSTEM.DATETIME":
-                    sql.Append($" {DbTypesModel.Instance.DateTimeType}");
+                    sql.Append($" {DatabaseModel.Instance.DateTimeType}");
                     usesColumnDefault = false;
                     break;
+                case "SYSTEM.BYTE":
+                    sql.Append($" {DatabaseModel.Instance.TinyInt}");
+                    isNumeric = true;
+                    break;
                 case "SYSTEM.STRING":
-                    sql.AppendFormat($" {DbTypesModel.Instance.VarCharType}",
-                        table.Columns[i].MaxLength <= 0 || table.Columns[i].MaxLength == int.MaxValue
+                    if (string.IsNullOrEmpty(GetColumnSize(i)))
+                    {
+                        sql.AppendFormat($" {DatabaseModel.Instance.TextType}");
+                    }
+                    else
+                    {
+                        sql.AppendFormat($" {DatabaseModel.Instance.VarCharType}", table.Columns[i].MaxLength <= 0 || table.Columns[i].MaxLength == int.MaxValue
                             ? GetColumnSize(i)
                             : table.Columns[i].MaxLength.ToString());
+                    }
+                    break;
+                case "SYSTEM.BYTE[]":
+                    if (string.IsNullOrEmpty(GetColumnSize(i)))
+                    {
+                        sql.AppendFormat($" {DatabaseModel.Instance.VarBinary}[4000]");
+                    }
+                    else
+                    {
+                        sql.AppendFormat($" {DatabaseModel.Instance.VarBinary}",
+                            table.Columns[i].MaxLength <= 0 || table.Columns[i].MaxLength == int.MaxValue
+                                ? GetColumnSize(i)
+                                : table.Columns[i].MaxLength.ToString());
+                    }
+                    break;
+                case "SYSTEM.CHAR":
+                    if (string.IsNullOrEmpty(GetColumnSize(i)))
+                    {
+                        sql.AppendFormat($" {DatabaseModel.Instance.CharType}[4000]");
+                    }
+                    else
+                    {
+                        sql.AppendFormat($" {DatabaseModel.Instance.VarBinary}",
+                            table.Columns[i].MaxLength <= 0 || table.Columns[i].MaxLength == int.MaxValue
+                                ? GetColumnSize(i)
+                                : "4000");
+                    }
                     break;
                 case "SYSTEM.SINGLE":
-                    sql.Append(DbTypesModel.Instance.SingleType);
+                    sql.Append(DatabaseModel.Instance.SingleType);
                     isNumeric = true;
                     break;
                 case "SYSTEM.DOUBLE":
-                    sql.Append($" {DbTypesModel.Instance.DoubleType}");
+                    sql.Append($" {DatabaseModel.Instance.DoubleType}");
                     isNumeric = true;
                     break;
                 case "SYSTEM.DECIMAL":
-                    sql.AppendFormat($" {DbTypesModel.Instance.DecimalType}");
+                    sql.AppendFormat($" {DatabaseModel.Instance.DecimalType}");
                     isNumeric = true;
                     break;
                 default:
-                    sql.AppendFormat($" {DbTypesModel.Instance.VarCharType}", table.Columns[i].MaxLength);
+                    sql.AppendFormat($" {DatabaseModel.Instance.VarCharType}", table.Columns[i].MaxLength);
                     break;
             }
 

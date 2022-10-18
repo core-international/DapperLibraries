@@ -4,12 +4,12 @@ using System.Data;
 namespace DapperLibrary.Extensions.BaseTypes;
 
 /// <summary>
-/// ListExtensions class.
+///     ListExtensions class.
 /// </summary>
 public static class ListExtensions
 {
     /// <summary>
-    /// Converts to data table.
+    ///     Converts to data table.
     /// </summary>
     /// <param name="list">The list.</param>
     /// <param name="columnName">Name of the column.</param>

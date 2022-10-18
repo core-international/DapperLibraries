@@ -6,7 +6,7 @@ namespace DapperLibrary.Extensions.Data.Context.Operate;
 public static class ManipulationExtension
 {
     /// <summary>
-    /// Gets a data reader using the commandText.
+    ///     Gets a data reader using the commandText.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="commandText">The command text.</param>
@@ -19,7 +19,7 @@ public static class ManipulationExtension
     }
 
     /// <summary>
-    /// Gets a data table using the commandText.
+    ///     Gets a data table using the commandText.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="commandText">The command text.</param>
@@ -32,7 +32,7 @@ public static class ManipulationExtension
     }
 
     /// <summary>
-    /// Gets a scalar value using the commandText.
+    ///     Gets a scalar value using the commandText.
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="dapperContext">The dapper context.</param>

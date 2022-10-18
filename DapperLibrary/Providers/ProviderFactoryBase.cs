@@ -2,28 +2,31 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
+using System.Linq;
 using DapperLibrary.Interfaces;
+using DapperLibrary.Model;
 
 namespace DapperLibrary.Providers;
 
 /// <summary>
-/// Class ProviderFactoryBase.
-/// Implements the <see cref="IProviderFactory" />
+///     Class ProviderFactoryBase.
+///     Implements the <see cref="IProviderFactory" />
 /// </summary>
 /// <seealso cref="IProviderFactory" />
 public abstract class ProviderFactoryBase : IProviderFactory
 {
     /// <summary>
-    /// The delegates
+    ///     The delegates
     /// </summary>
     private readonly List<EventHandler<RowUpdatedEventArgs>> _delegates = new();
+
     /// <summary>
-    /// The client factory
+    ///     The client factory
     /// </summary>
     protected DbProviderFactory ClientFactory;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ProviderFactoryBase"/> class.
+    ///     Initializes a new instance of the <see cref="ProviderFactoryBase" /> class.
     /// </summary>
     /// <param name="clientFactory">The client factory.</param>
     public ProviderFactoryBase(DbProviderFactory clientFactory)
@@ -32,8 +35,8 @@ public abstract class ProviderFactoryBase : IProviderFactory
     }
 
     /// <summary>
-    /// Returns a new instance of the provider's class that implements the
-    /// <see cref="T:System.Data.Common.DbDataAdapter" /> class.
+    ///     Returns a new instance of the provider's class that implements the
+    ///     <see cref="T:System.Data.Common.DbDataAdapter" /> class.
     /// </summary>
     /// <returns>A new instance of <see cref="T:System.Data.Common.DbDataAdapter" />.</returns>
     public virtual DbDataAdapter CreateDataAdapter()
@@ -42,8 +45,8 @@ public abstract class ProviderFactoryBase : IProviderFactory
     }
 
     /// <summary>
-    /// Returns a new instance of the provider's class that implements the
-    /// <see cref="T:System.Data.Common.DbCommandBuilder" /> class.
+    ///     Returns a new instance of the provider's class that implements the
+    ///     <see cref="T:System.Data.Common.DbCommandBuilder" /> class.
     /// </summary>
     /// <returns>A new instance of <see cref="T:System.Data.Common.DbCommandBuilder" />.</returns>
     public DbCommandBuilder? CreateCommandBuilder()
@@ -52,8 +55,8 @@ public abstract class ProviderFactoryBase : IProviderFactory
     }
 
     /// <summary>
-    /// Returns a new instance of the provider's class that implements the
-    /// <see cref="T:System.Data.Common.DbConnection" /> class.
+    ///     Returns a new instance of the provider's class that implements the
+    ///     <see cref="T:System.Data.Common.DbConnection" /> class.
     /// </summary>
     /// <returns>A new instance of <see cref="T:System.Data.Common.DbConnection" />.</returns>
     public DbConnection? CreateConnection()
@@ -62,7 +65,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
     }
 
     /// <summary>
-    /// Occurs when a row is updated.
+    ///     Occurs when a row is updated.
     /// </summary>
     public event EventHandler<RowUpdatedEventArgs>? RowUpdated
     {
@@ -85,7 +88,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
     }
 
     /// <summary>
-    /// Removes all events.
+    ///     Removes all events.
     /// </summary>
     public void RemoveAllEvents()
     {
@@ -98,16 +101,32 @@ public abstract class ProviderFactoryBase : IProviderFactory
     }
 
     /// <summary>
-    /// Occurs when [real row updated].
-    /// </summary>
-    protected abstract event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
-
-    /// <summary>
     /// Prepares the command parameters.
     /// </summary>
     /// <param name="dbCommand">The database command.</param>
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
     /// <returns>System.String.</returns>
-    public abstract string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object[] values);
+    public virtual string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object[] values)
+    {
+        dbCommand.CommandText = commandText;
+        for (var index = 0; index < values.Length; index++)
+        {
+            var value = values[index];
+            var dbDataParameter = dbCommand.CreateParameter();
+            var s = ParameterModel.Instance.AddIndex ? "Par" + index : string.Empty;
+            dbDataParameter.ParameterName = $"{ParameterModel.Instance.ParameterPrefix}{s}";
+            dbDataParameter.Value = value;
+            dbCommand.Parameters.Add(dbDataParameter);
+        }
+
+        dbCommand.CommandText = string.Format(dbCommand.CommandText,
+            dbCommand.Parameters.Cast<DbParameter>().Select(p => (object)p.ParameterName).ToArray());
+        return dbCommand.CommandText;
+    }
+
+    /// <summary>
+    ///     Occurs when [real row updated].
+    /// </summary>
+    protected abstract event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
 }

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Statements;
 #if NETSTANDARD || NET45 || NET40
 using Microsoft.Extensions.Logging;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
+
 #else
 using ILogger = LoggerLibrary.Interfaces.ILogger;
 #endif
@@ -129,7 +129,7 @@ public static class DataTableExtension
 #else
                                           Array.Empty<string>()
 #endif
-                                          )
+                            )
                     {
                         if (dataTable.Rows[r][column.ColumnName]?.ToString() == value)
                         {
@@ -183,7 +183,7 @@ public static class DataTableExtension
 #else
                         string.IsNullOrWhiteSpace((string)dataTable.Rows[r][i])
 #endif
-                        )
+                       )
                     {
                         if (dataTable.Columns[i].AllowDBNull)
                         {
@@ -196,33 +196,15 @@ public static class DataTableExtension
     }
 
     /// <summary>
-    ///     Sets the primary key.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKey">The primary key.</param>
-    public static void SetPrimaryKey(this DataTable dataTable, params string[] primaryKey)
-    {
-        var dataColumns = new List<DataColumn>();
-        foreach (var s in primaryKey)
-        {
-            var firstOrDefault = dataTable.Columns.Cast<DataColumn>()
-                .FirstOrDefault(c => c.ColumnName == s);
-            dataColumns.Add(firstOrDefault);
-        }
-
-        dataTable.PrimaryKey = dataColumns.ToArray();
-    }
-
-    /// <summary>
-    /// Removes the empty columns.
+    ///     Removes the empty columns.
     /// </summary>
     /// <param name="dataTable">The data table.</param>
     public static void RemoveEmptyColumns(this DataTable dataTable)
     {
         var filledColumns = new bool[dataTable.Columns.Count];
-        for (int r = 0; r < dataTable.Rows.Count; r++)
+        for (var r = 0; r < dataTable.Rows.Count; r++)
         {
-            for (int c = 0; c < dataTable.Columns.Count; c++)
+            for (var c = 0; c < dataTable.Columns.Count; c++)
             {
                 if (filledColumns[c])
                 {
@@ -244,5 +226,23 @@ public static class DataTableExtension
                 dataTable.Columns.Remove(columnNames[i]);
             }
         }
+    }
+
+    /// <summary>
+    ///     Sets the primary key.
+    /// </summary>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="primaryKey">The primary key.</param>
+    public static void SetPrimaryKey(this DataTable dataTable, params string[] primaryKey)
+    {
+        var dataColumns = new List<DataColumn>();
+        foreach (var s in primaryKey)
+        {
+            var firstOrDefault = dataTable.Columns.Cast<DataColumn>()
+                .FirstOrDefault(c => c.ColumnName == s);
+            dataColumns.Add(firstOrDefault);
+        }
+
+        dataTable.PrimaryKey = dataColumns.ToArray();
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 
 namespace PropertyBagLibrary.Delegates;
@@ -13,7 +14,6 @@ namespace PropertyBagLibrary.Delegates;
 /// <param name="primaryKeyColumn">The primary key column.</param>
 /// <param name="columnToFind">The column to find.</param>
 /// <param name="columnToPut">The column to put.</param>
-/// <param name="oldValue">The old value.</param>
 /// <returns></returns>
-public delegate bool ProcessColumnDelegate(DapperContext dapperContext, DataColumn dataColumn, DataRow row,
-    string tableName, string primaryKeyColumn, string columnToFind, string columnToPut, out string? oldValue);
+public delegate Task<(bool, string? oldValue)> ProcessColumnDelegate(DapperContext dapperContext, DataColumn dataColumn, DataRow row,
+    string tableName, string primaryKeyColumn, string columnToFind, string columnToPut);

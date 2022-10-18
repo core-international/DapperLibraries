@@ -1,0 +1,49 @@
+using System.Data;
+using System.Data.Common;
+using System.Threading.Tasks;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Access;
+using DapperLibrary.Extensions.Data.Conversion;
+using DapperLibrary.Internals;
+using DapperLibrary.Model;
+
+namespace DapperLibrary.Extensions.Data.Context;
+
+/// <summary>
+///     GetExtension class.
+/// </summary>
+public static partial class GetTableColumnsFromDbExtension
+{
+    /// <summary>
+    ///     Gets the table columns from database.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <returns></returns>
+    public static DataColumnCollection GetTableColumnsFromDbWithConnection(this DapperContext dapperContext,
+        string connectionStringName, DataTable dataTable)
+    {
+        return dapperContext.GetTableColumnsFromDbWithConnectionAsync(connectionStringName, dataTable).Result;
+    }
+
+    /// <summary>
+    ///     Gets the table columns from database.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <returns>DataColumnCollection.</returns>
+    public static async Task<DataColumnCollection> GetTableColumnsFromDbWithConnectionAsync(
+        this DapperContext dapperContext,
+        string connectionStringName, DataTable dataTable)
+    {
+        var dbConnection = dapperContext.CreateConnection(connectionStringName);
+        var dbCommand = dbConnection.CreateCommand();
+        dbCommand.CommandText = dataTable.ToSelect();
+        await DbConnectionUtility.OpenConnectionAsync(dbConnection);
+        using var dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior);
+        var table = dataReader.ToDataTable();
+        return table.Columns;
+    }
+}

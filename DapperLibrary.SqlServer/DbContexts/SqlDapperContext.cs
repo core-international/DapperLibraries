@@ -1,7 +1,8 @@
 ﻿using DapperLibrary.DbContexts;
 #if NET45 || NETSTANDARD
 using Microsoft.Extensions.Configuration;
-#else
+#endif
+#if NET35 || NET40
 using DapperLibrary.Interfaces;
 #endif
 
@@ -22,10 +23,10 @@ namespace DapperLibrary.SqlServer.DbContexts
         public SqlDapperContext() : base(new SqlProviderFactory())
         {
         }
-#else
-        public SqlDapperContext(IConfiguration configuration) : base(configuration, new SqlProviderFactory())
+#endif
+
+        public SqlDapperContext(IConfiguration? configuration) : base(new SqlProviderFactory(), configuration)
         {
         }
-#endif
     }
 }

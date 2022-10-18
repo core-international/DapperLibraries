@@ -11,26 +11,26 @@
     <copyright>Copyright (c) Piero Viano 2022. All rights reserved.</copyright>
     <description>Dapper library SqlServer</description>
     <dependencies>
-      <group targetFramework=".NETFramework3.5">
+      <group targetFramework="net35">
         <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETFramework4.0">
+      <group targetFramework="net40">
         <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETFramework4.5">
+      <group targetFramework="net45">
         <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETStandard2.0">
+      <group targetFramework="netstandard2.0">
         <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Data.SqlClient" version="5.0.0" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETStandard2.1">
+      <group targetFramework="netstandard2.1">
         <dependency id="DapperLibrary.PieroViano" version="1.0.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Data.SqlClient" version="5.0.0" exclude="Build,Analyzers" />
       </group>
     </dependencies>
     <frameworkAssemblies>
-      <frameworkAssembly assemblyName="System.Data" targetFramework=".NETFramework3.50.0" />
+      <frameworkAssembly assemblyName="System.Data" targetFramework="net350.0" />
     </frameworkAssemblies>
   </metadata>
   <files>

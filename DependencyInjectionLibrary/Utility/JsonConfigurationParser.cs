@@ -145,7 +145,7 @@ namespace DependencyInjectionLibrary.Utility
 
             if (_data.ContainsKey(key!))
             {
-                throw new FormatException("Duplicate Key");
+                return;
             }
 
             if (key != null)

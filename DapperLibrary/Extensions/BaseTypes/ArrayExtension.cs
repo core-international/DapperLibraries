@@ -5,12 +5,12 @@ using System.Linq;
 namespace DapperLibrary.Extensions.BaseTypes;
 
 /// <summary>
-/// ArrayExtension class.
+///     ArrayExtension class.
 /// </summary>
 public static class ArrayExtension
 {
     /// <summary>
-    /// Slices the specified array.
+    ///     Slices the specified array.
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="source">The source.</param>
@@ -25,7 +25,7 @@ public static class ArrayExtension
     }
 
     /// <summary>
-    /// Converts to chuncks.
+    ///     Converts to chuncks.
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="array">The array.</param>
@@ -33,9 +33,9 @@ public static class ArrayExtension
     /// <returns></returns>
     public static List<T>[] Split<T>(this IEnumerable<T> array, int chunkSize)
     {
-        List<List<T>> chunks = new List<List<T>>();
+        var chunks = new List<List<T>>();
         var enumerable = array as T[] ?? array.ToArray();
-        for (int i = 0; i < enumerable.Length; i += chunkSize)
+        for (var i = 0; i < enumerable.Length; i += chunkSize)
         {
             chunks.Add(enumerable.Skip(i).Take(chunkSize).ToList());
         }

@@ -1,14 +1,26 @@
-﻿using System.Threading.Tasks;
+﻿#if !NETSTANDARD
+#endif
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Common;
+using System.Linq;
+using System.Threading.Tasks;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Create;
+using DapperLibrary.Model;
 #if NETSTANDARD || NET45 || NET40
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 #else
 using ILogger = LoggerLibrary.Interfaces.ILogger;
 #endif
-using System;
-using System.Data;
-using System.Data.Common;
-using System.Linq;
-using DapperLibrary.Extensions.Data.Create;
+
+#if NET35
+using Tuple = DapperLibrary.Model.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
+
+#else
+using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
+#endif
 
 namespace DapperLibrary.Extensions.Data.Access;
 
@@ -17,74 +29,24 @@ namespace DapperLibrary.Extensions.Data.Access;
 /// </summary>
 public static class DbConnectionExtension
 {
-
-#if NET35 || NET40
-
-    public static async Task OpenAsync(this DbConnection connection)
+    /// <summary>
+    ///     Closes the connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    public static void CloseConnection(this DbConnection connection)
     {
-        var task = new Task(connection.Open);
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
-        await task;
-    }
-
-#endif
-
-#if NET35 || NET40
-    public static async Task<DbDataReader> ExecuteReaderAsync(this DbConnection connection, string commandText)
-    {
-        DbCommand dbCommand = connection.CreateCommand();
-        dbCommand.CommandText = commandText;
-        if (connection.State != ConnectionState.Open)
+        connection.Close();
+        KeyValuePair<string, List<Tuple>> keyValuePair = default;
+        Tuple? tuple = null;
+        var dapperContext = DapperContext.Instances.FirstOrDefault(dc => FindConnection(dc.CommandBehaviorContainer, connection, ref keyValuePair, ref tuple));
+        if (dapperContext != null)
         {
-            await connection.OpenAsync();
+            keyValuePair.Value.Remove(tuple!);
         }
-        var task = new Task<DbDataReader>(() => { return dbCommand.ExecuteReader(CommandBehavior.CloseConnection); });
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
-        return await task;
     }
-
-#endif
 
     /// <summary>
     ///     Creates the table if not exists.
-    /// </summary>
-    /// <param name="dbConnection">The database connection.</param>
-    /// <param name="loadedEntityTable">The loaded table.</param>
-    /// <param name="tableName">Name of the table.</param>
-    /// <param name="primaryKeySize">The primaryKeySize.</param>
-    /// <param name="logger">The logger.</param>
-    /// <returns>DbCommand.</returns>
-    public static async Task<DbCommand> CreateTableIfNotExistsAsync(this DbConnection dbConnection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger)
-    {
-        var dbCommand = dbConnection.CreateCommand();
-        if (!dbConnection.TableExists(tableName))
-        {
-            var dataTable = loadedEntityTable.Clone();
-            dataTable.TableName = tableName;
-            dbCommand.CommandText = dataTable.GetCreateTableSql(primaryKeySize, logger);
-            var isClosed = dbConnection.State != ConnectionState.Open;
-            if (isClosed)
-            {
-                await dbConnection.OpenAsync();
-            }
-
-            await dbCommand.ExecuteNonQueryAsync();
-            if (isClosed)
-            {
-                dbConnection.Close();
-            }
-        }
-
-        return dbCommand;
-    }
-
-    /// <summary>
-    /// Creates the table if not exists.
     /// </summary>
     /// <param name="dbConnection">The database connection.</param>
     /// <param name="loadedEntityTable">The loaded entity table.</param>
@@ -97,6 +59,75 @@ public static class DbConnectionExtension
     {
         return dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, logger).Result;
     }
+
+    /// <summary>
+    ///     Creates the table if not exists.
+    /// </summary>
+    /// <param name="connection">The database connection.</param>
+    /// <param name="loadedEntityTable">The loaded table.</param>
+    /// <param name="tableName">Name of the table.</param>
+    /// <param name="primaryKeySize">The primaryKeySize.</param>
+    /// <param name="logger">The logger.</param>
+    /// <returns>DbCommand.</returns>
+    public static async Task<DbCommand> CreateTableIfNotExistsAsync(this DbConnection connection,
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger)
+    {
+        var dbCommand = connection.CreateCommand();
+        if (!connection.TableExists(tableName))
+        {
+            var dataTable = loadedEntityTable.Clone();
+            dataTable.TableName = tableName;
+            dbCommand.CommandText = dataTable.GetCreateTableSql(primaryKeySize, logger);
+            var isClosed = connection.State != ConnectionState.Open;
+            if (isClosed)
+            {
+                await connection.OpenAsync();
+            }
+
+            await dbCommand.ExecuteNonQueryAsync();
+            if (isClosed)
+            {
+                connection.CloseConnection();
+            }
+        }
+
+        return dbCommand;
+    }
+
+#if NET35 || NET40 || NET45 || NETSTANDARD
+    public static async Task<DbDataReader> ExecuteReaderAsync(this DbConnection connection, string commandText)
+    {
+        var dbCommand = connection.CreateCommand();
+        dbCommand.CommandText = commandText;
+        if (connection.State != ConnectionState.Open)
+        {
+            await connection.OpenAsync();
+        }
+
+        var task = new Task<DbDataReader>(() =>
+        {
+            return dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior);
+        });
+#pragma warning disable CS0618
+        task.Start();
+#pragma warning restore CS0618
+        return await task;
+    }
+
+#endif
+
+#if NET35 || NET40
+
+    public static Task OpenAsync(this DbConnection connection)
+    {
+        var task = new Task(connection.Open);
+#pragma warning disable CS0618
+        task.Start();
+#pragma warning restore CS0618
+        return task;
+    }
+
+#endif
 
     /// <summary>
     ///     Checks if the table exists.
@@ -150,9 +181,33 @@ public static class DbConnectionExtension
         var tableExists = connection.GetSchema("Tables", constraints)?.Rows.Count > 0;
         if (isClosed)
         {
-            connection.Close();
+            connection.CloseConnection();
         }
 
         return tableExists;
+    }
+
+    /// <summary>
+    /// Finds the connection.
+    /// </summary>
+    /// <param name="commandBehaviorContainer">The command behavior container.</param>
+    /// <param name="connection">The connection.</param>
+    /// <param name="keyValuePair">The key value pair.</param>
+    /// <param name="tuple">The tuple.</param>
+    /// <returns></returns>
+    private static bool FindConnection(CommandBehaviorContainer commandBehaviorContainer, DbConnection connection,
+        ref KeyValuePair<string, List<Tuple>> keyValuePair, ref Tuple? tuple)
+    {
+        var valuePair = keyValuePair;
+        var tempTouble = tuple;
+        keyValuePair = commandBehaviorContainer.Connections.FirstOrDefault(c =>
+        {
+            valuePair = c;
+            tempTouble = valuePair.Value.FirstOrDefault(t => t.Item1 == connection);
+            return tempTouble != null;
+        });
+        keyValuePair = valuePair;
+        tuple = tempTouble;
+        return tuple != null;
     }
 }

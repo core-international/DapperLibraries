@@ -23,47 +23,32 @@ public class SqlProviderFactory : ProviderFactoryBase
     /// </summary>
     public SqlProviderFactory() : base(SqlClientFactory.Instance)
     {
-        DelimiterModel.Instance.BeginDelimiter = "[";
-        DelimiterModel.Instance.EndDelimiter = "]";
+        DatabaseModel.Instance.BeginDelimiter = "[";
+        DatabaseModel.Instance.EndDelimiter = "]";
 
-        DbTypesModel.Instance.DecimalType = SqlDbType.Decimal.ToString();
-        DbTypesModel.Instance.DoubleType = SqlDbType.Float.ToString();
-        DbTypesModel.Instance.SingleType = SqlDbType.Real.ToString();
-        DbTypesModel.Instance.VarCharType = $"{SqlDbType.NVarChar}({{0}})";
-        DbTypesModel.Instance.DateTimeType = SqlDbType.DateTime.ToString();
-        DbTypesModel.Instance.BigIntType = SqlDbType.BigInt.ToString();
-        DbTypesModel.Instance.IntType = SqlDbType.Int.ToString();
-        DbTypesModel.Instance.SmallIntType = SqlDbType.SmallInt.ToString();
-        DbTypesModel.Instance.BitType = SqlDbType.Bit.ToString();
+        DatabaseModel.Instance.Max = "MAX";
+
+        DatabaseModel.Instance.VarBinary = $"{SqlDbType.VarBinary}({{0}})"; ;
+        DatabaseModel.Instance.TinyInt = SqlDbType.TinyInt.ToString();
+        DatabaseModel.Instance.DecimalType = SqlDbType.Decimal.ToString();
+        DatabaseModel.Instance.DoubleType = SqlDbType.Float.ToString();
+        DatabaseModel.Instance.SingleType = SqlDbType.Real.ToString();
+        DatabaseModel.Instance.UniqueIdentifier = SqlDbType.UniqueIdentifier.ToString();
+        DatabaseModel.Instance.VarCharType = $"{SqlDbType.NVarChar}({{0}})";
+        DatabaseModel.Instance.CharType = $"{SqlDbType.NChar}({{0}})";
+        DatabaseModel.Instance.TextType  = $"{SqlDbType.NVarChar}(MAX)";
+        DatabaseModel.Instance.DateTimeType = SqlDbType.DateTime.ToString();
+        DatabaseModel.Instance.BigIntType = SqlDbType.BigInt.ToString();
+        DatabaseModel.Instance.IntType = SqlDbType.Int.ToString();
+        DatabaseModel.Instance.SmallIntType = SqlDbType.SmallInt.ToString();
+        DatabaseModel.Instance.BitType = SqlDbType.Bit.ToString();
 
         ParameterModel.Instance.ParameterPrefix = "@";
+        ParameterModel.Instance.AddIndex = true;
 
         ParameterModel.Instance.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    /// <summary>
-    /// Prepares the command parameters.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>System.String.</returns>
-    public override string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object[] values)
-    {
-        dbCommand.CommandText = commandText;
-        for (var index = 0; index < values.Length; index++)
-        {
-            var value = values[index];
-            var dbDataParameter = dbCommand.CreateParameter();
-            dbDataParameter.ParameterName = $"{ParameterModel.Instance.ParameterPrefix}Par{index}";
-            dbDataParameter.Value = value;
-            dbCommand.Parameters.Add(dbDataParameter);
-        }
-
-        dbCommand.CommandText = string.Format(dbCommand.CommandText,
-            dbCommand.Parameters.Cast<DbParameter>().Select(p => (object)p.ParameterName).ToArray());
-        return dbCommand.CommandText;
-    }
     /// <summary>
     /// Returns a new instance of the provider's class that implements the
     /// <see cref="T:System.Data.Common.DbDataAdapter" /> class.

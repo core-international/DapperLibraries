@@ -11,22 +11,22 @@
     <copyright>Copyright (c) Piero Viano 2022. All rights reserved.</copyright>
     <description>Logger Library</description>
     <dependencies>
-      <group targetFramework=".NETFramework3.5">
+      <group targetFramework="net35">
         <dependency id="Dapper.StrongName" version="1.38.0" exclude="Build,Analyzers" />
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETFramework4.0">
+      <group targetFramework="net40">
         <dependency id="Dapper.StrongName" version="1.50.0" exclude="Build,Analyzers" />
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
         <dependency id="NetFx.Extensions.Logging" version="2.2.0" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETFramework4.5">
+      <group targetFramework="net45">
         <dependency id="Dapper.StrongName" version="1.50.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.CSharp" version="4.7.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Extensions.Logging" version="1.0.2" exclude="Build,Analyzers" />
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETStandard2.0">
+      <group targetFramework="netstandard2.0">
         <dependency id="Dapper.StrongName" version="2.0.123" exclude="Build,Analyzers" />
         <dependency id="Microsoft.CSharp" version="4.7.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Extensions.Configuration.Binder" version="6.0.0" exclude="Build,Analyzers" />
@@ -35,7 +35,7 @@
         <dependency id="Newtonsoft.Json" version="12.0.3" exclude="Build,Analyzers" />
         <dependency id="System.Reflection.Emit" version="4.7.0" exclude="Build,Analyzers" />
       </group>
-      <group targetFramework=".NETStandard2.1">
+      <group targetFramework="netstandard2.1">
         <dependency id="Dapper.StrongName" version="2.0.123" exclude="Build,Analyzers" />
         <dependency id="Microsoft.CSharp" version="4.7.0" exclude="Build,Analyzers" />
         <dependency id="Microsoft.Extensions.Configuration.Binder" version="6.0.0" exclude="Build,Analyzers" />
@@ -46,7 +46,7 @@
       </group>
     </dependencies>
     <frameworkAssemblies>
-      <frameworkAssembly assemblyName="System.Configuration" targetFramework=".NETFramework3.50.0" />
+      <frameworkAssembly assemblyName="System.Configuration" targetFramework="net350.0" />
     </frameworkAssemblies>
   </metadata>
   <files>

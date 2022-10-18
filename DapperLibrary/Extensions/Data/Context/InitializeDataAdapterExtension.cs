@@ -2,12 +2,13 @@
 using System.Data;
 using System.Data.Common;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Internals;
 
-namespace DapperLibrary.Extensions.Data.Context.Operate
+namespace DapperLibrary.Extensions.Data.Context
 {
-    public static partial class DataAdapterInitializer
+    public static partial class InitializeDataAdapterExtension
     {
         /// <summary>
         ///     Initializes the data adapter.
@@ -18,12 +19,13 @@ namespace DapperLibrary.Extensions.Data.Context.Operate
         /// <param name="overwriteChanges">The overwrite changes.</param>
         /// <param name="rowUpdatedHandler">The row updated handler.</param>
         /// <returns></returns>
-        public static DbDataAdapter InitializeDataAdapterWithConnection(this DapperContext dapperContext, string connectionStringName,
+        public static DbDataAdapter InitializeDataAdapterWithConnection(DapperContext dapperContext,
+            string connectionStringName,
             DataTable dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues,
             EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
         {
             var dbConnection = dapperContext.CreateConnection(connectionStringName);
-            dbConnection.Open();
+            DbConnectionUtility.OpenConnectionAsync(dbConnection).Wait();
             var dbCommand = dbConnection.CreateCommand();
             var dbDataAdapter = dapperContext.Factory.CreateDataAdapter();
             if (rowUpdatedHandler != null)
@@ -46,6 +48,5 @@ namespace DapperLibrary.Extensions.Data.Context.Operate
 
             return dbDataAdapter;
         }
-
     }
 }
