@@ -3,12 +3,14 @@ using LoggerLibrary.Interfaces;
 #else
 using Microsoft.Extensions.Logging;
 #endif
+using System;
 using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
+using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Interfaces;
+using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
@@ -118,5 +120,75 @@ public static partial class CreateTableExtension
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         var command = await dbConnection.CreateTableIfNotExistsAsync(dataTable, tableName, primaryKeySize, logger);
         return command;
+    }
+
+    /// <summary>
+    ///     Drops the table if exists.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="logger">The logger.</param>
+    public static void DropTableIfExists(this DapperContext dapperContext, string connectionStringName,
+        DataTable dataTable, ILogger? logger = null)
+    {
+        dapperContext.DropTableIfExistsWithConnection(connectionStringName, dataTable, logger);
+    }
+
+    /// <summary>
+    ///     Drops the table if exists asynchronous.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="logger">The logger.</param>
+    /// <returns></returns>
+    public static Task DropTableIfExistsAsync(this DapperContext dapperContext, string connectionStringName,
+        DataTable dataTable, ILogger? logger = null)
+    {
+        return dapperContext.DropTableIfExistsWithConnectionAsync(connectionStringName, dataTable, logger);
+    }
+
+    /// <summary>
+    ///     Drops the table if exists with connection.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringToRead">The dapper context connection string to read.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="logger">The logger.</param>
+    public static void DropTableIfExistsWithConnection(this DapperContext dapperContext, string connectionStringToRead,
+        DataTable dataTable, ILogger? logger)
+    {
+        dapperContext.DropTableIfExistsWithConnectionAsync(connectionStringToRead, dataTable, logger).Wait();
+    }
+
+    /// <summary>
+    ///     Drops the table if exists with connection asynchronous.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="dapperContextConnectionStringToRead">The dapper context connection string to read.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="logger">The logger.</param>
+    public static async Task DropTableIfExistsWithConnectionAsync(this DapperContext dapperContext,
+        string dapperContextConnectionStringToRead, DataTable dataTable, ILogger? logger)
+    {
+        try
+        {
+            var connection = dapperContext.CreateConnection(dapperContextConnectionStringToRead);
+            if (await connection.TableExistsAsync(dataTable.TableName))
+            {
+                dapperContext.SetData($"drop table {dataTable.TableName.EncloseInIdentifiers()}");
+            }
+        }
+        catch (Exception e)
+        {
+            logger?.LogError(
+#if NET35
+                e,
+#else
+                0,
+#endif
+                e.Message);
+        }
     }
 }

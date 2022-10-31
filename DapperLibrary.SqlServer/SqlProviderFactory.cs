@@ -43,10 +43,10 @@ public class SqlProviderFactory : ProviderFactoryBase
         DatabaseModel.Instance.SmallIntType = SqlDbType.SmallInt.ToString();
         DatabaseModel.Instance.BitType = SqlDbType.Bit.ToString();
 
-        ParameterModel.Instance.ParameterPrefix = "@";
-        ParameterModel.Instance.AddIndex = true;
+        ParameterModel.ParameterPrefix = "@";
+        ParameterModel.AddIndex = true;
 
-        ParameterModel.Instance.PrepareCommandParameters = PrepareCommandParameters;
+        ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
     /// <summary>

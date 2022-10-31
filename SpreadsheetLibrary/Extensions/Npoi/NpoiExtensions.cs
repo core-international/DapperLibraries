@@ -1,4 +1,4 @@
-﻿#if NET40
+﻿#if NET40 || NET35
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -142,7 +142,7 @@ public static class NpoiExtensions
             var i = 0;
 
             var collector = new Collector();
-#if NET40
+#if NET40 || NET35
             new Task(async ()=>await collector.DoCollectAsync()).Start();
 #else
             Task.Run(collector.DoCollectAsync);

@@ -40,10 +40,10 @@ public class OleDbProviderFactory : ProviderFactoryBase
         DatabaseModel.Instance.SmallIntType = OleDbType.SmallInt.ToString();
         DatabaseModel.Instance.BitType = OleDbType.Boolean.ToString();
 
-        ParameterModel.Instance.ParameterPrefix = "?";
-        ParameterModel.Instance.AddIndex = false;
+        ParameterModel.ParameterPrefix = "?";
+        ParameterModel.AddIndex = false;
 
-        ParameterModel.Instance.PrepareCommandParameters = PrepareCommandParameters;
+        ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
     /// <summary>
@@ -60,8 +60,8 @@ public class OleDbProviderFactory : ProviderFactoryBase
         {
             var value = values[index];
             var dbDataParameter = dbCommand.CreateParameter();
-            var s = ParameterModel.Instance.AddIndex ? "Par" + index : string.Empty;
-            dbDataParameter.ParameterName = $"{ParameterModel.Instance.ParameterPrefix}{s}";
+            var s = ParameterModel.AddIndex ? "Par" + index : string.Empty;
+            dbDataParameter.ParameterName = $"{ParameterModel.ParameterPrefix}{s}";
             dbDataParameter.Value = value;
             dbCommand.Parameters.Add(dbDataParameter);
         }

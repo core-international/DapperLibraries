@@ -110,12 +110,12 @@ public static class DataTableExtensions
     private static void ProcessRow(DataTable dataTable, string propertyBagColumnName, bool hasPropertyBag, int rowIndex,
         params DataColumn[] columnsToPutInPropertyBag)
     {
-        Dictionary<string, object> dictionary;
+        Dictionary<string, object?> dictionary;
         if (hasPropertyBag)
         {
-            dictionary = JsonConvert.DeserializeObject<Dictionary<string, object>>(
-                             dataTable.Rows[rowIndex][propertyBagColumnName].ToString()) ??
-                         new Dictionary<string, object>();
+            dictionary = (JsonConvert.DeserializeObject<Dictionary<string, object>>(
+                              dataTable.Rows[rowIndex][propertyBagColumnName].ToString()!) ??
+                          new Dictionary<string, object>())!;
             foreach (var column in columnsToPutInPropertyBag)
             {
                 if (!dictionary.ContainsKey(column.ColumnName))
@@ -124,8 +124,7 @@ public static class DataTableExtensions
                 }
                 else
                 {
-                    if ((dictionary[column.ColumnName] == null || dictionary[column.ColumnName] == DBNull.Value) &&
-                        dataTable.Rows[rowIndex][column.ColumnName] != null &&
+                    if ((dictionary.ContainsKey(column.ColumnName) && dictionary[column.ColumnName] == null || dictionary[column.ColumnName] == DBNull.Value) &&
                         dataTable.Rows[rowIndex][column.ColumnName] != DBNull.Value)
                     {
                         dictionary[column.ColumnName] = dataTable.Rows[rowIndex][column.ColumnName];
@@ -135,7 +134,7 @@ public static class DataTableExtensions
         }
         else
         {
-            dictionary = new Dictionary<string, object>();
+            dictionary = new Dictionary<string, object?>();
             foreach (var column in columnsToPutInPropertyBag)
             {
                 var value = dataTable.Rows[rowIndex][column.ColumnName];

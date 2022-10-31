@@ -1,11 +1,8 @@
 ﻿using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Internals;
-#if NETSTANDARD || NET45 || NET40
-#else
-#endif
+using DapperLibrary.Internals.Extensions.Access;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -43,10 +40,10 @@ public static partial class SetExtension
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         var dbCommand = dbConnection.CreateCommand();
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-        dbCommand.PrepareCommandParameters(commandText, values);
+        dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
 
         var executeNonQueryAsync = await dbCommand.ExecuteNonQueryAsync();
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
+        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
         {
             dbConnection.CloseConnection();
         }

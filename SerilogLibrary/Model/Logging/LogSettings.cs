@@ -1,5 +1,7 @@
 ﻿using Serilog;
 using Serilog.Events;
+using System;
+using System.IO;
 
 namespace SerilogLibrary.Model.Logging;
 

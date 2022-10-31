@@ -1,10 +1,10 @@
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Context.Operate;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -49,7 +49,9 @@ public static partial class SaveDataTableInChunksExtension
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
         await dapperContext.SaveTableInChunksWithConnectionAsync(dbConnection, dataTable, batchSize, progressNotifier);
 
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
-        dbConnection.CloseConnection();
+        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+        {
+            dbConnection.CloseConnection();
+        }
     }
 }

@@ -11,7 +11,7 @@ using DapperLibrary.Interfaces;
 
 namespace DapperLibrary.Internals
 {
-    internal class SaveChangesInDataTable
+    internal static class SaveChangesInDataTable
     {
         /// <summary>
         ///     Saves the changes in data table.

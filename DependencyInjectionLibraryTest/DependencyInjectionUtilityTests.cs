@@ -14,7 +14,7 @@ namespace DependencyInjectionLibrary.Test;
 public class Tests
 {
     private IServiceProvider _serviceProvider = null!;
-    private IServiceProviderContainer _serviceProviderContainer;
+    private IServiceProviderContainer _serviceProviderContainer = null!;
 
     [SetUp]
     public void Setup()

@@ -2,7 +2,7 @@
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
 using DapperLibrary.Model;
-#if NET45 || NETSTANDARD
+#if NET45 || NETSTANDARD || NET5_0 || NET6_0
 using Microsoft.Extensions.Configuration;
 #endif
 

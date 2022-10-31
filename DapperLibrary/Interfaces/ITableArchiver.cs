@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Model;
-#if NETSTANDARD || NET45 || NET40
+#if NETSTANDARD || NET45 || NET40 || NET5_0 || NET6_0
 using ILogger = Microsoft.Extensions.Logging.ILogger;
-
 #else
 using ILogger = LoggerLibrary.Interfaces.ILogger;
 #endif

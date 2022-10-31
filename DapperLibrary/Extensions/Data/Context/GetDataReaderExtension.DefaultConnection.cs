@@ -1,9 +1,8 @@
-using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
@@ -13,14 +12,7 @@ public static partial class GetDataReaderExtension
     public static DbDataReader GetDataReader(this DapperContext dapperContext,
         string commandText, params object[] values)
     {
-        var dbConnection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
-        var dbCommand = dbConnection.CreateCommand();
-        DbConnectionUtility.OpenConnectionAsync(dbConnection).Wait();
-        dbCommand.PrepareCommandParameters(commandText, values);
-
-        var dataReader = dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior);
-        CommandBehaviorContainerUtility.AddConnectionDataReaderInCommandBehaviorContainer(dapperContext, dapperContext.ConnectionStringToRead, dbCommand, dataReader);
-        return dataReader;
+        return GetDataReaderAsync(dapperContext, commandText, values).Result;
     }
 
     /// <summary>
@@ -30,13 +22,13 @@ public static partial class GetDataReaderExtension
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
     /// <returns>IDataReader.</returns>
-    public static async Task<IDataReader> GetDataReaderAsync(this DapperContext dapperContext,
+    public static async Task<DbDataReader> GetDataReaderAsync(this DapperContext dapperContext,
         string commandText, params object[] values)
     {
         var dbConnection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
         var dbCommand = dbConnection.CreateCommand();
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-        dbCommand.PrepareCommandParameters(commandText, values);
+        dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
 
         var dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior);
         CommandBehaviorContainerUtility.AddConnectionDataReaderInCommandBehaviorContainer(dapperContext, dapperContext.ConnectionStringToRead, dbCommand, dataReader);

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -67,7 +67,7 @@ public static partial class DeleteRowsByPrimaryKeysExtension
             }
 
             dbCommand.CommandText = $"DELETE FROM {dataTable.TableName} WHERE\n {where}";
-            dbCommand.PrepareCommandParameters(dbCommand.CommandText, values.ToArray());
+            dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, dbCommand.CommandText, values.ToArray());
             n += await dbCommand.ExecuteNonQueryAsync();
             where = "";
             i = 0;
@@ -75,10 +75,12 @@ public static partial class DeleteRowsByPrimaryKeysExtension
             progressNotifier?.SetProgress(index, dataTable.Rows.Count);
         }
 
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
+        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
         {
-            if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
-            dbConnection.CloseConnection();
+            if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            {
+                dbConnection.CloseConnection();
+            }
         }
 
         return n;

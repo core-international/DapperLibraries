@@ -41,10 +41,10 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
         DatabaseModel.Instance.SmallIntType = model.SmallIntType;
         DatabaseModel.Instance.BitType = model.BitType;
 
-        ParameterModel.Instance.ParameterPrefix = model.ParameterPrefix;
-        ParameterModel.Instance.AddIndex = model.AddIndex;
+        ParameterModel.ParameterPrefix = model.ParameterPrefix;
+        ParameterModel.AddIndex = model.AddIndex;
 
-        ParameterModel.Instance.PrepareCommandParameters = PrepareCommandParameters;
+        ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
     /// <summary>
@@ -60,8 +60,11 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
         if (eventInfo != null)
         {
             var methodInfo = GetType().GetMethod("OnRowUpdated");
-            Delegate handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
-            eventInfo.AddEventHandler(dbDataAdapter, handler);
+            if (eventInfo.EventHandlerType != null)
+            {
+                Delegate handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
+                eventInfo.AddEventHandler(dbDataAdapter, handler);
+            }
         }
 
         return dbDataAdapter;

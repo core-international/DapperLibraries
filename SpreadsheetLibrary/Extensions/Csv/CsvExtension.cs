@@ -1,13 +1,12 @@
-﻿#if NET40
-using System;
-using System.Linq;
-using System.IO;
-#endif
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
 using SpreadsheetLibrary.Csv;
 using SpreadsheetLibrary.Extensions.BaseTypes;
-using SpreadsheetLibrary.Interfaces;
 
 namespace SpreadsheetLibrary.Extensions.Csv;
 
@@ -16,6 +15,63 @@ namespace SpreadsheetLibrary.Extensions.Csv;
 /// </summary>
 public static class CsvExtension
 {
+    private const string DoubleDoubleQuote = "\"\"";
+    private const string DoubleQuote = "\"";
+    private const string CrLf = "\r\n";
+    private const string Lf = "\n";
+    private const string Cr = "\r";
+
+    /// <summary>
+    ///     Cleans the value.
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <param name="value">The value.</param>
+    /// <returns></returns>
+    public static string CleanValue(this CultureInfo culture, string value)
+    {
+        value = value.Replace(CrLf, Lf).Replace(Cr, Lf);
+        if (value.Contains(DoubleQuote) || value.Contains(Lf) || value.Contains(culture.TextInfo.ListSeparator))
+        {
+            if (!(value.StartsWith(DoubleQuote) && value.EndsWith(DoubleQuote)))
+            {
+                value = value.Replace(DoubleQuote, DoubleDoubleQuote);
+                value = $"\"{value}\"";
+            }
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    ///     Cleans the values.
+    /// </summary>
+    /// <param name="valuesToClean">The values to clean.</param>
+    /// <param name="culture">The culture.</param>
+    /// <returns></returns>
+    public static string[] CleanValues(this IEnumerable<string> valuesToClean, CultureInfo culture)
+    {
+        var values = valuesToClean.ToArray();
+        for (var index = 0; index < values.Length; index++)
+        {
+            values[index] = CleanValue(culture, values[index]);
+        }
+
+        return values;
+    }
+
+    /// <summary>
+    ///     Convert the string containing CSV to data table.
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <param name="csvContent">The CSV content.</param>
+    /// <returns></returns>
+    public static DataTable CsvContentToDataTable(this CultureInfo culture, string csvContent)
+    {
+        using var sr = new StringReader(csvContent);
+        var dt = ToDataTable(culture, sr);
+        return dt;
+    }
+
     /// <summary>
     ///     Converts CSV to data set.
     /// </summary>
@@ -32,7 +88,7 @@ public static class CsvExtension
     }
 
     /// <summary>
-    /// Converts CSV to data set.
+    ///     Converts CSV to data set.
     /// </summary>
     /// <param name="culture">The culture.</param>
     /// <param name="tableName">Name of the table.</param>
@@ -63,7 +119,7 @@ public static class CsvExtension
     }
 
     /// <summary>
-    /// Converts CSV stream to data table.
+    ///     Converts CSV stream to data table.
     /// </summary>
     /// <param name="culture">The culture.</param>
     /// <param name="tableName"></param>
@@ -78,58 +134,96 @@ public static class CsvExtension
     }
 
     /// <summary>
-    /// Convert the string containing CSV to data table.
+    ///     Converts to datatable.
     /// </summary>
-    /// <param name="culture">The culture.</param>
-    /// <param name="csvContent">The CSV content.</param>
+    /// <param name="csv">The CSV.</param>
+    /// <param name="cultureInfo">The culture information.</param>
     /// <returns></returns>
-    public static DataTable CsvContentToDataTable(this CultureInfo culture, string csvContent)
+    public static DataTable ToDataTable(this string csv, CultureInfo? cultureInfo = null)
     {
-        using var sr = new StringReader(csvContent);
-        var dt = ToDataTable(culture, sr);
-        return dt;
+        using var stringReader = new StringReader(csv);
+        return cultureInfo.ToDataTable(stringReader);
     }
 
     /// <summary>
-    /// Converts CSV to data table.
+    ///     Converts CSV to data table.
     /// </summary>
     /// <param name="culture">The culture.</param>
-    /// <param name="sr">The sr.</param>
+    /// <param name="reader">The reader.</param>
     /// <returns></returns>
-    public static DataTable ToDataTable(this CultureInfo culture, TextReader? sr)
+    public static DataTable ToDataTable(this CultureInfo? culture, TextReader? reader)
     {
-        var dt = new DataTable();
-        if (sr == null)
+        culture ??= CultureInfo.CurrentCulture;
+        var table = new DataTable();
+        if (reader == null)
         {
-            return dt;
+            return table;
         }
 
-        var headers = sr.ReadLine()?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList();
-        if (headers == null)
+        var headers = GetCleanedValues(culture, reader);
+        if (headers == null || headers.Count == 0)
         {
-            return dt;
+            return table;
         }
 
-        headers.CleanEscapedComma();
         foreach (var header in headers)
         {
-            dt.Columns.Add(header);
+            table.Columns.Add(header);
         }
 
-        while (sr.ReadLine() is { } line)
+        while (GetCleanedValues(culture, reader) is { } line)
         {
-            var values = line.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None).ToList();
-            values.CleanEscapedComma();
-            var dr = dt.NewRow();
+			if (line != null && line.Count == 0)
+            {
+                break;
+            }   
+			if (line != null && line.All(item=>string.IsNullOrEmpty(item?.Replace("\0",""))))
+            {
+                continue;
+            }   
+            var values = line;
+            var dr = table.NewRow();
             for (var i = 0; i < Math.Min(headers.Count, values.Count); i++)
             {
                 dr[i] = values[i];
             }
 
-            dt.Rows.Add(dr);
+            table.Rows.Add(dr);
         }
 
-        return dt;
+        return table;
     }
 
+    /// <summary>
+    ///     Gets the cleaned values.
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <param name="reader">The reader.</param>
+    /// <returns></returns>
+    private static List<string>? GetCleanedValues(CultureInfo culture, TextReader reader)
+    {
+        var readLine = reader.ReadLine();
+        while ((readLine ?? string.Empty).CountContains(DoubleQuote) % 2 == 1)
+        {
+            var line = reader.ReadLine();
+            if (line == null)
+            {
+                break;
+            }
+
+            readLine += $"{Lf}{line}";
+        }
+
+        var strings = readLine?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None)
+            .ToArray();
+        var cleanEscapedComma = strings
+            ?.CleanEscapedComma(CultureInfo.InvariantCulture);
+        return cleanEscapedComma
+            ?.Select(i =>
+            {
+                i = i.StartsWith(DoubleQuote) ? i.Substring(1) : i;
+                i = i.EndsWith(DoubleQuote) ? i.Substring(0, i.Length - 1) : i;
+                return i;
+            }).Select(i => i.Replace(DoubleDoubleQuote, DoubleQuote)).ToList();
+    }
 }

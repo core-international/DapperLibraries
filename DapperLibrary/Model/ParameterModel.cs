@@ -16,25 +16,11 @@ public class ParameterModel
     private Func<IDbCommand, string, object[], string>? _prepareCommandParameters;
 
     /// <summary>
-    ///     Initializes the <see cref="ParameterModel" /> class.
-    /// </summary>
-    static ParameterModel()
-    {
-        Instance = new ParameterModel();
-    }
-
-    /// <summary>
     ///     Prevents a default instance of the <see cref="ParameterModel" /> class from being created.
     /// </summary>
-    private ParameterModel()
+    internal ParameterModel()
     {
     }
-
-    /// <summary>
-    ///     Gets the instance.
-    /// </summary>
-    /// <value>The instance.</value>
-    public static ParameterModel Instance { get; }
 
     /// <summary>
     ///     Gets or sets the parameter prefix.
@@ -56,15 +42,7 @@ public class ParameterModel
     /// <value>The prepare command parameters.</value>
     public Func<IDbCommand, string, object[], string> PrepareCommandParameters
     {
-        get
-        {
-            if (_prepareCommandParameters == null)
-            {
-                _prepareCommandParameters = DefaultPrepareCommandParameters;
-            }
-
-            return _prepareCommandParameters;
-        }
+        get => _prepareCommandParameters ??= DefaultPrepareCommandParameters;
         set => _prepareCommandParameters = value;
     }
 
@@ -82,7 +60,7 @@ public class ParameterModel
         {
             var value = values[index];
             var dbDataParameter = dbCommand.CreateParameter();
-            dbDataParameter.ParameterName = $"{Instance.ParameterPrefix}Par{index}";
+            dbDataParameter.ParameterName = $"{ParameterPrefix}Par{index}";
             dbDataParameter.Value = value;
             dbCommand.Parameters.Add(dbDataParameter);
         }

@@ -1,7 +1,5 @@
 using System.Reflection;
 using System.Text;
-using DependencyInjectionLibrary.Extensions;
-using DependencyInjectionLibrary.Utility;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -11,13 +9,15 @@ using Serilog.Events;
 using SerilogLibrary.Model.Logging;
 using Serilog.Extensions.Logging;
 
+using System;
+using System.IO;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-#if NET45
-using SerilogLibrary.Logger;
-#endif
+using SerilogLoggerFactory = Serilog.Extensions.Logging.SerilogLoggerFactory;
 
 namespace SerilogLibrary.Extensions.Logger;
+
+extern alias di;
 
 /// <summary>
 ///     LoggerConfigurator class.
@@ -26,10 +26,10 @@ public static class LoggerConfigurator
 {
     public static void AddSerilog()
     {
-        ServiceProviderContainer.Instance.InjectServices += (_, _) =>
+        di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.InjectServices += (_, _) =>
         {
-            ServiceProviderContainer.Instance.Services.ConfigureLogger(ServiceProviderContainer.Instance.Builder,
-                ServiceProviderContainer.Instance.Config);
+            di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Services.ConfigureLogger(di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Builder,
+                di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Config);
         };
     }
 
@@ -43,7 +43,7 @@ public static class LoggerConfigurator
         ConfigurationBuilder builder,
         IConfigurationRoot config)
     {
-        var microsoftLogger = services.ConfigureLogging((DependencyInjectionConfigurationBuilder)builder, config);
+        var microsoftLogger = services.ConfigureLogging((di::DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder)builder, config);
         services.AddSingleton(microsoftLogger);
     }
 
@@ -55,10 +55,10 @@ public static class LoggerConfigurator
     /// <param name="config">The configuration.</param>
     /// <returns>ILogger.</returns>
     public static Microsoft.Extensions.Logging.ILogger ConfigureLogging(this IServiceCollection services,
-        DependencyInjectionConfigurationBuilder builder,
+        di::DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder builder,
         IConfigurationRoot config)
     {
-        builder.Logging = new DependencyInjectionConfigurationBuilder.LoggingBuilder(services);
+        builder.Logging = new di::DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder.LoggingBuilder(services);
         builder.Logging.ClearProviders();
 
         var logSettings = JsonConvert.DeserializeObject<LogSettingsEx>(config.GetSection("LogSettings").Value).ToLogSetting();
@@ -86,7 +86,7 @@ public static class LoggerConfigurator
                     ? logSettings!.RetainedFileCountLimit
                     : 22)
             .CreateLogger();
-        builder.Logging.AddSerilog(dispose: true);
+        builder.Logging.AddSerilog(Log.Logger,dispose: true);
         var microsoftLogger = new SerilogLoggerFactory(Log.Logger).CreateLogger<object>();
         return microsoftLogger;
     }

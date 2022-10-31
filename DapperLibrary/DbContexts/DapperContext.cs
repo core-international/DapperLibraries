@@ -1,21 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.Data.Common;
+using System.Linq;
+using DapperLibrary.DbContexts.Initialization;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
 using DapperLibrary.Model;
-#if NET35 || NET40
-using DapperLibrary.Configuration;
-using DapperLibrary.Internals;
-#else
+#if !NET35 && !NET40
 using Microsoft.Extensions.Configuration;
 #endif
 #if NET35
 using Tuple = DapperLibrary.Model.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-
 #else
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
+#endif
+
+#if NET35 || NET40 || NET45
+using ConnectionModel = System.Configuration.ConnectionStringSettings;
 #endif
 
 namespace DapperLibrary.DbContexts;
@@ -31,6 +34,86 @@ public class DapperContext : IDisposable
     private readonly IConfiguration? _configuration;
 
     /// <summary>
+    ///     The model
+    /// </summary>
+    private readonly ConnectionModel? _model;
+
+    /// <summary>
+    ///     The handler
+    /// </summary>
+    private EventHandler<ConnectionStringEventArgs> _handler = EmptyEventHandler;
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
+    /// </summary>
+    /// <param name="factory">The factory.</param>
+    public DapperContext(IProviderFactory factory) : this(factory, null, null)
+    {
+    }
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
+    /// </summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="model">The model.</param>
+    public DapperContext(IProviderFactory factory, ConnectionModel? model) : this(factory, null, model)
+    {
+    }
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
+    /// </summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="configuration">The configuration.</param>
+    public DapperContext(IProviderFactory factory, IConfiguration? configuration) : this(factory, configuration, null)
+    {
+    }
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
+    /// </summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="configuration">The configuration.</param>
+    /// <param name="model">The model.</param>
+    public DapperContext(IProviderFactory factory, IConfiguration? configuration, ConnectionModel? model)
+    {
+        _model = model;
+        CommandBehaviorContainer = new CommandBehaviorContainer();
+        DataAdapterInitializer = new DataAdapterInitializer();
+        DataAdapterInitializer.GetInsertCommand += (_, e) => { GetInsertCommand?.Invoke(this, e); };
+        DataAdapterInitializer.GetUpdateCommand += (_, e) => { GetUpdateCommand?.Invoke(this, e); };
+        DataAdapterInitializer.GetDeleteCommand += (_, e) => { GetDeleteCommand?.Invoke(this, e); };
+        _configuration = configuration;
+        Factory = factory;
+        lock (Instances)
+        {
+            Instances.Add(this);
+        }
+    }
+
+    /// <summary>
+    /// Gets the data adapter initializer.
+    /// </summary>
+    /// <value>
+    /// The data adapter initializer.
+    /// </value>
+    public DataAdapterInitializer DataAdapterInitializer { get; }
+
+    /// <summary>
+    /// Occurs before saving a data table.
+    /// </summary>
+    public event CancelEventHandler? BeforeSaveTable;
+
+    /// <summary>
+    /// Raises the <see cref="E:BeforeSaveTable" /> event.
+    /// </summary>
+    /// <param name="e">The <see cref="CancelEventArgs"/> instance containing the event data.</param>
+    internal void OnBeforeSaveTable(CancelEventArgs e)
+    {
+        BeforeSaveTable?.Invoke(this, e);
+    }
+
+    /// <summary>
     ///     Gets or sets the command behavior.
     /// </summary>
     /// <value>
@@ -44,63 +127,14 @@ public class DapperContext : IDisposable
 
     internal static List<DapperContext> Instances { get; } = new();
 
-#if NET35 || NET40
     /// <summary>
-    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
+    ///     Gets the handlers.
     /// </summary>
-    /// <param name="factory">The factory.</param>
-    public DapperContext(IProviderFactory factory)
-    {
-        _configuration = new NetConfiguration();
-        Factory = factory;
-        CommandBehaviorContainer = new CommandBehaviorContainer();
-        lock (Instances)
-        {
-            Instances.Add(this);
-        }
-    }
-
-    /// <summary>
-    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
-    /// </summary>
-    /// <param name="factory">The factory.</param>
-    /// <param name="configuration">The configuration.</param>
-    public DapperContext(IProviderFactory factory, IConfiguration? configuration)
-    {
-        _configuration = configuration;
-        Factory = factory;
-        CommandBehaviorContainer = new CommandBehaviorContainer();
-        lock (Instances)
-        {
-            Instances.Add(this);
-        }
-    }
-#else
-    /// <summary>
-    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
-    /// </summary>
-    /// <param name="factory">The factory.</param>
-    public DapperContext(IProviderFactory factory)
-    {
-        _configuration = null;
-        Factory = factory;
-        CommandBehaviorContainer = new CommandBehaviorContainer();
-    }
-
-    /// <summary>
-    ///     Initializes a new instance of the <see cref="DapperContext" /> class.
-    /// </summary>
-    /// <param name="configuration">The configuration.</param>
-    /// <param name="factory">The factory.</param>
-    public DapperContext(IProviderFactory factory, IConfiguration? configuration)
-    {
-        _configuration = configuration;
-        Factory = factory;
-        CommandBehaviorContainer = new CommandBehaviorContainer();
-    }
-#endif
-
-    public event EventHandler<ConnectionStringEventArgs>? PatchConnectionString;
+    /// <value>
+    ///     The handlers.
+    /// </value>
+    public EventHandler<ConnectionStringEventArgs>[] Handlers => _handler.GetInvocationList()
+        .Cast<EventHandler<ConnectionStringEventArgs>>().Where(e => e != EmptyEventHandler).ToArray();
 
     /// <summary>
     ///     Gets or sets the connection string to read.
@@ -113,6 +147,55 @@ public class DapperContext : IDisposable
     /// </summary>
     /// <value>The factory.</value>
     public IProviderFactory Factory { get; }
+
+    /// <summary>
+    ///     Gets the parameter model.
+    /// </summary>
+    /// <value>
+    ///     The parameter model.
+    /// </value>
+    public ParameterModel ParameterModel { get; } = new();
+
+    /// <summary>
+    ///     Gets the command behavior container.
+    /// </summary>
+    /// <value>
+    ///     The command behavior container.
+    /// </value>
+    internal CommandBehaviorContainer CommandBehaviorContainer { get; }
+
+    /// <summary>
+    ///     Gets the connections.
+    /// </summary>
+    /// <value>
+    ///     The connections.
+    /// </value>
+    public Dictionary<string, List<Tuple>> Connections => CommandBehaviorContainer.Connections;
+
+    /// <summary>
+    ///     Releases unmanaged and - optionally - managed resources.
+    /// </summary>
+    public void Dispose()
+    {
+        CommandBehaviorContainer.Dispose();
+        lock (Instances)
+        {
+            Instances.Remove(this);
+        }
+
+        GC.SuppressFinalize(this);
+        Disposed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    ///     Creates the connection.
+    /// </summary>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <returns>IDbConnection.</returns>
+    public DbConnection CreateConnection()
+    {
+        return CreateConnection(ConnectionStringToRead);
+    }
 
     /// <summary>
     ///     Creates the connection.
@@ -131,10 +214,7 @@ public class DapperContext : IDisposable
         }
 
         var dbConnection = Factory.CreateConnection();
-        var connectionString = _configuration?.GetConnectionString(connectionStringName);
-        var connectionStringEventArgs = new ConnectionStringEventArgs(connectionString ?? string.Empty);
-        PatchConnectionString?.Invoke(this, connectionStringEventArgs);
-        connectionString = connectionStringEventArgs.ConnectionString;
+        var connectionString = GetConnectionString(connectionStringName);
         if (dbConnection != null)
         {
             dbConnection.ConnectionString = connectionString;
@@ -147,21 +227,75 @@ public class DapperContext : IDisposable
         return dbConnection!;
     }
 
-    internal CommandBehaviorContainer CommandBehaviorContainer { get; }
+    /// <summary>
+    ///     Occurs when disposed.
+    /// </summary>
+    public event EventHandler? Disposed;
 
-    public Dictionary<string, List<Tuple>> Connections => CommandBehaviorContainer.Connections;
-
-    public void Dispose()
+    /// <summary>
+    ///     Gets the connection string.
+    /// </summary>
+    /// <returns></returns>
+    public string? GetConnectionString()
     {
-        CommandBehaviorContainer.Dispose();
-        lock (Instances)
-        {
-            Instances.Remove(this);
-        }
-
-        GC.SuppressFinalize(this);
+        return GetConnectionString(ConnectionStringToRead);
     }
 
+    /// <summary>
+    ///     Gets the connection string.
+    /// </summary>
+    /// <param name="connectionStringName">Name of the connection string.</param>
+    /// <returns></returns>
+    public string? GetConnectionString(string connectionStringName)
+    {
+        var connectionString = _model == null
+            ? _configuration?.GetConnectionString(connectionStringName)
+            : _model.ConnectionString;
+        var connectionStringEventArgs = new ConnectionStringEventArgs(connectionString ?? string.Empty);
+        _handler.Invoke(this, connectionStringEventArgs);
+
+        connectionString = connectionStringEventArgs.ConnectionString;
+        return connectionString;
+    }
+
+    public event EventHandler<DbCommandEventArgs>? GetDeleteCommand;
+
+    public event EventHandler<DbCommandEventArgs>? GetInsertCommand;
+
+    public event EventHandler<DbCommandEventArgs>? GetUpdateCommand;
+
+    /// <summary>
+    ///     Occurs when [patch connection string].
+    /// </summary>
+    public event EventHandler<ConnectionStringEventArgs>? PatchConnectionString
+    {
+        add
+        {
+            if (value != null)
+            {
+                _handler += value;
+                Dispose();
+            }
+        }
+        remove
+        {
+            if (value != null)
+            {
+#pragma warning disable CS8601
+                _handler -= value;
+#pragma warning restore CS8601
+                Dispose();
+            }
+        }
+    }
+
+    private static void EmptyEventHandler(object s, ConnectionStringEventArgs e)
+    {
+    }
+
+    /// <summary>
+    ///     Finalizes an instance of the <see cref="DapperContext" /> class.
+    /// </summary>
     ~DapperContext()
     {
         Dispose();

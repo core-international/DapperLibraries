@@ -1,4 +1,4 @@
-#if NET40
+#if NET40 || NET35
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,11 +26,7 @@ public static class SaveFilePickerExtension
     /// <param name="list">The list.</param>
     /// <returns>System.ValueTuple&lt;System.Boolean, System.String&gt;.</returns>
     public static async Task<
-#if NET40 || NET45
-        Tuple<bool, string>
-#else
         (bool, string)
-#endif
     > SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, ILogger logger,
         List<DataTable> dataTables, List<string> list)
     {
@@ -46,11 +42,7 @@ public static class SaveFilePickerExtension
                     while (string.IsNullOrEmpty(saveFile))
                     {
                         var fileName = $"{DateTime.Now.ToString("yyyyMMdd-hhmmss")}.xls";
-#if NET40 || NET45
-                        var tuple
-#else
                         (isOK,saveFile)
-#endif
                             = await saveFilePicker.PickFile(fileName);
                     }
                 }
@@ -64,11 +56,13 @@ public static class SaveFilePickerExtension
             list.Add(dataTable.TableName);
         }
 
-#if NET40 || NET45
-        return new Tuple<bool, string>(any, string.IsNullOrWhiteSpace(saveFile) || !isOK ? string.Empty : saveFile);
+        return (any,
+#if NET35
+            string.IsNullOrEmpty(saveFile)
 #else
-        return (any, string.IsNullOrWhiteSpace(saveFile) || !isOK ? string.Empty : saveFile);
+            string.IsNullOrWhiteSpace(saveFile) 
 #endif
+            || !isOK ? string.Empty : saveFile);
     }
 
     /// <summary>
@@ -85,26 +79,15 @@ public static class SaveFilePickerExtension
     {
         if (dataTables.Count > 0 && dataTables.Any(t => t.Rows.Count > 0) && saveOverlappings)
         {
-#if NET40 || NET45
-            var tuple
-#else
             var (any, saveFile) 
-#endif
                 = await saveFilePicker.SaveDataTablesToExcelAsync(logger, dataTables, list);
 
             try
             {
-#if NET40 || NET45
-                if (tuple.Item1 && !string.IsNullOrEmpty(tuple.Item2))
-                {
-                    dataSet.ToExcelFile(tuple.Item2, logger);
-                }
-#else
                 if (any && !string.IsNullOrEmpty(saveFile))
                 {
                     dataSet.ToExcelFile(saveFile, logger);
                 }
-#endif
             }
             catch (Exception e)
             {

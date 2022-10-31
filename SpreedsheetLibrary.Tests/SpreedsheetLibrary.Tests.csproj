@@ -12,8 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="..\..\Fenergo-MigrationTool\Sources\FenergoMigrationTool\appsettings.json"
-             Link="appsettings.json" />
+    <Content Include="..\..\Fenergo-MigrationTool\Sources\FenergoMigrationTool\appsettings.json" Link="appsettings.json" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     <ProjectReference Include="..\SpreadsheetLibrary\SpreadsheetLibrary.csproj" />
   </ItemGroup>
 

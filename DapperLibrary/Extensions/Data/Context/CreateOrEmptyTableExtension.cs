@@ -4,12 +4,11 @@ using LoggerLibrary.Interfaces;
 using Microsoft.Extensions.Logging;
 #endif
 using System.Data;
-using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
@@ -119,7 +118,7 @@ public static partial class CreateOrEmptyTableExtension
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
         var dbCommand = dbConnection.CreateCommand();
-        if (!dbConnection.TableExists(dataTable.TableName))
+        if (!await dbConnection.TableExistsAsync(dataTable.TableName))
         {
             await dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, logger);
         }
@@ -131,7 +130,7 @@ public static partial class CreateOrEmptyTableExtension
                     archiveSetting, primaryKeySize, logger, progressNotifier);
             }
 
-            await dbCommand.EmptyDataTableAsync(dataTable.TableName, where, values);
+            await dbCommand.EmptyDataTableAsync(dapperContext.ParameterModel, dataTable.TableName, where, values);
         }
     }
 }

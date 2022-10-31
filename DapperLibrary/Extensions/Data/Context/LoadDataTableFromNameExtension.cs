@@ -1,9 +1,12 @@
 using System.Data;
 using System.Threading.Tasks;
+#if NET5_0_OR_GREATER
+using Dapper;
+#endif
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Statements;
 
 namespace DapperLibrary.Extensions.Data.Context;

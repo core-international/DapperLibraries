@@ -3,9 +3,6 @@ using DapperLibrary.Interfaces;
 #if NET5_0_OR_GREATER || NET45
 using Microsoft.Extensions.Configuration;
 #endif
-#if NET35 || NET40
-using DapperLibrary.Interfaces;
-#endif
 
 
 namespace DapperLibrary.OleDb.DbContexts

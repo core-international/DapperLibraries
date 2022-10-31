@@ -24,7 +24,7 @@ public static class SelectCommandUtility
         }
 
         var join = "*";
-        if (columns != null && columns.Length > 0)
+        if (columns is { Length: > 0 })
         {
             join = string.Join(", ", columns.Select(c => c.EncloseInIdentifiers()).ToArray());
         }

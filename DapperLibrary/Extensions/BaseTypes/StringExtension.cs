@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
 using DapperLibrary.Model;
-using Newtonsoft.Json.Linq;
 
 namespace DapperLibrary.Extensions.BaseTypes;
 
@@ -45,22 +43,6 @@ public static class StringExtension
         }
 
         return name ?? string.Empty;
-    }
-
-    /// <summary>
-    ///     Ensures the first letter upper.
-    /// </summary>
-    /// <param name="value">The value.</param>
-    /// <returns></returns>
-    public static string EnsureFirstLetterUpper(this string? value)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return string.Empty;
-        }
-
-        value = value!.Substring(0, 1).ToUpper() + (value.Length > 1 ? value.Substring(1) : string.Empty);
-        return value;
     }
 
     /// <summary>
@@ -130,79 +112,6 @@ public static class StringExtension
     }
 
     /// <summary>
-    ///     Trims the end.
-    /// </summary>
-    /// <param name="value">The value.</param>
-    /// <param name="stringsToTrim">The strings to trim.</param>
-    /// <returns></returns>
-    public static string TrimEnd(this string? value, params string[] stringsToTrim)
-    {
-        if (string.IsNullOrEmpty(value) || stringsToTrim.All(string.IsNullOrEmpty))
-        {
-            return value ?? string.Empty;
-        }
-
-        string stringToTrim = "";
-        while (stringsToTrim.Any(s =>
-               {
-                   var endsWith = value!.EndsWith(s);
-                   if (endsWith)
-                   {
-                       stringToTrim = s;
-                   }
-
-                   return endsWith;
-               }))
-        {
-            value = (value ?? string.Empty).Substring(0, value?.Length ?? 0 - stringToTrim.Length);
-        }
-
-        return value ?? string.Empty;
-    }
-
-    /// <summary>
-    ///     Trims the start.
-    /// </summary>
-    /// <param name="value">The value.</param>
-    /// <param name="stringsToTrim">The strings to trim.</param>
-    /// <returns></returns>
-    public static string TrimStart(this string? value, params string[] stringsToTrim)
-    {
-        if (string.IsNullOrEmpty(value) || stringsToTrim.All(string.IsNullOrEmpty))
-        {
-            return value ?? string.Empty;
-        }
-
-        string stringToTrim = "";
-        while (stringsToTrim.Any(s =>
-               {
-                   var endsWith = value!.EndsWith(s);
-                   if (endsWith)
-                   {
-                       stringToTrim = s;
-                   }
-
-                   return endsWith;
-               }))
-        {
-            value = (value ?? string.Empty).Substring(stringToTrim.Length);
-        }
-
-        return (value ?? string.Empty);
-    }
-
-    /// <summary>
-    /// Trims the specified strings to trim.
-    /// </summary>
-    /// <param name="value">The value.</param>
-    /// <param name="stringsToTrim">The strings to trim.</param>
-    /// <returns></returns>
-    public static string Trim(this string? value, params string[] stringsToTrim)
-    {
-        return value.TrimStart(stringsToTrim).TrimEnd(stringsToTrim);
-    }
-
-    /// <summary>
     /// Makes the safe.
     /// </summary>
     /// <param name="inputValue">The input value.</param>
@@ -213,7 +122,7 @@ public static class StringExtension
     {
         var name = inputValue?.Trim();
 
-        name = ((firstLetterUppercase)?name?.EnsureFirstLetterUpper():name) ?? string.Empty;
+        name = ((firstLetterUppercase) ? name?.EnsureFirstLetterUpper() : name) ?? string.Empty;
         return name.Substring(0, Math.Min(maxColumnLength, name.Length)).EncloseInIdentifiers();
     }
 }

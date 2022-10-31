@@ -1,4 +1,4 @@
-﻿#if NET40
+﻿#if NET40 || NET35
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;

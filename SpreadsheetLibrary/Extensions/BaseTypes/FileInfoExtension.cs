@@ -1,4 +1,4 @@
-﻿#if NET40
+﻿#if NET40 || NET35
 using System;
 using System.IO;
 using System.Threading.Tasks;

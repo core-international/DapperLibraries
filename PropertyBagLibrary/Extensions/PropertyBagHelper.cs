@@ -21,10 +21,10 @@ public static class PropertyBagHelper
     /// <param name="propertyBagColumnName">Name of the property bag.</param>
     /// <param name="modifiedDateName">Name of the modified date.</param>
     public static bool EnrichConsolidatedTableWithValuesFromLoadedTable(this DataTable consolidatedTable, DataRow consolidatedTableRow,
-        DateTime dateTime, DataRow loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
+        DateTime dateTime, DataRow? loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
     {
         var modified = false;
-        foreach (DataColumn column in consolidatedTable.Columns)
+        foreach (DataColumn? column in consolidatedTable.Columns)
         {
             modified |= consolidatedTableRow.EnrichConsolidatedTableColumnWithValuesFromLoadedTable(dateTime, column,
                 loadedEntityTableRow, propertyBagColumnName, modifiedDateName);
@@ -63,7 +63,7 @@ public static class PropertyBagHelper
         {
             consolidatedTableRow[modifiedDateName] = dateTime;
             consolidatedTableRow.SavePatchedDictionaryToPropertyBag(consolidatedTable.Columns[propertyBagColumnName],
-                propertyBags);
+                propertyBags!);
         }
 
         return modified;
@@ -75,13 +75,16 @@ public static class PropertyBagHelper
     /// <param name="tableRow">The table row.</param>
     /// <param name="column">The column.</param>
     /// <returns></returns>
-    public static Dictionary<string, object> GetDictionariesFromPropertyBags(this DataRow tableRow,
-        DataColumn column)
+    public static Dictionary<string, object?> GetDictionariesFromPropertyBags(this DataRow tableRow,
+        DataColumn? column)
     {
-        return JsonConvert.DeserializeObject<Dictionary<string, object>>(
-                   tableRow[column.ColumnName]
-                       .ToString()) ??
-               new Dictionary<string, object>();
+        if (column != null)
+        {
+            return JsonConvert.DeserializeObject<Dictionary<string, object?>>(
+                       tableRow[column.ColumnName].ToString() ?? string.Empty);
+        }
+
+        return new Dictionary<string, object?>();
     }
 
     /// <summary>
@@ -93,7 +96,7 @@ public static class PropertyBagHelper
     /// <param name="column">The column.</param>
     /// <param name="modifiedDateName">Name of the modified date.</param>
     public static bool ManagePropertyBagProperties(this DataRow consolidatedTableRow, object dateTime,
-        DataRow? loadedEntityTableRow, DataColumn column, string modifiedDateName)
+        DataRow? loadedEntityTableRow, DataColumn? column, string modifiedDateName)
     {
         var modified = false;
         if (loadedEntityTableRow != null)
@@ -122,21 +125,25 @@ public static class PropertyBagHelper
     /// <param name="tableRow">The table row.</param>
     /// <param name="column">The column.</param>
     /// <param name="consolidatedDictionary">The consolidated dictionary.</param>
-    public static void SavePatchedDictionaryToPropertyBag(this DataRow tableRow, DataColumn column,
-        Dictionary<string, object> consolidatedDictionary)
+    public static void SavePatchedDictionaryToPropertyBag(this DataRow tableRow, DataColumn? column,
+        Dictionary<string, object?> consolidatedDictionary)
     {
-        tableRow[column.ColumnName] = JsonConvert.SerializeObject(consolidatedDictionary);
+        if (column != null)
+        {
+            tableRow[column.ColumnName] = JsonConvert.SerializeObject(consolidatedDictionary);
+        }
     }
 
     private static bool EnrichConsolidatedTableColumnWithValuesFromLoadedTable(this DataRow consolidatedTableRow,
         DateTime dateTime,
-        DataColumn column, DataRow loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
+        DataColumn? column, DataRow? loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
     {
-        if (column.ColumnName == propertyBagColumnName)
+        if (column?.ColumnName == propertyBagColumnName)
         {
             return consolidatedTableRow.ManagePropertyBagProperties(dateTime, loadedEntityTableRow, column, modifiedDateName);
         }
-        else if (loadedEntityTableRow != null &&
+        else if (column != null &&
+                 loadedEntityTableRow != null &&
                  string.IsNullOrWhiteSpace(consolidatedTableRow[column.ColumnName].ToString()) &&
                  loadedEntityTableRow.Table.Columns.Contains(column.ColumnName) &&
                  !string.IsNullOrWhiteSpace(loadedEntityTableRow[column.ColumnName].ToString()))
@@ -158,17 +165,23 @@ public static class PropertyBagHelper
     /// <param name="consolidatedDictionary">The consolidated dictionary.</param>
     /// <param name="loadedDictionary">The loaded dictionary.</param>
     private static void GetDictionariesFromPropertyBags(DataRow tableRow, DataRow loadedEntityTableRow,
-        DataColumn column, out Dictionary<string, object> consolidatedDictionary,
-        out Dictionary<string, object> loadedDictionary)
+        DataColumn? column, out Dictionary<string, object?> consolidatedDictionary,
+        out Dictionary<string, object?> loadedDictionary)
     {
-        consolidatedDictionary = JsonConvert.DeserializeObject<Dictionary<string, object>>(
-                                     tableRow[column.ColumnName]
-                                         .ToString()) ??
-                                 new Dictionary<string, object>();
-        loadedDictionary = JsonConvert.DeserializeObject<Dictionary<string, object>>(
-                               loadedEntityTableRow[column.ColumnName]
-                                   .ToString()) ??
-                           new Dictionary<string, object>();
+        if (column != null)
+        {
+            consolidatedDictionary = JsonConvert.DeserializeObject<Dictionary<string, object?>?>(
+                                         tableRow[column.ColumnName].ToString() ?? string.Empty) ??
+                                     new Dictionary<string, object?>()?? new Dictionary<string, object?>();
+            loadedDictionary = JsonConvert.DeserializeObject<Dictionary<string, object?>?>(
+                                   loadedEntityTableRow[column.ColumnName]
+                                       .ToString() ?? string.Empty) ??
+                               new Dictionary<string, object?>();
+            return;
+        }
+
+        consolidatedDictionary = new Dictionary<string, object?>();
+        loadedDictionary = new Dictionary<string, object?>();
     }
 
     /// <summary>
@@ -181,8 +194,8 @@ public static class PropertyBagHelper
     /// <param name="modified">if set to <c>true</c> [modified].</param>
     /// <param name="modifiedDateName">Name of the modified date.</param>
     /// <returns></returns>
-    private static bool PatchPropertyIfNeeded(object dateTime, Dictionary<string, object> consolidatedDictionary,
-        string key, Dictionary<string, object> loadedDictionary, bool modified, string modifiedDateName)
+    private static bool PatchPropertyIfNeeded(object dateTime, Dictionary<string, object?> consolidatedDictionary,
+        string key, Dictionary<string, object?> loadedDictionary, bool modified, string modifiedDateName)
     {
         if ((!consolidatedDictionary.ContainsKey(key) ||
              string.IsNullOrWhiteSpace(consolidatedDictionary[key]?.ToString() ?? string.Empty)) &&

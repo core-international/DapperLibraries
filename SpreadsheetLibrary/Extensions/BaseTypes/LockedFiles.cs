@@ -37,7 +37,11 @@ public static class LockedFiles
     /// <returns> String with path to the file. </returns>
     internal static string CopyLocked(string fileName, string? copyTarget = null)
     {
+#if NET35
+        if (string.IsNullOrEmpty(copyTarget))
+#else
         if (string.IsNullOrWhiteSpace(copyTarget))
+#endif
         {
             copyTarget = Path.GetTempFileName();
             copyTarget = Path.ChangeExtension(copyTarget, Path.GetExtension(fileName));

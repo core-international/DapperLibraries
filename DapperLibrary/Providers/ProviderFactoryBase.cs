@@ -26,10 +26,18 @@ public abstract class ProviderFactoryBase : IProviderFactory
     protected DbProviderFactory ClientFactory;
 
     /// <summary>
+    ///     Gets the instance.
+    /// </summary>
+    /// <value>The instance.</value>
+    public ParameterModel ParameterModel { get; } = new();
+
+
+
+    /// <summary>
     ///     Initializes a new instance of the <see cref="ProviderFactoryBase" /> class.
     /// </summary>
     /// <param name="clientFactory">The client factory.</param>
-    public ProviderFactoryBase(DbProviderFactory clientFactory)
+    protected ProviderFactoryBase(DbProviderFactory clientFactory)
     {
         ClientFactory = clientFactory;
     }
@@ -114,8 +122,8 @@ public abstract class ProviderFactoryBase : IProviderFactory
         {
             var value = values[index];
             var dbDataParameter = dbCommand.CreateParameter();
-            var s = ParameterModel.Instance.AddIndex ? "Par" + index : string.Empty;
-            dbDataParameter.ParameterName = $"{ParameterModel.Instance.ParameterPrefix}{s}";
+            var s = ParameterModel.AddIndex ? "Par" + index : string.Empty;
+            dbDataParameter.ParameterName = $"{ParameterModel.ParameterPrefix}{s}";
             dbDataParameter.Value = value;
             dbCommand.Parameters.Add(dbDataParameter);
         }

@@ -2,51 +2,6 @@
 using System.Data;
 using System.Data.Common;
 using System.Linq;
-using DapperLibrary.DbContexts;
-
-/* Unmerged change from project 'DapperLibrary (net40)'
-Before:
-using DapperLibrary.Model;
-After:
-using DapperLibrary.Extensions;
-using DapperLibrary.Extensions.Data;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals;
-using DapperLibrary.Model;
-*/
-
-/* Unmerged change from project 'DapperLibrary (net45)'
-Before:
-using DapperLibrary.Model;
-After:
-using DapperLibrary.Extensions;
-using DapperLibrary.Extensions.Data;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals;
-using DapperLibrary.Model;
-*/
-
-/* Unmerged change from project 'DapperLibrary (netstandard2.0)'
-Before:
-using DapperLibrary.Model;
-After:
-using DapperLibrary.Extensions;
-using DapperLibrary.Extensions.Data;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals;
-using DapperLibrary.Model;
-*/
-
-/* Unmerged change from project 'DapperLibrary (netstandard2.1)'
-Before:
-using DapperLibrary.Model;
-After:
-using DapperLibrary.Extensions;
-using DapperLibrary.Extensions.Data;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals;
-using DapperLibrary.Model;
-*/
 using DapperLibrary.Model;
 #if NET35
 using Tuple = DapperLibrary.Model.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
@@ -87,17 +42,17 @@ namespace DapperLibrary.Internals
             out List<Tuple> connectionsByConnectionString)
         {
             connectionsByConnectionString = commandBehaviorContainer.FindConnectionsByConnectionString(connectionStringName);
-            var connectionWithoutDataReder =
+            var connectionWithoutDataReader =
                 connectionsByConnectionString.FirstOrDefault(c => c.Item2 == null || c.Item2.IsClosed);
             DbConnection? connection = null;
-            if (connectionWithoutDataReder != null)
+            if (connectionWithoutDataReader != null)
             {
                 lock (commandBehaviorContainer.Connections)
                 {
-                    connectionsByConnectionString.Remove(connectionWithoutDataReder);
-                    connectionsByConnectionString.Add(new Tuple(connectionWithoutDataReder.Item1, null));
+                    connectionsByConnectionString.Remove(connectionWithoutDataReader);
+                    connectionsByConnectionString.Add(new Tuple(connectionWithoutDataReader.Item1, null));
                 }
-                connection = connectionWithoutDataReder.Item1;
+                connection = connectionWithoutDataReader.Item1;
             }
 
             return connection;

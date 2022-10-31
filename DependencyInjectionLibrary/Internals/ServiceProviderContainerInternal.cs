@@ -1,5 +1,4 @@
-﻿using System.Runtime.InteropServices;
-using DependencyInjectionLibrary.Extensions;
+﻿using DependencyInjectionLibrary.Extensions;
 using DependencyInjectionLibrary.Interfaces;
 using DependencyInjectionLibrary.Model;
 using DependencyInjectionLibrary.Model.Enums;
@@ -73,11 +72,11 @@ internal class ServiceProviderContainerInternal : IServiceProviderContainer
     /// Gets the configuration.
     /// </summary>
     /// <value>The configuration.</value>
-    public IConfigurationRoot Config { get; private set; }
+    public IConfigurationRoot Config { get; private set; } = null!;
 
     /// <summary>
     /// Gets the builder.
     /// </summary>
     /// <value>The builder.</value>
-    public ConfigurationBuilder Builder { get; private set; }
+    public ConfigurationBuilder Builder { get; private set; } = null!;
 }

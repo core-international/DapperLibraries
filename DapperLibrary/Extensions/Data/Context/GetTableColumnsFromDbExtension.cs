@@ -1,10 +1,11 @@
 using System.Data;
-using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Internals;
+#if NET35 || NET40
+using DapperLibrary.Internals.Extensions.Access;
+#endif
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
@@ -37,7 +38,7 @@ public static partial class GetTableColumnsFromDbExtension
     public static async Task<DataColumnCollection> GetTableColumnsFromDbWithConnectionAsync(
         this DapperContext dapperContext,
         string connectionStringName, DataTable dataTable)
-    {
+    { 
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         var dbCommand = dbConnection.CreateCommand();
         dbCommand.CommandText = dataTable.ToSelect();

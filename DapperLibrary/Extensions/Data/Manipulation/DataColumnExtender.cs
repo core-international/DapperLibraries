@@ -38,11 +38,11 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// Makes the list.
         /// </summary>
         /// <param name="columns">The columns.</param>
-        /// <param name="maxColumnLenght">The maximum column lenght.</param>
+        /// <param name="maxColumnLength">The maximum column length.</param>
         /// <param name="makeSafe">The make safe.</param>
         /// <returns></returns>
         /// <exception cref="System.ArgumentException">Invalid column list! - columns</exception>
-        public static string MakeList(this DataColumn[] columns, int maxColumnLenght,
+        public static string MakeList(this DataColumn[] columns, int maxColumnLength,
             Func<string, int, string>? makeSafe = null)
         {
             if (columns == null || columns.Length < 1)
@@ -60,7 +60,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                stringBuilder.Append((makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(maxColumnLength, true)))(dataColumn.ColumnName, maxColumnLenght));
+                stringBuilder.Append((makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(maxColumnLength, true)))(dataColumn.ColumnName, maxColumnLength));
                 isFirst = false;
             }
 
@@ -72,17 +72,17 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// </summary>
         /// <param name="columns">The columns.</param>
         /// <param name="mappedColumnType">Type of the mapped column.</param>
-        /// <param name="maxColumnLenght">The maximum column lenght.</param>
+        /// <param name="maxColumnLength">The maximum column length.</param>
         /// <param name="textType">Type of the text.</param>
         /// <param name="getTypeFor">The get type for.</param>
         /// <param name="makeSafe">The make safe.</param>
         /// <returns></returns>
         /// <exception cref="System.ArgumentException">Invalid column list! - columns</exception>
         public static string MakeList(this DataColumnCollection columns, Func<string, string> mappedColumnType,
-            int maxColumnLenght, string textType, Func<DataColumn, string>? getTypeFor = null,
+            int maxColumnLength, string textType, Func<DataColumn, string>? getTypeFor = null,
             Func<string, int, string>? makeSafe = null)
         {
-            return MakeList(columns, mappedColumnType, maxColumnLenght, textType, out _, getTypeFor, makeSafe);
+            return MakeList(columns, mappedColumnType, maxColumnLength, textType, out _, getTypeFor, makeSafe);
         }
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// </summary>
         /// <param name="columns">The columns.</param>
         /// <param name="mappedColumnType">Type of the mapped column.</param>
-        /// <param name="maxColumnLenght">The maximum column lenght.</param>
+        /// <param name="maxColumnLength">The maximum column length.</param>
         /// <param name="textType">Type of the text.</param>
         /// <param name="columnDefinitions">The column definitions.</param>
         /// <param name="getTypeFor">The get type for.</param>
@@ -98,7 +98,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// <returns></returns>
         /// <exception cref="System.ArgumentException">Invalid column list! - columns</exception>
         public static string MakeList(this DataColumnCollection columns, Func<string, string> mappedColumnType,
-            int maxColumnLenght, string textType, out string[] columnDefinitions, Func<DataColumn, string>? getTypeFor = null,
+            int maxColumnLength, string textType, out string[] columnDefinitions, Func<DataColumn, string>? getTypeFor = null,
             Func<string, int, string>? makeSafe = null)
         {
             if (columns == null || columns.Count < 1)
@@ -116,9 +116,9 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                var str = (makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(maxColumnLength, true)))(column.ColumnName, maxColumnLenght);
+                var str = (makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(maxColumnLength, true)))(column.ColumnName, maxColumnLength);
                 var typeFor = (getTypeFor ?? (c => GetTypeFor(c, mappedColumnType.Invoke(c.ColumnName), textType))).Invoke(column);
-                var format = string.Format("{0} {1}", str, typeFor);
+                var format = $"{str} {typeFor}";
                 definitions.Add(format);
                 stringBuilder.Append(format);
                 isFirst = false;

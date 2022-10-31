@@ -1,6 +1,6 @@
 ﻿using System.Data;
 using System.Globalization;
-#if NET40 || NET45
+#if NET40 || NET35
 using System;
 using System.IO;
 using System.Linq;

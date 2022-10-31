@@ -1,6 +1,6 @@
-﻿#if NET40
-using System.Collections.Generic;
-#endif
+﻿using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace SpreadsheetLibrary.Extensions.BaseTypes;
 
@@ -9,9 +9,29 @@ namespace SpreadsheetLibrary.Extensions.BaseTypes;
 /// </summary>
 public static class CommaExtension
 {
+    /// <summary>
+    ///     The apice
+    /// </summary>
     public const string Apice = "\"";
 
-    public static void CleanEscapedComma(this List<string> values)
+    /// <summary>
+    ///     Cleans the escaped comma.
+    /// </summary>
+    /// <param name="values">The values.</param>
+    /// <param name="culture">The culture.</param>
+    /// <returns></returns>
+    public static IList<string> CleanEscapedComma(this IEnumerable<string> values, CultureInfo culture)
+    {
+        return CleanEscapedComma(values.ToList(), culture);
+    }
+
+    /// <summary>
+    ///     Cleans the escaped comma.
+    /// </summary>
+    /// <param name="values">The values.</param>
+    /// <param name="culture">The culture.</param>
+    /// <returns></returns>
+    public static IList<string> CleanEscapedComma(this List<string> values, CultureInfo culture)
     {
         for (var index = 0; index < values.Count; index++)
         {
@@ -32,13 +52,21 @@ public static class CommaExtension
                     {
                         for (var i = index; i < endIndex; i++)
                         {
-                            values[index] = (values[index] + "," + values[index + 1]).Trim(Apice);
+                            var newValue = values[index] + culture.TextInfo.ListSeparator + values[index + 1];
+                            newValue = RemoveStartEndApice(newValue);
+                            values[index] = newValue;
                             values.RemoveAt(index + 1);
                         }
+                    }
+                    else if (values[index].StartsWith("Apice") && values[index].StartsWith("Apice"))
+                    {
+                        values[index] = RemoveStartEndApice(values[index]);
                     }
                 }
             }
         }
+
+        return values;
     }
 
     /// <summary>
@@ -94,5 +122,25 @@ public static class CommaExtension
         }
 
         return result;
+    }
+
+    /// <summary>
+    ///     Removes the start end apice.
+    /// </summary>
+    /// <param name="newValue">The new value.</param>
+    /// <returns></returns>
+    private static string RemoveStartEndApice(string newValue)
+    {
+        if (newValue.StartsWith(Apice))
+        {
+            newValue = newValue.Substring(Apice.Length);
+        }
+
+        if (newValue.EndsWith(Apice))
+        {
+            newValue = newValue.Substring(0, newValue.Length - Apice.Length);
+        }
+
+        return newValue;
     }
 }

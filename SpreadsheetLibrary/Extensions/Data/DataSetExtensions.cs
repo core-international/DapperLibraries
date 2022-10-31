@@ -1,9 +1,7 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Globalization;
-#if NET40 || NET45
-using System;
 using System.IO;
-#endif
 using Microsoft.Extensions.Logging;
 using NPOI.SS.UserModel;
 using SpreadsheetLibrary.Extensions.Npoi;
@@ -31,10 +29,7 @@ public static class DataSetExtensions
                 File.Delete(filePath);
             }
 
-            var sw = new StreamWriter(filePath, false);
-            DataTableExtension.ToCsv(dataTable, cultureInfo, sw);
-
-            sw.Close();
+            File.WriteAllText(filePath, dataTable.ToCsv(cultureInfo));
         }
         catch (Exception e)
         {
@@ -55,6 +50,11 @@ public static class DataSetExtensions
         IWorkbook? workbook = null;
         foreach (DataTable table in dataset.Tables)
         {
+            if (table.TableName.Length > 30)
+            {
+                table.TableName =
+                    $"{table.TableName.Substring(0, 3)}..{table.TableName.Substring(table.TableName.Length - 25)}";
+            }
             workbook = workbook.CreateNewWorkbook(table.TableName,
                 table.Rows.Count, table.Columns.Count);
             workbook = workbook.FillWorkbookFromDataTable(table.TableName,

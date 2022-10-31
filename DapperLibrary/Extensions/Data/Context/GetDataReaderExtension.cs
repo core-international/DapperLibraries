@@ -1,10 +1,8 @@
-using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
-using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
@@ -42,7 +40,7 @@ public static partial class GetDataReaderExtension
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         var dbCommand = dbConnection.CreateCommand();
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-        dbCommand.PrepareCommandParameters(commandText, values);
+        dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
 
         var dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior);
         CommandBehaviorContainerUtility.AddConnectionDataReaderInCommandBehaviorContainer(dapperContext, connectionStringName, dbCommand, dataReader);

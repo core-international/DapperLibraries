@@ -1,10 +1,10 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Globalization;
-#if NET40 || NET45
-using System;
-using System.IO;
-#endif
+using System.Linq;
+using System.Text;
 using Microsoft.Extensions.Logging;
+using SpreadsheetLibrary.Extensions.Csv;
 using SpreadsheetLibrary.Extensions.Npoi;
 
 namespace SpreadsheetLibrary.Extensions.Data;
@@ -31,10 +31,11 @@ public static class DataTableExtension
     /// </summary>
     /// <param name="dataTable">The data table.</param>
     /// <param name="cultureInfo">The culture information.</param>
-    /// <param name="sw">The sw.</param>
-    public static void ToCsv(this DataTable dataTable, CultureInfo cultureInfo, TextWriter sw)
+    public static string ToCsv(this DataTable dataTable, CultureInfo? cultureInfo = null)
     {
-        WriteColumnHeader(cultureInfo, dataTable, sw);
+        cultureInfo ??= CultureInfo.CurrentCulture;
+        StringBuilder stringBuilder = new StringBuilder();
+        WriteColumnHeader(cultureInfo, dataTable, stringBuilder);
         foreach (DataRow dr in dataTable.Rows)
         {
             for (var i = 0; i < dataTable.Columns.Count; i++)
@@ -54,25 +55,27 @@ public static class DataTableExtension
                         }
                         else
                         {
-                            value = $"\"{value}\"";
+                            value = cultureInfo.CleanValue(value.Trim());
                         }
 
-                        sw.Write(value.Trim());
+                        stringBuilder.Append(value);
                     }
                     else
                     {
-                        sw.Write(value.Trim());
+                        stringBuilder.AppendFormat(cultureInfo.CleanValue(value.Trim()));
                     }
                 }
 
                 if (i < dataTable.Columns.Count - 1)
                 {
-                    sw.Write(cultureInfo.TextInfo.ListSeparator);
+                    stringBuilder.Append(cultureInfo.TextInfo.ListSeparator);
                 }
             }
 
-            sw.Write(sw.NewLine);
+            stringBuilder.AppendLine();
         }
+
+        return stringBuilder.ToString();
     }
 
     /// <summary>
@@ -81,18 +84,18 @@ public static class DataTableExtension
     /// <param name="cultureInfo">The culture information.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="sw">The sw.</param>
-    private static void WriteColumnHeader(this CultureInfo cultureInfo, DataTable dataTable, TextWriter sw)
+    private static void WriteColumnHeader(this CultureInfo cultureInfo, DataTable dataTable, StringBuilder sw)
     {
-        for (var i = 0; i < dataTable.Columns.Count; i++)
+        var cleanedName = dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).CleanValues(cultureInfo);
+        for (var i = 0; i < cleanedName.Length; i++)
         {
-            sw.Write(dataTable.Columns[i]);
-            if (i < dataTable.Columns.Count - 1)
+            sw.Append(cleanedName[i]);
+            if (i < cleanedName.Length - 1)
             {
-                sw.Write(cultureInfo.TextInfo.ListSeparator);
+                sw.Append(cultureInfo.TextInfo.ListSeparator);
             }
         }
 
-        sw.Write(sw.NewLine);
+        sw.AppendLine();
     }
-
 }

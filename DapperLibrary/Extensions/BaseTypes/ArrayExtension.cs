@@ -25,7 +25,7 @@ public static class ArrayExtension
     }
 
     /// <summary>
-    ///     Converts to chuncks.
+    ///     Converts to chunks.
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="array">The array.</param>

@@ -1,4 +1,4 @@
-#if NET40
+#if NET40 || NET35
 using System;
 using System.IO;
 #endif
@@ -8,6 +8,7 @@ using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Excel;
+using SpreadsheetLibrary.Extensions.BaseTypes;
 using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Extensions.Excel;

@@ -1,8 +1,8 @@
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -36,9 +36,9 @@ public static partial class GetScalarExtension
         var dbConnection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
         var dbCommand = dbConnection.CreateCommand();
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-        dbCommand.PrepareCommandParameters(commandText, values);
+        dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
         var executeScalarAsync = await dbCommand.ExecuteScalarAsync<T>();
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
+        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
         {
             dbCommand.Connection.CloseConnection();
         }

@@ -1,20 +1,20 @@
+#if NETSTANDARD || NET45 || NET40 || NET5_0 || NET6_0
+using Microsoft.Extensions.Logging;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+#else
+using ILogger = LoggerLibrary.Interfaces.ILogger;
+#endif
 using System;
+using System.ComponentModel;
 using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
+using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Model;
-#if NETSTANDARD || NET45 || NET40
-using Microsoft.Extensions.Logging;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
-
-#else
-using ILogger = LoggerLibrary.Interfaces.ILogger;
-#endif
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -141,7 +141,7 @@ public static partial class SaveDataTableExtension
     {
         var columns = await dapperContext.GetTableColumnsFromDbWithConnectionAsync(connectionStringName, dataTable);
         dataTable.PatchBoolColumns(columns);
-        var dbDataAdapter = InitializeDataAdapterExtension.InitializeDataAdapterWithConnection(dapperContext,
+        var dbDataAdapter = dapperContext.DataAdapterInitializer.InitializeDataAdapterWithConnection(dapperContext,
             connectionStringName, dataTable, conflictOption,
             rowUpdatedHandler);
 
@@ -159,6 +159,7 @@ public static partial class SaveDataTableExtension
             beginTransaction = connection.AddTransactionsToDataAdapter(dbDataAdapter);
         }
 
+        int n = 0;
         try
         {
             logger?.LogInformation($"Saving table {dataTable.TableName}");
@@ -181,7 +182,12 @@ public static partial class SaveDataTableExtension
                 dapperContext.Factory.RowUpdated += savingContainer.Factory_RowUpdated;
             }
 
-            var n = dbDataAdapter.Update(dataSet, dataTable.TableName);
+            var cancelEventArgs = new CancelEventArgs();
+            dapperContext.OnBeforeSaveTable(cancelEventArgs);
+            if (!cancelEventArgs.Cancel)
+            {
+                n = dbDataAdapter.Update(dataSet, dataTable.TableName);
+            }
             if (savingContainer != null)
             {
                 dapperContext.Factory.RowUpdated -= savingContainer.Factory_RowUpdated;
@@ -199,14 +205,16 @@ public static partial class SaveDataTableExtension
         }
         catch (Exception e)
         {
-            logger.LogError(0, e, $"Error saving data: {e.Message}");
+            logger?.LogError(0, e, $"Error saving data: {e.Message}");
             beginTransaction?.Rollback();
             return -1;
         }
         finally
         {
-            if (dapperContext.CommandBehaviorContainer.CommandBehavior == CommandBehavior.CloseConnection)
-            connection.CloseConnection();
+            if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            {
+                connection.CloseConnection();
+            }
         }
     }
 }

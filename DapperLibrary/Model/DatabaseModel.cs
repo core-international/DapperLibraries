@@ -62,7 +62,7 @@ public class DatabaseModel
     ///     Gets or sets the type of the single.
     /// </summary>
     /// <value>The type of the single.</value>
-    public string SingleType { get; set; } = $" {"single"}";
+    public string SingleType { get; set; } = " single";
 
     /// <summary>
     /// Gets or sets the unique identifier.
@@ -70,7 +70,7 @@ public class DatabaseModel
     /// <value>
     /// The unique identifier.
     /// </value>
-    public string UniqueIdentifier { get; set; } = $" {"uniqueidentifier"}";
+    public string UniqueIdentifier { get; set; } = " uniqueidentifier";
 
     /// <summary>
     ///     Gets or sets the type of the variable character.

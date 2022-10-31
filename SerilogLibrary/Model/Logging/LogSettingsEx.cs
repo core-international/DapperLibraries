@@ -40,8 +40,8 @@ public class LogSettingsEx
         get => _path;
         set
         {
-            var path = Environment.ExpandEnvironmentVariables(value);
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            var path = System.Environment.ExpandEnvironmentVariables(value);
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
             _path = path;
         }
     }
@@ -50,7 +50,7 @@ public class LogSettingsEx
     ///     Gets or sets the flush interval.
     /// </summary>
     /// <value>The flush interval.</value>
-    public TimeSpanEx FlushInterval { get; set; }
+    public TimeSpanEx? FlushInterval { get; set; }
 
     public class TimeSpanEx
     {
@@ -63,7 +63,7 @@ public class LogSettingsEx
     {
         return new LogSettings()
         {
-            FlushInterval = new TimeSpan(this.FlushInterval.Hour, FlushInterval.Minutes, FlushInterval.Seconds),
+            FlushInterval = new System.TimeSpan(this.FlushInterval!.Hour, FlushInterval.Minutes, FlushInterval.Seconds),
             LogLevel = this.LogLevel,
             Path = this.Path,
             RetainedFileCountLimit = this.RetainedFileCountLimit,

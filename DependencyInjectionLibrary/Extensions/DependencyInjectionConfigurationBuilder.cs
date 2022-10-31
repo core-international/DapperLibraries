@@ -1,11 +1,7 @@
 ﻿using DependencyInjectionLibrary.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-#if !NETFRAMEWORK
 using Microsoft.Extensions.Logging;
-#else
-using ILoggingBuilder = DependencyInjectionLibrary.Interfaces.ILoggingBuilder;
-#endif
 
 namespace DependencyInjectionLibrary.Extensions;
 

@@ -21,7 +21,7 @@ public static class PrimaryKeyPatchRestore
     /// <param name="generatedIdName">Name of the generated identifier.</param>
     /// <param name="historicalIdName">Name of the historical identifier.</param>
     /// <param name="processColumn">The process column.</param>
-    public static Task<Dictionary<string, string[]>> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
+    public static Task<Dictionary<string, string?[]>> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
         IList<(string, string)> valueTuples, string generatedIdName, string historicalIdName,
         ProcessColumnDelegate processColumn)
     {
@@ -37,7 +37,7 @@ public static class PrimaryKeyPatchRestore
     /// <param name="generatedIdName">Name of the generated identifier.</param>
     /// <param name="historicalIdName">Name of the historical identifier.</param>
     /// <param name="processColumn">The process column.</param>
-    public static Task<string[]> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataTable dataTable,
+    public static Task<string?[]> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataTable dataTable,
         IList<(string, string)> valueTuples,
         string generatedIdName, string historicalIdName,
         ProcessColumnDelegate processColumn)
@@ -54,7 +54,7 @@ public static class PrimaryKeyPatchRestore
     /// <param name="historicalIdName">Name of the historical identifier.</param>
     /// <param name="generatedIdName">Name of the generated identifier.</param>
     /// <param name="processColumn">The process column.</param>
-    public static Task<Dictionary<string, string[]>> PutHistoricalPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
+    public static Task<Dictionary<string, string?[]>> PutHistoricalPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
         IList<(string, string)> valueTuples,
         string historicalIdName, string generatedIdName,
         ProcessColumnDelegate processColumn)
@@ -72,10 +72,10 @@ public static class PrimaryKeyPatchRestore
     /// <param name="columnToPut">The column to put.</param>
     /// <param name="valueTuples">The value tuples.</param>
     /// <param name="processColumn">The process column.</param>
-    private static async Task<Dictionary<string, string[]>> PatchPrimaryKeyAsync(DapperContext dapperContext, DataSet dataSet, string columnToFind,
+    private static async Task<Dictionary<string, string?[]>> PatchPrimaryKeyAsync(DapperContext dapperContext, DataSet dataSet, string columnToFind,
         string columnToPut, IList<(string, string)> valueTuples, ProcessColumnDelegate processColumn)
     {
-        var oldPrimaryKeys = new Dictionary<string, string[]>();
+        var oldPrimaryKeys = new Dictionary<string, string?[]>();
         for (var i = 0; i < dataSet.Tables.Count; i++)
         {
             var dataTable = dataSet.Tables[i];
@@ -95,10 +95,10 @@ public static class PrimaryKeyPatchRestore
     /// <param name="columnToPut">The column to put.</param>
     /// <param name="valueTuples">The value tuples.</param>
     /// <param name="processColumn">The process column.</param>
-    private static async Task<string[]> PatchPrimaryKeyAsync(DapperContext dapperContext, DataTable dataTable, string columnToFind,
+    private static async Task<string?[]> PatchPrimaryKeyAsync(DapperContext dapperContext, DataTable dataTable, string columnToFind,
         string columnToPut, IList<(string, string)> valueTuples, ProcessColumnDelegate processColumn)
     {
-        var oldPrimaryKeys = new string[dataTable.Rows.Count];
+        var oldPrimaryKeys = new string?[dataTable.Rows.Count];
         var columns = dataTable.Columns;
         if (dataTable.Rows.Count == 0)
         {
@@ -112,8 +112,8 @@ public static class PrimaryKeyPatchRestore
             {
                 foreach (var valueTuple in valueTuples)
                 {
-                    (var result, oldPrimaryKeys[index])=(await processColumn.Invoke(dapperContext, dataColumn, row, valueTuple.Item1!,
-                        valueTuple.Item2, columnToFind, columnToPut));
+                    (var result, oldPrimaryKeys[index])=await processColumn.Invoke(dapperContext, dataColumn, row, valueTuple.Item1,
+                        valueTuple.Item2, columnToFind, columnToPut);
                     if (result)
                     {
                         break;

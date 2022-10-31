@@ -1,18 +1,19 @@
 ﻿using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
-using DapperLibrary.Extensions.Data.Access;
+#if NET35 || NET40
+using DapperLibrary.Internals.Extensions.Access;
+#endif
 
 namespace DapperLibrary.Internals;
 
 internal class DbConnectionUtility
 {
+
     public static Task OpenConnectionAsync(DbConnection connection)
     {
         if (connection.State != ConnectionState.Open)
         {
-            var sqlConnection = connection;
-            sqlConnection.StateChange += SqlConnection_StateChange;
             return connection.OpenAsync();
         }
 
@@ -23,7 +24,4 @@ internal class DbConnectionUtility
         return openConnectionAsync;
     }
 
-    private static void SqlConnection_StateChange(object sender, StateChangeEventArgs e)
-    {
-    }
 }

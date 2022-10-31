@@ -32,7 +32,7 @@ internal class ServiceProviderWrapper : IServiceProvider
     public object GetService(Type serviceType)
     {
         var service = _innerProvider.GetService(serviceType);
-        ServiceReturned?.Invoke(this, new ServiceReturnedEventArgs(service));
+        ServiceReturned.Invoke(this, new ServiceReturnedEventArgs(service));
         return service;
     }
 

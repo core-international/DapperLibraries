@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
-#if NETSTANDARD || NET45 || NET40
+#if NETSTANDARD || NET45 || NET40 || NET5_0 || NET6_0
 using Microsoft.Extensions.Logging;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
