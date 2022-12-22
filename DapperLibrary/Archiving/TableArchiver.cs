@@ -5,11 +5,7 @@ using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
-#if NET35
-using ILogger = LoggerLibrary.Interfaces.ILogger;
-#else
 using ILogger = Microsoft.Extensions.Logging.ILogger;
-#endif
 
 namespace DapperLibrary.Archiving;
 

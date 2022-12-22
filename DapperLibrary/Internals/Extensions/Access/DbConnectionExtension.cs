@@ -9,18 +9,8 @@ using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Create;
 using DapperLibrary.Model;
-#if NETSTANDARD || NET45 || NET40 || NET5_0 || NET6_0
 using ILogger = Microsoft.Extensions.Logging.ILogger;
-#else
-using ILogger = LoggerLibrary.Interfaces.ILogger;
-#endif
-
-#if NET35
-using Tuple = DapperLibrary.Model.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-
-#else
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-#endif
 
 namespace DapperLibrary.Internals.Extensions.Access;
 

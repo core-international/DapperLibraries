@@ -11,11 +11,7 @@ using DapperLibrary.Model;
 #if !NET35 && !NET40
 using Microsoft.Extensions.Configuration;
 #endif
-#if NET35
-using Tuple = DapperLibrary.Model.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-#else
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-#endif
 
 #if NET35 || NET40 || NET45
 using ConnectionModel = System.Configuration.ConnectionStringSettings;

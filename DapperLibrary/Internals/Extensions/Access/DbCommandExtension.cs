@@ -4,12 +4,7 @@ using System.Threading.Tasks;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Extensions.Data.Create;
 using DapperLibrary.Model;
-#if NETSTANDARD || NET45 || NET40 || NET5_0 || NET6_0
 using ILogger = Microsoft.Extensions.Logging.ILogger;
-
-#else
-using ILogger = LoggerLibrary.Interfaces.ILogger;
-#endif
 
 namespace DapperLibrary.Internals.Extensions.Access;
 

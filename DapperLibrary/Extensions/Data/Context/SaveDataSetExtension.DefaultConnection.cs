@@ -1,8 +1,4 @@
-#if NET35
-using LoggerLibrary.Interfaces;
-#else
 using Microsoft.Extensions.Logging;
-#endif
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;

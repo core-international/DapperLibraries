@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using System.Data;
-#if NET35
-using Tuple = DapperLibrary.Model.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-#else
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-#endif
 
 namespace DapperLibrary.Interfaces;
 

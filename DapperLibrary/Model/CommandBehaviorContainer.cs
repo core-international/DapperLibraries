@@ -2,11 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using DapperLibrary.Interfaces;
-#if NET35
-using Tuple = DapperLibrary.Model.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-#else
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
-#endif
 
 namespace DapperLibrary.Model;
 

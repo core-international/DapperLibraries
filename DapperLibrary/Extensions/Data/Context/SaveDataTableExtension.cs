@@ -1,9 +1,3 @@
-#if NETSTANDARD || NET45 || NET40 || NET5_0 || NET6_0
-using Microsoft.Extensions.Logging;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
-#else
-using ILogger = LoggerLibrary.Interfaces.ILogger;
-#endif
 using System;
 using System.ComponentModel;
 using System.Data;
@@ -15,6 +9,7 @@ using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
 using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Model;
+using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

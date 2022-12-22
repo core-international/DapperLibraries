@@ -3,11 +3,7 @@ using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
-#if !NET35
 using Microsoft.Extensions.Logging;
-#else
-using LoggerLibrary.Interfaces;
-#endif
 
 namespace DapperLibrary.Extensions.Data.Context;
 

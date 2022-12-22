@@ -8,11 +8,7 @@ using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
 using DapperLibrary.Model;
-#if !NET35
 using Microsoft.Extensions.Logging;
-#else
-using LoggerLibrary.Interfaces;
-#endif
 
 namespace DapperLibrary.Extensions.Data.Context;
 
