@@ -11,7 +11,6 @@ namespace DependencyInjectionLibrary.Extensions;
 /// <seealso cref="Microsoft.Extensions.Configuration.ConfigurationBuilder" />
 public class DependencyInjectionConfigurationBuilder : ConfigurationBuilder
 {
-#if !NET35
 
     /// <summary>
     ///     A collection of logging providers for the application to compose. This is useful for adding new logging providers.
@@ -41,5 +40,4 @@ public class DependencyInjectionConfigurationBuilder : ConfigurationBuilder
         /// <value>The services.</value>
         public IServiceCollection Services { get; }
     }
-#endif
 }

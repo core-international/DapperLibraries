@@ -102,7 +102,11 @@ public static class PrimaryKeyPatchRestore
         var columns = dataTable.Columns;
         if (dataTable.Rows.Count == 0)
         {
+#if NET35 || NET40 || NET45
+            return new string?[0];
+#else
             return Array.Empty<string>();
+#endif
         }
 
         for (var index = 0; index < dataTable.Rows.Count; index++)

@@ -1,4 +1,5 @@
-﻿using DependencyInjectionLibrary.Model.Enums;
+﻿using System;
+using DependencyInjectionLibrary.Model.Enums;
 
 namespace DependencyInjectionLibrary.Model;
 

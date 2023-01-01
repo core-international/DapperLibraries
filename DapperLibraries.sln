@@ -20,7 +20,6 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{0710592C-0F3F-4BEC-963A-7B3D3FEEB940}"
 	ProjectSection(SolutionItems) = preProject
 		Build.bat = Build.bat
-		Build.Debug.bat = Build.Debug.bat
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyInjectionLibrary.Test", "DependencyInjectionLibrary.Test\DependencyInjectionLibrary.Test.csproj", "{D82367A2-3879-4447-AB82-3E05B605CA02}"

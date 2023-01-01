@@ -1,4 +1,6 @@
-﻿namespace DependencyInjectionLibrary.Internals;
+﻿using System.IO;
+
+namespace DependencyInjectionLibrary.Internals;
 
 /// <summary>
 ///     MemoryStreamDisposedAtCollection class.

@@ -11,6 +11,25 @@ namespace DapperLibrary.Extensions.BaseTypes;
 public static class StringExtension
 {
     /// <summary>
+    /// Determines whether [is null or white space].
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns>
+    ///   <c>true</c> if [is null or white space] [the specified value]; otherwise, <c>false</c>.
+    /// </returns>
+    public static bool IsNullOrWhiteSpace(this string? value)
+    {
+        if (value == null)
+            return true;
+        for (int index = 0; index < value.Length; ++index)
+        {
+            if (!char.IsWhiteSpace(value[index]))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
     ///     Cleans the column name removing spaces.
     /// </summary>
     /// <param name="value">Name of the argument column.</param>

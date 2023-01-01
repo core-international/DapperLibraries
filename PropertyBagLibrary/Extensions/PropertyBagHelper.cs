@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using DapperLibrary.Extensions.BaseTypes;
 using Newtonsoft.Json;
 
 namespace PropertyBagLibrary.Extensions;
@@ -144,9 +145,9 @@ public static class PropertyBagHelper
         }
         else if (column != null &&
                  loadedEntityTableRow != null &&
-                 string.IsNullOrWhiteSpace(consolidatedTableRow[column.ColumnName].ToString()) &&
+                 consolidatedTableRow[column.ColumnName].ToString().IsNullOrWhiteSpace() &&
                  loadedEntityTableRow.Table.Columns.Contains(column.ColumnName) &&
-                 !string.IsNullOrWhiteSpace(loadedEntityTableRow[column.ColumnName].ToString()))
+                 !loadedEntityTableRow[column.ColumnName].ToString().IsNullOrWhiteSpace())
         {
             consolidatedTableRow[column.ColumnName] = loadedEntityTableRow[column.ColumnName];
             consolidatedTableRow[modifiedDateName] = dateTime;
@@ -198,9 +199,9 @@ public static class PropertyBagHelper
         string key, Dictionary<string, object?> loadedDictionary, bool modified, string modifiedDateName)
     {
         if ((!consolidatedDictionary.ContainsKey(key) ||
-             string.IsNullOrWhiteSpace(consolidatedDictionary[key]?.ToString() ?? string.Empty)) &&
+             (consolidatedDictionary[key]?.ToString() ?? string.Empty).IsNullOrWhiteSpace()) &&
             !(loadedDictionary.ContainsKey(key) &&
-              string.IsNullOrWhiteSpace(loadedDictionary[key]?.ToString() ?? string.Empty)))
+              (loadedDictionary[key]?.ToString() ?? string.Empty).IsNullOrWhiteSpace()))
         {
             if (!consolidatedDictionary.ContainsKey(key))
             {
