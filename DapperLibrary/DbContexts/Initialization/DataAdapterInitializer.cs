@@ -2,9 +2,12 @@
 using System.Data;
 using System.Data.Common;
 using System.Linq;
+using System.Threading.Tasks;
 using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Internals;
 using DapperLibrary.Model;
+using DapperLibrary.Statements;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.DbContexts.Initialization;
 
@@ -18,29 +21,29 @@ public partial class DataAdapterInitializer
     /// <summary>
     ///     Initializes the data adapter.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="overwriteChanges">The overwrite changes.</param>
     /// <param name="rowUpdatedHandler">The row updated handler.</param>
     /// <returns></returns>
-    public DbDataAdapter InitializeDataAdapterWithConnection(DapperContext dapperContext,
+    public DbDataAdapter InitializeDataAdapterWithConnection(DapperContext context,
         string connectionStringName,
         DataTable dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
     {
-        var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        DbConnectionUtility.OpenConnectionAsync(dbConnection).Wait();
+        var dbConnection = context.CreateConnection(connectionStringName);
+        context.Run(() => DbConnectionUtility.OpenConnectionAsync(dbConnection)).Wait();
         var dbCommand = dbConnection.CreateCommand();
-        var dbDataAdapter = dapperContext.Factory.CreateDataAdapter();
+        var dbDataAdapter = context.Factory.CreateDataAdapter();
         if (rowUpdatedHandler != null)
         {
-            dapperContext.Factory.RowUpdated += new RowUpdatedContainer(rowUpdatedHandler).Factory_RowUpdated;
+            context.Factory.RowUpdated += new RowUpdatedContainer(rowUpdatedHandler).Factory_RowUpdated;
         }
 
         dbDataAdapter!.SelectCommand = dbCommand;
         dbCommand.CommandText = dataTable.ToSelect();
-        var dbCommandBuilder = dapperContext.Factory.CreateCommandBuilder();
+        var dbCommandBuilder = context.Factory.CreateCommandBuilder();
         dbCommandBuilder!.ConflictOption = overwriteChanges;
         dbCommandBuilder.DataAdapter = dbDataAdapter;
         var builder = dbCommandBuilder;
@@ -52,7 +55,7 @@ public partial class DataAdapterInitializer
         }
         else
         {
-            var createHelperInternal = new CreateHelperInternal(dapperContext);
+            var createHelperInternal = new CreateHelperInternal(context);
             dbDataAdapter.UpdateCommand = dbConnection.CreateCommand();
             dbDataAdapter.UpdateCommand.CommandText = createHelperInternal.CreateUpdate(dataTable.TableName,
                 dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),

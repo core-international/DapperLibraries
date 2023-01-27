@@ -17,7 +17,7 @@ using System.IO;
 using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.MockSqlServer.Internals.Interfaces.SqlServer;
 using Microsoft.Extensions.Logging;
-#if NET40 || NET45
+#if NET40 || NET45 || NET461
 using System.Data.SqlClient;
 #else
 using Microsoft.Data.SqlClient;
@@ -32,13 +32,13 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
     /// <seealso cref="ILocalDb" />
     internal class LocalDbInternal : ILocalDb
     {
-        private readonly ILogger _logger;
-        private static LocalDbInternal _instance1;
+        private readonly ILogger? _logger;
+        private static LocalDbInternal? _dbInternal;
 
         /// <summary>
         ///     Prevents a default instance of the <see cref="LocalDbInternal" /> class from being created.
         /// </summary>
-        private LocalDbInternal(ILogger logger)
+        private LocalDbInternal(ILogger? logger = null)
         {
             _logger = logger;
             AttachExistingDb = true;
@@ -218,14 +218,9 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
         ///     Gets the instance.
         /// </summary>
         /// <returns>The instance.</returns>
-        public static LocalDbInternal GetInstance(ILogger logger)
+        public static LocalDbInternal GetInstance(ILogger? logger = null)
         {
-            if (_instance1 == null)
-            {
-                _instance1 = new LocalDbInternal(logger);
-            }
-
-            return _instance1;
+            return _dbInternal ?? (_dbInternal = new LocalDbInternal(logger));
         }
     }
 }

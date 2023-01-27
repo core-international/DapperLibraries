@@ -1,7 +1,5 @@
-#if NET40 || NET35
 using System;
 using System.IO;
-#endif
 using System.Data;
 using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
@@ -18,7 +16,7 @@ namespace SpreadsheetLibrary.Extensions.Excel;
 /// </summary>
 public static class ExcelReaderFormatExtension
 {
-    public static void ToDataSet(ExcelReaderFormat excelReaderFormat, ILogger logger,
+    public static void ToDataSet(ExcelReaderFormat excelReaderFormat, ILogger? logger,
         IWorkbook workbook, DataSet dataSet, byte[] content)
     {
         for (var i = 0; i < workbook.NumberOfSheets; i++)
@@ -62,7 +60,7 @@ public static class ExcelReaderFormatExtension
     /// <param name="xlsStream">The XLS stream.</param>
     /// <param name="logger">The logger.</param>
     /// <returns>DataSet.</returns>
-    public static DataSet ToDataSet(this ExcelReaderFormat excelReaderFormat, Stream xlsStream, ILogger logger)
+    public static DataSet ToDataSet(this ExcelReaderFormat excelReaderFormat, Stream xlsStream, ILogger? logger = null)
     {
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
@@ -86,7 +84,7 @@ public static class ExcelReaderFormatExtension
     /// <param name="logger">The logger.</param>
     /// <param name="worksheetIndex">Index of the worksheet.</param>
     /// <returns>System.Nullable&lt;DataTable&gt;.</returns>
-    public static DataTable? ToDataTable(this ExcelReaderFormat excelReaderFormat, byte[] array, ILogger logger,
+    public static DataTable? ToDataTable(this ExcelReaderFormat excelReaderFormat, byte[] array, ILogger? logger,
         int worksheetIndex)
     {
         var options = new ExcelReaderOptions
@@ -105,7 +103,7 @@ public static class ExcelReaderFormatExtension
         }
         catch (Exception e)
         {
-            logger.LogError(e.Message);
+            logger?.LogError(e.Message);
             return null;
         }
     }

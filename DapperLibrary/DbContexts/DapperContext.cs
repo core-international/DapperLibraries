@@ -13,8 +13,10 @@ using Microsoft.Extensions.Configuration;
 #endif
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
-#if NET35 || NET40 || NET45
-using ConnectionModel = System.Configuration.ConnectionStringSettings;
+#if NET35 || NET40 || NET45 || NET461
+using ConnectionModelAlias = System.Configuration.ConnectionStringSettings;
+#else
+using ConnectionModelAlias = DapperLibrary.Model.ConnectionModel;
 #endif
 
 namespace DapperLibrary.DbContexts;
@@ -24,6 +26,8 @@ namespace DapperLibrary.DbContexts;
 /// </summary>
 public class DapperContext : IDisposable
 {
+    public static string DefaultConnectionStringToRead { get; set; } = "ConnectionString";
+
     /// <summary>
     ///     The configuration
     /// </summary>
@@ -32,12 +36,14 @@ public class DapperContext : IDisposable
     /// <summary>
     ///     The model
     /// </summary>
-    private readonly ConnectionModel? _model;
+    private ConnectionModelAlias? _model;
 
     /// <summary>
     ///     The handler
     /// </summary>
     private EventHandler<ConnectionStringEventArgs> _handler = EmptyEventHandler;
+
+    public static bool DefaultRunInMainTask = false;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="DapperContext" /> class.
@@ -52,7 +58,7 @@ public class DapperContext : IDisposable
     /// </summary>
     /// <param name="factory">The factory.</param>
     /// <param name="model">The model.</param>
-    public DapperContext(IProviderFactory factory, ConnectionModel? model) : this(factory, null, model)
+    public DapperContext(IProviderFactory factory, ConnectionModelAlias? model) : this(factory, null, model)
     {
     }
 
@@ -71,7 +77,7 @@ public class DapperContext : IDisposable
     /// <param name="factory">The factory.</param>
     /// <param name="configuration">The configuration.</param>
     /// <param name="model">The model.</param>
-    public DapperContext(IProviderFactory factory, IConfiguration? configuration, ConnectionModel? model)
+    public DapperContext(IProviderFactory factory, IConfiguration? configuration, ConnectionModelAlias? model)
     {
         _model = model;
         CommandBehaviorContainer = new CommandBehaviorContainer();
@@ -136,7 +142,7 @@ public class DapperContext : IDisposable
     ///     Gets or sets the connection string to read.
     /// </summary>
     /// <value>The connection string to read.</value>
-    public string ConnectionStringToRead { get; set; } = "ConnectionString";
+    public string ConnectionStringToRead { get; set; } = DefaultConnectionStringToRead;
 
     /// <summary>
     ///     Gets the factory.
@@ -167,6 +173,14 @@ public class DapperContext : IDisposable
     ///     The connections.
     /// </value>
     public Dictionary<string, List<Tuple>> Connections => CommandBehaviorContainer.Connections;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether run in main task.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if run in main task; otherwise, <c>false</c>.
+    /// </value>
+    public bool RunInMainTask { get; set; } = DefaultRunInMainTask;
 
     /// <summary>
     ///     Releases unmanaged and - optionally - managed resources.

@@ -2,6 +2,7 @@ using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -10,14 +11,14 @@ public static partial class DeleteRowByPrimaryKeyExtension
     /// <summary>
     ///     Deletes the row by primary key.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="tableRow">The table row.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
-    public static void DeleteRowByPrimaryKeyWithConnection(this DapperContext dapperContext, DataRow tableRow,
+    public static void DeleteRowByPrimaryKeyWithConnection(this DapperContext context, DataRow tableRow,
         string connectionStringName, IProgressNotifier progressNotifier)
     {
-        dapperContext.DeleteRowByPrimaryKeyWithConnectionAsync(tableRow, connectionStringName, progressNotifier).Wait();
+        context.Run(() => context.DeleteRowByPrimaryKeyWithConnectionAsync(tableRow, connectionStringName, progressNotifier)).Wait();
     }
 
     /// <summary>

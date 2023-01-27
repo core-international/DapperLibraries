@@ -1,6 +1,4 @@
-﻿#if NET40 || NET35
-using System;
-#endif
+﻿using System;
 
 namespace SpreadsheetLibrary.Model.Excel;
 

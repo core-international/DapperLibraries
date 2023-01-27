@@ -1,18 +1,19 @@
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using DapperLibrary.Archive.Interfaces;
+using DapperLibrary.Archive.Model;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.Interfaces;
-using DapperLibrary.Model;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-namespace DapperLibrary.Archiving;
+namespace DapperLibrary.Archive.Archiving;
 
 /// <summary>
 ///     TableArchiver class.
 /// </summary>
-/// <seealso cref="DapperLibrary.Interfaces.ITableArchiver" />
+/// <seealso cref="ITableArchiver" />
 public class TableArchiver : ITableArchiver
 {
     /// <summary>

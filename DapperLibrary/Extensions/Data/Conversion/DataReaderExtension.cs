@@ -1,6 +1,6 @@
 ﻿using System.Data;
 using System.Data.Common;
-using DapperLibrary.Internals.Extensions.Access;
+using DapperLibrary.Extensions.Data.Access;
 
 namespace DapperLibrary.Extensions.Data.Conversion;
 

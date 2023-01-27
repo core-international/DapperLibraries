@@ -1,8 +1,6 @@
-﻿#if NET40 || NET35
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Threading;
-#endif
 
 namespace SpreadsheetLibrary.Internals;
 

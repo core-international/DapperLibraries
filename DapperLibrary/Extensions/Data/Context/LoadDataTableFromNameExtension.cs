@@ -4,10 +4,10 @@ using System.Threading.Tasks;
 using Dapper;
 #endif
 using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Manipulation;
-using DapperLibrary.Internals;
-using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Statements;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -27,8 +27,7 @@ public static partial class LoadDataTableFromNameExtension
         string tableName,
         bool asInserted = false, string where = "1=1", params object[] values)
     {
-        return LoadDataTableFromNameWithConnectionAsync(context, connectionStringName, tableName, asInserted, where)
-            .Result;
+        return context.Run(() =>LoadDataTableFromNameWithConnectionAsync(context, connectionStringName, tableName, asInserted, where)).Result;
     }
 
     /// <summary>
@@ -44,8 +43,7 @@ public static partial class LoadDataTableFromNameExtension
         string tableName,
         string where = "1=1", params object[] values)
     {
-        return LoadDataTableFromNameWithConnectionAsync(context, connectionStringName, tableName, false, where)
-            .Result;
+        return context.Run(() => LoadDataTableFromNameWithConnectionAsync(context, connectionStringName, tableName, false, where)).Result;
     }
 
     /// <summary>

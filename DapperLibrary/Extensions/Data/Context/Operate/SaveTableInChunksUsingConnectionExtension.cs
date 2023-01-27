@@ -5,6 +5,7 @@ using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Interfaces;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context.Operate;
 
@@ -13,30 +14,30 @@ internal static class SaveTableInChunksUsingConnectionExtension
     /// <summary>
     ///     Saves the table in chunks.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="connection">The connection.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="batchSize">Size of the batch.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
-    public static void SaveTableInChunksWithConnection(this DapperContext dapperContext,
+    public static void SaveTableInChunksWithConnection(this DapperContext context,
         DbConnection connection, DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
     {
-        dapperContext.SaveTableInChunksWithConnectionAsync(connection, dataTable, batchSize, progressNotifier).Wait();
+        context.Run(() => context.SaveTableInChunksWithConnectionAsync(connection, dataTable, batchSize, progressNotifier)).Wait();
     }
 
     /// <summary>
     ///     Saves the table in chunks asynchronous.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="connection">The connection.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="batchSize">Size of the batch.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
-    public static async Task SaveTableInChunksWithConnectionAsync(this DapperContext dapperContext,
+    public static async Task SaveTableInChunksWithConnectionAsync(this DapperContext context,
         DbConnection connection, DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
     {
-        var dbDataAdapter = dapperContext.Factory.CreateDataAdapter();
-        var dbCommandBuilder = dapperContext.Factory.CreateCommandBuilder();
+        var dbDataAdapter = context.Factory.CreateDataAdapter();
+        var dbCommandBuilder = context.Factory.CreateCommandBuilder();
         dbCommandBuilder!.DataAdapter = dbDataAdapter;
         dbDataAdapter!.SelectCommand = connection.CreateCommand();
         dbDataAdapter.SelectCommand.CommandText = $"select * from {dataTable.TableName.EncloseInIdentifiers()}";
@@ -48,10 +49,7 @@ internal static class SaveTableInChunksUsingConnectionExtension
         {
             var chunk = chunks[index];
             progressNotifier?.SetProgress(index + 1, chunks.Count);
-            var task = new Task(() => dbDataAdapter.Update(chunk));
-#pragma warning disable CS0618
-            task.Start();
-#pragma warning restore CS0618
+            var task = context.Run(() => dbDataAdapter.Update(chunk));
             await task;
         }
     }

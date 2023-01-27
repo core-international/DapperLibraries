@@ -1,8 +1,8 @@
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Internals;
-using DapperLibrary.Internals.Extensions.Access;
+using DapperLibrary.Extensions.Data.Access;
+using DapperLibrary.Statements;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

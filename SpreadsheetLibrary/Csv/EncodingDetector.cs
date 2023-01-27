@@ -1,6 +1,4 @@
-﻿#if NET40 || NET35
-using System.IO;
-#endif
+﻿using System.IO;
 using System.Text;
 
 namespace SpreadsheetLibrary.Csv;

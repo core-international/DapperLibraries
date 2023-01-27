@@ -1,10 +1,8 @@
 ﻿using System.Data;
 using System.Globalization;
-#if NET40 || NET35
 using System;
 using System.IO;
 using System.Linq;
-#endif
 using NPOI.SS.UserModel;
 using SpreadsheetLibrary.Extensions.Excel;
 using SpreadsheetLibrary.Extensions.Npoi;
@@ -27,7 +25,7 @@ internal class ExcelReaderInternal : IExcelReader
     /// <exception cref="ArgumentNullException">bytes</exception>
     public DataTable ToDataTable(byte[] bytes, ExcelReaderOptions? options = null)
     {
-#if NET40 || NET35 || NET45 || NETSTANDARD
+#if NET40 || NET35 || NET45 || NET461 || NETSTANDARD
         if(bytes==null) throw new ArgumentNullException("bytes");
 #else
         ArgumentNullException.ThrowIfNull(bytes);
@@ -217,7 +215,7 @@ internal class ExcelReaderInternal : IExcelReader
     /// <exception cref="ArgumentException">HeaderRowIndex is not valid. - options</exception>
     private DataTable ToDataTable(ISheet sheet, ExcelReaderOptions options)
     {
-#if NET40 || NET35 || NET45 || NETSTANDARD
+#if NET40 || NET35 || NET45 || NET461 || NETSTANDARD
         if (sheet == null) throw new ArgumentNullException("bytes");
 #else
         ArgumentNullException.ThrowIfNull(sheet);

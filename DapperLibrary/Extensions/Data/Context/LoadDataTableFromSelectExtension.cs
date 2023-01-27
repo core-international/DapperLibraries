@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context
 {
@@ -18,7 +19,7 @@ namespace DapperLibrary.Extensions.Data.Context
             string connectionStringName, string select,
             params object[] values)
         {
-            return context.LoadDataTableFromSelectWithConnectionAsync(connectionStringName, select, values).Result;
+            return context.Run(() => context.LoadDataTableFromSelectWithConnectionAsync(connectionStringName, select, values)).Result;
         }
 
         /// <summary>

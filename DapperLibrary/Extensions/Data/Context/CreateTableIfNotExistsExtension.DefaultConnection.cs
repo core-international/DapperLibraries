@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Internals.Extensions.Access;
+using DapperLibrary.Extensions.Data.Access;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -16,7 +16,7 @@ public static partial class CreateTableIfNotExistsExtension
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     public static void CreateDataTableIfNotExists(this DapperContext dapperContext,
-        DataTable dataTable, int primaryKeySize, ILogger? logger)
+        DataTable dataTable, int primaryKeySize, ILogger? logger = null)
     {
         dapperContext.CreateTableIfNotExistsWithConnection(dapperContext.ConnectionStringToRead,
             dataTable, primaryKeySize, logger);
@@ -30,7 +30,7 @@ public static partial class CreateTableIfNotExistsExtension
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     public static async Task CreateDataTableIfNotExistsAsync(this DapperContext dapperContext,
-        DataTable dataTable, int primaryKeySize, ILogger? logger)
+        DataTable dataTable, int primaryKeySize, ILogger? logger = null)
     {
         var dbConnection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
         if (!await dbConnection.TableExistsAsync(dataTable.TableName))

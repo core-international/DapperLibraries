@@ -5,19 +5,22 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
+using System.Runtime.Caching;
 using System.Threading.Tasks;
+using DapperLibrary.Cache;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Create;
 using DapperLibrary.Model;
+using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
-namespace DapperLibrary.Internals.Extensions.Access;
+namespace DapperLibrary.Extensions.Data.Access;
 
 /// <summary>
 ///     DbConnectionExtension class.
 /// </summary>
-internal static class DbConnectionExtension
+public static class DbConnectionExtension
 {
     /// <summary>
     ///     Closes the connection.
@@ -45,9 +48,9 @@ internal static class DbConnectionExtension
     /// <param name="logger">The logger.</param>
     /// <returns></returns>
     public static DbCommand CreateTableIfNotExists(this DbConnection dbConnection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger)
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger = null)
     {
-        return dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, logger).Result;
+        return DapperTask.Run(null, () => dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, logger)).Result;
     }
 
     /// <summary>
@@ -60,7 +63,7 @@ internal static class DbConnectionExtension
     /// <param name="logger">The logger.</param>
     /// <returns>DbCommand.</returns>
     public static async Task<DbCommand> CreateTableIfNotExistsAsync(this DbConnection connection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger)
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger = null)
     {
         var dbCommand = connection.CreateCommand();
         if (!await connection.TableExistsAsync(tableName))
@@ -84,7 +87,7 @@ internal static class DbConnectionExtension
         return dbCommand;
     }
 
-#if NET35 || NET40 || NET45 || NETSTANDARD
+#if NET35 || NET40 || NET45 || NET461 || NETSTANDARD
     public static async Task<DbDataReader> ExecuteReaderAsync(this DbConnection connection, string commandText)
     {
         var dbCommand = connection.CreateCommand();
@@ -94,11 +97,7 @@ internal static class DbConnectionExtension
             await connection.OpenAsync();
         }
 
-        var task = new Task<DbDataReader>(() => dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
-        return await task;
+        return await DapperTask.Run(null, () => dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
     }
 
 #endif
@@ -107,11 +106,7 @@ internal static class DbConnectionExtension
 
     public static Task OpenAsync(this DbConnection connection)
     {
-        var task = new Task(connection.Open);
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
-        return task;
+        return DapperTask.Run(null, connection.Open);
     }
 
 #endif
@@ -129,7 +124,7 @@ internal static class DbConnectionExtension
     /// </exception>
     public static bool TableExists(this DbConnection connection, string tableName)
     {
-        return TableExistsAsync(connection, tableName).Result;
+        return DapperTask.Run(null, () => connection.TableExistsAsync(tableName)).Result;
     }
 
     /// <summary>
@@ -138,8 +133,8 @@ internal static class DbConnectionExtension
     /// <param name="connection">The connection.</param>
     /// <param name="tableName">Name of the table.</param>
     /// <returns></returns>
-    /// <exception cref="System.ArgumentException">connection</exception>
-    /// <exception cref="System.ApplicationException">Failed to spot which column holds the names of the tables in the dictionary-table of the DB</exception>
+    /// <exception cref="ArgumentException">connection</exception>
+    /// <exception cref="ApplicationException">Failed to spot which column holds the names of the tables in the dictionary-table of the DB</exception>
     public static async Task<bool> TableExistsAsync(this DbConnection connection, string tableName)
     {
         if (connection == null)
@@ -153,8 +148,7 @@ internal static class DbConnectionExtension
             await connection.OpenAsync();
         }
 
-        var tableInfoOnTables = connection //0
-            .GetSchema("Tables")
+        var tableInfoOnTables = CacheUtility.Instance.GetValueFromCache("Tables", () => connection.GetSchema("Tables"))
             .Columns
             .Cast<DataColumn>()
             .Select(x => x.ColumnName?.ToLowerInvariant() ?? "")
@@ -178,7 +172,7 @@ internal static class DbConnectionExtension
         var constraints = new string[tableNameColumnIndex + 1];
         constraints[tableNameColumnIndex] = tableName;
 
-        var tableExists = connection.GetSchema("Tables", constraints)?.Rows.Count > 0;
+        var tableExists = CacheUtility.Instance.GetValueFromCache($"TablesConstraints_{tableName}", () => connection.GetSchema("Tables", constraints))?.Rows.Count > 0;
         if (isClosed)
         {
             connection.CloseConnection();

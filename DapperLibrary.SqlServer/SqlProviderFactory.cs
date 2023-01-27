@@ -4,7 +4,7 @@ using System.Data.Common;
 using DapperLibrary.Model;
 using DapperLibrary.Providers;
 using System.Linq;
-#if NET35 || NET40 || NET45
+#if NET35 || NET40 || NET45 || NET461
 using System.Data.SqlClient;
 #else
 using Microsoft.Data.SqlClient;

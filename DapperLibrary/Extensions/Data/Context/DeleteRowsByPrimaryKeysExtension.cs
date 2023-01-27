@@ -4,20 +4,21 @@ using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Interfaces;
-using DapperLibrary.Internals;
-using DapperLibrary.Internals.Extensions.Access;
+using DapperLibrary.Statements;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
 public static partial class DeleteRowsByPrimaryKeysExtension
 {
-    public static int DeleteRowsByPrimaryKeysWithConnection(this DapperContext dapperContext,
+    public static int DeleteRowsByPrimaryKeysWithConnection(this DapperContext context,
         string connectionStringName, DataTable dataTable,
         IProgressNotifier? progressNotifier = null)
     {
-        return dapperContext
-            .DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, dataTable, progressNotifier).Result;
+        return context.Run(() => context
+            .DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, dataTable, progressNotifier)).Result;
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ using System.Data.Common;
 using System.Threading.Tasks;
 using Dapper;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context
 {
@@ -14,24 +15,24 @@ namespace DapperLibrary.Extensions.Data.Context
         /// <summary>
         /// Queries the Multiple.
         /// </summary>
-        /// <param name="dapperContext">The dapper context.</param>
+        /// <param name="context">The dapper context.</param>
         /// <param name="commandText">The command text.</param>
         /// <param name="param">The parameter.</param>
         /// <param name="transaction">The transaction.</param>
         /// <param name="commandTimeout">The command timeout.</param>
         /// <param name="commandType">Type of the command.</param>
         /// <returns></returns>
-        public static SqlMapper.GridReader QueryMultiple(this DapperContext dapperContext, string commandText, object? param = null,
+        public static SqlMapper.GridReader QueryMultiple(this DapperContext context, string commandText, object? param = null,
             DbTransaction? transaction = null, int? commandTimeout = null, CommandType? commandType = null)
         {
-            return QueryMultipleWithConnectionAsync(dapperContext, dapperContext.ConnectionStringToRead, commandText, param,
-                transaction, commandTimeout, commandType).Result;
+            return context.Run(() => QueryMultipleWithConnectionAsync(context, context.ConnectionStringToRead, commandText, param,
+                transaction, commandTimeout, commandType)).Result;
         }
 
         /// <summary>
         /// Queries the Multiple with connection.
         /// </summary>
-        /// <param name="dapperContext">The dapper context.</param>
+        /// <param name="context">The dapper context.</param>
         /// <param name="connectionStringName">Name of the connection string.</param>
         /// <param name="commandText">The command text.</param>
         /// <param name="param">The parameter.</param>
@@ -39,12 +40,12 @@ namespace DapperLibrary.Extensions.Data.Context
         /// <param name="commandTimeout">The command timeout.</param>
         /// <param name="commandType">Type of the command.</param>
         /// <returns></returns>
-        public static SqlMapper.GridReader QueryMultipleWithConnection(this DapperContext dapperContext, string connectionStringName,
+        public static SqlMapper.GridReader QueryMultipleWithConnection(this DapperContext context, string connectionStringName,
             string commandText, object? param = null, DbTransaction? transaction = null, int? commandTimeout = null,
             CommandType? commandType = null)
         {
-            return QueryMultipleWithConnectionAsync(dapperContext, connectionStringName, commandText, param,
-                transaction, commandTimeout, commandType).Result;
+            return context.Run(() => QueryMultipleWithConnectionAsync(context, connectionStringName, commandText, param,
+                transaction, commandTimeout, commandType)).Result;
         }
 
         /// <summary>
@@ -86,7 +87,7 @@ namespace DapperLibrary.Extensions.Data.Context
         /// <summary>
         /// Does the query Multiple with connection asynchronous.
         /// </summary>
-        /// <param name="dapperContext">The dapper context.</param>
+        /// <param name="context">The dapper context.</param>
         /// <param name="connectionStringName">Name of the connection string.</param>
         /// <param name="commandText">The command text.</param>
         /// <param name="param">The parameter.</param>
@@ -94,20 +95,16 @@ namespace DapperLibrary.Extensions.Data.Context
         /// <param name="commandTimeout">The command timeout.</param>
         /// <param name="commandType">Type of the command.</param>
         /// <returns></returns>
-        private static Task<SqlMapper.GridReader> DoQueryMultipleWithConnectionAsync(this DapperContext dapperContext, string connectionStringName,
+        private static Task<SqlMapper.GridReader> DoQueryMultipleWithConnectionAsync(this DapperContext context, string connectionStringName,
             string commandText, object? param, DbTransaction? transaction, int? commandTimeout, CommandType? commandType)
         {
             SqlMapper.GridReader value;
-            var task = new Task<SqlMapper.GridReader>(() =>
+            return context.Run(() =>
             {
-                var dbConnection = dapperContext.CreateConnection(connectionStringName);
+                var dbConnection = context.CreateConnection(connectionStringName);
                 value = dbConnection.QueryMultiple(commandText, param, transaction, commandTimeout, commandType);
                 return value;
             });
-#pragma warning disable CS0618
-            task.Start();
-#pragma warning restore CS0618
-            return task;
         }
     }
 }

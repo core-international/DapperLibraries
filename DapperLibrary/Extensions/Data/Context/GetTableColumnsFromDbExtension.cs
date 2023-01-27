@@ -1,12 +1,11 @@
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Conversion;
-using DapperLibrary.Internals;
-#if NET35 || NET40
-using DapperLibrary.Internals.Extensions.Access;
-#endif
 using DapperLibrary.Model;
+using DapperLibrary.Statements;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -18,14 +17,14 @@ public static partial class GetTableColumnsFromDbExtension
     /// <summary>
     ///     Gets the table columns from database.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="dataTable">The data table.</param>
     /// <returns></returns>
-    public static DataColumnCollection GetTableColumnsFromDbWithConnection(this DapperContext dapperContext,
+    public static DataColumnCollection GetTableColumnsFromDbWithConnection(this DapperContext context,
         string connectionStringName, DataTable dataTable)
     {
-        return dapperContext.GetTableColumnsFromDbWithConnectionAsync(connectionStringName, dataTable).Result;
+        return context.Run(() => context.GetTableColumnsFromDbWithConnectionAsync(connectionStringName, dataTable)).Result;
     }
 
     /// <summary>

@@ -14,7 +14,7 @@ namespace DapperLibrary.MockSqlServer.DbContexts
         /// </summary>
         /// <param name="logger">The logger.</param>
         /// <returns></returns>
-        public static DapperContext GetInstance(ILogger logger)
+        public static DapperContext GetInstance(ILogger? logger = null)
         {
             return new LocalDbEnsurerInternal(logger).EnsureLocalDb();
         }
@@ -25,7 +25,7 @@ namespace DapperLibrary.MockSqlServer.DbContexts
         /// <param name="logger">The logger.</param>
         /// <param name="path">The path.</param>
         /// <returns></returns>
-        public static DapperContext GetInstance(ILogger logger, string path)
+        public static DapperContext GetInstance(ILogger? logger, string path)
         {
             return new LocalDbEnsurerInternal(logger).EnsureLocalDb(path);
         }

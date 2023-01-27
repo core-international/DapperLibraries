@@ -1,6 +1,4 @@
-﻿#if NET40 || NET35
-using System.IO;
-#endif
+﻿using System.IO;
 using System.Data;
 using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
@@ -24,7 +22,7 @@ public static class ContentHelperExtension
     /// <param name="logger">The logger.</param>
     /// <param name="isXlsx">if set to <c>true</c> is XLSX.</param>
     /// <returns>DataSet.</returns>
-    public static DataSet ToDataSet(this IContentHelper contentHelper, ILogger logger, bool isXlsx)
+    public static DataSet ToDataSet(this IContentHelper contentHelper, ILogger? logger, bool isXlsx)
     {
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
@@ -34,7 +32,7 @@ public static class ContentHelperExtension
             var memoryStream = new MemoryStream();
             contentHelper.CopyTo(memoryStream);
             memoryStream.Seek(0, SeekOrigin.Begin);
-            logger.LogInformation("Loading excel in memory");
+            logger?.LogInformation("Loading excel in memory");
             if (isXlsx)
             {
                 workbook = new XSSFWorkbook(memoryStream);
@@ -53,12 +51,12 @@ public static class ContentHelperExtension
                         : contentHelper.IsXlsm()
                             ? ExcelReaderFormat.Xlsm
                             : ExcelReaderFormat.Xls;
-                logger.LogInformation($"Converting worksheet '{workbook.GetSheetName(i)}' to data table");
+                logger?.LogInformation($"Converting worksheet '{workbook.GetSheetName(i)}' to data table");
                 var dataTable = excelReaderFormat.ToDataTable(array, logger, i);
                 if (dataTable != null)
                 {
                     dataTable.TableName = workbook.GetSheetName(i);
-                    logger.LogInformation($"Adding table '{dataTable.TableName}' to data set.");
+                    logger?.LogInformation($"Adding table '{dataTable.TableName}' to data set.");
                     dataSet.Tables.Add(dataTable);
                 }
             }

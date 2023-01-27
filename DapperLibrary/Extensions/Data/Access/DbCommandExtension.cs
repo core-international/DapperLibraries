@@ -1,29 +1,30 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
+using DapperLibrary.Cache;
+using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Extensions.Data.Create;
 using DapperLibrary.Model;
+using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-namespace DapperLibrary.Internals.Extensions.Access;
+namespace DapperLibrary.Extensions.Data.Access;
 
 /// <summary>
 ///     DbCommandExtension class.
 /// </summary>
-internal static class DbCommandExtension
+public static class DbCommandExtension
 {
 
-#if NET35 || NET45 || NET5_0 || NET6_0
+#if NET35 || NET45 || NET461 || NET5_0 || NET6_0 || NET7_0
     public static async Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand)
     {
-        T? executeScalarAsync = default(T);
-        var task = new Task(() => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); });
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
+        T? executeScalarAsync = default;
+        var task = DapperTask.Run(null, new Action(() => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); }));
         await task;
-        return executeScalarAsync ?? default(T);
+        return executeScalarAsync ?? default;
     }
 
 #endif
@@ -43,10 +44,7 @@ internal static class DbCommandExtension
             await connection.OpenAsync();
         }
 
-        var task = new Task<DbDataReader>(() => dbCommand.ExecuteReader(commandBehavior));
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
+        var task = DapperTask.Run(null, () => dbCommand.ExecuteReader(commandBehavior));
         return await task;
     }
 
@@ -60,9 +58,9 @@ internal static class DbCommandExtension
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     public static void CreateDataTable(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, ILogger? logger)
+        int primaryKeySize, ILogger? logger = null)
     {
-        dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, logger).Wait();
+        DapperTask.Run(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, logger)).Wait();
     }
 
     /// <summary>
@@ -73,7 +71,7 @@ internal static class DbCommandExtension
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     public static async Task CreateDataTableAsync(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, ILogger? logger)
+        int primaryKeySize, ILogger? logger = null)
     {
         var createTableSql = dataTable.GetCreateTableSql(primaryKeySize, logger);
         var connection = dbCommand.Connection;
@@ -85,6 +83,8 @@ internal static class DbCommandExtension
 
         dbCommand.CommandText = createTableSql;
         await dbCommand.ExecuteNonQueryAsync();
+        CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
+        CacheUtility.Instance.RemoveValueFromCache("Tables");
         if (notOpen)
         {
             connection.CloseConnection();
@@ -101,7 +101,7 @@ internal static class DbCommandExtension
     /// <param name="values">The values.</param>
     public static void EmptyDataTable(this DbCommand dbCommand, ParameterModel parameterModel, string tableName, string where, params object[] values)
     {
-        dbCommand.EmptyDataTableAsync(parameterModel, tableName, where, values).Wait();
+        DapperTask.Run(null, () => dbCommand.EmptyDataTableAsync(parameterModel, tableName, where, values)).Wait();
     }
 
     /// <summary>
@@ -126,38 +126,28 @@ internal static class DbCommandExtension
     }
 
 #if NET35 || NET40
-    public static async Task<int> ExecuteNonQueryAsync(this DbCommand dbCommand)
+    public static Task<int> ExecuteNonQueryAsync(this DbCommand dbCommand)
     {
-        var task = new Task<int>(dbCommand.ExecuteNonQuery);
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
-        return await task;
+        return DapperTask.Run(null, dbCommand.ExecuteNonQuery);
     }
 #endif
 
 #if NET35 || NET40
-    public static async Task<DbDataReader> ExecuteReaderAsync(this DbCommand dbCommand)
+    public static Task<DbDataReader> ExecuteReaderAsync(this DbCommand dbCommand)
     {
-        var task = new Task<DbDataReader>(() => dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
-        return await task;
+        return DapperTask.Run(null, () => dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
     }
 
 #endif
 
 #if NET40 || NETSTANDARD
-    public static async Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand)
+    public static Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand)
     {
-        object? executeScalar = default;
-        var task = new Task(() => { executeScalar = dbCommand.ExecuteScalar(); });
-#pragma warning disable CS0618
-        task.Start();
-#pragma warning restore CS0618
-        await task;
-        return (T?)(executeScalar == System.DBNull.Value ? default(T) : executeScalar);
+        return DapperTask.Run(null, () =>
+        {
+            object? executeScalar = dbCommand.ExecuteScalar();
+            return (T?)(executeScalar == System.DBNull.Value ? default(T) : executeScalar);
+        });
     }
 #endif
 

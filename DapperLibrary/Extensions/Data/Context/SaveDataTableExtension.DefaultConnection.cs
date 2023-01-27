@@ -41,9 +41,7 @@ public static partial
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="table">The table.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
     /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="logger">The logger.</param>
@@ -51,12 +49,11 @@ public static partial
     /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
     /// <returns>System.Int32.</returns>
     public static int SaveDataTable(this DapperContext dapperContext, DataTable table,
-        ITableArchiver? tableArchiver, IRowPreProcessor? rowPreProcessor, ArchiveSetting archiveSetting,
+        IRowPreProcessor? rowPreProcessor,
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return dapperContext.SaveDataTableWithConnection(table, dapperContext.ConnectionStringToRead,
-            tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier,
+        return dapperContext.SaveDataTableWithConnection(table, dapperContext.ConnectionStringToRead, rowPreProcessor, primaryKeySize, emptyTable, logger, progressNotifier,
             addDateSuffix);
     }
 
@@ -86,9 +83,7 @@ public static partial
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="table">The table.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
     /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="logger">The logger.</param>
@@ -96,12 +91,11 @@ public static partial
     /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
     /// <returns>Task&lt;System.Int32&gt;.</returns>
     public static Task<int> SaveDataTableAsync(this DapperContext dapperContext, DataTable table,
-        ITableArchiver? tableArchiver, IRowPreProcessor? rowPreProcessor, ArchiveSetting archiveSetting,
+        IRowPreProcessor? rowPreProcessor,
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return dapperContext.SaveDataTableWithConnectionAsync(table, dapperContext.ConnectionStringToRead,
-            tableArchiver, rowPreProcessor, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier,
+        return dapperContext.SaveDataTableWithConnectionAsync(table, dapperContext.ConnectionStringToRead, rowPreProcessor, primaryKeySize, emptyTable, logger, progressNotifier,
             addDateSuffix);
     }
 }

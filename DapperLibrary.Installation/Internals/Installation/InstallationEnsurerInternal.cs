@@ -31,9 +31,9 @@ namespace DapperLibrary.Internals.Installation
     /// <seealso cref="IInstallationEnsurer" />
     internal class InstallationEnsurerInternal : IInstallationEnsurer
     {
-        private readonly ILogger _logger;
+        private readonly ILogger? _logger;
 
-        public InstallationEnsurerInternal(ILogger logger)
+        public InstallationEnsurerInternal(ILogger? logger = null)
         {
             _logger = logger;
         }
@@ -83,7 +83,7 @@ namespace DapperLibrary.Internals.Installation
                 }
                 catch (Exception e)
                 {
-                    _logger.LogError(0, e, $"Error in {nameof(EnsureIsInstalled)}");
+                    _logger?.LogError(0, e, $"Error in {nameof(EnsureIsInstalled)}");
                 }
             }
         }

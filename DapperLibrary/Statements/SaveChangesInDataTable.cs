@@ -4,10 +4,11 @@ using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.Interfaces;
+using DapperLibrary.Internals;
 
-namespace DapperLibrary.Internals
+namespace DapperLibrary.Statements
 {
-    internal static class SaveChangesInDataTable
+    public static class SaveChangesInDataTable
     {
         /// <summary>
         ///     Saves the changes in data table.
@@ -19,7 +20,7 @@ namespace DapperLibrary.Internals
         /// <param name="progressNotifier">The progress notifier.</param>
         /// <param name="dataTable">The data table.</param>
         /// <returns></returns>
-        internal static async Task<int> SaveChangesInDataTableAsync(DapperContext dapperContext,
+        public static async Task<int> SaveChangesInDataTableAsync(DapperContext dapperContext,
             string connectionStringName,
             ConflictOption conflictOption, ILogger? logger, IProgressNotifier? progressNotifier, DataTable dataTable)
         {

@@ -3,6 +3,7 @@ using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Conversion;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -11,15 +12,15 @@ public static partial class GetDataTableExtension
     /// <summary>
     ///     Gets the data table.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
     /// <returns></returns>
-    public static DataTable GetDataTableWithConnection(this DapperContext dapperContext, string connectionStringName,
+    public static DataTable GetDataTableWithConnection(this DapperContext context, string connectionStringName,
         string commandText, params object[] values)
     {
-        return dapperContext.GetDataTableWithConnectionAsync(connectionStringName, commandText, values).Result;
+        return context.Run(() => context.GetDataTableWithConnectionAsync(connectionStringName, commandText, values)).Result;
     }
 
     /// <summary>

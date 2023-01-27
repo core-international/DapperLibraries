@@ -1,11 +1,11 @@
 ﻿using System.Data.Common;
 
-namespace DapperLibrary.Internals.Extensions.Access;
+namespace DapperLibrary.Extensions.Data.Access;
 
 /// <summary>
 ///     DbDataAdapterExtension class.
 /// </summary>
-internal static class DbDataAdapterExtension
+public static class DbDataAdapterExtension
 {
     /// <summary>
     ///     Adds the transactions to data adapter.

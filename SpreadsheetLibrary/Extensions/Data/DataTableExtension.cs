@@ -21,7 +21,7 @@ public static class DataTableExtension
     /// <param name="fileName">Name of the file.</param>
     /// <param name="sheetName">Name of the sheet.</param>
     /// <param name="logger">The logger.</param>
-    public static void ToWorksheetToFile(this DataTable dataTable, string fileName, string sheetName, ILogger logger)
+    public static void ToWorksheetToFile(this DataTable dataTable, string fileName, string sheetName, ILogger? logger = null)
     {
         NpoiExtensions.SaveWorksheetToFile(null, sheetName, dataTable, fileName, logger);
     }

@@ -156,7 +156,7 @@ public static class CreateTableStatement
     /// <param name="i">The i.</param>
     /// <param name="alterSql">The alter SQL.</param>
     /// <param name="logger">The logger.</param>
-    private static void AddDefault(DataTable table, int i, StringBuilder alterSql, ILogger? logger)
+    private static void AddDefault(DataTable table, int i, StringBuilder alterSql, ILogger? logger = null)
     {
         // Default values on Date columns, e.g., "DateTime.Now" will not translate to SQL.
         // This inspects the caption for a simple XML string to see if there is a SQL compliant default value, e.g., "GETDATE()".

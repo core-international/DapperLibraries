@@ -4,12 +4,12 @@ using System.Linq;
 using DapperLibrary.DbContexts;
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
-namespace DapperLibrary.Internals.Extensions.Access
+namespace DapperLibrary.Extensions.Data.Access
 {
     /// <summary>
     ///     DbDataReaderExtension class.
     /// </summary>
-    internal static class DbDataReaderExtension
+    public static class DbDataReaderExtension
     {
         /// <summary>
         ///     Closes the data reader.

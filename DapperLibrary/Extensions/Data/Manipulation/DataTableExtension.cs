@@ -46,11 +46,11 @@ public static class DataTableExtension
     /// <param name="dataTable">The data table.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="dataRowState">State of the data row.</param>
-    public static void DumpRowsInState(this DataTable dataTable, ILogger logger, DataRowState dataRowState)
+    public static void DumpRowsInState(this DataTable dataTable, ILogger? logger, DataRowState dataRowState)
     {
         foreach (var dataRow in dataTable.GetRowsInState(dataRowState))
         {
-            logger.LogInformation($"Row {dataRowState} => {dataRow.DumpRow(dataRow.ItemArray)}");
+            logger?.LogInformation($"Row {dataRowState} => {dataRow.DumpRow(dataRow.ItemArray)}");
         }
     }
 

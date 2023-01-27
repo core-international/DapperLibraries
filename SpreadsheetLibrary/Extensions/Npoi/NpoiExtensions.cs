@@ -1,8 +1,6 @@
-﻿#if NET40 || NET35
-using System;
+﻿using System;
 using System.IO;
 using System.Threading.Tasks;
-#endif
 using System.Data;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
@@ -388,7 +386,7 @@ public static class NpoiExtensions
     /// <param name="workbook">The workbook.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
-    public static void SaveWorkbookToFile(this IWorkbook workbook, string fileName, ILogger logger)
+    public static void SaveWorkbookToFile(this IWorkbook workbook, string fileName, ILogger? logger = null)
     {
         try
         {
@@ -397,7 +395,7 @@ public static class NpoiExtensions
         }
         catch
         {
-            logger.LogInformation($"The file '{fileName}' was not saved.");
+            logger?.LogInformation($"The file '{fileName}' was not saved.");
         }
     }
 
@@ -421,7 +419,7 @@ public static class NpoiExtensions
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
     public static void SaveWorksheetToFile(IWorkbook? workbookFromDataTable, string sheetName, DataTable dataTable,
-        string fileName, ILogger logger)
+        string fileName, ILogger? logger = null)
     {
         workbookFromDataTable = workbookFromDataTable.FillWorkbookFromDataTable(sheetName, dataTable);
 

@@ -20,7 +20,7 @@ public static class DataSetExtensions
     /// <param name="dataTable">The data table.</param>
     /// <param name="filePath">The file path.</param>
     /// <param name="logger">The logger.</param>
-    public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, string filePath, ILogger logger)
+    public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, string filePath, ILogger? logger = null)
     {
         try
         {
@@ -33,7 +33,7 @@ public static class DataSetExtensions
         }
         catch (Exception e)
         {
-            logger.LogError(e, e.Message);
+            logger?.LogError(e, e.Message);
         }
     }
 
@@ -70,7 +70,7 @@ public static class DataSetExtensions
     /// <param name="dataSet">The table.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
-    public static void ToExcelFile(this DataSet dataSet, string fileName, ILogger logger)
+    public static void ToExcelFile(this DataSet dataSet, string fileName, ILogger? logger = null)
     {
         var worksheet = dataSet.ToExcel();
         worksheet!.SaveWorkbookToFile(fileName, logger);
@@ -82,7 +82,7 @@ public static class DataSetExtensions
     /// <param name="table">The table.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
-    public static void ToExcelFile(this DataTable table, string fileName, ILogger logger)
+    public static void ToExcelFile(this DataTable table, string fileName, ILogger? logger = null)
     {
         table.ToWorksheetToFile(fileName, table.TableName, logger);
     }

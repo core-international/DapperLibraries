@@ -1,10 +1,11 @@
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Context.Operate;
 using DapperLibrary.Interfaces;
-using DapperLibrary.Internals;
-using DapperLibrary.Internals.Extensions.Access;
+using DapperLibrary.Statements;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -21,17 +22,15 @@ public static partial class SaveDataTableInChunksExtension
     /// <summary>
     ///     Saves the table in chunks.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="batchSize">Size of the batch.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
-    public static void SaveDataTableInChunksWithConnection(this DapperContext dapperContext,
+    public static void SaveDataTableInChunksWithConnection(this DapperContext context,
         string connectionStringName, DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
     {
-        dapperContext
-            .SaveDataTableInChunksWithConnectionAsync(connectionStringName, dataTable, batchSize, progressNotifier)
-            .Wait();
+        context.Run(() => context.SaveDataTableInChunksWithConnectionAsync(connectionStringName, dataTable, batchSize, progressNotifier)).Wait();
     }
 
     /// <summary>

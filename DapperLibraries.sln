@@ -40,6 +40,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.MockSqlServer
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Installation", "DapperLibrary.Installation\DapperLibrary.Installation.csproj", "{9733C63E-C08B-43E8-A6E8-AB169C32BE63}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Archive", "DapperLibrary.Archive\DapperLibrary.Archive.csproj", "{90C39741-B717-453E-8766-45A7A149D352}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -106,6 +108,10 @@ Global
 		{9733C63E-C08B-43E8-A6E8-AB169C32BE63}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9733C63E-C08B-43E8-A6E8-AB169C32BE63}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9733C63E-C08B-43E8-A6E8-AB169C32BE63}.Release|Any CPU.Build.0 = Release|Any CPU
+		{90C39741-B717-453E-8766-45A7A149D352}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{90C39741-B717-453E-8766-45A7A149D352}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{90C39741-B717-453E-8766-45A7A149D352}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{90C39741-B717-453E-8766-45A7A149D352}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -26,15 +26,15 @@ namespace DapperLibrary.Installation
         /// <summary>
         /// The instance
         /// </summary>
-        private static IInstallationEnsurer _instance;
+        private static IInstallationEnsurer? _instance;
 
         /// <summary>
         ///     Gets the instance.
         /// </summary>
         /// <returns>The instance.</returns>
-        public static IInstallationEnsurer GetInstance(ILogger logger)
+        public static IInstallationEnsurer GetInstance(ILogger? logger = null)
         {
-            return _instance ?? (_instance = new InstallationEnsurerInternal(logger));
+            return _instance ??= new InstallationEnsurerInternal(logger);
         }
     }
 }

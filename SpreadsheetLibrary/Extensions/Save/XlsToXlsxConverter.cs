@@ -1,8 +1,6 @@
-﻿#if NET40 || NET35
-using System.Linq;
+﻿using System.Linq;
 using System.IO;
 using System.Collections.Generic;
-#endif
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.SS.Util;

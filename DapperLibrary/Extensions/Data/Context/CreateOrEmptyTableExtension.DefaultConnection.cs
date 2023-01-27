@@ -14,19 +14,17 @@ public static partial class CreateOrEmptyTableExtension
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="dataTable">The data table.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
     public static void CreateOrEmptyTable(this DapperContext dapperContext,
-        DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
+        DataTable dataTable, int primaryKeySize,
         bool emptyTable, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
         CreateOrEmptyTableWithConnection(dapperContext, dapperContext.ConnectionStringToRead,
-            dataTable, tableArchiver, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier);
+            dataTable, primaryKeySize, emptyTable, logger, progressNotifier);
     }
 
     /// <summary>
@@ -34,8 +32,6 @@ public static partial class CreateOrEmptyTableExtension
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="dataTable">The data table.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> empty table.</param>
     /// <param name="where">The where.</param>
@@ -43,12 +39,11 @@ public static partial class CreateOrEmptyTableExtension
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
     public static void CreateOrEmptyTable(this DapperContext dapperContext,
-        DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
+        DataTable dataTable, int primaryKeySize,
         bool emptyTable, string where, object[] values, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
-        dapperContext.CreateOrEmptyTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, tableArchiver,
-            archiveSetting, primaryKeySize, emptyTable, where, values, logger, progressNotifier);
+        dapperContext.CreateOrEmptyTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, emptyTable, where, values, logger, progressNotifier);
     }
 
     /// <summary>
@@ -56,20 +51,18 @@ public static partial class CreateOrEmptyTableExtension
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="dataTable">The data table.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
     /// <returns>Task.</returns>
     public static Task CreateOrEmptyTableAsync(this DapperContext dapperContext,
-        DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
+        DataTable dataTable, int primaryKeySize,
         bool emptyTable, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
         return CreateOrEmptyTableWithConnectionAsync(dapperContext, dapperContext.ConnectionStringToRead,
-            dataTable, tableArchiver, archiveSetting, primaryKeySize, emptyTable, logger, progressNotifier);
+            dataTable, primaryKeySize, emptyTable, logger, progressNotifier);
     }
 
     /// <summary>
@@ -77,8 +70,6 @@ public static partial class CreateOrEmptyTableExtension
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="dataTable">The data table.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="where">The where.</param>
@@ -87,12 +78,10 @@ public static partial class CreateOrEmptyTableExtension
     /// <param name="progressNotifier">The progress notifier.</param>
     /// <returns>Task.</returns>
     public static Task CreateOrEmptyTableAsync(this DapperContext dapperContext,
-        DataTable dataTable, ITableArchiver? tableArchiver, ArchiveSetting archiveSetting, int primaryKeySize,
+        DataTable dataTable, int primaryKeySize,
         bool emptyTable, string where, object[] values, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
-        return dapperContext.CreateOrEmptyTableWithConnectionAsync(dapperContext.ConnectionStringToRead, dataTable,
-            tableArchiver,
-            archiveSetting, primaryKeySize, emptyTable, where, values, logger, progressNotifier);
+        return dapperContext.CreateOrEmptyTableWithConnectionAsync(dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, emptyTable, where, values, logger);
     }
 }

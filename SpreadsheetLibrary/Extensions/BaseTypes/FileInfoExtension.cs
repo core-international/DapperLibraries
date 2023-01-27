@@ -1,8 +1,6 @@
-﻿#if NET40 || NET35
-using System;
+﻿using System;
 using System.IO;
 using System.Threading.Tasks;
-#endif
 using System.Data;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
@@ -99,7 +97,7 @@ public static class FileInfoExtension
     /// <param name="tableNameSetter">The table name setter.</param>
     /// <returns>DataSet.</returns>
     public static async Task<DataSet> ProcessToDataSetAsync(this FileInfo fileToProcess,
-        ILogger logger, ITableNameSetter tableNameSetter)
+        ILogger? logger, ITableNameSetter tableNameSetter)
     {
         var dataSet = new DataSet();
         try
@@ -123,7 +121,7 @@ public static class FileInfoExtension
         }
         catch (Exception e)
         {
-            logger.LogError($"Error getting the file {e.Message}");
+            logger?.LogError($"Error getting the file {e.Message}");
         }
 
         return dataSet;
@@ -136,7 +134,7 @@ public static class FileInfoExtension
     /// <param name="logger">The logger.</param>
     /// <param name="isXlsx">if set to <c>true</c> [is XLSX].</param>
     /// <returns>DataSet.</returns>
-    public static DataSet ToDataSet(this FileInfo info, ILogger logger, bool isXlsx)
+    public static DataSet ToDataSet(this FileInfo info, ILogger? logger, bool isXlsx)
     {
         var contentHelper = new ContentHelper(info);
         return contentHelper.ToDataSet(logger, isXlsx);

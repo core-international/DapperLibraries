@@ -1,9 +1,7 @@
-#if NET40 || NET35
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-#endif
 using System.Data;
 using Microsoft.Extensions.Logging;
 using SpreadsheetLibrary.Extensions.Data;
@@ -27,7 +25,7 @@ public static class SaveFilePickerExtension
     /// <returns>System.ValueTuple&lt;System.Boolean, System.String&gt;.</returns>
     public static async Task<
         (bool, string)
-    > SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, ILogger logger,
+    > SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, ILogger? logger,
         List<DataTable> dataTables, List<string> list)
     {
         var saveFile = "";
@@ -49,7 +47,7 @@ public static class SaveFilePickerExtension
             }
             catch (Exception e)
             {
-                logger.LogError(e, $"Error picking a save file name: {e.Message}");
+                logger?.LogError(e, $"Error picking a save file name: {e.Message}");
                 saveFile = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             }
 
@@ -74,7 +72,7 @@ public static class SaveFilePickerExtension
     /// <param name="saveOverlappings">if set to <c>true</c> save overlapping.</param>
     /// <param name="dataTables">The data tables.</param>
     /// <param name="list">The list.</param>
-    public static async Task SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, DataSet dataSet, ILogger logger,
+    public static async Task SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, DataSet dataSet, ILogger? logger,
         bool saveOverlappings, List<DataTable> dataTables, List<string> list)
     {
         if (dataTables.Count > 0 && dataTables.Any(t => t.Rows.Count > 0) && saveOverlappings)
@@ -91,7 +89,7 @@ public static class SaveFilePickerExtension
             }
             catch (Exception e)
             {
-                logger.LogError(e, $"Error saving the excel file: {e.Message}");
+                logger?.LogError(e, $"Error saving the excel file: {e.Message}");
             }
         }
     }

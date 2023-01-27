@@ -12,9 +12,8 @@
 // <summary></summary>
 // ***********************************************************************
 
-#if NET40 || NET45
+#if NET40 || NET45 || NET461
 using System.Data.SqlClient;
-
 #else
 using Microsoft.Data.SqlClient;
 #endif

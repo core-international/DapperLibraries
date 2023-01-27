@@ -1,4 +1,4 @@
-﻿#if NET5_0_OR_GREATER || NET45
+﻿#if NET5_0_OR_GREATER || NET45 || NET461
 using Microsoft.Extensions.Configuration;
 #endif
 using System.Data.Common;

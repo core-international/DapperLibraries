@@ -4,11 +4,12 @@ using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
-using DapperLibrary.Internals.Extensions.Access;
 using DapperLibrary.Model;
+using DapperLibrary.Tasks;
 using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Extensions.Data.Context;
@@ -21,33 +22,30 @@ public static partial class SaveDataTableExtension
     /// <summary>
     ///     Saves the data table.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="table">The table.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
     /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
     /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
     /// <returns></returns>
-    public static int SaveDataTableWithConnection(this DapperContext dapperContext, DataTable table,
+    public static int SaveDataTableWithConnection(this DapperContext context, DataTable table,
         string connectionStringName,
-        ITableArchiver? tableArchiver, IRowPreProcessor? rowPreProcessor, ArchiveSetting archiveSetting,
+        IRowPreProcessor? rowPreProcessor,
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return dapperContext.SaveDataTableWithConnectionAsync(table, connectionStringName, tableArchiver,
-            rowPreProcessor, archiveSetting,
-            primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix).Result;
+        return context.Run(() => context.SaveDataTableWithConnectionAsync(table, connectionStringName,
+            rowPreProcessor, primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix)).Result;
     }
 
     /// <summary>
     ///     Saves the data table.
     /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="context">The dapper context.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="logger">The logger.</param>
@@ -57,15 +55,14 @@ public static partial class SaveDataTableExtension
     /// <param name="rowUpdatedHandler">The row updated handler.</param>
     /// <param name="useTransaction">if set to <c>true</c> [use transaction].</param>
     /// <returns></returns>
-    public static int SaveDataTableWithConnection(this DapperContext dapperContext, string connectionStringName,
+    public static int SaveDataTableWithConnection(this DapperContext context, string connectionStringName,
         DataTable dataTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool logSavedRows = false,
         ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null, bool useTransaction = false)
     {
-        return dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, dataTable, logger, progressNotifier,
-            logSavedRows,
-            conflictOption, rowUpdatedHandler, useTransaction).Result;
+        return context.Run(() => context.SaveDataTableWithConnectionAsync(connectionStringName, dataTable, logger, progressNotifier,
+            logSavedRows, conflictOption, rowUpdatedHandler, useTransaction)).Result;
     }
 
     /// <summary>
@@ -74,9 +71,7 @@ public static partial class SaveDataTableExtension
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="table">The table.</param>
     /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
     /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="logger">The logger.</param>
@@ -85,7 +80,7 @@ public static partial class SaveDataTableExtension
     /// <returns></returns>
     public static async Task<int> SaveDataTableWithConnectionAsync(this DapperContext dapperContext, DataTable table,
         string connectionStringName,
-        ITableArchiver? tableArchiver, IRowPreProcessor? rowPreProcessor, ArchiveSetting archiveSetting,
+        IRowPreProcessor? rowPreProcessor,
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
@@ -94,8 +89,8 @@ public static partial class SaveDataTableExtension
         {
             logger?.LogInformation($"Saving worksheet: '{table.TableName}' ");
             var saved = await dapperContext.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(connectionStringName,
-                table, ConflictOption.OverwriteChanges, archiveSetting, primaryKeySize,
-                emptyTable, logger, progressNotifier, tableArchiver, rowPreProcessor, addDateSuffix);
+                table, ConflictOption.OverwriteChanges, primaryKeySize,
+                emptyTable, logger, progressNotifier, rowPreProcessor, addDateSuffix);
             if (saved >= 0)
             {
                 n += saved;
@@ -188,10 +183,7 @@ public static partial class SaveDataTableExtension
                 dapperContext.Factory.RowUpdated -= savingContainer.Factory_RowUpdated;
             }
 
-            if (logger != null)
-            {
-                logger.LogInformation($"Saved {n} rows for table {dataTable.TableName}");
-            }
+            logger?.LogInformation($"Saved {n} rows for table {dataTable.TableName}");
 
             beginTransaction?.Commit();
 

@@ -14,7 +14,7 @@
 
 using System;
 using System.Configuration;
-#if NET40 || NET45
+#if NET40 || NET45 || NET461
 using System.Data.SqlClient;
 #else
 using Microsoft.Data.SqlClient;
@@ -24,6 +24,7 @@ using System.IO;
 using System.Linq;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Installation;
+using DapperLibrary.Interfaces;
 using DapperLibrary.MockSqlServer.Internals.Interfaces.SqlServer;
 using DapperLibrary.SqlServer.DbContexts;
 using Microsoft.Extensions.Logging;
@@ -44,7 +45,7 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
         /// <summary>
         ///     Initializes a new instance of the <see cref="LocalDbEnsurerInternal" /> class.
         /// </summary>
-        public LocalDbEnsurerInternal(ILogger logger)
+        public LocalDbEnsurerInternal(ILogger? logger = null)
         {
             _logger = logger ?? NullLogger.Instance;
             ConnectionString = "Server=(LocalDB)\\MSSQLLocalDB;Integrated Security=true;";
@@ -122,7 +123,7 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
                 LocalDbInternal.GetInstance(_logger).CreateDatabase(_dbPathName);
             }
 
-            var dataBase = new SqlDapperContext(null);
+            var dataBase = new SqlDapperContext();
             dataBase.PatchConnectionString += (s, e) =>
             {
                 e.ConnectionString = connectionStringSettings;

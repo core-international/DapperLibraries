@@ -17,8 +17,6 @@ using SerilogLoggerFactory = Serilog.Extensions.Logging.SerilogLoggerFactory;
 
 namespace SerilogLibrary.Extensions.Logger;
 
-extern alias di;
-
 /// <summary>
 ///     LoggerConfigurator class.
 /// </summary>
@@ -26,10 +24,10 @@ public static class LoggerConfigurator
 {
     public static void AddSerilog()
     {
-        di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.InjectServices += (_, _) =>
+        DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.InjectServices += (_, _) =>
         {
-            di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Services.ConfigureLogger(di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Builder,
-                di::DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Config);
+            DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Services.ConfigureLogger(DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Builder,
+                DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Config);
         };
     }
 
@@ -43,7 +41,7 @@ public static class LoggerConfigurator
         ConfigurationBuilder builder,
         IConfigurationRoot config)
     {
-        var microsoftLogger = services.ConfigureLogging((di::DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder)builder, config);
+        var microsoftLogger = services.ConfigureLogging((DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder)builder, config);
         services.AddSingleton(microsoftLogger);
     }
 
@@ -55,10 +53,10 @@ public static class LoggerConfigurator
     /// <param name="config">The configuration.</param>
     /// <returns>ILogger.</returns>
     public static Microsoft.Extensions.Logging.ILogger ConfigureLogging(this IServiceCollection services,
-        di::DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder builder,
+        DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder builder,
         IConfigurationRoot config)
     {
-        builder.Logging = new di::DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder.LoggingBuilder(services);
+        builder.Logging = new DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder.LoggingBuilder(services);
         builder.Logging.ClearProviders();
 
         var logSettings = JsonConvert.DeserializeObject<LogSettingsEx>(config.GetSection("LogSettings").Value).ToLogSetting();

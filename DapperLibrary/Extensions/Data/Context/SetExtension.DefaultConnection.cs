@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-#if NETSTANDARD || NET45 || NET40 || NET5_0 || NET6_0
+#if NETSTANDARD || NET45 || NET461 || NET40 || NET5_0 || NET6_0 || NET7_0
 #endif
 
 namespace DapperLibrary.Extensions.Data.Context;
