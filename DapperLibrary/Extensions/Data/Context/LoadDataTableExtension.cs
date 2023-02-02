@@ -28,7 +28,7 @@ public static partial class LoadDataTableExtension
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
         var dbCommand = dbConnection.CreateCommand();
-        dbCommand.CommandText = dataTable.ToSelect(where, values);
+        dbCommand.CommandText = dataTable.ToSelect(dapperContext.DatabaseModel, where, values);
         using var reader = await dbCommand.ExecuteReaderAsync();
         var table = reader.ToDataTable();
         table.TableName = dataTable.TableName;

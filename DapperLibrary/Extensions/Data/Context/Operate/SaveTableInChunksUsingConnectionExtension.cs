@@ -40,7 +40,7 @@ internal static class SaveTableInChunksUsingConnectionExtension
         var dbCommandBuilder = context.Factory.CreateCommandBuilder();
         dbCommandBuilder!.DataAdapter = dbDataAdapter;
         dbDataAdapter!.SelectCommand = connection.CreateCommand();
-        dbDataAdapter.SelectCommand.CommandText = $"select * from {dataTable.TableName.EncloseInIdentifiers()}";
+        dbDataAdapter.SelectCommand.CommandText = $"select * from {context.EncloseInIdentifiers(dataTable.TableName)}";
         dbDataAdapter.InsertCommand = dbCommandBuilder.GetInsertCommand();
         dbDataAdapter.UpdateCommand = dbCommandBuilder.GetUpdateCommand();
         dbDataAdapter.DeleteCommand = dbCommandBuilder.GetDeleteCommand();

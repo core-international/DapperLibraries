@@ -3,8 +3,6 @@ using System.Data;
 using System.Data.Common;
 using System.Data.OleDb;
 using System.Linq;
-using System.Reflection;
-using DapperLibrary.Model;
 using DapperLibrary.Providers;
 
 namespace DapperLibrary.OleDb;
@@ -16,29 +14,30 @@ namespace DapperLibrary.OleDb;
 /// <seealso cref="ProviderFactoryBase" />
 public class OleDbProviderFactory : ProviderFactoryBase
 {
+
     /// <summary>
     /// Initializes a new instance of the <see cref="OleDbProviderFactory"/> class.
     /// </summary>
     public OleDbProviderFactory() : base(OleDbFactory.Instance)
     {
-        DatabaseModel.Instance.BeginDelimiter = "[";
-        DatabaseModel.Instance.EndDelimiter = "]";
+        DatabaseModel.BeginDelimiter = "[";
+        DatabaseModel.EndDelimiter = "]";
 
-        DatabaseModel.Instance.Max = string.Empty;
+        DatabaseModel.Max = string.Empty;
 
-        DatabaseModel.Instance.VarBinary = $"{OleDbType.VarBinary}({{0}})";
-        DatabaseModel.Instance.TinyInt = OleDbType.TinyInt.ToString();
-        DatabaseModel.Instance.DecimalType = OleDbType.Decimal.ToString();
-        DatabaseModel.Instance.DoubleType = OleDbType.Double.ToString();
-        DatabaseModel.Instance.SingleType = OleDbType.Single.ToString();
-        DatabaseModel.Instance.UniqueIdentifier = OleDbType.Guid.ToString();
-        DatabaseModel.Instance.VarCharType = $"{OleDbType.VarChar}({{0}})";
-        DatabaseModel.Instance.CharType = $"{OleDbType.Char}({{0}})";
-        DatabaseModel.Instance.DateTimeType = OleDbType.Date.ToString();
-        DatabaseModel.Instance.BigIntType = OleDbType.BigInt.ToString();
-        DatabaseModel.Instance.IntType = OleDbType.Integer.ToString();
-        DatabaseModel.Instance.SmallIntType = OleDbType.SmallInt.ToString();
-        DatabaseModel.Instance.BitType = OleDbType.Boolean.ToString();
+        DatabaseModel.VarBinary = $"{OleDbType.VarBinary}({{0}})";
+        DatabaseModel.TinyInt = OleDbType.TinyInt.ToString();
+        DatabaseModel.DecimalType = OleDbType.Decimal.ToString();
+        DatabaseModel.DoubleType = OleDbType.Double.ToString();
+        DatabaseModel.SingleType = OleDbType.Single.ToString();
+        DatabaseModel.UniqueIdentifier = OleDbType.Guid.ToString();
+        DatabaseModel.VarCharType = $"{OleDbType.VarChar}({{0}})";
+        DatabaseModel.CharType = $"{OleDbType.Char}({{0}})";
+        DatabaseModel.DateTimeType = OleDbType.Date.ToString();
+        DatabaseModel.BigIntType = OleDbType.BigInt.ToString();
+        DatabaseModel.IntType = OleDbType.Integer.ToString();
+        DatabaseModel.SmallIntType = OleDbType.SmallInt.ToString();
+        DatabaseModel.BitType = OleDbType.Boolean.ToString();
 
         ParameterModel.ParameterPrefix = "?";
         ParameterModel.AddIndex = false;

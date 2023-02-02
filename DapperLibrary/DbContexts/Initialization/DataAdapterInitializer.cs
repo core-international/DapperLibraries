@@ -42,7 +42,7 @@ public partial class DataAdapterInitializer
         }
 
         dbDataAdapter!.SelectCommand = dbCommand;
-        dbCommand.CommandText = dataTable.ToSelect();
+        dbCommand.CommandText = dataTable.ToSelect(context.DatabaseModel);
         var dbCommandBuilder = context.Factory.CreateCommandBuilder();
         dbCommandBuilder!.ConflictOption = overwriteChanges;
         dbCommandBuilder.DataAdapter = dbDataAdapter;
@@ -57,12 +57,12 @@ public partial class DataAdapterInitializer
         {
             var createHelperInternal = new CreateHelperInternal(context);
             dbDataAdapter.UpdateCommand = dbConnection.CreateCommand();
-            dbDataAdapter.UpdateCommand.CommandText = createHelperInternal.CreateUpdate(dataTable.TableName,
+            dbDataAdapter.UpdateCommand.CommandText = createHelperInternal.CreateUpdate(context.DatabaseModel,dataTable.TableName,
                 dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
                 dataTable.Columns.Cast<DataColumn>().Select(c => c.AutoIncrement).ToArray(), "", out var parameters);
             FillParameters(parameters, dbDataAdapter.UpdateCommand);
             dbDataAdapter.DeleteCommand = dbConnection.CreateCommand();
-            dbDataAdapter.DeleteCommand.CommandText = createHelperInternal.CreateDelete(dataTable.TableName,
+            dbDataAdapter.DeleteCommand.CommandText = createHelperInternal.CreateDelete(context.DatabaseModel, dataTable.TableName,
                 dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
                 "", out parameters);
             FillParameters(parameters, dbDataAdapter.DeleteCommand);

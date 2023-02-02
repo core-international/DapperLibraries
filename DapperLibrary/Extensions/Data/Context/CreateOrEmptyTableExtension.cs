@@ -104,11 +104,11 @@ public static partial class CreateOrEmptyTableExtension
         var dbCommand = dbConnection.CreateCommand();
         if (!await dbConnection.TableExistsAsync(dataTable.TableName))
         {
-            await dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, logger);
+            await dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, dapperContext.DatabaseModel, logger);
         }
         else if (emptyTable)
         {
-            await dbCommand.EmptyDataTableAsync(dapperContext.ParameterModel, dataTable.TableName, where, values);
+            await dbCommand.EmptyDataTableAsync(dapperContext.DatabaseModel, dapperContext.ParameterModel, dataTable.TableName, where, values);
         }
     }
 }

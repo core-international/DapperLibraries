@@ -12,16 +12,21 @@ public static partial class SchemaExtension
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => row["ColumnName"].ToString().ToLower() == columnName.ToLower())!
+            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
             .Field<bool>("AllowDBNull");
     }
 
-    public static int GetColumnOrdinal(this DapperContext dapperContext, string tableName, string columnName)
+    public static int GetColumnOrdinal(this DapperContext dapperContext, string tableName, string? columnName)
     {
+        if (columnName.IsNullOrWhiteSpace())
+        {
+            return -1;
+        }
+
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => row["ColumnName"].ToString().ToLower() == columnName.ToLower())!
+            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
             .Field<int>("ColumnOrdinal");
     }
 
@@ -30,7 +35,7 @@ public static partial class SchemaExtension
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => row["ColumnName"].ToString().ToLower() == columnName.ToLower())!
+            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
             .Field<int>("ColumnSize");
     }
 
@@ -39,7 +44,7 @@ public static partial class SchemaExtension
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => row["ColumnName"].ToString().ToLower() == columnName.ToLower())!
+            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
             .Field<Type>("DataType");
     }
 
@@ -48,7 +53,7 @@ public static partial class SchemaExtension
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => row["ColumnName"].ToString().ToLower() == columnName.ToLower())!
+            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
             .Field<short>("NumericPrecision");
     }
 
@@ -57,7 +62,7 @@ public static partial class SchemaExtension
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => row["ColumnName"].ToString().ToLower() == columnName.ToLower())!
+            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
             .Field<short>("NumericScale");
     }
 
@@ -66,7 +71,7 @@ public static partial class SchemaExtension
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => row["ColumnName"].ToString().ToLower() == columnName.ToLower())!
+            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
             .Field<Enum>("ProviderType");
     }
 }

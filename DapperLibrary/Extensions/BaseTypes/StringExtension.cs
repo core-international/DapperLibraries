@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using DapperLibrary.DbContexts;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.BaseTypes;
@@ -27,33 +28,57 @@ public static class StringExtension
     }
 
     /// <summary>
-    ///     Encloses the in identifiers.
+    /// Encloses the in identifiers.
     /// </summary>
+    /// <param name="context">The context.</param>
     /// <param name="name">The name.</param>
-    /// <returns>System.String.</returns>
-    public static string EncloseInIdentifiers(this string? name)
+    /// <returns></returns>
+    public static string EncloseInIdentifiers(this DapperContext context,string? name)
     {
-        if (name != null && !name.StartsWith(DatabaseModel.Instance.BeginDelimiter))
+        return EncloseInIdentifiers(context.DatabaseModel, name);
+    }
+
+    /// <summary>
+    /// Encloses the in identifiers.
+    /// </summary>
+    /// <param name="contextDatabaseModel">The context database model.</param>
+    /// <param name="name">The name.</param>
+    /// <returns></returns>
+    public static string EncloseInIdentifiers(this DatabaseModel contextDatabaseModel, string? name)
+    {
+        if (name != null && !name.StartsWith(contextDatabaseModel.BeginDelimiter))
         {
-            name = $"{DatabaseModel.Instance.BeginDelimiter}{name}";
+            name = $"{contextDatabaseModel.BeginDelimiter}{name}";
         }
 
-        if (name != null && !name.EndsWith(DatabaseModel.Instance.EndDelimiter))
+        if (name != null && !name.EndsWith(contextDatabaseModel.EndDelimiter))
         {
-            name = $"{name}{DatabaseModel.Instance.EndDelimiter}";
+            name = $"{name}{contextDatabaseModel.EndDelimiter}";
         }
 
         return name ?? string.Empty;
     }
 
     /// <summary>
-    ///     Removes the identifiers.
+    /// Removes the identifiers.
     /// </summary>
+    /// <param name="context">The context.</param>
     /// <param name="value">The value.</param>
     /// <returns></returns>
-    public static string RemoveIdentifiers(this string? value)
+    public static string RemoveIdentifiers(this DapperContext context, string? value)
     {
-        return value.TrimStart(DatabaseModel.Instance.BeginDelimiter).TrimEnd(DatabaseModel.Instance.EndDelimiter);
+        return RemoveIdentifiers(context.DatabaseModel, value);
+    }
+
+    /// <summary>
+    /// Removes the identifiers.
+    /// </summary>
+    /// <param name="contextDatabaseModel">The context database model.</param>
+    /// <param name="value">The value.</param>
+    /// <returns></returns>
+    public static string RemoveIdentifiers(this DatabaseModel contextDatabaseModel, string? value)
+    {
+        return value.TrimStart(contextDatabaseModel.BeginDelimiter).TrimEnd(contextDatabaseModel.EndDelimiter);
     }
 
     /// <summary>
@@ -119,11 +144,11 @@ public static class StringExtension
     /// <param name="maxColumnLength">The maximum column length.</param>
     /// <param name="firstLetterUppercase"></param>
     /// <returns></returns>
-    public static string MakeSafe(this string? inputValue, int maxColumnLength, bool firstLetterUppercase)
+    public static string MakeSafe(this string? inputValue, DatabaseModel databaseModel, int maxColumnLength, bool firstLetterUppercase)
     {
         var name = inputValue?.Trim();
 
         name = ((firstLetterUppercase) ? name?.EnsureFirstLetterUpper() : name) ?? string.Empty;
-        return name.Substring(0, Math.Min(maxColumnLength, name.Length)).EncloseInIdentifiers();
+        return databaseModel.EncloseInIdentifiers(name.Substring(0, Math.Min(maxColumnLength, name.Length)));
     }
 }

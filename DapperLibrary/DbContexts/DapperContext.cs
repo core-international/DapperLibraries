@@ -26,6 +26,7 @@ namespace DapperLibrary.DbContexts;
 /// </summary>
 public class DapperContext : IDisposable
 {
+
     public static string DefaultConnectionStringToRead { get; set; } = "ConnectionString";
 
     /// <summary>
@@ -44,6 +45,8 @@ public class DapperContext : IDisposable
     private EventHandler<ConnectionStringEventArgs> _handler = EmptyEventHandler;
 
     public static bool DefaultRunInMainTask = false;
+
+    public IParameterUtility ParameterUtility { get; }
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="DapperContext" /> class.
@@ -87,6 +90,7 @@ public class DapperContext : IDisposable
         DataAdapterInitializer.GetDeleteCommand += (_, e) => { GetDeleteCommand?.Invoke(this, e); };
         _configuration = configuration;
         Factory = factory;
+        ParameterUtility = new ParameterUtilityInternal(Factory);
         lock (Instances)
         {
             Instances.Add(this);
@@ -181,6 +185,14 @@ public class DapperContext : IDisposable
     ///   <c>true</c> if run in main task; otherwise, <c>false</c>.
     /// </value>
     public bool RunInMainTask { get; set; } = DefaultRunInMainTask;
+
+    /// <summary>
+    /// Gets or sets the database model.
+    /// </summary>
+    /// <value>
+    /// The database model.
+    /// </value>
+    public DatabaseModel DatabaseModel => Factory.DatabaseModel;
 
     /// <summary>
     ///     Releases unmanaged and - optionally - managed resources.

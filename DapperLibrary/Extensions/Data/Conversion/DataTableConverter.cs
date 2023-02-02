@@ -2,6 +2,7 @@
 using System.Data;
 using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Model;
 using DapperLibrary.Statements;
 
 namespace DapperLibrary.Extensions.Data.Conversion
@@ -65,27 +66,15 @@ namespace DapperLibrary.Extensions.Data.Conversion
         /// Converts to select.
         /// </summary>
         /// <param name="dataTable">The data table.</param>
+        /// <param name="databaseModel"></param>
         /// <param name="where">The where.</param>
         /// <param name="values">The values.</param>
         /// <returns></returns>
-        public static string ToSelect(this DataTable dataTable, string where = "0=1", params object[] values)
+        public static string ToSelect(this DataTable dataTable, DatabaseModel databaseModel, string where = "0=1", params object[] values)
         {
-            var columns = dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName.EncloseInIdentifiers())
-                .ToArray();
-            return ToSelect(dataTable, where, values, columns);
+            var columns = dataTable.Columns.Cast<DataColumn>().Select(c => databaseModel.EncloseInIdentifiers(c.ColumnName)).ToArray();
+            return SelectCommandUtility.ToSelect(databaseModel, dataTable.TableName, where, values, columns);
         }
 
-        /// <summary>
-        /// Converts to select.
-        /// </summary>
-        /// <param name="dataTable">The data table.</param>
-        /// <param name="where">The where.</param>
-        /// <param name="values">The values.</param>
-        /// <param name="columns">The columns.</param>
-        /// <returns></returns>
-        public static string ToSelect(this DataTable dataTable, string where, object[] values, string[] columns)
-        {
-            return SelectCommandUtility.ToSelect(dataTable.TableName, where, values, columns);
-        }
     }
 }

@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentAssertions" Version="6.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
     <PackageReference Include="xunit" Version="2.4.1" />
     <PackageReference Include="xunit.extensibility.core" Version="2.4.1" />
@@ -27,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
+    <ProjectReference Include="..\DapperLibrary.WithNullValues\DapperLibrary.WithNullValues.csproj" />
     <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
   </ItemGroup>
 

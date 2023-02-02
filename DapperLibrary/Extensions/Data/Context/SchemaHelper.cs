@@ -1,3 +1,4 @@
+using System;
 using System.Data;
 using DapperLibrary.Cache;
 using DapperLibrary.DbContexts;
@@ -9,7 +10,7 @@ public static class SchemaHelper
 {
     public static DataTable GetSchemaTable(this DapperContext dapperContext, string tableName, out string cacheKey)
     {
-        cacheKey = $"select * from {tableName.EncloseInIdentifiers()} where 0=1";
+        cacheKey = $"select * from {dapperContext.EncloseInIdentifiers(tableName)} where 0=1";
         var commandText = cacheKey;
         var dataTable = CacheUtility.Instance.GetValueFromCache(cacheKey, () =>
         {
@@ -18,4 +19,7 @@ public static class SchemaHelper
         })!;
         return dataTable;
     }
+
+    public static bool TableHasColumn(DataRow row, string? columnName) => string.Equals(row["ColumnName"].ToString(), columnName, StringComparison.InvariantCultureIgnoreCase);
+
 }

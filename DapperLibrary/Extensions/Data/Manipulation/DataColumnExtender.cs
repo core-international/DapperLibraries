@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Text;
 using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Manipulation
 {
@@ -42,8 +43,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// <param name="makeSafe">The make safe.</param>
         /// <returns></returns>
         /// <exception cref="System.ArgumentException">Invalid column list! - columns</exception>
-        public static string MakeList(this DataColumn[] columns, int maxColumnLength,
-            Func<string, int, string>? makeSafe = null)
+        public static string MakeList(this DataColumn[] columns, int maxColumnLength, DatabaseModel databaseModel, Func<string, int, string>? makeSafe = null)
         {
             if (columns == null || columns.Length < 1)
             {
@@ -60,7 +60,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                stringBuilder.Append((makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(maxColumnLength, true)))(dataColumn.ColumnName, maxColumnLength));
+                stringBuilder.Append((makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(databaseModel,maxColumnLength, true)))(dataColumn.ColumnName, maxColumnLength));
                 isFirst = false;
             }
 
@@ -79,10 +79,10 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// <returns></returns>
         /// <exception cref="System.ArgumentException">Invalid column list! - columns</exception>
         public static string MakeList(this DataColumnCollection columns, Func<string, string> mappedColumnType,
-            int maxColumnLength, string textType, Func<DataColumn, string>? getTypeFor = null,
+            int maxColumnLength, string textType, DatabaseModel databaseModel, Func<DataColumn, string>? getTypeFor = null,
             Func<string, int, string>? makeSafe = null)
         {
-            return MakeList(columns, mappedColumnType, maxColumnLength, textType, out _, getTypeFor, makeSafe);
+            return MakeList(columns, mappedColumnType, maxColumnLength, textType, databaseModel, out _, getTypeFor, makeSafe);
         }
 
         /// <summary>
@@ -92,13 +92,15 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// <param name="mappedColumnType">Type of the mapped column.</param>
         /// <param name="maxColumnLength">The maximum column length.</param>
         /// <param name="textType">Type of the text.</param>
+        /// <param name="databaseModel"></param>
         /// <param name="columnDefinitions">The column definitions.</param>
         /// <param name="getTypeFor">The get type for.</param>
         /// <param name="makeSafe">The make safe.</param>
         /// <returns></returns>
         /// <exception cref="System.ArgumentException">Invalid column list! - columns</exception>
         public static string MakeList(this DataColumnCollection columns, Func<string, string> mappedColumnType,
-            int maxColumnLength, string textType, out string[] columnDefinitions, Func<DataColumn, string>? getTypeFor = null,
+            int maxColumnLength, string textType, DatabaseModel databaseModel, out string[] columnDefinitions,
+            Func<DataColumn, string>? getTypeFor = null,
             Func<string, int, string>? makeSafe = null)
         {
             if (columns == null || columns.Count < 1)
@@ -116,7 +118,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                var str = (makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(maxColumnLength, true)))(column.ColumnName, maxColumnLength);
+                var str = (makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(databaseModel, maxColumnLength, true)))(column.ColumnName, maxColumnLength);
                 var typeFor = (getTypeFor ?? (c => GetTypeFor(c, mappedColumnType.Invoke(c.ColumnName), textType))).Invoke(column);
                 var format = $"{str} {typeFor}";
                 definitions.Add(format);

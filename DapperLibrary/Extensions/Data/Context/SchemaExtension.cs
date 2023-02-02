@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -13,20 +15,6 @@ public static partial class SchemaExtension
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 
         return dataTable.Rows.Cast<DataRow>().Select(c => c.Field<string>("ColumnName"));
-    }
-
-    public static IEnumerable<string> GetPrimaryKeyColumnNames(this DapperContext dapperContext, string tableName)
-    {
-        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
-
-        return dataTable.Rows.Cast<DataRow>().Where(c=>c.Field<bool>("IsKey")).Select(c => c.Field<string>("ColumnName"));
-    }
-
-    public static IEnumerable<string> GetUniqueKeyColumnNames(this DapperContext dapperContext, string tableName)
-    {
-        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
-
-        return dataTable.Rows.Cast<DataRow>().Where(c=>c.Field<bool>("IsUnique")).Select(c => c.Field<string>("ColumnName"));
     }
 
     public static string? GetIdentityColumn(this DapperContext dapperContext, string tableName)
@@ -45,5 +33,47 @@ public static partial class SchemaExtension
         }
 
         return null;
+    }
+
+    public static IEnumerable<string> GetPrimaryKeyColumnNames(this DapperContext dapperContext, string tableName)
+    {
+        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+
+        return dataTable.Rows.Cast<DataRow>().Where(c => c.Field<bool>("IsKey"))
+            .Select(c => c.Field<string>("ColumnName"));
+    }
+
+    public static SchemaTable[] GetSchemaTable(this DapperContext dapperContext, string tableName)
+    {
+        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+
+        return dataTable.Rows.Cast<DataRow>().Select(row => new SchemaTable(
+            Convert.ToString(row.GetValue("ColumnName")),
+            Convert.ToInt32(row.GetValue("ColumnOrdinal")),
+            Convert.ToInt32(row.GetValue("ColumnSize")),
+            Convert.ToInt32(row.GetValue("NumericPrecision")),
+            Convert.ToInt32(row.GetValue("NumericScale")),
+            (Type)row.GetValue("DataType")!,
+            Convert.ToString(row.GetValue("ProviderType")),
+            Convert.ToBoolean(row.GetValue("IsLong")),
+            Convert.ToBoolean(row.GetValue("AllowDBNull")),
+            Convert.ToBoolean(row.GetValue("IsReadOnly")),
+            Convert.ToBoolean(row.GetValue("IsRowVersion")),
+            Convert.ToBoolean(row.GetValue("IsUnique")),
+            Convert.ToBoolean(row.GetValue("IsKey")),
+            Convert.ToBoolean(row.GetValue("IsAutoIncrement")),
+            Convert.ToString(row.GetValue("BaseSchemaName")),
+            Convert.ToString(row.GetValue("BaseCatalogName")),
+            Convert.ToString(row.GetValue("BaseTableName")),
+            Convert.ToString(row.GetValue("BaseColumnName"))
+        )).OrderBy(r => r.ColumnOrdinal).ToArray();
+    }
+
+    public static IEnumerable<string> GetUniqueKeyColumnNames(this DapperContext dapperContext, string tableName)
+    {
+        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+
+        return dataTable.Rows.Cast<DataRow>().Where(c => c.Field<bool>("IsUnique"))
+            .Select(c => c.Field<string>("ColumnName"));
     }
 }

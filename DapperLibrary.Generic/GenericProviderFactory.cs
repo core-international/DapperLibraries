@@ -22,24 +22,24 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
     /// <param name="model">The model.</param>
     public GenericProviderFactory(TFactory factory, DatabaseModel model) : base(factory)
     {
-        DatabaseModel.Instance.BeginDelimiter = model.BeginDelimiter;
-        DatabaseModel.Instance.EndDelimiter = model.EndDelimiter;
+        DatabaseModel.BeginDelimiter = model.BeginDelimiter;
+        DatabaseModel.EndDelimiter = model.EndDelimiter;
 
-        DatabaseModel.Instance.Max = model.Max;
+        DatabaseModel.Max = model.Max;
 
-        DatabaseModel.Instance.VarBinary = model.VarBinary;
-        DatabaseModel.Instance.TinyInt = model.TinyInt;
-        DatabaseModel.Instance.DecimalType = model.DecimalType;
-        DatabaseModel.Instance.DoubleType = model.DoubleType;
-        DatabaseModel.Instance.SingleType = model.SingleType;
-        DatabaseModel.Instance.UniqueIdentifier = model.UniqueIdentifier;
-        DatabaseModel.Instance.CharType = model.CharType;
-        DatabaseModel.Instance.VarCharType = model.VarCharType;
-        DatabaseModel.Instance.DateTimeType = model.DateTimeType;
-        DatabaseModel.Instance.BigIntType = model.BigIntType;
-        DatabaseModel.Instance.IntType = model.IntType;
-        DatabaseModel.Instance.SmallIntType = model.SmallIntType;
-        DatabaseModel.Instance.BitType = model.BitType;
+        DatabaseModel.VarBinary = model.VarBinary;
+        DatabaseModel.TinyInt = model.TinyInt;
+        DatabaseModel.DecimalType = model.DecimalType;
+        DatabaseModel.DoubleType = model.DoubleType;
+        DatabaseModel.SingleType = model.SingleType;
+        DatabaseModel.UniqueIdentifier = model.UniqueIdentifier;
+        DatabaseModel.CharType = model.CharType;
+        DatabaseModel.VarCharType = model.VarCharType;
+        DatabaseModel.DateTimeType = model.DateTimeType;
+        DatabaseModel.BigIntType = model.BigIntType;
+        DatabaseModel.IntType = model.IntType;
+        DatabaseModel.SmallIntType = model.SmallIntType;
+        DatabaseModel.BitType = model.BitType;
 
         ParameterModel.ParameterPrefix = model.ParameterPrefix;
         ParameterModel.AddIndex = model.AddIndex;

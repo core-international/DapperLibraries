@@ -63,7 +63,7 @@ public static partial class LoadDataTableFromNameExtension
         var dbConnection = context.CreateConnection(connectionStringName);
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
 
-        var tableColumnsFromDb = SelectCommandUtility.ToSelect(tableName, where, values);
+        var tableColumnsFromDb = SelectCommandUtility.ToSelect(context.DatabaseModel, tableName, where, values);
         using var reader = await dbConnection.ExecuteReaderAsync(tableColumnsFromDb);
         var dataTable = new DataTable(tableName);
         if (asInserted)

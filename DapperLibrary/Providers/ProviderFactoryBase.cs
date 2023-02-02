@@ -31,6 +31,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
     /// <value>The instance.</value>
     public ParameterModel ParameterModel { get; } = new();
 
+    public DatabaseModel DatabaseModel { get; } = new DatabaseModel();
 
 
     /// <summary>
@@ -43,6 +44,15 @@ public abstract class ProviderFactoryBase : IProviderFactory
     }
 
     /// <summary>
+    /// Creates the parameter.
+    /// </summary>
+    /// <returns></returns>
+    public DbParameter CreateParameter()
+    {
+        return ClientFactory.CreateParameter()!;
+    }
+
+    /// <summary>
     ///     Returns a new instance of the provider's class that implements the
     ///     <see cref="T:System.Data.Common.DbDataAdapter" /> class.
     /// </summary>
@@ -51,6 +61,14 @@ public abstract class ProviderFactoryBase : IProviderFactory
     {
         return ClientFactory.CreateDataAdapter()!;
     }
+
+    /// <summary>
+    /// Gets the type of the profider.
+    /// </summary>
+    /// <value>
+    /// The type of the profider.
+    /// </value>
+    public Type ProfiderType => ClientFactory.GetType();
 
     /// <summary>
     ///     Returns a new instance of the provider's class that implements the

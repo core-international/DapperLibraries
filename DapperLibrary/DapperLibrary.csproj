@@ -35,9 +35,6 @@
   <PropertyGroup Condition="'$(Configuration)'!='Debug'">
     <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
-  <ItemGroup>
-    <None Remove="Extensions\Data\Context\SaveDataTableExtension.cs~RF7afbdf1.TMP" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Net4x.System.Runtime.Caching" Version="1.0.0" />

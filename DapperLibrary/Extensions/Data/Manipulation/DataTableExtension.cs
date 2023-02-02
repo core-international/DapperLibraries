@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Model;
 using Microsoft.Extensions.Logging;
 namespace DapperLibrary.Extensions.Data.Manipulation;
 
@@ -27,16 +28,17 @@ public static class DataTableExtension
     ///     Dumps the row.
     /// </summary>
     /// <param name="dataRow">The data row.</param>
+    /// <param name="databaseModel"></param>
     /// <param name="itemArray">The item array.</param>
     /// <returns>System.String.</returns>
-    public static string DumpRow(this DataRow dataRow, object[] itemArray)
+    public static string DumpRow(this DataRow dataRow, DatabaseModel databaseModel, object[] itemArray)
     {
         var names = dataRow.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray();
         var namesLength = names.Length;
         return string.Join(", ", Enumerable.Range(0, namesLength).Select(i =>
         {
             var name = names[i];
-            return $"{name.EncloseInIdentifiers()}:{itemArray[i]}";
+            return $"{databaseModel.EncloseInIdentifiers(name)}:{itemArray[i]}";
         }).ToArray());
     }
 
@@ -46,11 +48,11 @@ public static class DataTableExtension
     /// <param name="dataTable">The data table.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="dataRowState">State of the data row.</param>
-    public static void DumpRowsInState(this DataTable dataTable, ILogger? logger, DataRowState dataRowState)
+    public static void DumpRowsInState(this DataTable dataTable, DatabaseModel databaseModel, ILogger? logger, DataRowState dataRowState)
     {
         foreach (var dataRow in dataTable.GetRowsInState(dataRowState))
         {
-            logger?.LogInformation($"Row {dataRowState} => {dataRow.DumpRow(dataRow.ItemArray)}");
+            logger?.LogInformation($"Row {dataRowState} => {dataRow.DumpRow(databaseModel, dataRow.ItemArray)}");
         }
     }
 

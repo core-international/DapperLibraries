@@ -50,7 +50,7 @@ public static partial class DeleteRowsByPrimaryKeysExtension
                 var value = loadedEntityTableRow[pk];
                 values.Add(value);
 
-                var s = $"{argColumnName.EncloseInIdentifiers()}={{{i}}}";
+                var s = $"{dapperContext.EncloseInIdentifiers(argColumnName)}={{{i}}}";
                 i++;
                 return s;
             }).ToArray());

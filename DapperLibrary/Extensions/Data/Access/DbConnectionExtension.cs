@@ -48,9 +48,9 @@ public static class DbConnectionExtension
     /// <param name="logger">The logger.</param>
     /// <returns></returns>
     public static DbCommand CreateTableIfNotExists(this DbConnection dbConnection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger = null)
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
     {
-        return DapperTask.Run(null, () => dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, logger)).Result;
+        return DapperTask.Run(null, () => dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize,databaseModel, logger)).Result;
     }
 
     /// <summary>
@@ -60,17 +60,19 @@ public static class DbConnectionExtension
     /// <param name="loadedEntityTable">The loaded table.</param>
     /// <param name="tableName">Name of the table.</param>
     /// <param name="primaryKeySize">The primaryKeySize.</param>
+    /// <param name="databaseModel"></param>
     /// <param name="logger">The logger.</param>
     /// <returns>DbCommand.</returns>
     public static async Task<DbCommand> CreateTableIfNotExistsAsync(this DbConnection connection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, ILogger? logger = null)
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel,
+        ILogger? logger = null)
     {
         var dbCommand = connection.CreateCommand();
         if (!await connection.TableExistsAsync(tableName))
         {
             var dataTable = loadedEntityTable.Clone();
             dataTable.TableName = tableName;
-            dbCommand.CommandText = dataTable.GetCreateTableSql(primaryKeySize, logger);
+            dbCommand.CommandText = dataTable.GetCreateTableSql(databaseModel, primaryKeySize, logger);
             var isClosed = connection.State != ConnectionState.Open;
             if (isClosed)
             {

@@ -157,8 +157,8 @@ public static partial class SaveDataTableExtension
             {
                 if (logger != null)
                 {
-                    dataTable.DumpRowsInState(logger, DataRowState.Added);
-                    dataTable.DumpRowsInState(logger, DataRowState.Modified);
+                    dataTable.DumpRowsInState(dapperContext.DatabaseModel,logger, DataRowState.Added);
+                    dataTable.DumpRowsInState(dapperContext.DatabaseModel, logger, DataRowState.Modified);
                 }
             }
 

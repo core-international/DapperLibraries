@@ -70,7 +70,7 @@ public static partial class CreateTableExtension
         DataTable dataTable, int primaryKeySize, ILogger? logger = null)
     {
         var dbConnection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
-        var command = await dbConnection.CreateTableIfNotExistsAsync(dataTable, tableName, primaryKeySize, logger);
+        var command = await dbConnection.CreateTableIfNotExistsAsync(dataTable, tableName, primaryKeySize,dapperContext.DatabaseModel, logger);
         return command;
     }
 
@@ -80,10 +80,10 @@ public static partial class CreateTableExtension
     /// <param name="dapperContext">The dapper context.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="logger">The logger.</param>
-    public static void DropTableIfExists(this DapperContext dapperContext,
+    public static string DropTableIfExists(this DapperContext dapperContext,
         DataTable dataTable, ILogger? logger = null)
     {
-        dapperContext.DropTableIfExistsWithConnection(dapperContext.ConnectionStringToRead, dataTable, logger);
+        return dapperContext.DropTableIfExistsWithConnection(dapperContext.ConnectionStringToRead, dataTable, logger);
     }
 
     /// <summary>
@@ -106,10 +106,12 @@ public static partial class CreateTableExtension
     /// <param name="context">The dapper context.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="logger">The logger.</param>
-    public static void DropTableIfExistsWithConnection(this DapperContext context, DataTable dataTable,
+    public static string DropTableIfExistsWithConnection(this DapperContext context, DataTable dataTable,
         ILogger? logger = null)
     {
-        context.Run(() => context.DropTableIfExistsWithConnectionAsync(context.ConnectionStringToRead, dataTable, logger)).Wait();
+        Task<string> returnValue = string.Empty.FromResult();
+        context.Run(() => returnValue=context.DropTableIfExistsWithConnectionAsync(context.ConnectionStringToRead, dataTable, logger)).Wait();
+        return returnValue.Result;
     }
 
     /// <summary>
@@ -126,7 +128,7 @@ public static partial class CreateTableExtension
             var connection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
             if (await connection.TableExistsAsync(dataTable.TableName))
             {
-                dapperContext.SetData($"drop table {dataTable.TableName.EncloseInIdentifiers()}");
+                dapperContext.SetData($"drop table {dapperContext.EncloseInIdentifiers(dataTable.TableName)}");
             }
 
             CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");

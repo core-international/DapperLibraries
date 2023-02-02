@@ -23,25 +23,25 @@ public class SqlProviderFactory : ProviderFactoryBase
     /// </summary>
     public SqlProviderFactory() : base(SqlClientFactory.Instance)
     {
-        DatabaseModel.Instance.BeginDelimiter = "[";
-        DatabaseModel.Instance.EndDelimiter = "]";
+        DatabaseModel.BeginDelimiter = "[";
+        DatabaseModel.EndDelimiter = "]";
 
-        DatabaseModel.Instance.Max = "MAX";
+        DatabaseModel.Max = "MAX";
 
-        DatabaseModel.Instance.VarBinary = $"{SqlDbType.VarBinary}({{0}})"; ;
-        DatabaseModel.Instance.TinyInt = SqlDbType.TinyInt.ToString();
-        DatabaseModel.Instance.DecimalType = SqlDbType.Decimal.ToString();
-        DatabaseModel.Instance.DoubleType = SqlDbType.Float.ToString();
-        DatabaseModel.Instance.SingleType = SqlDbType.Real.ToString();
-        DatabaseModel.Instance.UniqueIdentifier = SqlDbType.UniqueIdentifier.ToString();
-        DatabaseModel.Instance.VarCharType = $"{SqlDbType.NVarChar}({{0}})";
-        DatabaseModel.Instance.CharType = $"{SqlDbType.NChar}({{0}})";
-        DatabaseModel.Instance.TextType  = $"{SqlDbType.NVarChar}(MAX)";
-        DatabaseModel.Instance.DateTimeType = SqlDbType.DateTime.ToString();
-        DatabaseModel.Instance.BigIntType = SqlDbType.BigInt.ToString();
-        DatabaseModel.Instance.IntType = SqlDbType.Int.ToString();
-        DatabaseModel.Instance.SmallIntType = SqlDbType.SmallInt.ToString();
-        DatabaseModel.Instance.BitType = SqlDbType.Bit.ToString();
+        DatabaseModel.VarBinary = $"{SqlDbType.VarBinary}({{0}})"; ;
+        DatabaseModel.TinyInt = SqlDbType.TinyInt.ToString();
+        DatabaseModel.DecimalType = SqlDbType.Decimal.ToString();
+        DatabaseModel.DoubleType = SqlDbType.Float.ToString();
+        DatabaseModel.SingleType = SqlDbType.Real.ToString();
+        DatabaseModel.UniqueIdentifier = SqlDbType.UniqueIdentifier.ToString();
+        DatabaseModel.VarCharType = $"{SqlDbType.NVarChar}({{0}})";
+        DatabaseModel.CharType = $"{SqlDbType.NChar}({{0}})";
+        DatabaseModel.TextType  = $"{SqlDbType.NVarChar}(MAX)";
+        DatabaseModel.DateTimeType = SqlDbType.DateTime.ToString();
+        DatabaseModel.BigIntType = SqlDbType.BigInt.ToString();
+        DatabaseModel.IntType = SqlDbType.Int.ToString();
+        DatabaseModel.SmallIntType = SqlDbType.SmallInt.ToString();
+        DatabaseModel.BitType = SqlDbType.Bit.ToString();
 
         ParameterModel.ParameterPrefix = "@";
         ParameterModel.AddIndex = true;

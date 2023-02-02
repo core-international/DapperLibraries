@@ -58,9 +58,9 @@ public static class DbCommandExtension
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     public static void CreateDataTable(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, ILogger? logger = null)
+        int primaryKeySize, DatabaseModel dapperContext, ILogger? logger = null)
     {
-        DapperTask.Run(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, logger)).Wait();
+        DapperTask.Run(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, dapperContext, logger)).Wait();
     }
 
     /// <summary>
@@ -69,11 +69,12 @@ public static class DbCommandExtension
     /// <param name="dbCommand">The database command.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="databaseModel"></param>
     /// <param name="logger">The logger.</param>
     public static async Task CreateDataTableAsync(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, ILogger? logger = null)
+        int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
     {
-        var createTableSql = dataTable.GetCreateTableSql(primaryKeySize, logger);
+        var createTableSql = dataTable.GetCreateTableSql(databaseModel, primaryKeySize, logger);
         var connection = dbCommand.Connection;
         var notOpen = connection.State != ConnectionState.Open;
         if (notOpen)
@@ -95,24 +96,26 @@ public static class DbCommandExtension
     ///     Empties the data table.
     /// </summary>
     /// <param name="dbCommand">The database command.</param>
+    /// <param name="databaseModel"></param>
     /// <param name="parameterModel"></param>
     /// <param name="tableName">Name of the table.</param>
     /// <param name="where">The where.</param>
     /// <param name="values">The values.</param>
-    public static void EmptyDataTable(this DbCommand dbCommand, ParameterModel parameterModel, string tableName, string where, params object[] values)
+    public static void EmptyDataTable(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, params object[] values)
     {
-        DapperTask.Run(null, () => dbCommand.EmptyDataTableAsync(parameterModel, tableName, where, values)).Wait();
+        DapperTask.Run(null, () => dbCommand.EmptyDataTableAsync(databaseModel, parameterModel, tableName, where, values)).Wait();
     }
 
     /// <summary>
     ///     Empties the data table.
     /// </summary>
     /// <param name="dbCommand">The database command.</param>
+    /// <param name="databaseModel"></param>
     /// <param name="parameterModel"></param>
     /// <param name="tableName">Name of the table.</param>
     /// <param name="where">The where.</param>
     /// <param name="values">The values.</param>
-    public static async Task EmptyDataTableAsync(this DbCommand dbCommand, ParameterModel parameterModel, string tableName, string where,
+    public static async Task EmptyDataTableAsync(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where,
         params object[] values)
     {
         if (string.IsNullOrEmpty(where))
@@ -120,7 +123,7 @@ public static class DbCommandExtension
             where = "1=1";
         }
 
-        dbCommand.CommandText = $"delete from {tableName.EncloseInIdentifiers()} where {where}";
+        dbCommand.CommandText = $"delete from {databaseModel.EncloseInIdentifiers(tableName)} where {where}";
         dbCommand.PrepareCommandParameters(parameterModel, dbCommand.CommandText, values);
         await dbCommand.ExecuteNonQueryAsync();
     }

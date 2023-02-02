@@ -40,7 +40,7 @@ public static partial class GetTableColumnsFromDbExtension
     { 
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         var dbCommand = dbConnection.CreateCommand();
-        dbCommand.CommandText = dataTable.ToSelect();
+        dbCommand.CommandText = dataTable.ToSelect(dapperContext.DatabaseModel);
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
         using var dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior);
         var table = dataReader.ToDataTable();

@@ -40,7 +40,7 @@ public static partial class CreateTableIfNotExistsExtension
         var dbConnection = dapperContext.CreateConnection(connectionStringName);
         if (!await dbConnection.TableExistsAsync(dataTable.TableName))
         {
-            await dbConnection.CreateCommand().CreateDataTableAsync(dataTable, primaryKeySize, logger);
+            await dbConnection.CreateCommand().CreateDataTableAsync(dataTable, primaryKeySize, dapperContext.DatabaseModel, logger);
         }
 
         if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)

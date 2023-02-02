@@ -28,18 +28,19 @@ namespace DapperLibrary.Internals
         /// <summary>
         /// Creates the delete.
         /// </summary>
+        /// <param name="databaseModel"></param>
         /// <param name="tableName">Name of the table.</param>
         /// <param name="fieldNames">The field names.</param>
         /// <param name="where">The where.</param>
         /// <param name="parameters">The parameters.</param>
         /// <returns>System.String.</returns>
-        public string CreateDelete(string tableName, string[] fieldNames, string where,
+        public string CreateDelete(DatabaseModel databaseModel, string tableName, string[] fieldNames, string where,
             out NameFieldNameVersion[] parameters)
         {
             string commandText;
             int i;
             var strDelete = "delete from ";
-            strDelete = strDelete + tableName.EncloseInIdentifiers() + " ";
+            strDelete = strDelete + databaseModel.EncloseInIdentifiers(tableName) + " ";
             var parametersList = new List<NameFieldNameVersion>();
             for (i = 0; i < fieldNames.Length; i++)
             {
@@ -50,7 +51,7 @@ namespace DapperLibrary.Internals
                 string fieldName = fieldNames[i];
                 parametersList.Add(
                     new NameFieldNameVersion($"{_dapperContext.ParameterModel.ParameterPrefix}{"Original_" + fieldNames[i]}", fieldName, DataRowVersion.Original));
-                strDelete += $"{fieldName.EncloseInIdentifiers()}={parametersList[parametersList.Count - 1].Name}";
+                strDelete += $"{databaseModel.EncloseInIdentifiers(fieldName)}={parametersList[parametersList.Count - 1].Name}";
                 if (i != fieldNames.Length - 1)
                 {
                     strDelete += " AND ";
@@ -71,14 +72,14 @@ namespace DapperLibrary.Internals
         /// <param name="isAutoIncrement">The is automatic increment.</param>
         /// <param name="parameters">The parameters.</param>
         /// <returns>System.String.</returns>
-        public string CreateInsert(string tableName, string[] fieldNames,
+        public string CreateInsert(DatabaseModel databaseModel, string tableName, string[] fieldNames,
             bool[] isAutoIncrement,
             out NameFieldNameVersion[] parameters)
         {
             int i;
             var n = 0;
             var strInsert = "insert into ";
-            strInsert = strInsert + tableName.EncloseInIdentifiers() + " (";
+            strInsert = strInsert + databaseModel.EncloseInIdentifiers(tableName) + " (";
             for (i = 0; i < fieldNames.Length; i++)
             {
                 if (isAutoIncrement[i])
@@ -92,7 +93,7 @@ namespace DapperLibrary.Internals
                     strInsert += ", ";
                 }
 
-                strInsert += fieldNames[i].EncloseInIdentifiers();
+                strInsert += databaseModel.EncloseInIdentifiers(fieldNames[i]);
             }
 
             var strValues = ") values (";
@@ -136,7 +137,7 @@ namespace DapperLibrary.Internals
         /// <param name="where">The where.</param>
         /// <param name="parameters">The parameters.</param>
         /// <returns>System.String.</returns>
-        public string CreateUpdate(string tableName, string[] fieldNames,
+        public string CreateUpdate(DatabaseModel databaseModel, string tableName, string[] fieldNames,
             bool[] isAutoIncrement, string where,
             out NameFieldNameVersion[] parameters)
         {
@@ -154,7 +155,7 @@ namespace DapperLibrary.Internals
                         strUpdate += ", ";
                     }
 
-                    strUpdate += fieldNames[i].EncloseInIdentifiers() + " = " +
+                    strUpdate += databaseModel.EncloseInIdentifiers(fieldNames[i]) + " = " +
                                 $"{_dapperContext.ParameterModel.ParameterPrefix}{fieldNames[i]}";
                 }
                 else

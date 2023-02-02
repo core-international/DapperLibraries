@@ -5,13 +5,6 @@ namespace DapperLibrary.Model;
 /// </summary>
 public class DatabaseModel
 {
-    static DatabaseModel()
-    {
-        Instance = new DatabaseModel();
-    }
-
-    public static DatabaseModel Instance { get; }
-
     /// <summary>
     ///     Gets or sets the begin delimiter.
     /// </summary>
