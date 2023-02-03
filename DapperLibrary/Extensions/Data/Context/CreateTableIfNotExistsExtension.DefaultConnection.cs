@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Access;
+using DapperLibrary.Internals.Extensions;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

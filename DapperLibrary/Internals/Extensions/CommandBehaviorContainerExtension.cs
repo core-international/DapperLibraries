@@ -5,7 +5,7 @@ using System.Linq;
 using DapperLibrary.Model;
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
-namespace DapperLibrary.Internals
+namespace DapperLibrary.Internals.Extensions
 {
     internal static class CommandBehaviorContainerExtension
     {

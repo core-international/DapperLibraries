@@ -15,8 +15,10 @@ using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.D
 
 #if NET35 || NET40 || NET45 || NET461
 using ConnectionModelAlias = System.Configuration.ConnectionStringSettings;
+using DapperLibrary.Internals.Extensions;
 #else
 using ConnectionModelAlias = DapperLibrary.Model.ConnectionModel;
+using DapperLibrary.Internals.Extensions;
 #endif
 
 namespace DapperLibrary.DbContexts;

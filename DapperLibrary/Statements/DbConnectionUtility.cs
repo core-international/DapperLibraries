@@ -1,7 +1,7 @@
 ﻿using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
-using DapperLibrary.Extensions.Data.Access;
+using DapperLibrary.Internals.Extensions;
 
 #if NET35 || NET40
 using DapperLibrary.Statements;

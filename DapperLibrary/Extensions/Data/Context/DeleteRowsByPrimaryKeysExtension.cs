@@ -4,8 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Interfaces;
+using DapperLibrary.Internals.Extensions;
 using DapperLibrary.Statements;
 using DapperLibrary.Tasks;
 

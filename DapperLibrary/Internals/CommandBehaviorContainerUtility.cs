@@ -1,6 +1,7 @@
 ﻿using System.Data.Common;
 using System.Linq;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Internals.Extensions;
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
 namespace DapperLibrary.Internals

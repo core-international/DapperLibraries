@@ -11,10 +11,10 @@ using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Extensions.Data.Manipulation;
 using System.Linq;
 using DapperLibrary.Statements;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Tasks;
 using DapperLibrary.Cache;
 using static System.String;
+using DapperLibrary.Internals.Extensions;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

@@ -8,8 +8,8 @@ using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
-using DapperLibrary.Extensions.Data.Access;
 using DapperLibrary.Tasks;
+using DapperLibrary.Internals.Extensions;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

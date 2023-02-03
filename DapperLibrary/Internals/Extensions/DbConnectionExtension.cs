@@ -1,26 +1,24 @@
-﻿#if !NETSTANDARD
-#endif
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
-using System.Runtime.Caching;
 using System.Threading.Tasks;
 using DapperLibrary.Cache;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Create;
 using DapperLibrary.Model;
+using DapperLibrary.Statements;
 using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
-namespace DapperLibrary.Extensions.Data.Access;
+namespace DapperLibrary.Internals.Extensions;
 
 /// <summary>
 ///     DbConnectionExtension class.
 /// </summary>
-public static class DbConnectionExtension
+internal static class DbConnectionExtension
 {
     /// <summary>
     ///     Closes the connection.
@@ -45,12 +43,13 @@ public static class DbConnectionExtension
     /// <param name="loadedEntityTable">The loaded entity table.</param>
     /// <param name="tableName">Name of the table.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="databaseModel"></param>
     /// <param name="logger">The logger.</param>
     /// <returns></returns>
     public static DbCommand CreateTableIfNotExists(this DbConnection dbConnection,
         DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
     {
-        return DapperTask.Run(null, () => dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize,databaseModel, logger)).Result;
+        return DapperTask.Run(null, () => dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, databaseModel, logger)).Result;
     }
 
     /// <summary>
@@ -141,48 +140,7 @@ public static class DbConnectionExtension
     /// <exception cref="ApplicationException">Failed to spot which column holds the names of the tables in the dictionary-table of the DB</exception>
     public static async Task<bool> TableExistsAsync(this DbConnection connection, string tableName)
     {
-        if (connection == null)
-        {
-            throw new ArgumentException(nameof(connection));
-        }
-
-        var isClosed = connection.State == ConnectionState.Closed;
-        if (isClosed)
-        {
-            await connection.OpenAsync();
-        }
-
-        var tableInfoOnTables = CacheUtility.Instance.GetValueFromCache("Tables", () => connection.GetSchema("Tables"))
-            .Columns
-            .Cast<DataColumn>()
-            .Select(x => x.ColumnName?.ToLowerInvariant() ?? "")
-            .ToList();
-
-        var tableNameColumnIndex = tableInfoOnTables.FindIndex(x =>
-            x.Contains("table".ToLowerInvariant()) && x.Contains("name".ToLowerInvariant())); //order
-        tableNameColumnIndex = tableNameColumnIndex == -1
-            ? tableInfoOnTables.FindIndex(x => x.Contains("table".ToLowerInvariant()))
-            : tableNameColumnIndex; //order
-        tableNameColumnIndex = tableNameColumnIndex == -1
-            ? tableInfoOnTables.FindIndex(x => x.Contains("name".ToLowerInvariant()))
-            : tableNameColumnIndex; //order
-
-        if (tableNameColumnIndex == -1)
-        {
-            throw new ApplicationException(
-                "Failed to spot which column holds the names of the tables in the dictionary-table of the DB");
-        }
-
-        var constraints = new string[tableNameColumnIndex + 1];
-        constraints[tableNameColumnIndex] = tableName;
-
-        var tableExists = CacheUtility.Instance.GetValueFromCache($"TablesConstraints_{tableName}", () => connection.GetSchema("Tables", constraints))?.Rows.Count > 0;
-        if (isClosed)
-        {
-            connection.CloseConnection();
-        }
-
-        return tableExists;
+        return await ExistsUtility.TableExistsAsync(connection, tableName);
     }
 
     /// <summary>
