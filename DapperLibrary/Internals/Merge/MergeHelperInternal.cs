@@ -1,10 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Extensions.Data.Context;
+using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model.Tables;
 
@@ -61,32 +63,11 @@ internal class MergeHelperInternal : IMergeHelper
 
     public int Merge()
     {
-        var returnValue = 0;
-        var table = (TableHavingRowsWithNullValue)_dataTable;
-        var columnNames = table.ColumnNames.Select(c => _database.EncloseInIdentifiers(c)).ToArray();
-        var primaryKeyNames = table.PrimaryKeyNames.Select(c => _database.EncloseInIdentifiers(c)).ToArray();
-        var rowWithNullValues = table.RowWithNullValues.ToArray();
-        var rowsWhere = new string[rowWithNullValues.Length];
-        var rowWhereValues = new object?[rowWithNullValues.Length * primaryKeyNames.Length];
-        for (int r = 0; r < rowWithNullValues.Length; r++)
-        {
-            int offset = r * primaryKeyNames.Length;
-            string[] rowWhere = new string[primaryKeyNames.Length];
-            for (int c = 0; c < primaryKeyNames.Length; c++)
-            {
-                rowWhere[c] = $"{primaryKeyNames[c]}={{{r * primaryKeyNames.Length + c}}}";
-                rowWhereValues[offset + c] = table[r, table.PrimaryKeyNames[c]];
-            }
-            rowsWhere[r] = $"({string.Join(" and ", rowWhere)})";
-        }
-
-        var strings = columnNames.Select(s => _database.EncloseInIdentifiers(s)).ToArray();
-        var dataTable = _database.GetDataTable(
-            $"select {string.Join(", ", strings)} from {_database.EncloseInIdentifiers(_dataTable.TableName)} where {string.Join($" or ", rowsWhere)}", rowWhereValues!);
+        var dataTable = _database.ReadDataTableByPrimaryKeys(_dataTable);
         dataTable.Merge(_dataTable);
         dataTable.TableName = _dataTable.TableName;
-        returnValue = _database.SaveDataTable(dataTable);
 
-        return returnValue;
+        return _database.SaveDataTable(dataTable);
     }
+
 }

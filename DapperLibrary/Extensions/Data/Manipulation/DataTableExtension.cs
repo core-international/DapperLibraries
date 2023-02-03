@@ -2,8 +2,11 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.Model;
+using DapperLibrary.Model.Tables;
 using Microsoft.Extensions.Logging;
 namespace DapperLibrary.Extensions.Data.Manipulation;
 
@@ -240,4 +243,5 @@ public static class DataTableExtension
 
         dataTable.PrimaryKey = dataColumns.ToArray();
     }
+
 }

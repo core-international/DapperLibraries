@@ -9,10 +9,10 @@ namespace DapperLibrary.Test
         public void TestCacheUtility()
         {
             int i = 0;
-            var valueFromCache = CacheUtility.Instance.GetValueFromCache("Tables", () => ++i);
-            var otherValueFromCache = CacheUtility.Instance.GetValueFromCache("Tables", () => ++i);
+            var valueFromCache = CacheUtility.Instance.GetValueFromCache("TablesI", () => ++i);
+            var otherValueFromCache = CacheUtility.Instance.GetValueFromCache("TablesI", () => ++i);
             CacheUtility.Instance.Clear();
-            var fromCache = CacheUtility.Instance.GetValueFromCache("Tables", () => ++i);
+            var fromCache = CacheUtility.Instance.GetValueFromCache("TablesI", () => ++i);
             Assert.Equal(1,valueFromCache);
             Assert.Equal(1, otherValueFromCache);
             Assert.Equal(2, fromCache);

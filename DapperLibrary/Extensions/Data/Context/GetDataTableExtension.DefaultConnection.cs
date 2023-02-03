@@ -2,6 +2,7 @@ using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Conversion;
+using DapperLibrary.Extensions.Data.Manipulation;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -38,5 +39,10 @@ public static partial class GetDataTableExtension
                 values);
         var dataTable = dataReader.ToDataTable();
         return dataTable;
+    }
+
+    public static DataTable ReadDataTableByPrimaryKeys(this DapperContext dapperContext, DataTable sourceTable)
+    {
+        return dapperContext.ReadDataTableByPrimaryKeys(sourceTable, dapperContext.ConnectionStringToRead);
     }
 }

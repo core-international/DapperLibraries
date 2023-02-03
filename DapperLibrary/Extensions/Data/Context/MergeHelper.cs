@@ -19,8 +19,7 @@ public static class MergeHelper
         return new MergeHelperInternal(database, keyValues, tableName).MergeDataTable(primaryKeys);
     }
 
-    public static int MergeDataTable(DapperContext database, DbDataReader dataReader, string tableName,
-        params string[] primaryKeys)
+    public static int MergeDataTable(DapperContext database, DbDataReader dataReader, string tableName, params string[] primaryKeys)
     {
         return new MergeHelperInternal(database, dataReader, tableName).MergeDataTable(primaryKeys);
     }

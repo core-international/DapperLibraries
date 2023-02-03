@@ -80,6 +80,8 @@ public static class DbConnectionExtension
             }
 
             await dbCommand.ExecuteNonQueryAsync();
+            CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
+            CacheUtility.Instance.RemoveValueFromCache("Tables");
             if (isClosed)
             {
                 connection.CloseConnection();

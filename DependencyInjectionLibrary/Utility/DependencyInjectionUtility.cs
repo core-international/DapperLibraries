@@ -86,7 +86,13 @@ public class DependencyInjectionUtility
     public static string GetJsonConfiguration(string variable)
     {
         var combine = GetJsonPath(variable);
-        return File.ReadAllText(combine);
+
+        if (File.Exists(combine))
+        {
+            return File.ReadAllText(combine);
+        }
+
+        return string.Empty;
     }
 
     /// <summary>

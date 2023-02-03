@@ -23,8 +23,7 @@ namespace DapperLibrary.Test
             using (var dataBase = MockedSqlDapperContext.GetInstance())
             {
                 await dataBase.DropTableIfExistsAsync(dataTable).ConfigureAwait(false);
-                int primaryKeySize = 100;
-                await dataBase.CreateDataTableIfNotExistsAsync(dataTable, primaryKeySize, null).ConfigureAwait(false);
+                await dataBase.CreateDataTableIfNotExistsAsync(dataTable).ConfigureAwait(false);
                 await dataBase.SaveDataTableAsync(dataTable).ConfigureAwait(false);
                 var tableName = dataTable.TableName;
                 var reader = await dataBase.GetDataReaderAsync($"SELECT * FROM {tableName}").ConfigureAwait(false);

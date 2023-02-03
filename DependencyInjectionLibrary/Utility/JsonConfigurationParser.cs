@@ -45,10 +45,12 @@ namespace DependencyInjectionLibrary.Utility
         private IDictionary<string, string> ParseJson(string json)
         {
             _data.Clear();
+            if (!string.IsNullOrEmpty(json))
+            {
+                var jsonConfig = JObject.Parse(json);
 
-            var jsonConfig = JObject.Parse(json);
-
-            VisitJObject(jsonConfig, "");
+                VisitJObject(jsonConfig, "");
+            }
 
             return _data;
         }

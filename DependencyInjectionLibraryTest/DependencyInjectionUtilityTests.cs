@@ -11,7 +11,7 @@ using LifeCycle = DependencyInjectionLibrary.Model.Enums.LifeCycle;
 
 namespace DependencyInjectionLibrary.Test;
 
-public class Tests
+public class DependencyInjectionTests
 {
     private IServiceProvider _serviceProvider = null!;
     private IServiceProviderContainer _serviceProviderContainer = null!;
@@ -19,7 +19,7 @@ public class Tests
     [SetUp]
     public void Setup()
     {
-        _serviceProvider = typeof(Tests).ConfigureDependencyInjection(out _serviceProviderContainer,
+        _serviceProvider = typeof(DependencyInjectionTests).ConfigureDependencyInjection(out _serviceProviderContainer,
             new DependencyInjectionItem(LifeCycle.Transient, typeof(IDependencyInjectionTestModel),
                 typeof(DependencyInjectionTestModel)));
     }

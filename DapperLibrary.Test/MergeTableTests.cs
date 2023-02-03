@@ -1,7 +1,6 @@
 ﻿using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.MockSqlServer.DbContexts;
 using DapperLibrary.Test.Fixtures;
-using System.Data;
 using Xunit;
 
 namespace DapperLibrary.Test;
