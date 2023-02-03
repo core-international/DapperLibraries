@@ -42,8 +42,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Installation"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Archive", "DapperLibrary.Archive\DapperLibrary.Archive.csproj", "{90C39741-B717-453E-8766-45A7A149D352}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.WithNullValues", "DapperLibrary.WithNullValues\DapperLibrary.WithNullValues.csproj", "{B9D7201B-2912-438B-9AC8-3430576DEC54}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -114,10 +112,6 @@ Global
 		{90C39741-B717-453E-8766-45A7A149D352}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{90C39741-B717-453E-8766-45A7A149D352}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{90C39741-B717-453E-8766-45A7A149D352}.Release|Any CPU.Build.0 = Release|Any CPU
-		{B9D7201B-2912-438B-9AC8-3430576DEC54}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{B9D7201B-2912-438B-9AC8-3430576DEC54}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{B9D7201B-2912-438B-9AC8-3430576DEC54}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{B9D7201B-2912-438B-9AC8-3430576DEC54}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

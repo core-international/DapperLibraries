@@ -28,7 +28,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
-    <ProjectReference Include="..\DapperLibrary.WithNullValues\DapperLibrary.WithNullValues.csproj" />
     <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
   </ItemGroup>
 
