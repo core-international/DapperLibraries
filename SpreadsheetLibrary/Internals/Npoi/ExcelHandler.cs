@@ -4,12 +4,12 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Model.Excel;
 
-namespace SpreadsheetLibrary.Npoi;
+namespace SpreadsheetLibrary.Internals.Npoi;
 
 /// <summary>
 ///     Class ExcelHandler.
 /// </summary>
-public static class ExcelHandler
+internal static class ExcelHandler
 {
     /// <summary>
     ///     Gets the workbook.

@@ -5,15 +5,15 @@ using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Extensions.Excel;
-using SpreadsheetLibrary.Interfaces;
 using SpreadsheetLibrary.Model.Excel;
+using SpreadsheetLibrary.Internals.Interfaces;
 
-namespace SpreadsheetLibrary.Extensions.Data;
+namespace SpreadsheetLibrary.Internals.Extensions;
 
 /// <summary>
 ///     ContentHelperExtension class.
 /// </summary>
-public static class ContentHelperExtension
+internal static class ContentHelperExtension
 {
     /// <summary>
     ///     Converts to data set.

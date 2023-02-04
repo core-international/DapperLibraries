@@ -5,8 +5,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using SpreadsheetLibrary.Csv;
-using SpreadsheetLibrary.Extensions.BaseTypes;
+using SpreadsheetLibrary.Internals.Csv;
+using SpreadsheetLibrary.Internals.Extensions;
 
 namespace SpreadsheetLibrary.Extensions.Csv;
 
@@ -65,7 +65,7 @@ public static class CsvExtension
     /// <param name="culture">The culture.</param>
     /// <param name="csvContent">The CSV content.</param>
     /// <returns></returns>
-    public static DataTable CsvContentToDataTable(this CultureInfo culture, string csvContent)
+    public static DataTable ToDataTable(this CultureInfo culture, string csvContent)
     {
         using var sr = new StringReader(csvContent);
         var dt = ToDataTable(culture, sr);
@@ -78,7 +78,7 @@ public static class CsvExtension
     /// <param name="culture">The culture.</param>
     /// <param name="filePath">The file path.</param>
     /// <returns>DataSet.</returns>
-    public static DataSet ToDataSet(this CultureInfo culture, string filePath)
+    public static DataSet ToDataSet(this CultureInfo culture, FileInfo filePath)
     {
         var dataTable = culture.ToDataTable(filePath);
         var dataSet = new DataSet();
@@ -96,7 +96,7 @@ public static class CsvExtension
     /// <returns></returns>
     public static DataSet ToDataSet(this CultureInfo culture, string tableName, byte[] bytes)
     {
-        var dataTable = culture.ToDataTable(tableName, bytes);
+        var dataTable = culture.ToDataTable(bytes, tableName);
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
         dataSet.Tables.Add(dataTable);
@@ -109,40 +109,28 @@ public static class CsvExtension
     /// <param name="culture">The culture.</param>
     /// <param name="filePath">The file path.</param>
     /// <returns>DataTable.</returns>
-    public static DataTable ToDataTable(this CultureInfo culture, string filePath)
+    public static DataTable ToDataTable(this CultureInfo culture, FileInfo filePath)
     {
         var memoryStream = new MemoryStream();
-        new FileInfo(filePath).CopyTo(memoryStream);
+        filePath.CopyTo(memoryStream);
         memoryStream.Close();
         var readAllBytes = memoryStream.GetBuffer();
-        return ToDataTable(culture, Path.GetFileNameWithoutExtension(filePath), readAllBytes);
+        return ToDataTable(culture, readAllBytes, Path.GetFileNameWithoutExtension(filePath.FullName));
     }
 
     /// <summary>
     ///     Converts CSV stream to data table.
     /// </summary>
     /// <param name="culture">The culture.</param>
-    /// <param name="tableName"></param>
     /// <param name="bytes">The bytes.</param>
+    /// <param name="tableName"></param>
     /// <returns></returns>
-    public static DataTable ToDataTable(this CultureInfo culture, string tableName, byte[] bytes)
+    public static DataTable ToDataTable(this CultureInfo culture, byte[] bytes, string tableName)
     {
         var decoded = EncodingDetector.Decode(bytes);
-        var dataTable = CsvContentToDataTable(culture, decoded);
+        var dataTable = ToDataTable(culture, decoded);
         dataTable.TableName = tableName;
         return dataTable;
-    }
-
-    /// <summary>
-    ///     Converts to datatable.
-    /// </summary>
-    /// <param name="csv">The CSV.</param>
-    /// <param name="cultureInfo">The culture information.</param>
-    /// <returns></returns>
-    public static DataTable ToDataTable(this string csv, CultureInfo? cultureInfo = null)
-    {
-        using var stringReader = new StringReader(csv);
-        return cultureInfo.ToDataTable(stringReader);
     }
 
     /// <summary>

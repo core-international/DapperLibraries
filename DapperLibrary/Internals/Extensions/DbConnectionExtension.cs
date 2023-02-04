@@ -71,7 +71,7 @@ internal static class DbConnectionExtension
         {
             var dataTable = loadedEntityTable.Clone();
             dataTable.TableName = tableName;
-            dbCommand.CommandText = dataTable.GetCreateTableSql(databaseModel, primaryKeySize, logger);
+            dbCommand.CommandText = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, logger);
             var isClosed = connection.State != ConnectionState.Open;
             if (isClosed)
             {

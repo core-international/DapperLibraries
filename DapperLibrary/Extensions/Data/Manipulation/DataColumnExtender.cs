@@ -40,6 +40,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// </summary>
         /// <param name="columns">The columns.</param>
         /// <param name="maxColumnLength">The maximum column length.</param>
+        /// <param name="databaseModel"></param>
         /// <param name="makeSafe">The make safe.</param>
         /// <returns></returns>
         /// <exception cref="System.ArgumentException">Invalid column list! - columns</exception>
@@ -60,7 +61,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                stringBuilder.Append((makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(databaseModel,maxColumnLength, true)))(dataColumn.ColumnName, maxColumnLength));
+                stringBuilder.Append((makeSafe ?? ((inputValue, length) => inputValue.MakeSafe(databaseModel,length, true)))(dataColumn.ColumnName, maxColumnLength));
                 isFirst = false;
             }
 
@@ -74,6 +75,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
         /// <param name="mappedColumnType">Type of the mapped column.</param>
         /// <param name="maxColumnLength">The maximum column length.</param>
         /// <param name="textType">Type of the text.</param>
+        /// <param name="databaseModel"></param>
         /// <param name="getTypeFor">The get type for.</param>
         /// <param name="makeSafe">The make safe.</param>
         /// <returns></returns>
@@ -118,7 +120,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                var str = (makeSafe ?? ((inputValue, maxColumnLength) => inputValue.MakeSafe(databaseModel, maxColumnLength, true)))(column.ColumnName, maxColumnLength);
+                var str = (makeSafe ?? ((inputValue, length) => inputValue.MakeSafe(databaseModel, length, true)))(column.ColumnName, maxColumnLength);
                 var typeFor = (getTypeFor ?? (c => GetTypeFor(c, mappedColumnType.Invoke(c.ColumnName), textType))).Invoke(column);
                 var format = $"{str} {typeFor}";
                 definitions.Add(format);

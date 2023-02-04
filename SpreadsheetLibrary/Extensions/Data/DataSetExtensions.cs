@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using NPOI.SS.UserModel;
-using SpreadsheetLibrary.Extensions.Npoi;
+using SpreadsheetLibrary.Internals.Extensions.Npoi;
 
 namespace SpreadsheetLibrary.Extensions.Data;
 

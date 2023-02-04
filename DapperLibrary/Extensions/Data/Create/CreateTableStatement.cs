@@ -17,12 +17,13 @@ public static class CreateTableStatement
     /// <summary>
     ///     Inspects a DataTable and return a SQL string that can be used to CREATE a TABLE in SQL Server.
     /// </summary>
-    /// <param name="table">The table.</param>
     /// <param name="databaseModel"></param>
+    /// <param name="table">The table.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     /// <returns></returns>
-    public static string GetCreateTableSql(this DataTable table, DatabaseModel databaseModel, int primaryKeySize, ILogger? logger = null)
+    public static string GetCreateTableSql(this DatabaseModel databaseModel, DataTable table, int primaryKeySize,
+        ILogger? logger = null)
     {
         var sql = new StringBuilder();
         var alterSql = new StringBuilder();

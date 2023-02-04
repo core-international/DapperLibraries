@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using SpreadsheetLibrary.Extensions.Csv;
+using SpreadsheetLibrary.Internals.Extensions;
 
 namespace SpreadsheetLibrary.Extensions.BaseTypes
 {
@@ -24,7 +25,7 @@ namespace SpreadsheetLibrary.Extensions.BaseTypes
             return returnValue;
         }
 
-        public static DataSet GetAsDataSet(this Dictionary<string, Dictionary<string, string?>>? dictionary, string dataSetName, int maximumTableLength = Int32.MaxValue)
+        public static DataSet GetAsDataSet(this Dictionary<string, Dictionary<string, string?>>? dictionary, string dataSetName, int maximumTableLength = int.MaxValue)
         {
             var saveToDictionary = SaveToDictionary(dictionary.Concat());
             var dataSet = new DataSet();

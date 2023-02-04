@@ -1,9 +1,9 @@
 ﻿using System.IO;
 using System.Text;
 
-namespace SpreadsheetLibrary.Csv;
+namespace SpreadsheetLibrary.Internals.Csv;
 
-public class EncodingDetector
+internal class EncodingDetector
 {
     /// <summary>
     /// Determines a text file's encoding by analyzing its byte order mark (BOM).

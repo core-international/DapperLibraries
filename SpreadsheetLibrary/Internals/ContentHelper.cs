@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using SpreadsheetLibrary.Extensions.BaseTypes;
-using SpreadsheetLibrary.Interfaces;
+using SpreadsheetLibrary.Internals.Extensions;
+using SpreadsheetLibrary.Internals.Interfaces;
 using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Internals;
@@ -8,7 +9,7 @@ namespace SpreadsheetLibrary.Internals;
 /// <summary>
 ///     ContentHelper class.
 /// </summary>
-/// <seealso cref="SpreadsheetLibrary.Interfaces.IContentHelper" />
+/// <seealso cref="Interfaces.IContentHelper" />
 internal class ContentHelper : IContentHelper
 {
     /// <summary>

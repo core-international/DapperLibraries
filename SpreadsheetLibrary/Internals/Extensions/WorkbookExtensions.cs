@@ -1,10 +1,10 @@
 using System.Data;
 using NPOI.SS.UserModel;
-using SpreadsheetLibrary.Extensions.Npoi;
+using SpreadsheetLibrary.Internals.Extensions.Npoi;
 
-namespace SpreadsheetLibrary.Extensions.Data;
+namespace SpreadsheetLibrary.Internals.Extensions;
 
-static internal class WorkbookExtensions
+internal static class WorkbookExtensions
 {
     /// <summary>
     ///     Gets the workbook from data table.

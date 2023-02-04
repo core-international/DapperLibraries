@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using SpreadsheetLibrary.Extensions.Csv;
-using SpreadsheetLibrary.Extensions.Npoi;
+using SpreadsheetLibrary.Internals.Extensions.Npoi;
 
 namespace SpreadsheetLibrary.Extensions.Data;
 

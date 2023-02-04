@@ -1,11 +1,11 @@
 ﻿using System.IO;
 
-namespace SpreadsheetLibrary.Interfaces;
+namespace SpreadsheetLibrary.Internals.Interfaces;
 
 /// <summary>
 ///     IContentHelper interface.
 /// </summary>
-public interface IContentHelper
+internal interface IContentHelper
 {
     /// <summary>
     ///     Copies to.

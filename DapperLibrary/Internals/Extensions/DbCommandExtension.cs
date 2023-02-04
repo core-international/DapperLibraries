@@ -1,72 +1,13 @@
-﻿using System;
-using System.Data;
+﻿using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.Cache;
-using DapperLibrary.DbContexts;
-
-/* Unmerged change from project 'DapperLibrary (net40)'
-Before:
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data.Create;
-After:
-using DapperLibrary.Extensions;
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data;
-using DapperLibrary.Extensions.Data.Access;
-using DapperLibrary.Extensions.Data.Create;
-*/
-
-/* Unmerged change from project 'DapperLibrary (netstandard2.0)'
-Before:
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data.Create;
-After:
-using DapperLibrary.Extensions;
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data;
-using DapperLibrary.Extensions.Data.Access;
-using DapperLibrary.Extensions.Data.Create;
-*/
-
-/* Unmerged change from project 'DapperLibrary (netstandard2.1)'
-Before:
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data.Create;
-After:
-using DapperLibrary.Extensions;
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data;
-using DapperLibrary.Extensions.Data.Access;
-using DapperLibrary.Extensions.Data.Create;
-*/
 using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Extensions.Data.Create;
 using DapperLibrary.Model;
 using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-
-/* Unmerged change from project 'DapperLibrary (net40)'
-Before:
-namespace DapperLibrary.Extensions.Data.Access;
-After:
-namespace DapperLibrary.Internals.Extensions;
-*/
-
-/* Unmerged change from project 'DapperLibrary (netstandard2.0)'
-Before:
-namespace DapperLibrary.Extensions.Data.Access;
-After:
-namespace DapperLibrary.Internals.Extensions;
-*/
-
-/* Unmerged change from project 'DapperLibrary (netstandard2.1)'
-Before:
-namespace DapperLibrary.Extensions.Data.Access;
-After:
-namespace DapperLibrary.Internals.Extensions;
-*/
 namespace DapperLibrary.Internals.Extensions;
 
 /// <summary>
@@ -79,7 +20,7 @@ internal static class DbCommandExtension
     public static async Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand)
     {
         T? executeScalarAsync = default;
-        var task = DapperTask.Run(null, new Action(() => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); }));
+        var task = DapperTask.Run(null, () => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); });
         await task;
         return executeScalarAsync ?? default;
     }
@@ -113,11 +54,12 @@ internal static class DbCommandExtension
     /// <param name="dbCommand">The database command.</param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
+    /// <param name="databaseModel"></param>
     /// <param name="logger">The logger.</param>
     public static void CreateDataTable(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, DatabaseModel dapperContext, ILogger? logger = null)
+        int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
     {
-        DapperTask.Run(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, dapperContext, logger)).Wait();
+        DapperTask.Run(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, databaseModel, logger)).Wait();
     }
 
     /// <summary>
@@ -131,7 +73,7 @@ internal static class DbCommandExtension
     public static async Task CreateDataTableAsync(this DbCommand dbCommand, DataTable dataTable,
         int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
     {
-        var createTableSql = dataTable.GetCreateTableSql(databaseModel, primaryKeySize, logger);
+        var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, logger);
         var connection = dbCommand.Connection;
         var notOpen = connection.State != ConnectionState.Open;
         if (notOpen)
@@ -206,7 +148,7 @@ internal static class DbCommandExtension
         return DapperTask.Run(null, () =>
         {
             object? executeScalar = dbCommand.ExecuteScalar();
-            return (T?)(executeScalar == DBNull.Value ? default(T) : executeScalar);
+            return (T?)(executeScalar == System.DBNull.Value ? default(T) : executeScalar);
         });
     }
 #endif

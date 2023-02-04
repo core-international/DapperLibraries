@@ -26,10 +26,9 @@ public class ToCsvTests
         dataRow["Column,2"] = "a\"b";
         dataRow["Column\"3"] = "c";
         table.Rows.Add(dataRow);
-        string csv;
-        csv = table.ToCsv(CultureInfo.InvariantCulture);
+        var csv = table.ToCsv(CultureInfo.InvariantCulture);
 
-        var dataTable = csv.ToDataTable(CultureInfo.InvariantCulture);
+        var dataTable = CultureInfo.InvariantCulture.ToDataTable(csv);
         Assert.DoesNotThrow(() => dataTable.IsEquivalent(table));
     }
 }

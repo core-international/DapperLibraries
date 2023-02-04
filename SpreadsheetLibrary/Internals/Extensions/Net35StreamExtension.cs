@@ -2,9 +2,9 @@
 using System;
 using System.IO;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace SpreadsheetLibrary.Internals.Extensions;
 
-public static class Net35StreamExtension
+internal static class Net35StreamExtension
 {
     public static void CopyTo(this Stream? sourceStream, Stream destination, int bufferSize = 81920)
     {

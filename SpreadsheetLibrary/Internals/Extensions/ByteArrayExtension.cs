@@ -1,11 +1,11 @@
 ﻿using System.IO;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace SpreadsheetLibrary.Internals.Extensions;
 
 /// <summary>
 ///     ByteArrayExtension class.
 /// </summary>
-public static class ByteArrayExtension
+internal static class ByteArrayExtension
 {
     /// <summary>
     ///     Copies byte array to memory stream.

@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Linq;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace SpreadsheetLibrary.Extensions.Csv;
 
 /// <summary>
 ///     CommaExtension class.
@@ -22,7 +22,7 @@ public static class CommaExtension
     /// <returns></returns>
     public static IList<string> CleanEscapedComma(this IEnumerable<string> values, CultureInfo culture)
     {
-        return CleanEscapedComma(values.ToList(), culture);
+        return values.ToList().CleanEscapedComma(culture);
     }
 
     /// <summary>

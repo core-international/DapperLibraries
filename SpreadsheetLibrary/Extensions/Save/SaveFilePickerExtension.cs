@@ -6,7 +6,6 @@ using System.Data;
 using Microsoft.Extensions.Logging;
 using SpreadsheetLibrary.Extensions.Data;
 using SpreadsheetLibrary.Interfaces;
-using NPOI.SS.Formula.Functions;
 
 namespace SpreadsheetLibrary.Extensions.Save;
 
@@ -23,9 +22,7 @@ public static class SaveFilePickerExtension
     /// <param name="dataTables">The data tables.</param>
     /// <param name="list">The list.</param>
     /// <returns>System.ValueTuple&lt;System.Boolean, System.String&gt;.</returns>
-    public static async Task<
-        (bool, string)
-    > SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, ILogger? logger,
+    public static async Task<(bool, string)> SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, ILogger? logger,
         List<DataTable> dataTables, List<string> list)
     {
         var saveFile = "";

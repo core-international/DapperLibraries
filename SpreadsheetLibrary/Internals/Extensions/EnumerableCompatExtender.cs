@@ -1,12 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using SpreadsheetLibrary.Internals.Extensions;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes
+namespace SpreadsheetLibrary.Internals.Extensions
 {
     /// <summary>
     /// EnumerableCompatExtender class.
     /// </summary>
-    public static class EnumerableCompatExtender
+    internal static class EnumerableCompatExtender
     {
         /// <summary>
         /// Concats the specified pairs.

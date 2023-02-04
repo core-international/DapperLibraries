@@ -1,6 +1,6 @@
 ﻿using System.IO;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace DapperLibrary.Extensions.BaseTypes;
 
 /// <summary>
 ///     StreamExtension class.

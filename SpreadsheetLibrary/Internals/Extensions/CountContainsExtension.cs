@@ -1,11 +1,11 @@
 ﻿using System;
 
-namespace SpreadsheetLibrary.Extensions.Csv;
+namespace SpreadsheetLibrary.Internals.Extensions;
 
 /// <summary>
 /// CountContainsExtension class.
 /// </summary>
-public static class CountContainsExtension
+internal static class CountContainsExtension
 {
     /// <summary>
     /// Counts the contains.

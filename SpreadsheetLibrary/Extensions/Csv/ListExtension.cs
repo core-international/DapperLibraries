@@ -1,9 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
 using DapperLibrary.Extensions.BaseTypes;
+using SpreadsheetLibrary.Extensions.Csv;
 using SpreadsheetLibrary.Extensions.Data;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace SpreadsheetLibrary.Extensions.Csv;
 
 public static class ListExtension
 {

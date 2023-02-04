@@ -1,12 +1,12 @@
 ﻿using System;
 using System.IO;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace SpreadsheetLibrary.Internals.Extensions;
 
 /// <summary>
 /// LockedFiles class.
 /// </summary>
-public static class LockedFiles
+internal static class LockedFiles
 {
     /// <summary>
     /// Makes a copy of a file that was locked for usage in an other host application.

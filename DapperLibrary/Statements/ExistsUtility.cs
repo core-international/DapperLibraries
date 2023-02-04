@@ -17,7 +17,7 @@ public static class ExistsUtility
     public static async Task CreateDataTableAsync(DbCommand dbCommand, DataTable dataTable, int primaryKeySize,
         DatabaseModel databaseModel, ILogger? logger)
     {
-        var createTableSql = dataTable.GetCreateTableSql(databaseModel, primaryKeySize, logger);
+        var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, logger);
         var connection = dbCommand.Connection;
         var notOpen = connection.State != ConnectionState.Open;
         if (notOpen)

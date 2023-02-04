@@ -5,9 +5,9 @@ using System.IO;
 using System.Linq;
 using NPOI.SS.UserModel;
 using SpreadsheetLibrary.Extensions.Excel;
-using SpreadsheetLibrary.Extensions.Npoi;
-using SpreadsheetLibrary.Interfaces;
 using SpreadsheetLibrary.Model.Excel;
+using SpreadsheetLibrary.Internals.Extensions.Npoi;
+using SpreadsheetLibrary.Internals.Interfaces;
 
 namespace SpreadsheetLibrary.Internals;
 

@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using SpreadsheetLibrary.Excel;
 using SpreadsheetLibrary.Extensions.BaseTypes;
+using SpreadsheetLibrary.Internals.Extensions;
 using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Extensions.Excel;
@@ -27,30 +27,6 @@ public static class ExcelReaderFormatExtension
                 dataSet.Tables.Add(dataTable);
             }
         }
-    }
-
-    /// <summary>
-    ///     Loads the workbook.
-    /// </summary>
-    /// <param name="format">The format.</param>
-    /// <param name="stream">The stream.</param>
-    /// <returns></returns>
-    /// <exception cref="System.NotSupportedException"></exception>
-    internal static IWorkbook LoadWorkbook(this ExcelReaderFormat format, Stream stream)
-    {
-        switch (format)
-        {
-            case ExcelReaderFormat.Xlsx:
-                return new XSSFWorkbook(stream);
-
-            case ExcelReaderFormat.Xls:
-                return new HSSFWorkbook(stream);
-
-            case ExcelReaderFormat.Xlsm:
-                return new XSSFWorkbook(stream);
-        }
-
-        throw new NotSupportedException();
     }
 
     /// <summary>
@@ -99,7 +75,7 @@ public static class ExcelReaderFormatExtension
         };
         try
         {
-            return ExcelReader.Instance.ToDataTable(array, options);
+            return options.ToDataTable(array);
         }
         catch (Exception e)
         {

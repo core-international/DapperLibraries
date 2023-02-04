@@ -9,14 +9,15 @@ using NPOI.HSSF.Util;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Internals;
-using SpreadsheetLibrary.Npoi;
+using SpreadsheetLibrary.Internals.Npoi;
+using SpreadsheetLibrary.Model.Excel;
 
-namespace SpreadsheetLibrary.Extensions.Npoi;
+namespace SpreadsheetLibrary.Internals.Extensions.Npoi;
 
 /// <summary>
 ///     Class NpoiExtensions.
 /// </summary>
-public static class NpoiExtensions
+internal static class NpoiExtensions
 {
     /// <summary>
     ///     Creates the workbook.
@@ -141,7 +142,7 @@ public static class NpoiExtensions
 
             var collector = new Collector();
 #if NET40 || NET35
-            new Task(async ()=>await collector.DoCollectAsync()).Start();
+            new Task(async () => await collector.DoCollectAsync()).Start();
 #else
             Task.Run(collector.DoCollectAsync);
 #endif
@@ -291,8 +292,8 @@ public static class NpoiExtensions
     /// </summary>
     /// <param name="workbook">The workbook.</param>
     /// <returns>IFormulaEvaluator.</returns>
-    /// <exception cref="System.ArgumentNullException">workbook</exception>
-    /// <exception cref="System.NotSupportedException"></exception>
+    /// <exception cref="ArgumentNullException">workbook</exception>
+    /// <exception cref="NotSupportedException"></exception>
     public static IFormulaEvaluator GetFormulaEvaluator(this IWorkbook workbook)
     {
         if (workbook == null)
@@ -325,7 +326,7 @@ public static class NpoiExtensions
     public static IWorkbook GetWorkbookFromDataTable(this IWorkbook sourceWorkbook, string sheetName,
         DataTable dataTable, short fillForegroundColor = HSSFColor.Blue.Index, bool isBold = true)
     {
-        var workbook = CreateNewWorkbook(sourceWorkbook, sheetName, 0, dataTable.Columns.Count);
+        var workbook = sourceWorkbook.CreateNewWorkbook(sheetName, 0, dataTable.Columns.Count);
         var sheet = workbook.GetSheet(sheetName);
         sheet.InsertRows(0, dataTable.Rows.Count - 1);
         var row = sheet.GetRow(0);
@@ -337,11 +338,11 @@ public static class NpoiExtensions
         }
 
         for (var r = 0; r < dataTable.Rows.Count; r++)
-        for (var i = 0; i < dataTable.Columns.Count; i++)
-        {
-            var cell = row.Cells[i] ?? row.CreateCell(i);
-            cell.SetCellValue(dataTable.Rows[r][i].ToString());
-        }
+            for (var i = 0; i < dataTable.Columns.Count; i++)
+            {
+                var cell = row.Cells[i] ?? row.CreateCell(i);
+                cell.SetCellValue(dataTable.Rows[r][i].ToString());
+            }
 
         return workbook;
     }
@@ -424,5 +425,29 @@ public static class NpoiExtensions
         workbookFromDataTable = workbookFromDataTable.FillWorkbookFromDataTable(sheetName, dataTable);
 
         workbookFromDataTable.SaveWorkbookToFile(fileName, logger);
+    }
+
+    /// <summary>
+    ///     Loads the workbook.
+    /// </summary>
+    /// <param name="format">The format.</param>
+    /// <param name="stream">The stream.</param>
+    /// <returns></returns>
+    /// <exception cref="System.NotSupportedException"></exception>
+    public static IWorkbook LoadWorkbook(this ExcelReaderFormat format, Stream stream)
+    {
+        switch (format)
+        {
+            case ExcelReaderFormat.Xlsx:
+                return new XSSFWorkbook(stream);
+
+            case ExcelReaderFormat.Xls:
+                return new HSSFWorkbook(stream);
+
+            case ExcelReaderFormat.Xlsm:
+                return new XSSFWorkbook(stream);
+        }
+
+        throw new NotSupportedException();
     }
 }
