@@ -2,7 +2,7 @@ using System;
 using System.Data;
 using DapperLibrary.Cache;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Extensions.Data.Manipulation;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

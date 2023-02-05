@@ -7,7 +7,7 @@ using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Model;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Extensions.Data.Create;
+namespace DapperLibrary.Extensions.Data.Manipulation;
 
 /// <summary>
 ///     CreateTableStatement class.
@@ -234,7 +234,7 @@ public static class CreateTableStatement
     /// <param name="databaseModel">The database model.</param>
     /// <param name="table">The table.</param>
     /// <param name="sql">The SQL.</param>
-    private static void AddPrimaryKeyConstraint(DatabaseModel databaseModel,DataTable table, StringBuilder sql)
+    private static void AddPrimaryKeyConstraint(DatabaseModel databaseModel, DataTable table, StringBuilder sql)
     {
         if (table.PrimaryKey.Length > 0)
         {

@@ -2,8 +2,7 @@
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.Cache;
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Extensions.Data.Create;
+using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Model;
 using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;

@@ -4,6 +4,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using SpreadsheetLibrary.Csv;
 using SpreadsheetLibrary.Extensions.Csv;
 using SpreadsheetLibrary.Internals.Extensions;
 
@@ -33,7 +34,7 @@ namespace SpreadsheetLibrary.Extensions.BaseTypes
             foreach (var key in saveToDictionary.Keys)
             {
                 using var stringReader = new StringReader(saveToDictionary[key]);
-                var dataTable = CultureInfo.InvariantCulture.ToDataTable(stringReader);
+                var dataTable = CsvHandler.ToDataTable(CultureInfo.InvariantCulture,stringReader);
                 dataTable.TableName = key;
                 if (dataTable.TableName.Length > maximumTableLength)
                 {

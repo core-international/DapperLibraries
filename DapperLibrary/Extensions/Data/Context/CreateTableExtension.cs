@@ -4,7 +4,6 @@ using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model;
 using DapperLibrary.Extensions.Data.Conversion;

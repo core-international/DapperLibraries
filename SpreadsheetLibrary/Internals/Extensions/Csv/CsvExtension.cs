@@ -4,16 +4,14 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
-using SpreadsheetLibrary.Internals.Csv;
-using SpreadsheetLibrary.Internals.Extensions;
+using SpreadsheetLibrary.Csv;
 
-namespace SpreadsheetLibrary.Extensions.Csv;
+namespace SpreadsheetLibrary.Internals.Extensions.Csv;
 
 /// <summary>
 ///     CsvExtension class.
 /// </summary>
-public static class CsvExtension
+internal static class CsvExtension
 {
     private const string DoubleDoubleQuote = "\"\"";
     private const string DoubleQuote = "\"";
@@ -53,23 +51,10 @@ public static class CsvExtension
         var values = valuesToClean.ToArray();
         for (var index = 0; index < values.Length; index++)
         {
-            values[index] = CleanValue(culture, values[index]);
+            values[index] = culture.CleanValue(values[index]);
         }
 
         return values;
-    }
-
-    /// <summary>
-    ///     Convert the string containing CSV to data table.
-    /// </summary>
-    /// <param name="culture">The culture.</param>
-    /// <param name="csvContent">The CSV content.</param>
-    /// <returns></returns>
-    public static DataTable ToDataTable(this CultureInfo culture, string csvContent)
-    {
-        using var sr = new StringReader(csvContent);
-        var dt = ToDataTable(culture, sr);
-        return dt;
     }
 
     /// <summary>
@@ -115,7 +100,7 @@ public static class CsvExtension
         filePath.CopyTo(memoryStream);
         memoryStream.Close();
         var readAllBytes = memoryStream.GetBuffer();
-        return ToDataTable(culture, readAllBytes, Path.GetFileNameWithoutExtension(filePath.FullName));
+        return culture.ToDataTable(readAllBytes, Path.GetFileNameWithoutExtension(filePath.FullName));
     }
 
     /// <summary>
@@ -128,58 +113,9 @@ public static class CsvExtension
     public static DataTable ToDataTable(this CultureInfo culture, byte[] bytes, string tableName)
     {
         var decoded = EncodingDetector.Decode(bytes);
-        var dataTable = ToDataTable(culture, decoded);
+        var dataTable = CsvHandler.ToDataTable(culture, decoded);
         dataTable.TableName = tableName;
         return dataTable;
-    }
-
-    /// <summary>
-    ///     Converts CSV to data table.
-    /// </summary>
-    /// <param name="culture">The culture.</param>
-    /// <param name="reader">The reader.</param>
-    /// <returns></returns>
-    public static DataTable ToDataTable(this CultureInfo? culture, TextReader? reader)
-    {
-        culture ??= CultureInfo.CurrentCulture;
-        var table = new DataTable();
-        if (reader == null)
-        {
-            return table;
-        }
-
-        var headers = GetCleanedValues(culture, reader);
-        if (headers == null || headers.Count == 0)
-        {
-            return table;
-        }
-
-        foreach (var header in headers)
-        {
-            table.Columns.Add(header);
-        }
-
-        while (GetCleanedValues(culture, reader) is { } line)
-        {
-			if (line != null && line.Count == 0)
-            {
-                break;
-            }   
-			if (line != null && line.All(item=>string.IsNullOrEmpty(item?.Replace("\0",""))))
-            {
-                continue;
-            }   
-            var values = line;
-            var dr = table.NewRow();
-            for (var i = 0; i < Math.Min(headers.Count, values.Count); i++)
-            {
-                dr[i] = values[i];
-            }
-
-            table.Rows.Add(dr);
-        }
-
-        return table;
     }
 
     /// <summary>
@@ -188,7 +124,7 @@ public static class CsvExtension
     /// <param name="culture">The culture.</param>
     /// <param name="reader">The reader.</param>
     /// <returns></returns>
-    private static List<string>? GetCleanedValues(CultureInfo culture, TextReader reader)
+    internal static List<string>? GetCleanedValues(CultureInfo culture, TextReader reader)
     {
         var readLine = reader.ReadLine();
         while ((readLine ?? string.Empty).CountContains(DoubleQuote) % 2 == 1)
@@ -204,8 +140,7 @@ public static class CsvExtension
 
         var strings = readLine?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None)
             .ToArray();
-        var cleanEscapedComma = strings
-            ?.CleanEscapedComma(CultureInfo.InvariantCulture);
+        var cleanEscapedComma = strings != null ? CommaHandler.CleanEscapedComma(strings.ToList(), CultureInfo.InvariantCulture) : null;
         return cleanEscapedComma
             ?.Select(i =>
             {

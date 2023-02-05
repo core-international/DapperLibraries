@@ -1,12 +1,12 @@
 ﻿using System.Data;
 using SpreadsheetLibrary.Model.Excel;
 
-namespace SpreadsheetLibrary.Internals.Interfaces;
+namespace SpreadsheetLibrary.Interfaces;
 
 /// <summary>
 /// IExcelReader interface.
 /// </summary>
-internal interface IExcelReader
+public interface IExcelReader
 {
     /// <summary>
     ///     Returns data table object from the excel file with values retrieved as strings.

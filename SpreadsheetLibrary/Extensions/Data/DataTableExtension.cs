@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using SpreadsheetLibrary.Extensions.Csv;
+using SpreadsheetLibrary.Internals.Extensions.Csv;
 using SpreadsheetLibrary.Internals.Extensions.Npoi;
 
 namespace SpreadsheetLibrary.Extensions.Data;
@@ -21,7 +21,7 @@ public static class DataTableExtension
     /// <param name="fileName">Name of the file.</param>
     /// <param name="sheetName">Name of the sheet.</param>
     /// <param name="logger">The logger.</param>
-    public static void ToWorksheetToFile(this DataTable dataTable, string fileName, string sheetName, ILogger? logger = null)
+    public static void ToExcel(this DataTable dataTable, string fileName, string sheetName, ILogger? logger = null)
     {
         NpoiExtensions.SaveWorksheetToFile(null, sheetName, dataTable, fileName, logger);
     }

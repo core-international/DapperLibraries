@@ -1,20 +1,19 @@
 using System;
 using System.IO;
 using System.Data;
+using DapperLibrary.Extensions.BaseTypes;
 using Microsoft.Extensions.Logging;
-using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using SpreadsheetLibrary.Extensions.BaseTypes;
-using SpreadsheetLibrary.Internals.Extensions;
 using SpreadsheetLibrary.Model.Excel;
+using SpreadsheetLibrary.Excel;
 
-namespace SpreadsheetLibrary.Extensions.Excel;
+namespace SpreadsheetLibrary.Internals.Extensions.Excel;
 
 /// <summary>
 ///     ExcelReaderFormatExtension class.
 /// </summary>
-public static class ExcelReaderFormatExtension
+internal static class ExcelReaderFormatExtension
 {
     public static void ToDataSet(ExcelReaderFormat excelReaderFormat, ILogger? logger,
         IWorkbook workbook, DataSet dataSet, byte[] content)
@@ -43,7 +42,11 @@ public static class ExcelReaderFormatExtension
         if (xlsStream.Length > 0)
         {
             var memoryStream = new MemoryStream();
+#if NET35
+            Net35StreamExtension.CopyTo(xlsStream, memoryStream, 0x100000);
+#else
             xlsStream.CopyTo(memoryStream);
+#endif
             memoryStream.Seek(0, SeekOrigin.Begin);
             IWorkbook workbook = new XSSFWorkbook(memoryStream);
             ToDataSet(excelReaderFormat, logger, workbook, dataSet, memoryStream.ToArray());
@@ -75,7 +78,7 @@ public static class ExcelReaderFormatExtension
         };
         try
         {
-            return options.ToDataTable(array);
+            return ExcelReader.GetExcelReader().ToDataTable(array, options);
         }
         catch (Exception e)
         {

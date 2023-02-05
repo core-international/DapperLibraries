@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Data;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Internals

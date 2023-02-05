@@ -2,12 +2,12 @@
 using System.Globalization;
 using System.Linq;
 
-namespace SpreadsheetLibrary.Extensions.Csv;
+namespace SpreadsheetLibrary.Csv;
 
 /// <summary>
 ///     CommaExtension class.
 /// </summary>
-public static class CommaExtension
+public static class CommaHandler
 {
     /// <summary>
     ///     The apice
@@ -20,18 +20,7 @@ public static class CommaExtension
     /// <param name="values">The values.</param>
     /// <param name="culture">The culture.</param>
     /// <returns></returns>
-    public static IList<string> CleanEscapedComma(this IEnumerable<string> values, CultureInfo culture)
-    {
-        return values.ToList().CleanEscapedComma(culture);
-    }
-
-    /// <summary>
-    ///     Cleans the escaped comma.
-    /// </summary>
-    /// <param name="values">The values.</param>
-    /// <param name="culture">The culture.</param>
-    /// <returns></returns>
-    public static IList<string> CleanEscapedComma(this List<string> values, CultureInfo culture)
+    public static IList<string> CleanEscapedComma(List<string> values, CultureInfo culture)
     {
         for (var index = 0; index < values.Count; index++)
         {
@@ -67,61 +56,6 @@ public static class CommaExtension
         }
 
         return values;
-    }
-
-    /// <summary>
-    ///     Trims the specified trim string.
-    /// </summary>
-    /// <param name="target">The target.</param>
-    /// <param name="trimString">The trim string.</param>
-    /// <returns></returns>
-    public static string Trim(this string target, string trimString)
-    {
-        return target.TrimStart(trimString).TrimEnd(trimString);
-    }
-
-    /// <summary>
-    ///     Trims the end.
-    /// </summary>
-    /// <param name="target">The target.</param>
-    /// <param name="trimString">The trim string.</param>
-    /// <returns></returns>
-    public static string TrimEnd(this string target, string trimString)
-    {
-        if (string.IsNullOrEmpty(trimString))
-        {
-            return target;
-        }
-
-        var result = target;
-        while (result.EndsWith(trimString))
-        {
-            result = result.Substring(0, result.Length - trimString.Length);
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    ///     Trims the start.
-    /// </summary>
-    /// <param name="target">The target.</param>
-    /// <param name="trimString">The trim string.</param>
-    /// <returns></returns>
-    public static string TrimStart(this string target, string trimString)
-    {
-        if (string.IsNullOrEmpty(trimString))
-        {
-            return target;
-        }
-
-        var result = target;
-        while (result.StartsWith(trimString))
-        {
-            result = result.Substring(trimString.Length);
-        }
-
-        return result;
     }
 
     /// <summary>

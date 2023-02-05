@@ -4,10 +4,11 @@ using System.Threading.Tasks;
 using System.Data;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
-using SpreadsheetLibrary.Extensions.Csv;
 using SpreadsheetLibrary.Interfaces;
 using SpreadsheetLibrary.Internals;
+using SpreadsheetLibrary.Internals.BaseTypes;
 using SpreadsheetLibrary.Internals.Extensions;
+using SpreadsheetLibrary.Internals.Extensions.Csv;
 
 namespace SpreadsheetLibrary.Extensions.BaseTypes;
 

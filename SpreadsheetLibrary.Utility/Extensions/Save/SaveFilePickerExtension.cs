@@ -81,7 +81,7 @@ public static class SaveFilePickerExtension
             {
                 if (any && !string.IsNullOrEmpty(saveFile))
                 {
-                    dataSet.ToExcelFile(saveFile, logger);
+                    dataSet.ToExcel(saveFile, logger);
                 }
             }
             catch (Exception e)

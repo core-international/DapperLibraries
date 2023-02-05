@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using SpreadsheetLibrary.Extensions.Excel;
 using SpreadsheetLibrary.Model.Excel;
 using SpreadsheetLibrary.Internals.Interfaces;
+using SpreadsheetLibrary.Internals.Extensions.Excel;
 
 namespace SpreadsheetLibrary.Internals.Extensions;
 

@@ -3,7 +3,7 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals.Extensions;
 using DapperLibrary.Statements;

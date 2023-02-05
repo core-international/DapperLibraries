@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
-using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Manipulation
@@ -61,7 +60,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                stringBuilder.Append((makeSafe ?? ((inputValue, length) => inputValue.MakeSafe(databaseModel,length, true)))(dataColumn.ColumnName, maxColumnLength));
+                stringBuilder.Append((makeSafe ?? ((inputValue, length) => databaseModel.MakeSafe(inputValue, length, true)))(dataColumn.ColumnName, maxColumnLength));
                 isFirst = false;
             }
 
@@ -120,7 +119,7 @@ namespace DapperLibrary.Extensions.Data.Manipulation
                     stringBuilder.Append(", ");
                 }
 
-                var str = (makeSafe ?? ((inputValue, length) => inputValue.MakeSafe(databaseModel, length, true)))(column.ColumnName, maxColumnLength);
+                var str = (makeSafe ?? ((inputValue, length) => databaseModel.MakeSafe(inputValue, length, true)))(column.ColumnName, maxColumnLength);
                 var typeFor = (getTypeFor ?? (c => GetTypeFor(c, mappedColumnType.Invoke(c.ColumnName), textType))).Invoke(column);
                 var format = $"{str} {typeFor}";
                 definitions.Add(format);

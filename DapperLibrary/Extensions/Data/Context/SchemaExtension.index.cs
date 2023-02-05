@@ -2,7 +2,7 @@
 using System.Data;
 using System.Linq;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.Extensions.Data.Manipulation;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

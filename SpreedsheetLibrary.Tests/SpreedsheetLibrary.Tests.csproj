@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
+    <ProjectReference Include="..\SpreadsheetLibrary.Utility\SpreadsheetLibrary.Utility.csproj" />
     <ProjectReference Include="..\SpreadsheetLibrary\SpreadsheetLibrary.csproj" />
   </ItemGroup>
 

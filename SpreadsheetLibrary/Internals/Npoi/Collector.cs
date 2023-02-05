@@ -1,8 +1,18 @@
 ﻿using System;
 using System.Threading.Tasks;
+
+/* Unmerged change from project 'SpreadsheetLibrary (net35)'
+Before:
+using System.Threading;
+After:
+using System.Threading;
+using SpreadsheetLibrary;
+using SpreadsheetLibrary.Internals;
+using SpreadsheetLibrary.Internals.Npoi;
+*/
 using System.Threading;
 
-namespace SpreadsheetLibrary.Internals;
+namespace SpreadsheetLibrary.Internals.Npoi;
 
 /// <summary>
 ///     Collector class.

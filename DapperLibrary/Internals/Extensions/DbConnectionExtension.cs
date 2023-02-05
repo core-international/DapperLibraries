@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.Cache;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Create;
+using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Model;
 using DapperLibrary.Statements;
 using DapperLibrary.Tasks;

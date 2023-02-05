@@ -38,39 +38,12 @@ public static class DataSetExtensions
     }
 
     /// <summary>
-    ///     Exports to excel.
-    /// </summary>
-    /// <param name="dataset">The dataset.</param>
-    /// <param name="autosizeColumns">if set to <c>true</c> auto size columns.</param>
-    /// <param name="colorColumnNames">if set to <c>true</c> color column names.</param>
-    /// <returns>System.Nullable&lt;IWorkbook&gt;.</returns>
-    public static IWorkbook? ToExcel(this DataSet dataset, bool autosizeColumns = true,
-        bool colorColumnNames = true)
-    {
-        IWorkbook? workbook = null;
-        foreach (DataTable table in dataset.Tables)
-        {
-            if (table.TableName.Length > 30)
-            {
-                table.TableName =
-                    $"{table.TableName.Substring(0, 3)}..{table.TableName.Substring(table.TableName.Length - 25)}";
-            }
-            workbook = workbook.CreateNewWorkbook(table.TableName,
-                table.Rows.Count, table.Columns.Count);
-            workbook = workbook.FillWorkbookFromDataTable(table.TableName,
-                table, autosizeColumns, colorColumnNames);
-        }
-
-        return workbook;
-    }
-
-    /// <summary>
     ///     Saves to excel.
     /// </summary>
     /// <param name="dataSet">The table.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
-    public static void ToExcelFile(this DataSet dataSet, string fileName, ILogger? logger = null)
+    public static void ToExcel(this DataSet dataSet, string fileName, ILogger? logger = null)
     {
         var worksheet = dataSet.ToExcel();
         worksheet!.SaveWorkbookToFile(fileName, logger);
@@ -82,8 +55,8 @@ public static class DataSetExtensions
     /// <param name="table">The table.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="logger">The logger.</param>
-    public static void ToExcelFile(this DataTable table, string fileName, ILogger? logger = null)
+    public static void ToExcel(this DataTable table, string fileName, ILogger? logger = null)
     {
-        table.ToWorksheetToFile(fileName, table.TableName, logger);
+        table.ToExcel(fileName, table.TableName, logger);
     }
 }

@@ -2,8 +2,8 @@ using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Extensions.Data.Conversion;
+using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Tasks;
 

@@ -4,12 +4,11 @@ using System;
 using System.IO;
 using System.Linq;
 using NPOI.SS.UserModel;
-using SpreadsheetLibrary.Extensions.Excel;
 using SpreadsheetLibrary.Model.Excel;
 using SpreadsheetLibrary.Internals.Extensions.Npoi;
-using SpreadsheetLibrary.Internals.Interfaces;
+using SpreadsheetLibrary.Interfaces;
 
-namespace SpreadsheetLibrary.Internals;
+namespace SpreadsheetLibrary.Internals.Excel;
 
 /// <summary>
 ///     Class ExcelReaderInternal.
@@ -26,7 +25,7 @@ internal class ExcelReaderInternal : IExcelReader
     public DataTable ToDataTable(byte[] bytes, ExcelReaderOptions? options = null)
     {
 #if NET40 || NET35 || NET45 || NET461 || NETSTANDARD
-        if(bytes==null) throw new ArgumentNullException("bytes");
+        if (bytes == null) throw new ArgumentNullException("bytes");
 #else
         ArgumentNullException.ThrowIfNull(bytes);
 #endif

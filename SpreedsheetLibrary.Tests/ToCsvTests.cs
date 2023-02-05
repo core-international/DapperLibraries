@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Globalization;
 using DapperLibrary.Extensions.Data.Manipulation;
+using SpreadsheetLibrary.Csv;
 using SpreadsheetLibrary.Extensions.Csv;
 using SpreadsheetLibrary.Extensions.Data;
 
@@ -28,7 +29,7 @@ public class ToCsvTests
         table.Rows.Add(dataRow);
         var csv = table.ToCsv(CultureInfo.InvariantCulture);
 
-        var dataTable = CultureInfo.InvariantCulture.ToDataTable(csv);
+        var dataTable = CsvHandler.ToDataTable(CultureInfo.InvariantCulture,csv);
         Assert.DoesNotThrow(() => dataTable.IsEquivalent(table));
     }
 }

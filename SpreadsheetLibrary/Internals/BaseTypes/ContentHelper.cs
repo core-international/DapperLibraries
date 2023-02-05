@@ -1,15 +1,14 @@
 ﻿using System.IO;
-using SpreadsheetLibrary.Extensions.BaseTypes;
 using SpreadsheetLibrary.Internals.Extensions;
 using SpreadsheetLibrary.Internals.Interfaces;
 using SpreadsheetLibrary.Model.Excel;
 
-namespace SpreadsheetLibrary.Internals;
+namespace SpreadsheetLibrary.Internals.BaseTypes;
 
 /// <summary>
 ///     ContentHelper class.
 /// </summary>
-/// <seealso cref="Interfaces.IContentHelper" />
+/// <seealso cref="IContentHelper" />
 internal class ContentHelper : IContentHelper
 {
     /// <summary>
