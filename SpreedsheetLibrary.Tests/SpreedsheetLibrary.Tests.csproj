@@ -21,4 +21,13 @@
     <ProjectReference Include="..\SpreadsheetLibrary\SpreadsheetLibrary.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="TestData\sampledatainsurance.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\username-password-recovery-code.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

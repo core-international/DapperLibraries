@@ -37,7 +37,7 @@
 
   
   <ItemGroup>
-    <PackageReference Include="Net4x.String" Version="1.0.0" />
+    <PackageReference Include="Net4x.BaseTypes" Version="1.0.0" />
     <PackageReference Include="ObfuscatorUtility" Version="1.0.0" PrivateAssets="All" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="Net4x.ValueTuple" Version="1.0.0" />
