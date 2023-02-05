@@ -43,6 +43,6 @@ public static partial class GetDataTableExtension
 
     public static DataTable ReadDataTableByPrimaryKeys(this DapperContext dapperContext, DataTable sourceTable)
     {
-        return dapperContext.ReadDataTableByPrimaryKeys(sourceTable, dapperContext.ConnectionStringToRead);
+        return dapperContext.ReadDataTableByPrimaryKeysWithConnection(dapperContext.ConnectionStringToRead, sourceTable);
     }
 }

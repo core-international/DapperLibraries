@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Data;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
@@ -7,6 +8,7 @@ using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Model.Excel;
 using SpreadsheetLibrary.Internals.Interfaces;
 using SpreadsheetLibrary.Internals.Extensions.Excel;
+using System;
 
 namespace SpreadsheetLibrary.Internals.Extensions;
 
@@ -23,6 +25,18 @@ internal static class ContentHelperExtension
     /// <param name="isXlsx">if set to <c>true</c> is XLSX.</param>
     /// <returns>DataSet.</returns>
     public static DataSet ToDataSet(this IContentHelper contentHelper, ILogger? logger, bool isXlsx)
+    {
+        return new Func<Task<DataSet>>(() => ToDataSetAsync(contentHelper, logger, isXlsx)).Run().Result;
+    }
+
+    /// <summary>
+    ///     Converts to data set.
+    /// </summary>
+    /// <param name="contentHelper">The content helper.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="isXlsx">if set to <c>true</c> is XLSX.</param>
+    /// <returns>DataSet.</returns>
+    public static Task<DataSet> ToDataSetAsync(this IContentHelper contentHelper, ILogger? logger, bool isXlsx)
     {
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
@@ -62,6 +76,6 @@ internal static class ContentHelperExtension
             }
         }
 
-        return dataSet;
+        return dataSet.FromResult();
     }
 }

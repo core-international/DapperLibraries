@@ -3,7 +3,6 @@ using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Model.Tables;
@@ -45,7 +44,8 @@ public static partial class GetDataTableExtension
         return dataTable;
     }
 
-    public static DataTable ReadDataTableByPrimaryKeys(this DapperContext dapperContext, DataTable sourceTable, string connectionStringToRead)
+    public static DataTable ReadDataTableByPrimaryKeysWithConnection(this DapperContext dapperContext,
+        string connectionStringToRead, DataTable sourceTable)
     {
         var table = (TableHavingRowsWithNullValue)sourceTable;
         var columnNames = table.ColumnNames.Select(dapperContext.EncloseInIdentifiers).ToArray<string>();
@@ -67,7 +67,7 @@ public static partial class GetDataTableExtension
         }
 
         var strings = columnNames.Select(dapperContext.EncloseInIdentifiers).ToArray<string>();
-        var dataTable = dapperContext.GetDataTable(connectionStringToRead,
+        var dataTable = dapperContext.GetDataTableWithConnection(connectionStringToRead,
             $"select {string.Join(", ", strings)} from {dapperContext.EncloseInIdentifiers(sourceTable.TableName)} where {string.Join(" or ", rowsWhere)}",
             rowWhereValues!);
         return dataTable;
