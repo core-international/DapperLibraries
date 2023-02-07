@@ -61,4 +61,9 @@ public interface IProviderFactory
     ///     Occurs when a row is updated.
     /// </summary>
     event EventHandler<RowUpdatedEventArgs>? RowUpdated;
+
+    /// <summary>
+    /// Occurs when a row is updating.
+    /// </summary>
+    event EventHandler<RowUpdatingEventArgs>? RowUpdating;
 }

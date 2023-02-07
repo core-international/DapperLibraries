@@ -1,6 +1,4 @@
-﻿using DapperLibrary.DbContexts;
-
-namespace DapperLibrary.Interfaces;
+﻿namespace DapperLibrary.Interfaces;
 
 public interface IMergeHelper
 {

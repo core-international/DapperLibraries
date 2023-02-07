@@ -1,5 +1,5 @@
 ﻿// ***********************************************************************
-// Assembly         : DataAccessLibrary.MockSqlServer
+// Assembly         : DapperLibrary.MockSqlServer
 // Author           : Piero Viano
 // Created          : 02-02-2022
 //

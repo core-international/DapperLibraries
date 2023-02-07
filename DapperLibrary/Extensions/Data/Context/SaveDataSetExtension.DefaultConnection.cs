@@ -3,7 +3,6 @@ using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
-using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
 

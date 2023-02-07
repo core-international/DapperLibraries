@@ -1,6 +1,8 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Exceptions;
 using DapperLibrary.Internals.Extensions;
 using DapperLibrary.Statements;
 using DapperLibrary.Tasks;
@@ -38,17 +40,41 @@ public static partial class SetExtension
         string connectionStringName,
         string commandText, params object[] values)
     {
-        var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        var dbCommand = dbConnection.CreateCommand();
-        await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-        dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
-
-        var executeNonQueryAsync = await dbCommand.ExecuteNonQueryAsync();
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+        try
         {
-            dbConnection.CloseConnection();
-        }
+            var dbConnection = dapperContext.CreateConnection(connectionStringName);
+            var dbCommand = dbConnection.CreateCommand();
+            await DbConnectionUtility.OpenConnectionAsync(dbConnection);
+            dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
 
-        return executeNonQueryAsync;
+            int executeNonQueryAsync;
+            try
+            {
+                if (dapperContext.DumpCommand)
+                {
+                    dapperContext.DatabaseModel.DumpedCommand = dbCommand.DumpCommand();
+                }
+                executeNonQueryAsync = await dbCommand.ExecuteNonQueryAsync();
+            }
+            catch (Exception e)
+            {
+                throw new DapperContextException(dbCommand.DumpCommand(), e);
+            }
+            if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            {
+                dbConnection.CloseConnection();
+            }
+
+            return executeNonQueryAsync;
+        }
+        catch (Exception e)
+        {
+            if (dapperContext.ThrowExceptions)
+            {
+                throw new DapperContextException(e);
+            }
+
+            return -1;
+        }
     }
 }

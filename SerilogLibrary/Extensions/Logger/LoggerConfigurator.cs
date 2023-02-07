@@ -7,12 +7,8 @@ using Newtonsoft.Json;
 using Serilog;
 using Serilog.Events;
 using SerilogLibrary.Model.Logging;
-using Serilog.Extensions.Logging;
-
 using System;
 using System.IO;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using SerilogLoggerFactory = Serilog.Extensions.Logging.SerilogLoggerFactory;
 
 namespace SerilogLibrary.Extensions.Logger;

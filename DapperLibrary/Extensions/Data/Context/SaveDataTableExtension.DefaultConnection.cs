@@ -4,7 +4,6 @@ using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
-using DapperLibrary.Model;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace DapperLibrary.Extensions.Data.Context;
@@ -61,6 +60,7 @@ public static partial
     ///     Saves the data table asynchronous.
     /// </summary>
     /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="connectionStringName"></param>
     /// <param name="dataTable">The data table.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
@@ -68,7 +68,30 @@ public static partial
     /// <param name="conflictOption">The conflict option.</param>
     /// <param name="rowUpdatedHandler">The row updated handler.</param>
     /// <returns>Task&lt;System.Int32&gt;.</returns>
-    public static Task<int> SaveDataTableAsync(this DapperContext dapperContext, DataTable dataTable,
+    public static Task<int> SaveDataTableAsync(this DapperContext dapperContext, string connectionStringName,
+        DataTable dataTable,
+        ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool logSavedRows = false,
+        ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
+        EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
+    {
+        return dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, dataTable, logger,
+            progressNotifier, logSavedRows, conflictOption,
+            rowUpdatedHandler);
+    }
+
+    /// <summary>
+    /// Saves the data table asynchronous.
+    /// </summary>
+    /// <param name="dapperContext">The dapper context.</param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="progressNotifier">The progress notifier.</param>
+    /// <param name="logSavedRows">if set to <c>true</c> [log saved rows].</param>
+    /// <param name="conflictOption">The conflict option.</param>
+    /// <param name="rowUpdatedHandler">The row updated handler.</param>
+    /// <returns></returns>
+    public static Task<int> SaveDataTableAsync(this DapperContext dapperContext, 
+        DataTable dataTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool logSavedRows = false,
         ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)

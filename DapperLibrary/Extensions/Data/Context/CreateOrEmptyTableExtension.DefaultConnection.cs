@@ -3,7 +3,6 @@ using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
-using DapperLibrary.Model;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -18,12 +17,12 @@ public static partial class CreateOrEmptyTableExtension
     /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
-    public static void CreateOrEmptyTable(this DapperContext dapperContext,
+    public static bool CreateOrEmptyTable(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize,
         bool emptyTable, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
-        CreateOrEmptyTableWithConnection(dapperContext, dapperContext.ConnectionStringToRead,
+        return CreateOrEmptyTableWithConnection(dapperContext, dapperContext.ConnectionStringToRead,
             dataTable, primaryKeySize, emptyTable, logger, progressNotifier);
     }
 
@@ -38,12 +37,12 @@ public static partial class CreateOrEmptyTableExtension
     /// <param name="values">The values.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
-    public static void CreateOrEmptyTable(this DapperContext dapperContext,
+    public static bool CreateOrEmptyTable(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize,
         bool emptyTable, string where, object[] values, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
-        dapperContext.CreateOrEmptyTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, emptyTable, where, values, logger, progressNotifier);
+        return dapperContext.CreateOrEmptyTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, emptyTable, where, values, logger, progressNotifier);
     }
 
     /// <summary>
@@ -77,7 +76,7 @@ public static partial class CreateOrEmptyTableExtension
     /// <param name="logger">The logger.</param>
     /// <param name="progressNotifier">The progress notifier.</param>
     /// <returns>Task.</returns>
-    public static Task CreateOrEmptyTableAsync(this DapperContext dapperContext,
+    public static Task<bool> CreateOrEmptyTableAsync(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize,
         bool emptyTable, string where, object[] values, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)

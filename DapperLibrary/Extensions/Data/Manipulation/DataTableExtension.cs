@@ -2,9 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Model;
-using Microsoft.Extensions.Logging;
+
 namespace DapperLibrary.Extensions.Data.Manipulation;
 
 /// <summary>
@@ -22,38 +20,6 @@ public static class DataTableExtension
         var dataTable = table.Clone();
         dataTable.TableName = table.TableName;
         return dataTable;
-    }
-
-    /// <summary>
-    ///     Dumps the row.
-    /// </summary>
-    /// <param name="dataRow">The data row.</param>
-    /// <param name="databaseModel"></param>
-    /// <param name="itemArray">The item array.</param>
-    /// <returns>System.String.</returns>
-    public static string DumpRow(this DataRow dataRow, DatabaseModel databaseModel, object[] itemArray)
-    {
-        var names = dataRow.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray();
-        var namesLength = names.Length;
-        return string.Join(", ", Enumerable.Range(0, namesLength).Select(i =>
-        {
-            var name = names[i];
-            return $"{databaseModel.EncloseInIdentifiers(name)}:{itemArray[i]}";
-        }).ToArray());
-    }
-
-    /// <summary>
-    ///     Dumps the state of the rows in.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="dataRowState">State of the data row.</param>
-    public static void DumpRowsInState(this DataTable dataTable, DatabaseModel databaseModel, ILogger? logger, DataRowState dataRowState)
-    {
-        foreach (var dataRow in dataTable.GetRowsInState(dataRowState))
-        {
-            logger?.LogInformation($"Row {dataRowState} => {dataRow.DumpRow(databaseModel, dataRow.ItemArray)}");
-        }
     }
 
     /// <summary>
@@ -118,13 +84,7 @@ public static class DataTableExtension
                 for (var r = 0; r < dataTable.Rows.Count; r++)
                 {
                     var found = false;
-                    foreach (var value in splitCamelCase ??
-#if NET35 || NET40 || NET45
-                                          new string[0]
-#else
-                                          Array.Empty<string>()
-#endif
-                            )
+                    foreach (var value in splitCamelCase ?? default(string).EmptyArray())
                     {
                         if (dataTable.Rows[r][column.ColumnName]?.ToString() == value)
                         {
@@ -172,12 +132,7 @@ public static class DataTableExtension
             {
                 for (var r = 0; r < dataTable.Rows.Count; r++)
                 {
-                    if (dataTable.Rows[r][i] is string &&
-#if NET35
-                        string.IsNullOrEmpty((string)dataTable.Rows[r][i])
-#else
-                        string.IsNullOrWhiteSpace((string)dataTable.Rows[r][i])
-#endif
+                    if (dataTable.Rows[r][i] is string && ((string)dataTable.Rows[r][i]).IsNullOrWhiteSpace()
                        )
                     {
                         if (dataTable.Columns[i].AllowDBNull)

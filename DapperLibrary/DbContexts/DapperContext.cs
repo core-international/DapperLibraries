@@ -1,4 +1,7 @@
-﻿using System;
+﻿#if !NET35 && !NET40
+using Microsoft.Extensions.Configuration;
+#endif
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -8,14 +11,12 @@ using DapperLibrary.DbContexts.Initialization;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
 using DapperLibrary.Model;
-#if !NET35 && !NET40
-using Microsoft.Extensions.Configuration;
-#endif
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
 #if NET35 || NET40 || NET45 || NET461
 using ConnectionModelAlias = System.Configuration.ConnectionStringSettings;
 using DapperLibrary.Internals.Extensions;
+
 #else
 using ConnectionModelAlias = DapperLibrary.Model.ConnectionModel;
 using DapperLibrary.Internals.Extensions;
@@ -28,8 +29,30 @@ namespace DapperLibrary.DbContexts;
 /// </summary>
 public class DapperContext : IDisposable
 {
+    public static bool DefaultRunInMainTask = false;
 
-    public static string DefaultConnectionStringToRead { get; set; } = "ConnectionString";
+    /// <summary>
+    /// Gets or sets the create context.
+    /// </summary>
+    /// <value>
+    /// The create context.
+    /// </value>
+    public static Func<ConnectionModelAlias?, DapperContext?>? CreateContext { get; set; }
+
+    public static DapperContext? CreateInstance()
+    {
+        return CreateInstance(null);
+    }
+
+    public static DapperContext? CreateInstance(ConnectionModelAlias? connection)
+    {
+        if (CreateContext!=null)
+        {
+            return CreateContext.Invoke(connection);
+        }
+
+        throw new ArgumentException(nameof(CreateContext));
+    }
 
     /// <summary>
     ///     The configuration
@@ -39,16 +62,14 @@ public class DapperContext : IDisposable
     /// <summary>
     ///     The model
     /// </summary>
-    private ConnectionModelAlias? _model;
+    private readonly ConnectionModelAlias? _model;
 
     /// <summary>
     ///     The handler
     /// </summary>
     private EventHandler<ConnectionStringEventArgs> _handler = EmptyEventHandler;
 
-    public static bool DefaultRunInMainTask = false;
-
-    public IParameterUtility ParameterUtility { get; }
+    private DbTransaction? _transaction;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="DapperContext" /> class.
@@ -97,29 +118,21 @@ public class DapperContext : IDisposable
         {
             Instances.Add(this);
         }
+
+        Factory.DatabaseModel.CommandDumped += (s, e) => { CommandDumped?.Invoke(this, e); };
     }
 
+    public static string DefaultConnectionStringToRead { get; set; } = "ConnectionString";
+
+    public IParameterUtility ParameterUtility { get; }
+
     /// <summary>
-    /// Gets the data adapter initializer.
+    ///     Gets the data adapter initializer.
     /// </summary>
     /// <value>
-    /// The data adapter initializer.
+    ///     The data adapter initializer.
     /// </value>
     public DataAdapterInitializer DataAdapterInitializer { get; }
-
-    /// <summary>
-    /// Occurs before saving a data table.
-    /// </summary>
-    public event CancelEventHandler? BeforeSaveTable;
-
-    /// <summary>
-    /// Raises the <see cref="E:BeforeSaveTable" /> event.
-    /// </summary>
-    /// <param name="e">The <see cref="CancelEventArgs"/> instance containing the event data.</param>
-    internal void OnBeforeSaveTable(CancelEventArgs e)
-    {
-        BeforeSaveTable?.Invoke(this, e);
-    }
 
     /// <summary>
     ///     Gets or sets the command behavior.
@@ -181,20 +194,40 @@ public class DapperContext : IDisposable
     public Dictionary<string, List<Tuple>> Connections => CommandBehaviorContainer.Connections;
 
     /// <summary>
-    /// Gets or sets a value indicating whether run in main task.
+    ///     Gets or sets a value indicating whether run in main task.
     /// </summary>
     /// <value>
-    ///   <c>true</c> if run in main task; otherwise, <c>false</c>.
+    ///     <c>true</c> if run in main task; otherwise, <c>false</c>.
     /// </value>
     public bool RunInMainTask { get; set; } = DefaultRunInMainTask;
 
     /// <summary>
-    /// Gets or sets the database model.
+    ///     Gets or sets the database model.
     /// </summary>
     /// <value>
-    /// The database model.
+    ///     The database model.
     /// </value>
     public DatabaseModel DatabaseModel => Factory.DatabaseModel;
+
+    /// <summary>
+    ///     Gets or sets a value indicating whether [dump command].
+    /// </summary>
+    /// <value>
+    ///     <c>true</c> if [dump command]; otherwise, <c>false</c>.
+    /// </value>
+    public bool DumpCommand
+    {
+        get => DatabaseModel.DumpCommand;
+        set => DatabaseModel.DumpCommand = value;
+    }
+
+    /// <summary>
+    ///     Gets or sets a value indicating whether throw exceptions.
+    /// </summary>
+    /// <value>
+    ///     <c>true</c> if throw exceptions; otherwise, <c>false</c>.
+    /// </value>
+    public bool ThrowExceptions { get; set; } = true;
 
     /// <summary>
     ///     Releases unmanaged and - optionally - managed resources.
@@ -210,6 +243,29 @@ public class DapperContext : IDisposable
         GC.SuppressFinalize(this);
         Disposed?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    ///     Occurs before saving a data table.
+    /// </summary>
+    public event CancelEventHandler? BeforeSaveTable;
+
+    /// <summary>
+    ///     Closes the connection as soon as possible.
+    /// </summary>
+    public void CloseConnectionAsSoonAsPossible()
+    {
+        CommandBehavior = CommandBehavior.Default;
+    }
+
+    /// <summary>
+    ///     Closes the connection when data reader closes.
+    /// </summary>
+    public void CloseConnectionWhenDataReaderCloses()
+    {
+        CommandBehavior = CommandBehavior.CloseConnection;
+    }
+
+    public event EventHandler<CommandDumpArgs>? CommandDumped;
 
     /// <summary>
     ///     Creates the connection.
@@ -249,6 +305,24 @@ public class DapperContext : IDisposable
         }
 
         return dbConnection!;
+    }
+
+    public DbTransaction BeginTransaction()
+    {
+        _transaction = CreateConnection().BeginTransaction();
+        return _transaction;
+    }
+
+    public void CommitTransaction()
+    {
+        _transaction?.Commit();
+        _transaction = null;
+    }
+
+    public void RollbackTransaction()
+    {
+        _transaction?.Rollback();
+        _transaction = null;
     }
 
     /// <summary>
@@ -311,6 +385,15 @@ public class DapperContext : IDisposable
                 Dispose();
             }
         }
+    }
+
+    /// <summary>
+    ///     Raises the <see cref="E:BeforeSaveTable" /> event.
+    /// </summary>
+    /// <param name="e">The <see cref="CancelEventArgs" /> instance containing the event data.</param>
+    internal void OnBeforeSaveTable(CancelEventArgs e)
+    {
+        BeforeSaveTable?.Invoke(this, e);
     }
 
     private static void EmptyEventHandler(object s, ConnectionStringEventArgs e)

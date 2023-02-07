@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using SpreadsheetLibrary.Internals.Extensions.Csv;
-using SpreadsheetLibrary.Internals.Extensions.Npoi;
+using SpreadsheetLibrary.Internals.Npoi;
 
 namespace SpreadsheetLibrary.Extensions.Data;
 
@@ -20,10 +20,23 @@ public static class DataTableExtension
     /// <param name="dataTable">The data table.</param>
     /// <param name="fileName">Name of the file.</param>
     /// <param name="sheetName">Name of the sheet.</param>
+    /// <param name="isXlsx"></param>
     /// <param name="logger">The logger.</param>
-    public static void ToExcel(this DataTable dataTable, string fileName, string sheetName, ILogger? logger = null)
+    public static void ToExcel(this DataTable dataTable, string fileName, string sheetName, bool isXlsx, ILogger? logger = null)
     {
-        NpoiExtensions.SaveWorksheetToFile(null, sheetName, dataTable, fileName, logger);
+        NpoiHelper.SaveWorksheetToFile(null, sheetName, dataTable, fileName, isXlsx=false, logger);
+    }
+
+    /// <summary>
+    ///     Saves the worksheet to file.
+    /// </summary>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="fileName">Name of the file.</param>
+    /// <param name="sheetName">Name of the sheet.</param>
+    /// <param name="logger">The logger.</param>
+    public static byte[]? ToExcelByteArray(this DataTable dataTable, string sheetName, bool isXlsx=false, ILogger? logger = null)
+    {
+        return NpoiHelper.SaveWorksheetToFile(null, sheetName, dataTable, isXlsx, logger);
     }
 
     /// <summary>

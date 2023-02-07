@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.targets')" />
-  <Import Project="$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.props" Condition="Exists('$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.props')" />
+  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" />
+  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" />
 
   <PropertyGroup>
-    <TargetFrameworks>net35;net40;net45;net461;netstandard2.0;netstandard2.1;net5.0;net6.0;net7.0;</TargetFrameworks>
+    <TargetFrameworks>net35;net40;net45;net461;netstandard2.0;netstandard2.1;</TargetFrameworks>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <IncludeSymbols Condition="'$(Configuration)'=='Debug'">true</IncludeSymbols>
     <SymbolPackageFormat Condition="'$(Configuration)'=='Debug'">snupkg</SymbolPackageFormat>
@@ -12,10 +12,12 @@
     <LangVersion>latest</LangVersion>
     <SignAssembly>True</SignAssembly>
     <AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
+    <DapperLibraryVersion Condition="'$(DapperLibraryVersion)' == ''">1.1.0</DapperLibraryVersion>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
   </PropertyGroup>
 
   <PropertyGroup>
-    <PackageId>$(MSBuildProjectName).PieroViano</PackageId>
+    <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
     <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
   </PropertyGroup>
 
@@ -27,6 +29,7 @@
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <IsPublishable>False</IsPublishable>
     <IsPackable>true</IsPackable>
+    <RootNamespace>DapperLibrary</RootNamespace>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <IncludeSymbols>true</IncludeSymbols>
@@ -37,26 +40,25 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Net4x.System.Runtime.Caching" Version="1.0.0" />
-    <PackageReference Include="ObfuscatorUtility" Version="1.0.0" PrivateAssets="All" />
-    <PackageReference Include="Net4x.AsyncBridge" Version="1.0.0" />
+    <PackageReference Include="Net4x.Runtime.Caching" Version="$(Net4xRuntimeCachingVersion).$(VersionBuildSuffix)" />
+    <PackageReference Include="NuGetUtility" Version="$(NuGetUtilityVersion)" PrivateAssets="all" />
+    <PackageReference Include="Net4x.AsyncBridge" Version="$(Net4xAsyncBridgeVersion).$(VersionBuildSuffix)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net35'">
-    <PackageReference Include="Net4x.Extensions.Logging" Version="2.2.0" />
-    <PackageReference Include="Net4x.ValueTuple" Version="1.0.0" />
+    <PackageReference Include="Net4x.Extensions.Logging.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
     <PackageReference Include="Dapper.StrongName" Version="1.38.0" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net40'">
-    <PackageReference Include="Net4x.Extensions.Logging" Version="2.2.0" />
+    <PackageReference Include="Net4x.Extensions.Logging.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
     <PackageReference Include="Dapper.StrongName" Version="1.50.0" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net45'">
     <PackageReference Include="Dapper.StrongName" Version="1.50.0" />
-    <PackageReference Include="Net4x.Extensions.Configuration" Version="2.2.0" />
-    <PackageReference Include="Net4x.Extensions.Logging" Version="2.2.0" />
+    <PackageReference Include="Net4x.Extensions.Configuration.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
+    <PackageReference Include="Net4x.Extensions.Logging.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net461'">
@@ -75,7 +77,7 @@
     <Reference Include="System.Data.DataSetExtensions" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1' or '$(TargetFramework)' == 'net5.0' or '$(TargetFramework)' == 'net6.0' or '$(TargetFramework)' == 'net7.0'">
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'">
     <PackageReference Include="Dapper.StrongName" Version="2.0.123" />
     <PackageReference Include="System.Reflection.Emit" Version="4.7.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="6.0.0" />
@@ -84,7 +86,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJsonVersion)" />
   </ItemGroup>
 
 </Project>

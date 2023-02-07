@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
 using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Internals.Extensions

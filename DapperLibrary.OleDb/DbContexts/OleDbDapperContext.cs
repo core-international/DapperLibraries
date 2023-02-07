@@ -1,6 +1,6 @@
 ﻿using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
-#if NET5_0_OR_GREATER || NET45 || NET461
+#if NETSTANDARD2_1 || NET45 || NET461
 using Microsoft.Extensions.Configuration;
 #endif
 

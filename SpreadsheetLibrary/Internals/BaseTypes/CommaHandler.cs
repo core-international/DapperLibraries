@@ -1,18 +1,26 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using SpreadsheetLibrary.Interfaces;
 
-namespace SpreadsheetLibrary.Csv;
+namespace SpreadsheetLibrary.Internals.BaseTypes;
 
 /// <summary>
 ///     CommaExtension class.
 /// </summary>
-public static class CommaHandler
+public class CommaHandler: ICommaHandler
 {
+    private readonly CultureInfo _culture;
+
     /// <summary>
     ///     The apice
     /// </summary>
     public const string Apice = "\"";
+
+    public CommaHandler(CultureInfo culture)
+    {
+        _culture = culture;
+    }
 
     /// <summary>
     ///     Cleans the escaped comma.
@@ -20,42 +28,43 @@ public static class CommaHandler
     /// <param name="values">The values.</param>
     /// <param name="culture">The culture.</param>
     /// <returns></returns>
-    public static IList<string> CleanEscapedComma(List<string> values, CultureInfo culture)
+    public IEnumerable<string> CleanEscapedComma(IEnumerable<string> values)
     {
-        for (var index = 0; index < values.Count; index++)
+        var cleanEscapedComma = values.ToList();
+        for (var index = 0; index < cleanEscapedComma.Count; index++)
         {
-            if (index < values.Count - 1)
+            if (index < cleanEscapedComma.Count - 1)
             {
-                if (values[index].StartsWith(Apice))
+                if (cleanEscapedComma[index].StartsWith(Apice))
                 {
                     int endIndex;
-                    for (endIndex = index; endIndex < values.Count; endIndex++)
+                    for (endIndex = index; endIndex < cleanEscapedComma.Count; endIndex++)
                     {
-                        if (values[endIndex].EndsWith(Apice))
+                        if (cleanEscapedComma[endIndex].EndsWith(Apice))
                         {
                             break;
                         }
                     }
 
-                    if (endIndex >= 0 && endIndex < values.Count)
+                    if (endIndex >= 0 && endIndex < cleanEscapedComma.Count)
                     {
                         for (var i = index; i < endIndex; i++)
                         {
-                            var newValue = values[index] + culture.TextInfo.ListSeparator + values[index + 1];
+                            var newValue = cleanEscapedComma[index] + _culture.TextInfo.ListSeparator + cleanEscapedComma[index + 1];
                             newValue = RemoveStartEndApice(newValue);
-                            values[index] = newValue;
-                            values.RemoveAt(index + 1);
+                            cleanEscapedComma[index] = newValue;
+                            cleanEscapedComma.RemoveAt(index + 1);
                         }
                     }
-                    else if (values[index].StartsWith("Apice") && values[index].StartsWith("Apice"))
+                    else if (cleanEscapedComma[index].StartsWith("Apice") && cleanEscapedComma[index].StartsWith("Apice"))
                     {
-                        values[index] = RemoveStartEndApice(values[index]);
+                        cleanEscapedComma[index] = RemoveStartEndApice(cleanEscapedComma[index]);
                     }
                 }
             }
         }
 
-        return values;
+        return cleanEscapedComma;
     }
 
     /// <summary>

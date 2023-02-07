@@ -78,8 +78,16 @@ public class OleDbProviderFactory : ProviderFactoryBase
     {
         var dbDataAdapter = base.CreateDataAdapter() as OleDbDataAdapter;
         dbDataAdapter!.RowUpdated += OnRowUpdated;
+        dbDataAdapter.RowUpdating += OnRowUpdating;
         return dbDataAdapter;
     }
+
+    private void OnRowUpdating(object sender, OleDbRowUpdatingEventArgs e)
+    {
+        RealRowUpdating?.Invoke(sender, e);
+    }
+
+    protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 
     /// <summary>
     /// Handles the <see cref="E:RowUpdated" /> event.

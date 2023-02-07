@@ -36,7 +36,11 @@ namespace DapperLibrary.Extensions.Data.Context
         {
             using var dataReader = await context.GetDataReaderWithConnectionAsync(connectionStringName, select, values);
             var table = new DataTable();
-            table.Load(dataReader);
+            if (dataReader != null)
+            {
+                table.Load(dataReader);
+            }
+
             return table;
         }
     }

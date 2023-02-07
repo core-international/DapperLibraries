@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 using System.Data;
-using DapperLibrary.Extensions.BaseTypes;
 using Microsoft.Extensions.Logging;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Model.Excel;
-using SpreadsheetLibrary.Excel;
+using SpreadsheetLibrary.Interfaces;
+using SpreadsheetLibrary.Internals.Excel;
 
 namespace SpreadsheetLibrary.Internals.Extensions.Excel;
 
@@ -20,7 +20,7 @@ internal static class ExcelReaderFormatExtension
     {
         for (var i = 0; i < workbook.NumberOfSheets; i++)
         {
-            var dataTable = excelReaderFormat.ToDataTable(content, logger, i);
+            var dataTable = ToDataTable(excelReaderFormat, content, logger, i);
             if (dataTable != null)
             {
                 dataSet.Tables.Add(dataTable);
@@ -35,7 +35,7 @@ internal static class ExcelReaderFormatExtension
     /// <param name="xlsStream">The XLS stream.</param>
     /// <param name="logger">The logger.</param>
     /// <returns>DataSet.</returns>
-    public static DataSet ToDataSet(this ExcelReaderFormat excelReaderFormat, Stream xlsStream, ILogger? logger = null)
+    public static DataSet ToDataSet(ExcelReaderFormat excelReaderFormat, Stream xlsStream, ILogger? logger = null)
     {
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
@@ -78,7 +78,7 @@ internal static class ExcelReaderFormatExtension
         };
         try
         {
-            return ExcelReader.GetExcelReader().ToDataTable(array, options);
+            return ((IExcelReader)new ExcelReaderInternal()).ToDataTable(array, options);
         }
         catch (Exception e)
         {

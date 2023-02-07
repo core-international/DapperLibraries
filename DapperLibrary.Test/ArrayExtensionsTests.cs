@@ -1,4 +1,3 @@
-using DapperLibrary.Extensions.BaseTypes;
 using Xunit;
 
 namespace DapperLibrary.Test

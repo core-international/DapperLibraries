@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Tasks;
 using DapperLibrary.Internals.Extensions;
+using System;
+using DapperLibrary.Exceptions;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -17,11 +19,11 @@ public static partial class CreateTableIfNotExistsExtension
     /// <param name="dataTable">The data table.</param>
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
-    public static void CreateTableIfNotExistsWithConnection(this DapperContext context,
+    public static bool CreateTableIfNotExistsWithConnection(this DapperContext context,
         string connectionStringName,
         DataTable dataTable, int primaryKeySize, ILogger? logger = null)
     {
-        context.Run(() => CreateTableIfNotExistsWithConnectionAsync(context, connectionStringName, dataTable, primaryKeySize, logger)).Wait();
+        return context.Run(() => CreateTableIfNotExistsWithConnectionAsync(context, connectionStringName, dataTable, primaryKeySize, logger)).Result;
     }
 
     /// <summary>
@@ -33,19 +35,33 @@ public static partial class CreateTableIfNotExistsExtension
     /// <param name="primaryKeySize">Size of the primary key.</param>
     /// <param name="logger">The logger.</param>
     /// <returns>A Task representing the asynchronous operation.</returns>
-    public static async Task CreateTableIfNotExistsWithConnectionAsync(this DapperContext dapperContext,
+    public static async Task<bool> CreateTableIfNotExistsWithConnectionAsync(this DapperContext dapperContext,
         string connectionStringName,
         DataTable dataTable, int primaryKeySize, ILogger? logger = null)
     {
-        var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        if (!await dbConnection.TableExistsAsync(dataTable.TableName))
+        try
         {
-            await dbConnection.CreateCommand().CreateDataTableAsync(dataTable, primaryKeySize, dapperContext.DatabaseModel, logger);
-        }
+            var dbConnection = dapperContext.CreateConnection(connectionStringName);
+            if (!await dbConnection.TableExistsAsync(dataTable.TableName))
+            {
+                await dbConnection.CreateCommand().CreateDataTableAsync(dataTable, primaryKeySize, dapperContext.DatabaseModel, logger);
+            }
 
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            {
+                dbConnection.CloseConnection();
+            }
+
+            return true;
+        }
+        catch (Exception e)
         {
-            dbConnection.CloseConnection();
+            if (dapperContext.ThrowExceptions)
+            {
+                throw new DapperContextException(e);
+            }
+
+            return false;
         }
     }
 }

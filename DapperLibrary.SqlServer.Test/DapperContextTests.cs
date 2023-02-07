@@ -25,7 +25,7 @@ public class DapperContextTests
     public void WhenCloseConnectionOnDispose_DoubleGetDataReaderWorks()
     {
         var dapperContext = MockedSqlDapperContext.GetInstance();
-        dapperContext.CloseConnectionOnDispose();
+        dapperContext.CloseConnectionWhenDataReaderCloses();
         dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()");
         dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()");
         var connectionsCount = dapperContext.Connections.Values.FirstOrDefault()?.Count ?? 0;
@@ -50,7 +50,7 @@ public class DapperContextTests
     public void WhenGetScalarIsCalled2Times_ThenSucceeds()
     {
         var dapperContext = MockedSqlDapperContext.GetInstance();
-        dapperContext.CloseConnectionOnDispose();
+        dapperContext.CloseConnectionWhenDataReaderCloses();
         dapperContext.GetScalarWithConnection<DateTime>("DefaultConnection", "select getdate()");
         dapperContext.GetScalarWithConnection<DateTime>("DefaultConnection", "select getdate()");
         var connectionsCount = dapperContext.Connections.Values.FirstOrDefault()?.Count ?? 0;

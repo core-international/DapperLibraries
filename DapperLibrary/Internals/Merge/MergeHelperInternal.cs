@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Model.Tables;
 

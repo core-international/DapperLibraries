@@ -75,7 +75,7 @@ public static partial class SaveDataTableExtension
         {
             if (logger != null)
             {
-                logger.LogError(0, e, e.Message);
+                logger.LogError(e, e.Message);
                 return -1;
             }
 

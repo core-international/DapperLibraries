@@ -1,6 +1,8 @@
+using System;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Exceptions;
 using DapperLibrary.Internals;
 using DapperLibrary.Internals.Extensions;
 using DapperLibrary.Model;
@@ -35,18 +37,35 @@ public static partial class GetDataReaderExtension
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
     /// <returns>IDataReader.</returns>
-    public static async Task<DbDataReader> GetDataReaderWithConnectionAsync(this DapperContext dapperContext,
+    public static async Task<DbDataReader?> GetDataReaderWithConnectionAsync(this DapperContext dapperContext,
         string connectionStringName,
         string commandText, params object[] values)
     {
-        var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        var dbCommand = dbConnection.CreateCommand();
-        await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-        dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
+        DbCommand dbCommand=null;
+        try
+        {
+            var dbConnection = dapperContext.CreateConnection(connectionStringName);
+            dbCommand = dbConnection.CreateCommand();
+            await DbConnectionUtility.OpenConnectionAsync(dbConnection);
+            dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
+            if (dapperContext.DumpCommand)
+            {
+                dapperContext.DatabaseModel.DumpedCommand = dbCommand.DumpCommand();
+            }
+            var dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior);
+            CommandBehaviorContainerUtility.AddConnectionDataReaderInCommandBehaviorContainer(dapperContext, connectionStringName, dbCommand, dataReader);
 
-        var dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior);
-        CommandBehaviorContainerUtility.AddConnectionDataReaderInCommandBehaviorContainer(dapperContext, connectionStringName, dbCommand, dataReader);
+            return dataReader;
+        }
+        catch (Exception e)
+        {
+            if (dapperContext.ThrowExceptions)
+            {
+                throw new DapperContextException(dbCommand.DumpCommand(), e);
+            }
 
-        return dataReader;
+            return null;
+        }
     }
+
 }

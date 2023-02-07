@@ -2,7 +2,7 @@ using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Conversion;
-using DapperLibrary.Extensions.Data.Manipulation;
+using DapperLibrary.Tasks;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
@@ -31,18 +31,28 @@ public static partial class GetDataTableExtension
     /// <param name="commandText">The command text.</param>
     /// <param name="values">The values.</param>
     /// <returns>DataTable.</returns>
-    public static async Task<DataTable> GetDataTableAsync(this DapperContext dapperContext,
+    public static async Task<DataTable?> GetDataTableAsync(this DapperContext dapperContext,
         string commandText, params object[] values)
     {
         using var dataReader =
             await dapperContext.GetDataReaderWithConnectionAsync(dapperContext.ConnectionStringToRead, commandText,
                 values);
-        var dataTable = dataReader.ToDataTable();
-        return dataTable;
+        if (dataReader != null)
+        {
+            var dataTable = dataReader.ToDataTable();
+            return dataTable;
+        }
+
+        return null;
     }
 
-    public static DataTable ReadDataTableByPrimaryKeys(this DapperContext dapperContext, DataTable sourceTable)
+    public static Task<DataTable?> ReadDataTableByPrimaryKeysAsync(this DapperContext dapperContext, DataTable sourceTable)
     {
-        return dapperContext.ReadDataTableByPrimaryKeysWithConnection(dapperContext.ConnectionStringToRead, sourceTable);
+        return dapperContext.ReadDataTableByPrimaryKeysWithConnectionAsync(dapperContext.ConnectionStringToRead, sourceTable);
+    }
+
+    public static DataTable? ReadDataTableByPrimaryKeys(this DapperContext dapperContext, DataTable sourceTable)
+    {
+        return dapperContext.Run(()=>dapperContext.ReadDataTableByPrimaryKeysWithConnectionAsync(dapperContext.ConnectionStringToRead, sourceTable)).Result;
     }
 }

@@ -1,5 +1,4 @@
-﻿using DapperLibrary.Cache;
-using DapperLibrary.Extensions.Data.Context;
+﻿using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.MockSqlServer.DbContexts;
 using DapperLibrary.Model;
 using DapperLibrary.Test.Fixtures;

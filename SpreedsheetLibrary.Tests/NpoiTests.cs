@@ -40,7 +40,7 @@ public class NpoiTests
         dataRow[1] = "B";
         ds.Tables[1].Rows.Add(dataRow);
 
-        ds.ToExcel($"{Out}.xlsx", new Mock<ILogger>().Object);
+        ds.ToExcel($"{Out}.xlsx", true, new Mock<ILogger>().Object);
         Assert.IsTrue(File.Exists($"{Out}.xlsx"));
     }
 
@@ -55,7 +55,7 @@ public class NpoiTests
         dataRow[1] = "B";
         dataTable.Rows.Add(dataRow);
 
-        dataTable.ToExcel($"{OutTable}.xlsx", new Mock<ILogger>().Object);
+        dataTable.ToExcel($"{OutTable}.xlsx", true, new Mock<ILogger>().Object);
         Assert.IsTrue(File.Exists($"{OutTable}.xlsx"));
     }
 }

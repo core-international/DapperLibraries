@@ -1,19 +1,116 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text;
 using System.Xml;
-using DapperLibrary.Extensions.BaseTypes;
 using DapperLibrary.Model;
 using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Extensions.Data.Manipulation;
 
-/// <summary>
-///     CreateTableStatement class.
-/// </summary>
-public static class CreateTableStatement
+public static class DatabaseModelExtension
 {
+    /// <summary>
+    /// Makes the list.
+    /// </summary>
+    /// <param name="databaseModel"></param>
+    /// <param name="columns">The columns.</param>
+    /// <param name="maxColumnLength">The maximum column length.</param>
+    /// <param name="makeSafe">The make safe.</param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentException">Invalid column list! - columns</exception>
+    public static string MakeList(this DatabaseModel databaseModel, DataColumn[] columns, int maxColumnLength,
+        Func<string, int, string>? makeSafe = null)
+    {
+        if (columns == null || columns.Length < 1)
+        {
+            throw new ArgumentException("Invalid column list!", nameof(columns));
+        }
+
+        var stringBuilder = new StringBuilder();
+        var isFirst = true;
+        var dataColumnArray = columns;
+        foreach (var dataColumn in dataColumnArray)
+        {
+            if (!isFirst)
+            {
+                stringBuilder.Append(", ");
+            }
+
+            stringBuilder.Append((makeSafe ?? ((inputValue, length) => databaseModel.MakeSafe(inputValue, length, true)))(dataColumn.ColumnName, maxColumnLength));
+            isFirst = false;
+        }
+
+        return stringBuilder.ToString();
+    }
+
+    /// <summary>
+    /// Makes the list.
+    /// </summary>
+    /// <param name="databaseModel"></param>
+    /// <param name="columns">The columns.</param>
+    /// <param name="mappedColumnType">Type of the mapped column.</param>
+    /// <param name="maxColumnLength">The maximum column length.</param>
+    /// <param name="textType">Type of the text.</param>
+    /// <param name="getTypeFor">The get type for.</param>
+    /// <param name="makeSafe">The make safe.</param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentException">Invalid column list! - columns</exception>
+    public static string MakeList(this DatabaseModel databaseModel, DataColumnCollection columns,
+        Func<string, string> mappedColumnType,
+        int maxColumnLength, string textType, Func<DataColumn, string>? getTypeFor = null,
+        Func<string, int, string>? makeSafe = null)
+    {
+        return databaseModel.MakeList(columns, mappedColumnType, maxColumnLength, textType, out _, getTypeFor, makeSafe);
+    }
+
+    /// <summary>
+    /// Makes the list.
+    /// </summary>
+    /// <param name="databaseModel"></param>
+    /// <param name="columns">The columns.</param>
+    /// <param name="mappedColumnType">Type of the mapped column.</param>
+    /// <param name="maxColumnLength">The maximum column length.</param>
+    /// <param name="textType">Type of the text.</param>
+    /// <param name="columnDefinitions">The column definitions.</param>
+    /// <param name="getTypeFor">The get type for.</param>
+    /// <param name="makeSafe">The make safe.</param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentException">Invalid column list! - columns</exception>
+    public static string MakeList(this DatabaseModel databaseModel, DataColumnCollection columns,
+        Func<string, string> mappedColumnType,
+        int maxColumnLength, string textType, out string[] columnDefinitions,
+        Func<DataColumn, string>? getTypeFor = null,
+        Func<string, int, string>? makeSafe = null)
+    {
+        if (columns == null || columns.Count < 1)
+        {
+            throw new ArgumentException("Invalid column list!", nameof(columns));
+        }
+
+        var definitions = new List<string>();
+        var stringBuilder = new StringBuilder();
+        var isFirst = true;
+        foreach (DataColumn column in columns)
+        {
+            if (!isFirst)
+            {
+                stringBuilder.Append(", ");
+            }
+
+            var str = (makeSafe ?? ((inputValue, length) => databaseModel.MakeSafe(inputValue, length, true)))(column.ColumnName, maxColumnLength);
+            var typeFor = (getTypeFor ?? (c => c.GetTypeFor(mappedColumnType.Invoke(c.ColumnName), textType))).Invoke(column);
+            var format = $"{str} {typeFor}";
+            definitions.Add(format);
+            stringBuilder.Append(format);
+            isFirst = false;
+        }
+
+        columnDefinitions = definitions.ToArray();
+        return stringBuilder.ToString();
+    }
+
     /// <summary>
     ///     Inspects a DataTable and return a SQL string that can be used to CREATE a TABLE in SQL Server.
     /// </summary>
@@ -178,7 +275,7 @@ public static class CreateTableStatement
         {
             if (logger != null)
             {
-                logger.LogError(0, ex, ex.Message);
+                logger.LogError(ex, ex.Message);
             }
             else
             {
@@ -256,5 +353,92 @@ public static class CreateTableStatement
         {
             sql.Remove(sql.Length - 1, 1);
         }
+    }
+
+    /// <summary>
+    ///     Dumps the row.
+    /// </summary>
+    /// <param name="databaseModel"></param>
+    /// <param name="dataRow">The data row.</param>
+    /// <param name="itemArray">The item array.</param>
+    /// <returns>System.String.</returns>
+    public static string DumpRow(this DatabaseModel databaseModel, DataRow dataRow, object[]? itemArray = null)
+    {
+        if (itemArray == null)
+        {
+            itemArray = dataRow.ItemArray!;
+        }
+        var names = dataRow.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray();
+        var namesLength = names.Length;
+        return string.Join(", ", Enumerable.Range(0, namesLength).Select(i =>
+        {
+            var name = names[i];
+            return $"{databaseModel.EncloseInIdentifiers(name)}: {itemArray[i]}";
+        }).ToArray());
+    }
+
+    /// <summary>
+    ///     Dumps the state of the rows in.
+    /// </summary>
+    /// <param name="databaseModel"></param>
+    /// <param name="dataTable">The data table.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="dataRowState">State of the data row.</param>
+    public static void DumpRowsInState(this DatabaseModel databaseModel, DataTable dataTable, ILogger? logger,
+        DataRowState dataRowState)
+    {
+        foreach (var dataRow in dataTable.GetRowsInState(dataRowState))
+        {
+            logger?.LogInformation($"Row {dataRowState} => {databaseModel.DumpRow(dataRow, dataRow.ItemArray)}");
+        }
+    }
+
+    /// <summary>
+    /// Encloses the in identifiers.
+    /// </summary>
+    /// <param name="databaseModel">The context database model.</param>
+    /// <param name="name">The name.</param>
+    /// <returns></returns>
+    public static string EncloseInIdentifiers(this DatabaseModel databaseModel, string? name)
+    {
+        if (name != null && !name.StartsWith(databaseModel.BeginDelimiter))
+        {
+            name = $"{databaseModel.BeginDelimiter}{name}";
+        }
+
+        if (name != null && !name.EndsWith(databaseModel.EndDelimiter))
+        {
+            name = $"{name}{databaseModel.EndDelimiter}";
+        }
+
+        return name ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Makes the safe.
+    /// </summary>
+    /// <param name="databaseModel"></param>
+    /// <param name="inputValue">The input value.</param>
+    /// <param name="maxColumnLength">The maximum column length.</param>
+    /// <param name="firstLetterUppercase"></param>
+    /// <returns></returns>
+    public static string MakeSafe(this DatabaseModel databaseModel, string? inputValue, int maxColumnLength,
+        bool firstLetterUppercase)
+    {
+        var name = inputValue?.Trim();
+
+        name = (firstLetterUppercase ? name?.EnsureFirstLetterUpper() : name) ?? string.Empty;
+        return databaseModel.EncloseInIdentifiers(name.Substring(0, Math.Min(maxColumnLength, name.Length)));
+    }
+
+    /// <summary>
+    /// Removes the identifiers.
+    /// </summary>
+    /// <param name="databaseModel">The context database model.</param>
+    /// <param name="value">The value.</param>
+    /// <returns></returns>
+    public static string RemoveIdentifiers(this DatabaseModel databaseModel, string? value)
+    {
+        return value.TrimStart(databaseModel.BeginDelimiter).TrimEnd(databaseModel.EndDelimiter);
     }
 }

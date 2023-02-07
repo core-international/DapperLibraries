@@ -4,11 +4,11 @@ using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Exceptions;
 using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Interfaces;
 using DapperLibrary.Internals;
 using DapperLibrary.Internals.Extensions;
-using DapperLibrary.Model;
 using DapperLibrary.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -38,8 +38,8 @@ public static partial class SaveDataTableExtension
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return context.Run(() => context.SaveDataTableWithConnectionAsync(table, connectionStringName,
-            rowPreProcessor, primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix)).Result;
+        return DapperTask.Run(context, async () => await context.SaveDataTableWithConnectionAsync(table,
+            connectionStringName, rowPreProcessor, primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix)).Result;
     }
 
     /// <summary>
@@ -61,7 +61,8 @@ public static partial class SaveDataTableExtension
         ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null, bool useTransaction = false)
     {
-        return context.Run(() => context.SaveDataTableWithConnectionAsync(connectionStringName, dataTable, logger, progressNotifier,
+        return context.Run(() => context.SaveDataTableWithConnectionAsync(connectionStringName, dataTable, logger,
+            progressNotifier,
             logSavedRows, conflictOption, rowUpdatedHandler, useTransaction)).Result;
     }
 
@@ -85,26 +86,13 @@ public static partial class SaveDataTableExtension
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
         var n = 0;
-        try
+        logger?.LogInformation($"Saving worksheet: '{table.TableName}' ");
+        var saved = await dapperContext.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(connectionStringName,
+            table, ConflictOption.OverwriteChanges, primaryKeySize,
+            emptyTable, logger, progressNotifier, rowPreProcessor, addDateSuffix);
+        if (saved >= 0)
         {
-            logger?.LogInformation($"Saving worksheet: '{table.TableName}' ");
-            var saved = await dapperContext.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(connectionStringName,
-                table, ConflictOption.OverwriteChanges, primaryKeySize,
-                emptyTable, logger, progressNotifier, rowPreProcessor, addDateSuffix);
-            if (saved >= 0)
-            {
-                n += saved;
-            }
-        }
-        catch (Exception e)
-        {
-            if (logger != null)
-            {
-                logger.LogError(0, e, e.Message);
-                return -1;
-            }
-
-            throw;
+            n += saved;
         }
 
         return n;
@@ -142,14 +130,18 @@ public static partial class SaveDataTableExtension
         }
 
         dataSet.Tables.Add(dataTable);
-        var connection = dbDataAdapter.SelectCommand.Connection;
+        var connection = dbDataAdapter.SelectCommand?.Connection;
         DbTransaction? beginTransaction = null;
         if (useTransaction)
         {
-            beginTransaction = connection.AddTransactionsToDataAdapter(dbDataAdapter);
+            if (connection != null)
+            {
+                beginTransaction = connection.AddTransactionsToDataAdapter(dbDataAdapter);
+            }
         }
 
-        int n = 0;
+        var n = 0;
+        SavingContainer? savingContainer = null;
         try
         {
             logger?.LogInformation($"Saving table {dataTable.TableName}");
@@ -157,19 +149,19 @@ public static partial class SaveDataTableExtension
             {
                 if (logger != null)
                 {
-                    dataTable.DumpRowsInState(dapperContext.DatabaseModel,logger, DataRowState.Added);
-                    dataTable.DumpRowsInState(dapperContext.DatabaseModel, logger, DataRowState.Modified);
+                    dapperContext.DatabaseModel.DumpRowsInState(dataTable, logger, DataRowState.Added);
+                    dapperContext.DatabaseModel.DumpRowsInState(dataTable, logger, DataRowState.Modified);
                 }
             }
 
             dataTable.PutNullOnEmptyValue();
-            SavingContainer? savingContainer = null;
             var changes = dataTable.GetChanges();
             var hasChanges = changes != null;
             if (hasChanges)
             {
                 savingContainer = new SavingContainer(changes!.Rows.Count, progressNotifier);
-                dapperContext.Factory.RowUpdated += savingContainer.Factory_RowUpdated;
+                dapperContext.Factory.RowUpdating += savingContainer.Factory_RowUpdating;
+                dapperContext.Factory.RowUpdated += savingContainer.Factory_RowUpdated!;
             }
 
             var cancelEventArgs = new CancelEventArgs();
@@ -178,29 +170,48 @@ public static partial class SaveDataTableExtension
             {
                 n = dbDataAdapter.Update(dataSet, dataTable.TableName);
             }
-            if (savingContainer != null)
-            {
-                dapperContext.Factory.RowUpdated -= savingContainer.Factory_RowUpdated;
-            }
 
             logger?.LogInformation($"Saved {n} rows for table {dataTable.TableName}");
 
-            beginTransaction?.Commit();
+            if (beginTransaction != null)
+            {
+                await beginTransaction.CommitAsync();
+            }
 
             dapperContext.Factory.RemoveAllEvents();
             return n;
         }
         catch (Exception e)
         {
-            logger?.LogError(0, e, $"Error saving data: {e.Message}");
-            beginTransaction?.Rollback();
+            var message = $"Error saving data: {e.Message}";
+            if (savingContainer is { Row: { } })
+            {
+                message += $"\r{dapperContext.DatabaseModel.DumpRow(savingContainer.Row)}";
+            }
+
+            logger?.LogError(e, message);
+            if (beginTransaction != null)
+            {
+                await beginTransaction.RollbackAsync();
+            }
+            if (dapperContext.ThrowExceptions)
+            {
+                throw new DapperContextException(e);
+            }
+
             return -1;
         }
         finally
         {
+            if (savingContainer != null)
+            {
+                dapperContext.Factory.RowUpdated -= savingContainer.Factory_RowUpdated!;
+                dapperContext.Factory.RowUpdating -= savingContainer.Factory_RowUpdating;
+            }
+
             if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
             {
-                connection.CloseConnection();
+                connection?.CloseConnection();
             }
         }
     }

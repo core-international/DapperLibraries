@@ -5,8 +5,8 @@ using System.IO;
 using System.Linq;
 using NPOI.SS.UserModel;
 using SpreadsheetLibrary.Model.Excel;
-using SpreadsheetLibrary.Internals.Extensions.Npoi;
 using SpreadsheetLibrary.Interfaces;
+using SpreadsheetLibrary.Internals.Npoi;
 
 namespace SpreadsheetLibrary.Internals.Excel;
 
@@ -46,9 +46,9 @@ internal class ExcelReaderInternal : IExcelReader
     /// <param name="options">Settings you might want to change.</param>
     /// <returns>DataTable.</returns>
     /// <exception cref="ArgumentNullException">path</exception>
-    public DataTable ToDataTable(string path, ExcelReaderOptions? options = null)
+    public DataTable ToDataTable(FileInfo path, ExcelReaderOptions? options = null)
     {
-        if (string.IsNullOrEmpty(path))
+        if (string.IsNullOrEmpty(path.FullName))
         {
             throw new ArgumentNullException(nameof(path));
         }
@@ -57,7 +57,7 @@ internal class ExcelReaderInternal : IExcelReader
 
         IWorkbook workbook;
 
-        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var stream = new FileStream(path.FullName, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             workbook = LoadWorkbook(stream, options);
         }
@@ -81,7 +81,7 @@ internal class ExcelReaderInternal : IExcelReader
         {
             var cell = row.GetCell(columnIndex, MissingCellPolicy.CREATE_NULL_AS_BLANK);
 
-            var columnName = Convert.ToString(cell.GetCellAsString(formulaEvaluator), CultureInfo.InvariantCulture)
+            var columnName = Convert.ToString(NpoiHelper.GetCellAsString(cell, formulaEvaluator), CultureInfo.InvariantCulture)
                 ?.Trim();
 
             try
@@ -137,7 +137,7 @@ internal class ExcelReaderInternal : IExcelReader
         for (var columnIndex = 0; columnIndex < dataTable.Columns.Count; columnIndex++)
         {
             var cell = row.GetCell(columnIndex, MissingCellPolicy.CREATE_NULL_AS_BLANK);
-            dataRow[columnIndex] = cell.GetCellAsString(formulaEvaluator);
+            dataRow[columnIndex] = NpoiHelper.GetCellAsString(cell, formulaEvaluator);
         }
 
         if (options is { RemoveEmptyRows: true })
@@ -225,7 +225,7 @@ internal class ExcelReaderInternal : IExcelReader
             throw new ArgumentOutOfRangeException(nameof(options), "HeaderRowIndex is not valid.");
         }
 
-        var formulaEvaluator = sheet.Workbook.GetFormulaEvaluator();
+        var formulaEvaluator = NpoiHelper.GetFormulaEvaluator(sheet.Workbook);
 
         var dataTable = new DataTable(sheet.SheetName);
 

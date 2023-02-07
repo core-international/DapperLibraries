@@ -1,6 +1,5 @@
 ﻿using System;
 using DependencyInjectionLibrary.Interfaces;
-using DependencyInjectionLibrary.Internals;
 using DependencyInjectionLibrary.Model;
 using DependencyInjectionLibrary.Utility;
 

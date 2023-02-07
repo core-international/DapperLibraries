@@ -66,7 +66,7 @@ internal static class ContentHelperExtension
                             ? ExcelReaderFormat.Xlsm
                             : ExcelReaderFormat.Xls;
                 logger?.LogInformation($"Converting worksheet '{workbook.GetSheetName(i)}' to data table");
-                var dataTable = excelReaderFormat.ToDataTable(array, logger, i);
+                var dataTable = ExcelReaderFormatExtension.ToDataTable(excelReaderFormat, array, logger, i);
                 if (dataTable != null)
                 {
                     dataTable.TableName = workbook.GetSheetName(i);

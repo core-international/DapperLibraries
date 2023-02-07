@@ -7,6 +7,14 @@ using Microsoft.Extensions.Configuration;
 #if NET35 || NET40
 using DapperLibrary.Interfaces;
 #endif
+#if NET35 || NET40 || NET45 || NET461
+using ConnectionModelAlias = System.Configuration.ConnectionStringSettings;
+using DapperLibrary.Internals.Extensions;
+
+#else
+using ConnectionModelAlias = DapperLibrary.Model.ConnectionModel;
+using DapperLibrary.Internals.Extensions;
+#endif
 
 namespace DapperLibrary.SqlServer.DbContexts
 {
@@ -17,6 +25,18 @@ namespace DapperLibrary.SqlServer.DbContexts
     /// <seealso cref="DapperContext" />
     public class SqlDapperContext : DapperContext
     {
+        public static void UseSqlDapperContext()
+        {
+            CreateContext = connection =>
+            {
+                if (connection!=null && !connection.ProviderName.EndsWith(".SqlClient"))
+                {
+                    return null;
+                }
+                return new SqlDapperContext();
+            };
+        }
+
 #if NET35 || NET40 || NET45 || NET461
 
         /// <summary>

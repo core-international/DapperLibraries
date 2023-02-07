@@ -66,6 +66,17 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
                 eventInfo.AddEventHandler(dbDataAdapter, handler);
             }
         }
+        eventInfo = dbDataAdapter!.GetType().GetEvent("RowUpdating");
+
+        if (eventInfo != null)
+        {
+            var methodInfo = GetType().GetMethod("OnRowUpdating");
+            if (eventInfo.EventHandlerType != null)
+            {
+                Delegate handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
+                eventInfo.AddEventHandler(dbDataAdapter, handler);
+            }
+        }
 
         return dbDataAdapter;
     }
@@ -79,4 +90,6 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
     /// Occurs when real row updated event occurs.
     /// </summary>
     protected override event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
+
+    protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 }

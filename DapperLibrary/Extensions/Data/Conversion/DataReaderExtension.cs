@@ -14,11 +14,16 @@ public static class DataReaderExtension
     /// </summary>
     /// <param name="reader">The reader.</param>
     /// <returns>DataTable.</returns>
-    public static DataTable ToDataTable(this DbDataReader reader)
+    public static DataTable ToDataTable(this DbDataReader? reader)
     {
         var table = new DataTable();
-        table.Load(reader);
-        reader.CloseDataReader();
+        if (reader != null)
+        {
+            table.Load(reader);
+            reader.CloseDataReader();
+        }
+
         return table;
     }
+
 }

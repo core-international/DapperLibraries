@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Data.Common;
-using DapperLibrary.Model;
 using DapperLibrary.Providers;
-using System.Linq;
 #if NET35 || NET40 || NET45 || NET461
 using System.Data.SqlClient;
 #else
@@ -58,8 +56,16 @@ public class SqlProviderFactory : ProviderFactoryBase
     {
         var dbDataAdapter = base.CreateDataAdapter() as SqlDataAdapter;
         dbDataAdapter!.RowUpdated += OnRowUpdated;
+        dbDataAdapter.RowUpdating += OnRowUpdating;
         return dbDataAdapter;
     }
+
+    private void OnRowUpdating(object sender, SqlRowUpdatingEventArgs e)
+    {
+        RealRowUpdating?.Invoke(sender,e);
+    }
+
+    protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 
     /// <summary>
     /// Handles the <see cref="E:RowUpdated" /> event.
@@ -75,4 +81,5 @@ public class SqlProviderFactory : ProviderFactoryBase
     /// Occurs when [real row updated].
     /// </summary>
     protected override event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
+        
 }

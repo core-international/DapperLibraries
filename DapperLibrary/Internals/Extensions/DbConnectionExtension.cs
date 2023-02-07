@@ -75,7 +75,7 @@ internal static class DbConnectionExtension
             var isClosed = connection.State != ConnectionState.Open;
             if (isClosed)
             {
-                await connection.OpenAsync();
+                await connection.OpenAsyncInternal();
             }
 
             await dbCommand.ExecuteNonQueryAsync();
@@ -97,7 +97,7 @@ internal static class DbConnectionExtension
         dbCommand.CommandText = commandText;
         if (connection.State != ConnectionState.Open)
         {
-            await connection.OpenAsync();
+            await connection.OpenAsyncInternal();
         }
 
         return await DapperTask.Run(null, () => dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
@@ -109,10 +109,15 @@ internal static class DbConnectionExtension
 
     public static Task OpenAsync(this DbConnection connection)
     {
-        return DapperTask.Run(null, connection.Open);
+        return OpenAsyncInternal(connection);
     }
 
 #endif
+
+    internal static Task OpenAsyncInternal(this DbConnection connection)
+    {
+        return DapperTask.Run(null, connection.Open);
+    }
 
     /// <summary>
     ///     Checks if the table exists.

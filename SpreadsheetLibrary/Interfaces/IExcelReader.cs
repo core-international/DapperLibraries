@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.IO;
 using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Interfaces;
@@ -24,5 +25,5 @@ public interface IExcelReader
     /// <param name="options">Settings you might want to change.</param>
     /// <returns>DataTable.</returns>
     /// <exception cref="System.ArgumentNullException">path</exception>
-    DataTable ToDataTable(string path, ExcelReaderOptions? options = null);
+    DataTable ToDataTable(FileInfo path, ExcelReaderOptions? options = null);
 }

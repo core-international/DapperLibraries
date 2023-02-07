@@ -19,6 +19,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
     ///     The delegates
     /// </summary>
     private readonly List<EventHandler<RowUpdatedEventArgs>> _delegates = new();
+    private readonly List<EventHandler<RowUpdatingEventArgs>> _updateingDelegates = new();
 
     /// <summary>
     ///     The client factory
@@ -113,6 +114,28 @@ public abstract class ProviderFactoryBase : IProviderFactory
         }
     }
 
+    public event EventHandler<RowUpdatingEventArgs>? RowUpdating
+    {
+        add
+        {
+            RealRowUpdating += value;
+            if (value != null)
+            {
+                _updateingDelegates.Add(value);
+            }
+        }
+        remove
+        {
+            RealRowUpdating -= value;
+            if (value != null)
+            {
+                _updateingDelegates.Remove(value);
+            }
+        }
+    }
+
+
+
     /// <summary>
     ///     Removes all events.
     /// </summary>
@@ -124,6 +147,12 @@ public abstract class ProviderFactoryBase : IProviderFactory
         }
 
         _delegates.Clear();
+        foreach (var eh in _updateingDelegates)
+        {
+            RealRowUpdating -= eh;
+        }
+
+        _updateingDelegates.Clear();
     }
 
     /// <summary>
@@ -155,4 +184,9 @@ public abstract class ProviderFactoryBase : IProviderFactory
     ///     Occurs when [real row updated].
     /// </summary>
     protected abstract event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
+
+    /// <summary>
+    /// Occurs when [real row updating].
+    /// </summary>
+    protected abstract event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 }

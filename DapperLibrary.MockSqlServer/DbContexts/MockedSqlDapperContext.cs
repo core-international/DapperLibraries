@@ -1,4 +1,5 @@
-﻿using DapperLibrary.DbContexts;
+﻿#nullable enable
+using DapperLibrary.DbContexts;
 using DapperLibrary.MockSqlServer.Internals.SqlServer;
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +15,7 @@ namespace DapperLibrary.MockSqlServer.DbContexts
         /// </summary>
         /// <param name="logger">The logger.</param>
         /// <returns></returns>
-        public static DapperContext GetInstance(ILogger? logger = null)
+        public static DapperContext GetInstance(ILogger? logger)
         {
             return new LocalDbEnsurerInternal(logger).EnsureLocalDb();
         }

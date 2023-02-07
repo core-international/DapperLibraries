@@ -16,7 +16,7 @@ public class DbConnectionUtility
     {
         if (connection.State != ConnectionState.Open)
         {
-            return connection.OpenAsync();
+            return connection.OpenAsyncInternal();
         }
 
        return TaskEx.CompletedTask;

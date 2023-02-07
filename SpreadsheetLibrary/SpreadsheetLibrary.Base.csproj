@@ -1,6 +1,6 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.targets')" />
-  <Import Project="$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.props" Condition="Exists('$(UserProfile)\.nuget\packages\obfuscatorutility\1.0.0\build\ObfuscatorUtility.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" />
+  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" />
   <PropertyGroup>
     <TargetFrameworks>net35;net40;net45;net461;netstandard2.0;netstandard2.1</TargetFrameworks>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
@@ -13,18 +13,30 @@
     <AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>disable</ImplicitUsings>
+    <DapperLibraryVersion Condition="'$(DapperLibraryVersion)' == ''">1.1.0</DapperLibraryVersion>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
   </PropertyGroup>
 
   <PropertyGroup>
-    <PackageId>$(MSBuildProjectName).PieroViano</PackageId>
+    <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
     <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
+    <RootNamespace>SpreadsheetLibrary</RootNamespace>
   </PropertyGroup>
 
-  
   <ItemGroup>
-    <PackageReference Include="ObfuscatorUtility" Version="1.0.0" PrivateAssets="All" />
-    <PackageReference Include="Net4x.ValueTuple" Version="1.0.0" />
-    <PackageReference Include="Net4x.AsyncBridge" Version="1.0.0" />
+    <None Remove="Net4x.DapperLibrary.OleDb.props" />
+    <None Remove="Net4x.SpreadsheetLibrary.props" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Net4x.$(MSBuildProjectName).props" Pack="True" PackagePath="build\" Condition="Exists('Net4x.$(MSBuildProjectName).props')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NuGetUtility" Version="$(NuGetUtilityVersion)" PrivateAssets="all" />
+    <PackageReference Include="Net4x.AsyncBridge" Version="$(Net4xAsyncBridgeVersion).$(VersionBuildSuffix)">
+      <TreatAsUsed>true</TreatAsUsed>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'">
@@ -42,11 +54,13 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net35'">
-    <PackageReference Include="NPOI" Version="2.3.0" />
+    <PackageReference Include="NPOI" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)">
+      <TreatAsUsed>true</TreatAsUsed>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
+    <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
   </ItemGroup>
 
 </Project>

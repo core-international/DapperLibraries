@@ -1,5 +1,5 @@
 // ***********************************************************************
-// Assembly         : DataAccessLibrary.Installation
+// Assembly         : DapperLibrary.Installation
 // Author           : Piero Viano
 // Created          : 03-02-2022
 //
@@ -83,7 +83,7 @@ namespace DapperLibrary.Internals.Installation
                 }
                 catch (Exception e)
                 {
-                    _logger?.LogError(0, e, $"Error in {nameof(EnsureIsInstalled)}");
+                    _logger?.LogError(e, $"Error in {nameof(EnsureIsInstalled)}");
                 }
             }
         }

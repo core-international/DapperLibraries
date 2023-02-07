@@ -67,7 +67,6 @@ public static partial class LoadDataTableFromNameExtension
         string where = "1=1", params object[] values)
     {
         return await LoadDataTableFromNameWithConnectionAsync(context, context.ConnectionStringToRead, tableName, false,
-            where,
-            values);
+            where, values);
     }
 }

@@ -26,7 +26,7 @@ public static class SaveFilePickerExtension
         List<DataTable> dataTables, List<string> list)
     {
         var saveFile = "";
-        bool isOK=true;
+        bool isOK = true;
         var any = dataTables.Any(t => t.Rows.Count > 0);
         foreach (var dataTable in dataTables)
         {
@@ -37,7 +37,7 @@ public static class SaveFilePickerExtension
                     while (string.IsNullOrEmpty(saveFile))
                     {
                         var fileName = $"{DateTime.Now.ToString("yyyyMMdd-hhmmss")}.xls";
-                        (isOK,saveFile)
+                        (isOK, saveFile)
                             = await saveFilePicker.PickFile(fileName);
                     }
                 }
@@ -55,7 +55,7 @@ public static class SaveFilePickerExtension
 #if NET35
             string.IsNullOrEmpty(saveFile)
 #else
-            string.IsNullOrWhiteSpace(saveFile) 
+            string.IsNullOrWhiteSpace(saveFile)
 #endif
             || !isOK ? string.Empty : saveFile);
     }
@@ -69,19 +69,20 @@ public static class SaveFilePickerExtension
     /// <param name="saveOverlappings">if set to <c>true</c> save overlapping.</param>
     /// <param name="dataTables">The data tables.</param>
     /// <param name="list">The list.</param>
+    /// <param name="isXlsx"></param>
     public static async Task SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, DataSet dataSet, ILogger? logger,
-        bool saveOverlappings, List<DataTable> dataTables, List<string> list)
+        bool saveOverlappings, List<DataTable> dataTables, List<string> list, bool isXlsx = false)
     {
         if (dataTables.Count > 0 && dataTables.Any(t => t.Rows.Count > 0) && saveOverlappings)
         {
-            var (any, saveFile) 
+            var (any, saveFile)
                 = await saveFilePicker.SaveDataTablesToExcelAsync(logger, dataTables, list);
 
             try
             {
                 if (any && !string.IsNullOrEmpty(saveFile))
                 {
-                    dataSet.ToExcel(saveFile, logger);
+                    dataSet.ToExcel(saveFile, isXlsx, logger);
                 }
             }
             catch (Exception e)

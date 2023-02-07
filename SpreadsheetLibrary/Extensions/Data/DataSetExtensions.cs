@@ -3,8 +3,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
-using NPOI.SS.UserModel;
-using SpreadsheetLibrary.Internals.Extensions.Npoi;
+using SpreadsheetLibrary.Internals.Npoi;
 
 namespace SpreadsheetLibrary.Extensions.Data;
 
@@ -42,11 +41,24 @@ public static class DataSetExtensions
     /// </summary>
     /// <param name="dataSet">The table.</param>
     /// <param name="fileName">Name of the file.</param>
+    /// <param name="isXlsx"></param>
     /// <param name="logger">The logger.</param>
-    public static void ToExcel(this DataSet dataSet, string fileName, ILogger? logger = null)
+    public static void ToExcel(this DataSet dataSet, string fileName, bool isXlsx=false, ILogger? logger = null)
     {
-        var worksheet = dataSet.ToExcel();
-        worksheet!.SaveWorkbookToFile(fileName, logger);
+        var worksheet = dataSet.ToExcel(isXlsx);
+        NpoiHelper.SaveWorkbookToFile(worksheet!, fileName, logger);
+    }
+
+    /// <summary>
+    ///     Saves to excel.
+    /// </summary>
+    /// <param name="dataSet">The table.</param>
+    /// <param name="isXlsx"></param>
+    /// <param name="logger">The logger.</param>
+    public static byte[]? ToExcelBypeArray(this DataSet dataSet, bool isXlsx=false, ILogger? logger = null)
+    {
+        var worksheet = dataSet.ToExcel(isXlsx);
+        return NpoiHelper.SaveWorkbookToFile(worksheet!, logger);
     }
 
     /// <summary>
@@ -54,9 +66,10 @@ public static class DataSetExtensions
     /// </summary>
     /// <param name="table">The table.</param>
     /// <param name="fileName">Name of the file.</param>
+    /// <param name="isXlsx"></param>
     /// <param name="logger">The logger.</param>
-    public static void ToExcel(this DataTable table, string fileName, ILogger? logger = null)
+    public static void ToExcel(this DataTable table, string fileName, bool isXlsx=false, ILogger? logger = null)
     {
-        table.ToExcel(fileName, table.TableName, logger);
+        table.ToExcel(fileName, table.TableName, isXlsx, logger);
     }
 }

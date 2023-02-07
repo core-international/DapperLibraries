@@ -1,23 +1,28 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
+using SpreadsheetLibrary.Interfaces;
+using SpreadsheetLibrary.Internals.BaseTypes;
 using SpreadsheetLibrary.Internals.Extensions.Csv;
 
-namespace SpreadsheetLibrary.Csv
+namespace SpreadsheetLibrary.Extensions.Csv
 {
     public static class CsvHandler
     {
+        public static ICommaHandler GetCommaHandler(this CultureInfo culture)
+        {
+            return new CommaHandler(culture);
+        }
+
         /// <summary>
         ///     Convert the string containing CSV to data table.
         /// </summary>
         /// <param name="culture">The culture.</param>
         /// <param name="csvContent">The CSV content.</param>
         /// <returns></returns>
-        public static DataTable ToDataTable(CultureInfo culture, string csvContent)
+        public static DataTable ToDataTable(this CultureInfo culture, string csvContent)
         {
             using var sr = new StringReader(csvContent);
             var dt = culture.ToDataTable(sr);
@@ -52,14 +57,14 @@ namespace SpreadsheetLibrary.Csv
 
             while (CsvExtension.GetCleanedValues(culture, reader) is { } line)
             {
-                if (line != null && line.Count == 0)
+                if (line.Count == 0)
                 {
                     break;
-                }   
-                if (line != null && line.All(item=>string.IsNullOrEmpty(item?.Replace("\0",""))))
+                }
+                if (line.All(item => string.IsNullOrEmpty(item?.Replace("\0", ""))))
                 {
                     continue;
-                }   
+                }
                 var values = line;
                 var dr = table.NewRow();
                 for (var i = 0; i < Math.Min(headers.Count, values.Count); i++)

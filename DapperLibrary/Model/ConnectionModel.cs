@@ -12,4 +12,5 @@ public class ConnectionModel
     ///     The connection string.
     /// </value>
     public string ConnectionString { get; set; }
+    public string ProviderName { get; set; }
 }

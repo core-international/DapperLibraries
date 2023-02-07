@@ -15,7 +15,7 @@ namespace DapperLibrary.Internals.Extensions
         ///     Closes the data reader.
         /// </summary>
         /// <param name="reader">The reader.</param>
-        public static void CloseDataReader(this DbDataReader reader)
+        public static void CloseDataReader(this DbDataReader? reader)
         {
             reader.Close();
 

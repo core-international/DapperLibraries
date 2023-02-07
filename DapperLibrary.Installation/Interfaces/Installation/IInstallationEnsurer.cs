@@ -1,5 +1,5 @@
 // ***********************************************************************
-// Assembly         : DataAccessLibrary.Installation
+// Assembly         : DapperLibrary.Installation
 // Author           : Piero Viano
 // Created          : 03-02-2022
 //

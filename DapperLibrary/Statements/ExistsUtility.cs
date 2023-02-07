@@ -4,6 +4,7 @@ using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.Cache;
+using DapperLibrary.Exceptions;
 using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Internals.Extensions;
 using DapperLibrary.Model;
@@ -21,7 +22,7 @@ public static class ExistsUtility
         var notOpen = connection.State != ConnectionState.Open;
         if (notOpen)
         {
-            await connection.OpenAsync();
+            await connection.OpenAsyncInternal();
         }
 
         dbCommand.CommandText = createTableSql;
@@ -44,7 +45,18 @@ public static class ExistsUtility
 
         dbCommand.CommandText = $"delete from {databaseModel.EncloseInIdentifiers(tableName)} where {where}";
         dbCommand.PrepareCommandParameters(parameterModel, dbCommand.CommandText, values);
-        await dbCommand.ExecuteNonQueryAsync();
+        if (databaseModel.DumpCommand)
+        {
+            databaseModel.DumpedCommand = dbCommand.DumpCommand();
+        }
+        try
+        {
+            await dbCommand.ExecuteNonQueryAsync();
+        }
+        catch (Exception e)
+        {
+            throw new DapperContextException(dbCommand.DumpCommand(), e);
+        }
     }
 
     public static async Task<bool> TableExistsAsync(DbConnection connection, string tableName)
@@ -57,7 +69,7 @@ public static class ExistsUtility
         var isClosed = connection.State == ConnectionState.Closed;
         if (isClosed)
         {
-            await connection.OpenAsync();
+            connection.Open();
         }
 
         var tableInfoOnTables = CacheUtility.Instance.GetValueFromCache("Tables", () => connection.GetSchema("Tables"))

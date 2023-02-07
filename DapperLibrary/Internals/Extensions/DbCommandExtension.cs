@@ -1,7 +1,10 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Data.Common;
+using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.Cache;
+using DapperLibrary.Exceptions;
 using DapperLibrary.Extensions.Data.Manipulation;
 using DapperLibrary.Model;
 using DapperLibrary.Tasks;
@@ -38,7 +41,7 @@ internal static class DbCommandExtension
         var connection = dbCommand.Connection;
         if (connection.State != ConnectionState.Open)
         {
-            await connection.OpenAsync();
+            await connection.OpenAsyncInternal();
         }
 
         var task = DapperTask.Run(null, () => dbCommand.ExecuteReader(commandBehavior));
@@ -77,10 +80,11 @@ internal static class DbCommandExtension
         var notOpen = connection.State != ConnectionState.Open;
         if (notOpen)
         {
-            await connection.OpenAsync();
+            await connection.OpenAsyncInternal();
         }
 
         dbCommand.CommandText = createTableSql;
+
         await dbCommand.ExecuteNonQueryAsync();
         CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
         CacheUtility.Instance.RemoveValueFromCache("Tables");
@@ -123,7 +127,18 @@ internal static class DbCommandExtension
 
         dbCommand.CommandText = $"delete from {databaseModel.EncloseInIdentifiers(tableName)} where {where}";
         dbCommand.PrepareCommandParameters(parameterModel, dbCommand.CommandText, values);
-        await dbCommand.ExecuteNonQueryAsync();
+        try
+        {
+            if (databaseModel.DumpCommand)
+            {
+                databaseModel.DumpedCommand = dbCommand.DumpCommand();
+            }
+            await dbCommand.ExecuteNonQueryAsync();
+        }
+        catch (Exception e)
+        {
+            throw new DapperContextException(dbCommand.DumpCommand(), e);
+        }
     }
 
 #if NET35 || NET40
@@ -162,5 +177,37 @@ internal static class DbCommandExtension
     public static string PrepareCommandParameters(this DbCommand dbCommand, ParameterModel parameterModel, string commandText, object[] values)
     {
         return parameterModel.PrepareCommandParameters.Invoke(dbCommand, commandText, values);
+    }
+
+    public static string DumpCommand(this DbCommand? dbCommand)
+    {
+        if (dbCommand != null)
+        {
+            var commandText = dbCommand.CommandText;
+            dbCommand.Parameters.Cast<DbParameter>().ForEach(p =>
+            {
+                string? value;
+                if (p.Value is string s)
+                {
+                    value = $"'{s}'";
+                }
+                else
+                {
+                    if (p.Value is DateTime d)
+                    {
+                        value = $"'{d.ToIso8601()}'";
+                    }
+                    else
+                    {
+                        value = p.Value.ToString();
+                    }
+                }
+
+                commandText = commandText.Replace(p.ParameterName, value);
+            });
+            return commandText;
+        }
+
+        return string.Empty;
     }
 }

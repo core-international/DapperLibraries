@@ -1,6 +1,8 @@
+using System;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Exceptions;
 using DapperLibrary.Internals.Extensions;
 using DapperLibrary.Statements;
 using DapperLibrary.Tasks;
@@ -37,16 +39,40 @@ public static partial class GetScalarExtension
         string connectionStringName,
         string commandText, params object[] values)
     {
-        var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        var dbCommand = dbConnection.CreateCommand();
-        await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-        dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
-        var executeScalarAsync = await dbCommand.ExecuteScalarAsync<T>();
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+        try
         {
-            dbCommand.Connection.CloseConnection();
-        }
+            var dbConnection = dapperContext.CreateConnection(connectionStringName);
+            var dbCommand = dbConnection.CreateCommand();
+            await DbConnectionUtility.OpenConnectionAsync(dbConnection);
+            dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
+            T? executeScalarAsync;
+            try
+            {
+                if (dapperContext.DumpCommand)
+                {
+                    dapperContext.DatabaseModel.DumpedCommand = dbCommand.DumpCommand();
+                }
+                executeScalarAsync = await dbCommand.ExecuteScalarAsync<T>();
+            }
+            catch (Exception e)
+            {
+                throw new DapperContextException(dbCommand.DumpCommand(), e);
+            }
+            if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            {
+                dbCommand.Connection.CloseConnection();
+            }
 
-        return executeScalarAsync;
+            return executeScalarAsync;
+        }
+        catch (Exception e)
+        {
+            if (dapperContext.ThrowExceptions)
+            {
+                throw new DapperContextException(e);
+            }
+
+            return default;
+        }
     }
 }

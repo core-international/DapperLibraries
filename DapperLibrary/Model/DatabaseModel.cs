@@ -1,3 +1,5 @@
+using System;
+
 namespace DapperLibrary.Model;
 
 /// <summary>
@@ -5,6 +7,33 @@ namespace DapperLibrary.Model;
 /// </summary>
 public class DatabaseModel
 {
+    private string dumpedCommand = string.Empty;
+    internal event EventHandler<CommandDumpArgs>? CommandDumped;
+
+    /// <summary>
+    /// Gets the dumped command.
+    /// </summary>
+    /// <value>
+    /// The dumped command.
+    /// </value>
+    internal string DumpedCommand
+    {
+        get => dumpedCommand;
+        set
+        {
+            CommandDumped?.Invoke(this, new CommandDumpArgs(value));
+            dumpedCommand = value;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether [dump command].
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if [dump command]; otherwise, <c>false</c>.
+    /// </value>
+    internal bool DumpCommand { get; set; }
+
     /// <summary>
     ///     Gets or sets the begin delimiter.
     /// </summary>

@@ -1,6 +1,8 @@
+using System;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Exceptions;
 using DapperLibrary.Internals.Extensions;
 using DapperLibrary.Statements;
 
@@ -37,7 +39,19 @@ public static partial class GetScalarExtension
         var dbCommand = dbConnection.CreateCommand();
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
         dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, commandText, values);
-        var executeScalarAsync = await dbCommand.ExecuteScalarAsync<T>();
+        T? executeScalarAsync;
+        try
+        {
+            if (dapperContext.DumpCommand)
+            {
+                dapperContext.DatabaseModel.DumpedCommand = dbCommand.DumpCommand();
+            }
+            executeScalarAsync = await dbCommand.ExecuteScalarAsync<T>();
+        }
+        catch (Exception e)
+        {
+            throw new DapperContextException(dbCommand.DumpCommand(), e);
+        }
         if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
         {
             dbCommand.Connection.CloseConnection();

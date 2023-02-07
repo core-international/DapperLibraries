@@ -1,5 +1,5 @@
 ﻿// ***********************************************************************
-// Assembly         : DataAccessLibrary.MockSqlServer
+// Assembly         : DapperLibrary.MockSqlServer
 // Author           : Piero Viano
 // Created          : 01-02-2022
 //
@@ -13,7 +13,6 @@
 // ***********************************************************************
 
 using System;
-using System.Configuration;
 #if NET40 || NET45 || NET461
 using System.Data.SqlClient;
 #else
@@ -24,7 +23,6 @@ using System.IO;
 using System.Linq;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Installation;
-using DapperLibrary.Interfaces;
 using DapperLibrary.MockSqlServer.Internals.Interfaces.SqlServer;
 using DapperLibrary.SqlServer.DbContexts;
 using Microsoft.Extensions.Logging;

@@ -1,5 +1,5 @@
 ﻿// ***********************************************************************
-// Assembly         : DataAccessLibrary.MockSqlServer
+// Assembly         : DapperLibrary.MockSqlServer
 // Author           : Piero Viano
 // Created          : 02-02-2022
 //
@@ -71,7 +71,7 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
                         if (AttachExistingDb)
                         {
                             dataBase.SetData(
-                                $@"CREATE DATABASE [{dbName}] ON ( FILENAME = N'{dbFileName}' ) FOR ATTACH");
+                                $@"if(select count(1) from sys.sysdatabases where name='{dbName}')=0 CREATE DATABASE {dataBase.EncloseInIdentifiers(dbName)} ON ( FILENAME = N'{dbFileName}' ) FOR ATTACH");
                             return true;
                         }
 
@@ -83,14 +83,18 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
 
                     try
                     {
-                        dataBase.SetData($"DROP DATABASE IF EXISTS [{dbName}]");
+                        if (!File.Exists(dbFileName))
+                        {
+                            dataBase.SetData($"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
+                        }
+                        dataBase.SetData($"if(select count(1) from sys.sysdatabases where name='{dbName}')>0 DROP DATABASE IF EXISTS {dataBase.EncloseInIdentifiers(dbName)}");
                     }
                     catch (Exception e)
                     {
                         Console.WriteLine(e);
                         try
                         {
-                            dataBase.SetData($"EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
+                            dataBase.SetData($"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
                         }
                         catch (Exception exception)
                         {
@@ -107,8 +111,8 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
                     {
                         File.Delete(changeExtension);
                     }
-                    dataBase.SetData(string.Format("CREATE DATABASE {0} ON (NAME = N'{0}', FILENAME = '{1}')", dbName,
-                        dbFileName));
+                    dataBase.SetData(string.Format("CREATE DATABASE {0} ON (NAME = N'{2}', FILENAME = '{1}')", dataBase.EncloseInIdentifiers(dbName),
+                        dbFileName, dbName));
                 }
 
                 if (File.Exists(dbFileName))
@@ -120,7 +124,7 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
             }
             catch (Exception ex)
             {
-                _logger?.LogError(0, ex, "Error creating database");
+                _logger?.LogError(ex, "Error creating database");
                 return false;
             }
         }
@@ -144,7 +148,7 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
                 {
                     var changeExtension = localDb.GetScalar<string>(
                         "SELECT name FROM sys.master_files WHERE database_id = db_id() AND type = 1");
-                    localDb.SetData($"alter database {dbName} set single_user with rollback immediate");
+                    localDb.SetData($"alter database {localDb.EncloseInIdentifiers(dbName)} set single_user with rollback immediate");
                     localDb.SetData(string.Format("exec sp_detach_db '{0}'", dbName));
                     if (File.Exists(changeExtension))
                     {
@@ -156,7 +160,7 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
             }
             catch (Exception ex)
             {
-                _logger?.LogError(0, ex, "Error detaching database");
+                _logger?.LogError(ex, "Error detaching database");
                 return false;
             }
         }
@@ -209,7 +213,7 @@ namespace DapperLibrary.MockSqlServer.Internals.SqlServer
             }
             catch (Exception ex)
             {
-                _logger.LogError(0, ex, "Error in getting local db");
+                _logger.LogError(ex, "Error in getting local db");
                 return null;
             }
         }

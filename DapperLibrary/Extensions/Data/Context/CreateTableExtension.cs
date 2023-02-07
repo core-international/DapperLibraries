@@ -5,13 +5,13 @@ using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces;
-using DapperLibrary.Model;
 using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Extensions.Data.Manipulation;
 using System.Linq;
 using DapperLibrary.Statements;
 using DapperLibrary.Tasks;
 using DapperLibrary.Cache;
+using DapperLibrary.Exceptions;
 using static System.String;
 using DapperLibrary.Internals.Extensions;
 
@@ -306,6 +306,11 @@ public static partial class CreateTableExtension
                 0,
 #endif
                 e.Message);
+            if (dapperContext.ThrowExceptions)
+            {
+                throw new DapperContextException(e);
+            }
+
             return Empty;
         }
     }

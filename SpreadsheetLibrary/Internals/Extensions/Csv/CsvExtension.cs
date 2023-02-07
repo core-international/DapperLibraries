@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using SpreadsheetLibrary.Csv;
+using SpreadsheetLibrary.Extensions.Csv;
 
 namespace SpreadsheetLibrary.Internals.Extensions.Csv;
 
@@ -188,7 +188,7 @@ internal static class CsvExtension
         var strings = readLine?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None)
             .ToArray();
         var cleanEscapedComma = strings != null
-            ? CommaHandler.CleanEscapedComma(strings.ToList(), CultureInfo.InvariantCulture)
+            ? culture.GetCommaHandler().CleanEscapedComma(strings.ToList())
             : null;
         return cleanEscapedComma
             ?.Select(i =>

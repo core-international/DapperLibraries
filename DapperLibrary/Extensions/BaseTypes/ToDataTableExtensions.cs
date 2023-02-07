@@ -37,13 +37,34 @@ public static class ToDataTableExtensions
     /// <returns></returns>
     public static DataTable ToDataTable<T>(this IEnumerable<T> items)
     {
+        return items.ToDataTable(string.Empty);
+    }
+
+    /// <summary>
+    /// Converts to data table.
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="items">The items.</param>
+    /// <param name="tableName"></param>
+    /// <returns></returns>
+    public static DataTable ToDataTable<T>(this IEnumerable<T> items, string tableName)
+    {
         DataTable dataTable = new DataTable(typeof(T).Name);
+        if (!string.IsNullOrEmpty(tableName))
+        {
+            dataTable.TableName = tableName;
+        }
         //Get all the properties
         PropertyInfo[] props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
         foreach (PropertyInfo prop in props)
         {
             //Setting column names as Property names
-            dataTable.Columns.Add(prop.Name, prop.PropertyType);
+            var propertyType = prop.PropertyType;
+            if (propertyType.IsGenericType)
+            {
+                propertyType = propertyType.GetGenericArguments()[0];
+            }
+            dataTable.Columns.Add(prop.Name, propertyType);
         }
         foreach (T item in items)
         {
