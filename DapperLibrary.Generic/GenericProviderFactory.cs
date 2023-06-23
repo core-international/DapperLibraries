@@ -5,21 +5,11 @@ using DapperLibrary.Providers;
 
 namespace DapperLibrary.Generic;
 
-/// <summary>
-/// Class SqlProviderFactory.
-/// Implements the <see cref="ProviderFactoryBase" />
-/// </summary>
-/// <seealso cref="ProviderFactoryBase" />
 public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFactoryBase 
     where TFactory: DbProviderFactory 
     where TRowUpdatedEventArgs : RowUpdatedEventArgs
 {
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="GenericProviderFactory{TFactory, TRowUpdatedEventArgs}"/> class.
-    /// </summary>
-    /// <param name="factory">The factory.</param>
-    /// <param name="model">The model.</param>
     public GenericProviderFactory(TFactory factory, DatabaseModel model) : base(factory)
     {
         DatabaseModel.BeginDelimiter = model.BeginDelimiter;
@@ -47,11 +37,6 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    /// <summary>
-    /// Returns a new instance of the provider's class that implements the
-    /// <see cref="T:System.Data.Common.DbDataAdapter" /> class.
-    /// </summary>
-    /// <returns>A new instance of <see cref="T:System.Data.Common.DbDataAdapter" />.</returns>
     public override DbDataAdapter CreateDataAdapter()
     {
         var dbDataAdapter = base.CreateDataAdapter();
@@ -86,9 +71,6 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
         RealRowUpdated?.Invoke(sender, e);
     }
 
-    /// <summary>
-    /// Occurs when real row updated event occurs.
-    /// </summary>
     protected override event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
 
     protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;

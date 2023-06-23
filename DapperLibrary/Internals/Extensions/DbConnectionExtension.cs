@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
+using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.Cache;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions.Data.Manipulation;
@@ -15,15 +16,8 @@ using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.D
 
 namespace DapperLibrary.Internals.Extensions;
 
-/// <summary>
-///     DbConnectionExtension class.
-/// </summary>
 internal static class DbConnectionExtension
 {
-    /// <summary>
-    ///     Closes the connection.
-    /// </summary>
-    /// <param name="connection">The connection.</param>
     public static void CloseConnection(this DbConnection connection)
     {
         connection.Close();
@@ -36,34 +30,14 @@ internal static class DbConnectionExtension
         }
     }
 
-    /// <summary>
-    ///     Creates the table if not exists.
-    /// </summary>
-    /// <param name="dbConnection">The database connection.</param>
-    /// <param name="loadedEntityTable">The loaded entity table.</param>
-    /// <param name="tableName">Name of the table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="databaseModel"></param>
-    /// <param name="logger">The logger.</param>
-    /// <returns></returns>
     public static DbCommand CreateTableIfNotExists(this DbConnection dbConnection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, ILogger? logger = null)
     {
-        return DapperTask.Run(null, () => dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, databaseModel, logger)).Result;
+        return DapperTask.RunAsync(null, () => dbConnection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize, databaseModel, pauseExecute, logger)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Creates the table if not exists.
-    /// </summary>
-    /// <param name="connection">The database connection.</param>
-    /// <param name="loadedEntityTable">The loaded table.</param>
-    /// <param name="tableName">Name of the table.</param>
-    /// <param name="primaryKeySize">The primaryKeySize.</param>
-    /// <param name="databaseModel"></param>
-    /// <param name="logger">The logger.</param>
-    /// <returns>DbCommand.</returns>
     public static async Task<DbCommand> CreateTableIfNotExistsAsync(this DbConnection connection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel,
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute,
         ILogger? logger = null)
     {
         var dbCommand = connection.CreateCommand();
@@ -78,7 +52,10 @@ internal static class DbConnectionExtension
                 await connection.OpenAsyncInternal();
             }
 
-            await dbCommand.ExecuteNonQueryAsync();
+            if (!pauseExecute)
+            {
+                await dbCommand.ExecuteNonQueryAsync();
+            }
             CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
             CacheUtility.Instance.RemoveValueFromCache("Tables");
             if (isClosed)
@@ -90,8 +67,7 @@ internal static class DbConnectionExtension
         return dbCommand;
     }
 
-#if NET35 || NET40 || NET45 || NET461 || NETSTANDARD
-    public static async Task<DbDataReader> ExecuteReaderAsync(this DbConnection connection, string commandText)
+    public static async Task<(DbDataReader?, string)> ExecuteReaderAsync(this DbConnection connection, string commandText, bool pauseExecution)
     {
         var dbCommand = connection.CreateCommand();
         dbCommand.CommandText = commandText;
@@ -100,10 +76,9 @@ internal static class DbConnectionExtension
             await connection.OpenAsyncInternal();
         }
 
-        return await DapperTask.Run(null, () => dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
+        return (await DapperTask.RunAsync(null, () => pauseExecution ? null : dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior)), dbCommand.CommandText);
     }
 
-#endif
 
 #if NET35 || NET40
 
@@ -116,46 +91,19 @@ internal static class DbConnectionExtension
 
     internal static Task OpenAsyncInternal(this DbConnection connection)
     {
-        return DapperTask.Run(null, connection.Open);
+        return DapperTask.RunAsync(null, connection.Open);
     }
 
-    /// <summary>
-    ///     Checks if the table exists.
-    /// </summary>
-    /// <param name="connection">The connection.</param>
-    /// <param name="tableName">Name of the table.</param>
-    /// <returns><c>true</c> if Table Exists, <c>false</c> otherwise.</returns>
-    /// <exception cref="ArgumentException">connection</exception>
-    /// <exception cref="ApplicationException">
-    ///     Failed to spot which column holds the names of the tables in the
-    ///     dictionary-table of the DB
-    /// </exception>
     public static bool TableExists(this DbConnection connection, string tableName)
     {
-        return DapperTask.Run(null, () => connection.TableExistsAsync(tableName)).Result;
+        return DapperTask.RunAsync(null, () => connection.TableExistsAsync(tableName)).WaitForTask();
     }
 
-    /// <summary>
-    /// Tables the exists asynchronous.
-    /// </summary>
-    /// <param name="connection">The connection.</param>
-    /// <param name="tableName">Name of the table.</param>
-    /// <returns></returns>
-    /// <exception cref="ArgumentException">connection</exception>
-    /// <exception cref="ApplicationException">Failed to spot which column holds the names of the tables in the dictionary-table of the DB</exception>
     public static async Task<bool> TableExistsAsync(this DbConnection connection, string tableName)
     {
         return await ExistsUtility.TableExistsAsync(connection, tableName);
     }
 
-    /// <summary>
-    /// Finds the connection.
-    /// </summary>
-    /// <param name="commandBehaviorContainer">The command behavior container.</param>
-    /// <param name="connection">The connection.</param>
-    /// <param name="keyValuePair">The key value pair.</param>
-    /// <param name="tuple">The tuple.</param>
-    /// <returns></returns>
     private static bool FindConnection(CommandBehaviorContainer commandBehaviorContainer, DbConnection connection,
         ref KeyValuePair<string, List<Tuple>> keyValuePair, ref Tuple? tuple)
     {

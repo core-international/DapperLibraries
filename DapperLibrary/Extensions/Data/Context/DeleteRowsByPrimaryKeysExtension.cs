@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
+using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Exceptions;
 using DapperLibrary.Interfaces;
@@ -19,17 +20,10 @@ public static partial class DeleteRowsByPrimaryKeysExtension
         string connectionStringName, DataTable dataTable,
         IProgressNotifier? progressNotifier = null)
     {
-        return context.Run(() => context
-            .DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, dataTable, progressNotifier)).Result;
+        return context.RunAsync(() => context
+            .DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, dataTable, progressNotifier)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Deletes the rows by primary keys.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
     public static async Task<int> DeleteRowsByPrimaryKeysWithConnectionAsync(this DapperContext dapperContext,
         string connectionStringName, DataTable dataTable,
         IProgressNotifier? progressNotifier = null)
@@ -76,9 +70,9 @@ public static partial class DeleteRowsByPrimaryKeysExtension
                 dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, dbCommand.CommandText, values.ToArray());
                 if (dapperContext.DumpCommand)
                 {
-                    dapperContext.DatabaseModel.DumpedCommand = dbCommand.DumpCommand();
+                    dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
                 }
-                n += await dbCommand.ExecuteNonQueryAsync();
+                n += dapperContext.PauseExecution ? 0 : (int)(await dbCommand.ExecuteNonQueryAsync())!;
                 where = "";
                 i = 0;
                 values.Clear();
@@ -98,10 +92,13 @@ public static partial class DeleteRowsByPrimaryKeysExtension
         }
         catch (Exception e)
         {
+            var dapperContextException = new DapperContextException(e);
             if (dapperContext.ThrowExceptions)
             {
-                throw new DapperContextException(dbCommand.DumpCommand(), e);
+                throw dapperContextException;
             }
+
+            dapperContext.Exception = dapperContextException;
 
             return -1;
         }

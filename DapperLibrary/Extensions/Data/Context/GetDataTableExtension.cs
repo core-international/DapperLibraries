@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Exceptions;
 using DapperLibrary.Extensions.Data.Conversion;
@@ -13,29 +14,12 @@ namespace DapperLibrary.Extensions.Data.Context;
 
 public static partial class GetDataTableExtension
 {
-    /// <summary>
-    ///     Gets the data table.
-    /// </summary>
-    /// <param name="context">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns></returns>
     public static DataTable? GetDataTableWithConnection(this DapperContext context, string connectionStringName,
         string commandText, ILogger? logger, params object[] values)
     {
-        return DapperTask.Run(context, () => context.GetDataTableWithConnectionAsync(connectionStringName, commandText, logger, values)).Result;
+        return context.RunAsync(() => context.GetDataTableWithConnectionAsync(connectionStringName, commandText, logger, values)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Gets a data table using the commandText.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="logger"></param>
-    /// <param name="values">The values.</param>
-    /// <returns>DataTable.</returns>
     public static async Task<DataTable?> GetDataTableWithConnectionAsync(this DapperContext dapperContext,
         string connectionStringName,
         string commandText, ILogger? logger, params object[] values)
@@ -59,10 +43,13 @@ public static partial class GetDataTableExtension
                 logger.LogError(e, e.Message);
             }
 
+            var dapperContextException = new DapperContextException(e);
             if (dapperContext.ThrowExceptions)
             {
-                throw new DapperContextException(e);
+                throw dapperContextException;
             }
+
+            dapperContext.Exception = dapperContextException;
 
             return null;
         }
@@ -75,8 +62,8 @@ public static partial class GetDataTableExtension
     public static DataTable? ReadDataTableByPrimaryKeysWithConnection(this DapperContext dapperContext,
         string connectionStringToRead, DataTable sourceTable, ILogger? logger = null)
     {
-        return dapperContext.Run(() => ReadDataTableByPrimaryKeysWithConnectionAsync(dapperContext,
-            connectionStringToRead, sourceTable, logger)).Result;
+        return dapperContext.RunAsync(() => ReadDataTableByPrimaryKeysWithConnectionAsync(dapperContext,
+            connectionStringToRead, sourceTable, logger)).WaitForTask();
     }
 
     public static async Task<DataTable?> ReadDataTableByPrimaryKeysWithConnectionAsync(this DapperContext dapperContext,

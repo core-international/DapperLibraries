@@ -6,14 +6,8 @@ using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.D
 
 namespace DapperLibrary.Model;
 
-/// <summary>
-///     CommandBehaviorContainer class.
-/// </summary>
 public class CommandBehaviorContainer : IDisposable, ICommandBehaviorContainer
 {
-    /// <summary>
-    ///     Prevents a default instance of the <see cref="CommandBehaviorContainer" /> class from being created.
-    /// </summary>
     internal CommandBehaviorContainer()
     {
         Connections = new Dictionary<string, List<Tuple>>();
@@ -21,20 +15,8 @@ public class CommandBehaviorContainer : IDisposable, ICommandBehaviorContainer
 
     public Dictionary<string, List<Tuple>> Connections { get; }
 
-    /// <summary>
-    ///     Gets the instance.
-    /// </summary>
-    /// <value>
-    ///     The instance.
-    /// </value>
     public static CommandBehaviorContainer Instance { get; } = new();
 
-    /// <summary>
-    ///     Gets or sets the command behavior.
-    /// </summary>
-    /// <value>
-    ///     The command behavior.
-    /// </value>
     public CommandBehavior CommandBehavior { get; set; } = CommandBehavior.CloseConnection;
 
     public void Dispose()

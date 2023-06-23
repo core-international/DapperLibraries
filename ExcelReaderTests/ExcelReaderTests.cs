@@ -14,10 +14,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_and_remove_empty_header_rows()
     {
-        // Act
         var dataTable = new FileInfo(@"TestData\EmptyRowsFromTop.xlsx").ToDataTable(new ExcelReaderOptions { HeaderRowIndex = 2 });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -39,10 +37,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_and_remove_empty_rows()
     {
-        // Act
         var dataTable = new FileInfo(@"TestData\EmptyRows.xlsx").ToDataTable(new ExcelReaderOptions { RemoveEmptyRows = true });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -64,29 +60,23 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_and_throws_an_exception_if_header_row_is_empty()
     {
-        // Act
         static void Act()
         {
             new FileInfo(@"TestData\EmptyRowsFromTop.xlsx").ToDataTable(new ExcelReaderOptions { HeaderRowIndex = 0 });
         }
 
-        // Assert
         Assert.Throws<ArgumentException>(Act);
     }
 
     [Fact]
     public void Load_excel_bytes_with_known_edge_cases()
     {
-        // Arrange
         var path = new FileInfo(@"TestData\KnownEdgeCases.xlsx");
         var bytes = File.ReadAllBytes(path.FullName);
-        // Excel has first sheet hidden.
         var options = new ExcelReaderOptions { HeaderRowIndex = 1, SheetIndex = 1 };
 
-        // Act
         var dataTable = bytes.ToDataTable(options);
 
-        // Assert
         var dt = new DataTable();
 
         var dateValue = DateTime.ParseExact("28/08/2021", "dd/MM/yyyy", CultureInfo.InvariantCulture)
@@ -119,10 +109,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_via_sheet_name()
     {
-        // Act
         var dataTable = new FileInfo(@"TestData\CustomSheetNameAndPosition.xlsx").ToDataTable(new ExcelReaderOptions { SheetName = "Custom Sheet Name" });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -144,10 +132,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_via_sheet_position()
     {
-        // Act
         var dataTable = new FileInfo(@"TestData\CustomSheetNameAndPosition.xlsx").ToDataTable(new ExcelReaderOptions { SheetIndex = 1 });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -169,24 +155,20 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_via_sheet_position_and_sheet_name_throws_exception()
     {
-        // Act
         static void Act()
         {
             var tempQualifier = new ExcelReaderOptions { SheetName = "Custom Sheet Name", SheetIndex = 1 };
             new FileInfo(@"TestData\CustomSheetNameAndPosition.xlsx").ToDataTable(tempQualifier);
         }
 
-        // Assert
         Assert.Throws<ArgumentException>(Act);
     }
 
     [Fact]
     public void Load_excel_with_duplicated_columns()
     {
-        // Act
         var dataTable = new FileInfo(@"TestData\DuplicatedColumns.xlsx").ToDataTable(new ExcelReaderOptions { AllowDuplicateColumns = true });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -210,11 +192,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_with_empty_rows()
     {
-        // Act
-        // Each empty row contains formatting so that excel also knows that it is the row to include.
         var dataTable = new FileInfo(@"TestData\EmptyRows.xlsx").ToDataTable(new ExcelReaderOptions { RemoveEmptyRows = false });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -242,11 +221,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_with_known_edge_cases()
     {
-        // Act
-        // Excel has first sheet hidden.
         var dataTable = new FileInfo(@"TestData\KnownEdgeCases.xlsx").ToDataTable(new ExcelReaderOptions { HeaderRowIndex = 1, SheetIndex = 1 });
 
-        // Assert
         var dt = new DataTable();
 
         var dateValue =
@@ -280,10 +256,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_with_max_column_option_that_is_larger_than_the_existing_columns()
     {
-        // Act
         var dataTable = new FileInfo(@"TestData\AdditionalColumns.xlsx").ToDataTable(new ExcelReaderOptions { MaxColumns = 20 });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -307,10 +281,8 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_with_max_columns_option()
     {
-        // Act
         var dataTable = new FileInfo(@"TestData\AdditionalColumns.xlsx").ToDataTable(new ExcelReaderOptions { MaxColumns = 3 });
 
-        // Assert
         var dt = new DataTable();
 
         dt.Columns.AddRange(new[]
@@ -332,25 +304,20 @@ public class ExcelReaderTests
     [Fact]
     public void Load_excel_without_allowed_duplicated_columns_option_throws_exception()
     {
-        // Act
         static void Act()
         {
             new FileInfo(@"TestData\DuplicatedColumns.xlsx").ToDataTable(new ExcelReaderOptions { AllowDuplicateColumns = false });
         }
 
-        // Assert
         Assert.Throws<DuplicateNameException>(Act);
     }
 
     [Fact]
     public void Load_xls_excel_with_known_edge_cases()
     {
-        // Act
-        // Excel has first sheet hidden.
         var dataTable = new FileInfo(@"TestData\KnownEdgeCases.xls").ToDataTable(new ExcelReaderOptions
             { HeaderRowIndex = 1, SheetIndex = 1, Format = ExcelReaderFormat.Xls });
 
-        // Assert
         var dt = new DataTable();
 
         var dateValue =
@@ -384,12 +351,9 @@ public class ExcelReaderTests
     [Fact]
     public void Load_xlsm_excel_with_known_edge_cases()
     {
-        // Act
-        // Excel has first sheet hidden.
         var dataTable = new FileInfo(@"TestData\KnownEdgeCases.xlsm").ToDataTable(new ExcelReaderOptions
             { HeaderRowIndex = 1, SheetIndex = 1, Format = ExcelReaderFormat.Xlsm });
 
-        // Assert
         var dt = new DataTable();
 
         var dateValue =

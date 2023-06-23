@@ -1,5 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" />
 
   <PropertyGroup>
@@ -21,6 +20,14 @@
     <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
   </PropertyGroup>
 
+  <ItemGroup>
+	  <InternalsVisibleTo Include="DependencyInjectionLibrary.Test, PublicKey=002400000480000094000000060200000024000052534131000400000100010041c23647581173
+cd64456781bdeca5d2d95f82d27af80d3ba54c1e34900913dc1f79062d3acbfc1fba568eb7a835
+d3f734282936d2bd45ab2fc29aff390fe59822ec16377170fdcc957e30e85f76bd7ad63a2fbbce
+94653498e10e91a9b0fc570b7ccf8a5aca0c32630ba2fefea28e61c4438cf7231f37ba35f62bff
+56d0bbf0" />
+  </ItemGroup>
+
   <PropertyGroup>
     <IsPublishable>True</IsPublishable>
     <IsPackable>true</IsPackable>
@@ -39,22 +46,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Net4x.$(MSBuildProjectName).props" Pack="True" PackagePath="build\" Condition="Exists('Net4x.$(MSBuildProjectName).props')"/>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="NuGetUtility" Version="$(NuGetUtilityVersion)" PrivateAssets="all" />
     <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJsonVersion)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net35' or '$(TargetFramework)' == 'net40' or '$(TargetFramework)' == 'net45'">
-    <PackageReference Include="Net4x.Extensions.Configuration.Abstractions" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Extensions.Configuration.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Extensions.Configuration.Binder" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Extensions.Primitives" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Extensions.FileProviders.Abstractions" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
     <PackageReference Include="Net4x.Extensions.DependencyInjection.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Extensions.Options.ConfigurationExtensions" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
     <PackageReference Include="Net4x.Extensions.Configuration.Json" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
     <PackageReference Include="Net4x.Extensions.Logging.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
   </ItemGroup>
@@ -79,4 +76,9 @@
     <Compile Remove="Interfaces\ILoggingBuilder.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+	  <Content Include="Net4x.$(MSBuildProjectName).props" Pack="True" PackagePath="build\" Condition="Exists('Net4x.$(MSBuildProjectName).props')" />
+  </ItemGroup>
+
+  <Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" />
 </Project>

@@ -1,15 +1,14 @@
 using Xunit;
 
-namespace DapperLibrary.Test
+namespace DapperLibrary.Test;
+
+public class ArrayExtensionsTests
 {
-    public class ArrayExtensionsTests
+    [Fact]
+    public void TestSplit()
     {
-        [Fact]
-        public void TestSplit()
-        {
-            var strings = new string[] { "a", "b", "c", "d", "e" };
-            var split = strings.Split(2);
-            Assert.Equal(3, split.Length);
-        }
+        var strings = new string[] { "a", "b", "c", "d", "e" };
+        var split = strings.Split(2);
+        Assert.Equal(3, split.Length);
     }
 }

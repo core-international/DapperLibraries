@@ -5,9 +5,6 @@ using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Extensions.Excel;
 
-/// <summary>
-///     Class ExcelReaderInternal.
-/// </summary>
 public static class ExcelReader
 {
     public static DataTable ToDataTable(this FileInfo path, ExcelReaderOptions? options)

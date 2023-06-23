@@ -9,33 +9,17 @@ using SpreadsheetLibrary.Model.Excel;
 using SpreadsheetLibrary.Internals.Interfaces;
 using SpreadsheetLibrary.Internals.Extensions.Excel;
 using System;
+using CoreLibrary.Extensions.WaitUtility;
 
 namespace SpreadsheetLibrary.Internals.Extensions;
 
-/// <summary>
-///     ContentHelperExtension class.
-/// </summary>
 internal static class ContentHelperExtension
 {
-    /// <summary>
-    ///     Converts to data set.
-    /// </summary>
-    /// <param name="contentHelper">The content helper.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="isXlsx">if set to <c>true</c> is XLSX.</param>
-    /// <returns>DataSet.</returns>
     public static DataSet ToDataSet(this IContentHelper contentHelper, ILogger? logger, bool isXlsx)
     {
-        return new Func<Task<DataSet>>(() => ToDataSetAsync(contentHelper, logger, isXlsx)).Run().Result;
+        return new Func<Task<DataSet>>(() => ToDataSetAsync(contentHelper, logger, isXlsx)).Run().WaitForTask();
     }
 
-    /// <summary>
-    ///     Converts to data set.
-    /// </summary>
-    /// <param name="contentHelper">The content helper.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="isXlsx">if set to <c>true</c> is XLSX.</param>
-    /// <returns>DataSet.</returns>
     public static Task<DataSet> ToDataSetAsync(this IContentHelper contentHelper, ILogger? logger, bool isXlsx)
     {
         var dataSet = new DataSet();
@@ -66,7 +50,7 @@ internal static class ContentHelperExtension
                             ? ExcelReaderFormat.Xlsm
                             : ExcelReaderFormat.Xls;
                 logger?.LogInformation($"Converting worksheet '{workbook.GetSheetName(i)}' to data table");
-                var dataTable = ExcelReaderFormatExtension.ToDataTable(excelReaderFormat, array, logger, i);
+                var dataTable = excelReaderFormat.ToDataTable(array, logger, i);
                 if (dataTable != null)
                 {
                     dataTable.TableName = workbook.GetSheetName(i);

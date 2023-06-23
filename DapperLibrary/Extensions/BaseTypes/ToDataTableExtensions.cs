@@ -4,17 +4,8 @@ using System.Reflection;
 
 namespace DapperLibrary.Extensions.BaseTypes;
 
-/// <summary>
-///     ListExtensions class.
-/// </summary>
 public static class ToDataTableExtensions
 {
-    /// <summary>
-    ///     Converts to data table.
-    /// </summary>
-    /// <param name="list">The list.</param>
-    /// <param name="columnName">Name of the column.</param>
-    /// <returns></returns>
     public static DataTable ToDataTable(this IEnumerable<string> list, string columnName)
     {
         var dataTable = new DataTable();
@@ -29,24 +20,11 @@ public static class ToDataTableExtensions
         return dataTable;
     }
 
-    /// <summary>
-    /// Converts to data table.
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="items">The items.</param>
-    /// <returns></returns>
     public static DataTable ToDataTable<T>(this IEnumerable<T> items)
     {
         return items.ToDataTable(string.Empty);
     }
 
-    /// <summary>
-    /// Converts to data table.
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="items">The items.</param>
-    /// <param name="tableName"></param>
-    /// <returns></returns>
     public static DataTable ToDataTable<T>(this IEnumerable<T> items, string tableName)
     {
         DataTable dataTable = new DataTable(typeof(T).Name);
@@ -54,11 +32,9 @@ public static class ToDataTableExtensions
         {
             dataTable.TableName = tableName;
         }
-        //Get all the properties
         PropertyInfo[] props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
         foreach (PropertyInfo prop in props)
         {
-            //Setting column names as Property names
             var propertyType = prop.PropertyType;
             if (propertyType.IsGenericType)
             {
@@ -71,12 +47,10 @@ public static class ToDataTableExtensions
             var values = new object[props.Length];
             for (int i = 0; i < props.Length; i++)
             {
-                //inserting property values to data table rows
                 values[i] = props[i].GetValue(item, null);
             }
             dataTable.Rows.Add(values);
         }
-        //put a breakpoint here and check data table
         return dataTable;
     }
 }

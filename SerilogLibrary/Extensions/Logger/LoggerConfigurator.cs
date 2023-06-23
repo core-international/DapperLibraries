@@ -13,9 +13,6 @@ using SerilogLoggerFactory = Serilog.Extensions.Logging.SerilogLoggerFactory;
 
 namespace SerilogLibrary.Extensions.Logger;
 
-/// <summary>
-///     LoggerConfigurator class.
-/// </summary>
 public static class LoggerConfigurator
 {
     public static void AddSerilog()
@@ -27,12 +24,6 @@ public static class LoggerConfigurator
         };
     }
 
-    /// <summary>
-    ///     Configures the logger.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="builder">The builder.</param>
-    /// <param name="config">The configuration.</param>
     public static void ConfigureLogger(this IServiceCollection services,
         ConfigurationBuilder builder,
         IConfigurationRoot config)
@@ -41,13 +32,6 @@ public static class LoggerConfigurator
         services.AddSingleton(microsoftLogger);
     }
 
-    /// <summary>
-    ///     Configures the logging.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="builder">The builder.</param>
-    /// <param name="config">The configuration.</param>
-    /// <returns>ILogger.</returns>
     public static Microsoft.Extensions.Logging.ILogger ConfigureLogging(this IServiceCollection services,
         DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder builder,
         IConfigurationRoot config)

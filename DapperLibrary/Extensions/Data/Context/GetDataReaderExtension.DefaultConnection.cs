@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
+using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Exceptions;
 using DapperLibrary.Internals;
@@ -14,68 +15,47 @@ namespace DapperLibrary.Extensions.Data.Context;
 
 public static partial class GetDataReaderExtension
 {
-    /// <summary>
-    /// Gets the data reader.
-    /// </summary>
-    /// <param name="context">The context.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns></returns>
-    public static DbDataReader GetDataReader(this DapperContext context,
+    public static DbDataReader? GetDataReader(this DapperContext context,
         string commandText, params object[] values)
     {
-        return context.Run(() => GetDataReaderAsync(context, CommandBehavior.Default, commandText, values)).Result;
+        return context.RunAsync(() => GetDataReaderAsync(context, CommandBehavior.Default, commandText, values)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Gets a data reader using the commandText.
-    /// </summary>
-    /// <param name="context">The dapper context.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>IDataReader.</returns>
-    public static Task<DbDataReader> GetDataReaderAsync(this DapperContext context, string commandText, params object[] values)
+    public static Task<DbDataReader?> GetDataReaderAsync(this DapperContext context, string commandText, params object[] values)
     {
         return GetDataReaderAsync(context, CommandBehavior.Default, commandText, values);
     }
 
-    /// <summary>
-    /// Gets the data reader.
-    /// </summary>
-    /// <param name="context">The context.</param>
-    /// <param name="behavior">The behavior.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns></returns>
-    public static DbDataReader GetDataReader(this DapperContext context, CommandBehavior behavior,
+    public static DbDataReader? GetDataReader(this DapperContext context, CommandBehavior behavior,
         string commandText, params object[] values)
     {
-        return context.Run(() => GetDataReaderAsync(context, behavior, commandText, values)).Result;
+        return context.RunAsync(() => GetDataReaderAsync(context, behavior, commandText, values)).WaitForTask();
     }
 
-    /// <summary>
-    /// Gets the data reader asynchronous.
-    /// </summary>
-    /// <param name="context">The context.</param>
-    /// <param name="behavior">The behavior.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns></returns>
-    public static async Task<DbDataReader> GetDataReaderAsync(this DapperContext context, CommandBehavior behavior,
+    public static async Task<DbDataReader?> GetDataReaderAsync(this DapperContext context, CommandBehavior behavior,
         string commandText, params object[] values)
     {
         var dbConnection = context.CreateConnection(context.ConnectionStringToRead);
         var dbCommand = dbConnection.CreateCommand();
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
         dbCommand.PrepareCommandParameters(context.ParameterModel, commandText, values);
-        DbDataReader dataReader;
+        DbDataReader? dataReader;
         try
         {
             if (context.DumpCommand)
             {
-                context.DatabaseModel.DumpedCommand = dbCommand.DumpCommand();
+                context.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
             }
-            dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior | behavior);
+
+            if (!context.PauseExecution)
+            {
+                dataReader =
+                    await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior | behavior);
+            }
+            else
+            {
+                dataReader = null;
+            }
         }
         catch (Exception e)
         {

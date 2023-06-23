@@ -7,18 +7,10 @@ using Microsoft.Extensions.Configuration;
 
 namespace DapperLibrary.OleDb.DbContexts
 {
-    /// <summary>
-    /// Class SqlDapperContext.
-    /// Implements the <see cref="DapperContext" />
-    /// </summary>
-    /// <seealso cref="DapperContext" />
     public class OleDbDapperContext : DapperContext
     {
 #if NET35 || NET40
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="OleDbDapperContext"/> class.
-        /// </summary>
         public OleDbDapperContext() : base(new OleDbProviderFactory())
         {
         }

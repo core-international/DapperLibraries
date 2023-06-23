@@ -5,60 +5,30 @@ using System.Linq;
 
 namespace DapperLibrary.Model;
 
-/// <summary>
-///     ParameterModel class.
-/// </summary>
 public class ParameterModel
 {
-    /// <summary>
-    ///     The prepare command parameters
-    /// </summary>
     private Func<IDbCommand, string, object[], string>? _prepareCommandParameters;
 
-    /// <summary>
-    ///     Prevents a default instance of the <see cref="ParameterModel" /> class from being created.
-    /// </summary>
     internal ParameterModel()
     {
     }
 
-    /// <summary>
-    ///     Gets or sets the parameter prefix.
-    /// </summary>
-    /// <value>The parameter prefix.</value>
     public string ParameterPrefix { get; set; } = "@";
 
-    /// <summary>
-    /// Gets or sets a value indicating whether [add index].
-    /// </summary>
-    /// <value>
-    ///   <c>true</c> if [add index]; otherwise, <c>false</c>.
-    /// </value>
     public bool AddIndex { get; set; } = true;
 
-    /// <summary>
-    ///     Gets or sets the prepare command parameters.
-    /// </summary>
-    /// <value>The prepare command parameters.</value>
     public Func<IDbCommand, string, object[], string> PrepareCommandParameters
     {
         get => _prepareCommandParameters ??= DefaultPrepareCommandParameters;
         set => _prepareCommandParameters = value;
     }
 
-    /// <summary>
-    ///     Defaults the prepare command parameters.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>System.String.</returns>
     public string DefaultPrepareCommandParameters(IDbCommand dbCommand, string commandText, object[] values)
     {
         dbCommand.CommandText = commandText;
-        for (var index = 0; index < values.Length; index++)
+        for (var index = 0; index < (values?.Length ?? 0); index++)
         {
-            var value = values[index];
+            var value = values![index];
             var dbDataParameter = dbCommand.CreateParameter();
             dbDataParameter.ParameterName = $"{ParameterPrefix}Par{index}";
             dbDataParameter.Value = value;

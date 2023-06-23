@@ -7,69 +7,44 @@ using Microsoft.Extensions.Configuration;
 #if NET35 || NET40
 using DapperLibrary.Interfaces;
 #endif
-#if NET35 || NET40 || NET45 || NET461
-using ConnectionModelAlias = System.Configuration.ConnectionStringSettings;
 using DapperLibrary.Internals.Extensions;
 
+
+namespace DapperLibrary.SqlServer.DbContexts;
+
+#if NET35 || NET40 || NET45 || NET461
+    extern alias ms;
+    using ConfigurationManagerAlias = ms::System.Configuration.ConfigurationManager;
+    using ConnectionStringSettingsAlias = ms::System.Configuration.ConnectionStringSettings;
 #else
-using ConnectionModelAlias = DapperLibrary.Model.ConnectionModel;
-using DapperLibrary.Internals.Extensions;
+using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
+using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
 #endif
 
-namespace DapperLibrary.SqlServer.DbContexts
+public class SqlDapperContext : DapperContext
 {
-    /// <summary>
-    /// Class SqlDapperContext.
-    /// Implements the <see cref="DapperContext" />
-    /// </summary>
-    /// <seealso cref="DapperContext" />
-    public class SqlDapperContext : DapperContext
+    public static void UseSqlDapperContext()
     {
-        public static void UseSqlDapperContext()
+        CreateContext = connection =>
         {
-            CreateContext = connection =>
+            if (connection!=null && !connection.ProviderName.EndsWith(".SqlClient"))
             {
-                if (connection!=null && !connection.ProviderName.EndsWith(".SqlClient"))
-                {
-                    return null;
-                }
-                return new SqlDapperContext();
-            };
-        }
-
-#if NET35 || NET40 || NET45 || NET461
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SqlDapperContext"/> class.
-        /// </summary>
-        public SqlDapperContext() : this(ConfigurationManager.ConnectionStrings[DefaultConnectionStringToRead])
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SqlDapperContext"/> class.
-        /// </summary>
-        /// <param name="alias">The alias.</param>
-        public SqlDapperContext(System.Configuration.ConnectionStringSettings alias) : base(new SqlProviderFactory(), alias)
-        {
-        }
-#else
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SqlDapperContext"/> class.
-        /// </summary>
-        /// <param name="alias"></param>
-        public SqlDapperContext(ConnectionModel alias) : base(new SqlProviderFactory(), alias)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SqlDapperContext"/> class.
-        /// </summary>
-        /// <param name="configuration"></param>
-        public SqlDapperContext(IConfiguration? configuration = null) : base(new SqlProviderFactory(), configuration)
-        {
-        }
-#endif
-
+                return null;
+            }
+            return new SqlDapperContext();
+        };
     }
+
+    public SqlDapperContext() : this(ConfigurationManagerAlias.ConnectionStrings[DefaultConnectionStringToRead])
+    {
+    }
+
+    public SqlDapperContext(ConnectionStringSettingsAlias alias) : base(new SqlProviderFactory(), alias)
+    {
+    }
+
+    public SqlDapperContext(IConfiguration? configuration = null) : base(new SqlProviderFactory(), configuration)
+    {
+    }
+
 }

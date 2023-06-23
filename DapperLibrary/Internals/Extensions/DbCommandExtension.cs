@@ -3,6 +3,7 @@ using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
+using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.Cache;
 using DapperLibrary.Exceptions;
 using DapperLibrary.Extensions.Data.Manipulation;
@@ -12,31 +13,25 @@ using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace DapperLibrary.Internals.Extensions;
 
-/// <summary>
-///     DbCommandExtension class.
-/// </summary>
 internal static class DbCommandExtension
 {
 
 #if NET35 || NET45 || NET461 || NET5_0 || NET6_0 || NET7_0
-    public static async Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand)
+    public static async Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand, bool pauseExecute = false)
     {
         T? executeScalarAsync = default;
-        var task = DapperTask.Run(null, () => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); });
-        await task;
+        if (!pauseExecute)
+        {
+            var task = DapperTask.RunAsync(null, () => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); });
+            await task;
+        }
         return executeScalarAsync ?? default;
     }
 
 #endif
 
 #if NET35 || NET40
-    /// <summary>
-    /// Executes the reader asynchronous.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="commandBehavior">The command behavior.</param>
-    /// <returns></returns>
-    public static async Task<DbDataReader> ExecuteReaderAsync(this DbCommand dbCommand, CommandBehavior commandBehavior)
+    public static async Task<DbDataReader?> ExecuteReaderAsync(this DbCommand dbCommand, CommandBehavior commandBehavior, bool pauseExecute = false)
     {
         var connection = dbCommand.Connection;
         if (connection.State != ConnectionState.Open)
@@ -44,36 +39,24 @@ internal static class DbCommandExtension
             await connection.OpenAsyncInternal();
         }
 
-        var task = DapperTask.Run(null, () => dbCommand.ExecuteReader(commandBehavior));
+        if (pauseExecute)
+        {
+            return null;
+        }
+        Task<DbDataReader> task = DapperTask.RunAsync(null, () => dbCommand.ExecuteReader(commandBehavior));
         return await task;
     }
 
 #endif
 
-    /// <summary>
-    ///     Creates the data table.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="databaseModel"></param>
-    /// <param name="logger">The logger.</param>
     public static void CreateDataTable(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
+        int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, ILogger? logger = null)
     {
-        DapperTask.Run(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, databaseModel, logger)).Wait();
+        DapperTask.RunAsync(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, databaseModel, pauseExecute, logger)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Creates the data table.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="databaseModel"></param>
-    /// <param name="logger">The logger.</param>
-    public static async Task CreateDataTableAsync(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, DatabaseModel databaseModel, ILogger? logger = null)
+    public static async Task<int?> CreateDataTableAsync(this DbCommand dbCommand, DataTable dataTable,
+        int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, ILogger? logger = null)
     {
         var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, logger);
         var connection = dbCommand.Connection;
@@ -85,39 +68,23 @@ internal static class DbCommandExtension
 
         dbCommand.CommandText = createTableSql;
 
-        await dbCommand.ExecuteNonQueryAsync();
+        var r = pauseExecute ? 0 : await dbCommand.ExecuteNonQueryAsync();
         CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
         CacheUtility.Instance.RemoveValueFromCache("Tables");
         if (notOpen)
         {
             connection.CloseConnection();
         }
+
+        return r;
     }
 
-    /// <summary>
-    ///     Empties the data table.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="databaseModel"></param>
-    /// <param name="parameterModel"></param>
-    /// <param name="tableName">Name of the table.</param>
-    /// <param name="where">The where.</param>
-    /// <param name="values">The values.</param>
-    public static void EmptyDataTable(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, params object[] values)
+    public static int? EmptyDataTable(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute, params object[] values)
     {
-        DapperTask.Run(null, () => dbCommand.EmptyDataTableAsync(databaseModel, parameterModel, tableName, where, values)).Wait();
+        return DapperTask.RunAsync(null, () => dbCommand.EmptyDataTableAsync(databaseModel, parameterModel, tableName, where, pauseExecute, values)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Empties the data table.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="databaseModel"></param>
-    /// <param name="parameterModel"></param>
-    /// <param name="tableName">Name of the table.</param>
-    /// <param name="where">The where.</param>
-    /// <param name="values">The values.</param>
-    public static async Task EmptyDataTableAsync(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where,
+    public static async Task<int?> EmptyDataTableAsync(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute,
         params object[] values)
     {
         if (string.IsNullOrEmpty(where))
@@ -131,49 +98,48 @@ internal static class DbCommandExtension
         {
             if (databaseModel.DumpCommand)
             {
-                databaseModel.DumpedCommand = dbCommand.DumpCommand();
+                databaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
             }
-            await dbCommand.ExecuteNonQueryAsync();
+
+            if (!pauseExecute)
+            {
+                await dbCommand.ExecuteNonQueryAsync();
+            }
         }
         catch (Exception e)
         {
             throw new DapperContextException(dbCommand.DumpCommand(), e);
         }
+
+        return null;
     }
 
 #if NET35 || NET40
-    public static Task<int> ExecuteNonQueryAsync(this DbCommand dbCommand)
+    public static Task<int?> ExecuteNonQueryAsync(this DbCommand dbCommand, bool pauseExecute = false)
     {
-        return DapperTask.Run(null, dbCommand.ExecuteNonQuery);
+        return pauseExecute ? ((int?)null).FromResult() : DapperTask.RunAsync(null, () => (int?)dbCommand.ExecuteNonQuery());
     }
 #endif
 
 #if NET35 || NET40
-    public static Task<DbDataReader> ExecuteReaderAsync(this DbCommand dbCommand)
+    public static Task<DbDataReader?> ExecuteReaderAsync(this DbCommand dbCommand, bool pauseExecute = false)
     {
-        return DapperTask.Run(null, () => dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
+        return DapperTask.RunAsync(null, () => pauseExecute ? null : dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
     }
 
 #endif
 
 #if NET40 || NETSTANDARD
-    public static Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand)
+    public static Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand, bool pauseExecute = false)
     {
-        return DapperTask.Run(null, () =>
+        return DapperTask.RunAsync(null, () =>
         {
-            object? executeScalar = dbCommand.ExecuteScalar();
+            object? executeScalar = pauseExecute ? null : dbCommand.ExecuteScalar();
             return (T?)(executeScalar == System.DBNull.Value ? default(T) : executeScalar);
         });
     }
 #endif
 
-    /// <summary>
-    ///     Prepares the command parameters.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="parameterModel"></param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
     public static string PrepareCommandParameters(this DbCommand dbCommand, ParameterModel parameterModel, string commandText, object[] values)
     {
         return parameterModel.PrepareCommandParameters.Invoke(dbCommand, commandText, values);

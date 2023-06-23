@@ -6,9 +6,9 @@ namespace DapperLibrary.Tasks;
 
 public static class DapperTask
 {
-    public static Task Run(this DapperContext? context, Action function)
+    public static Task RunAsync(this DapperContext? context, Action function)
     {
-        if (context?.RunInMainTask?? DapperContext.DefaultRunInMainTask)
+        if (context?.RunInMainTask ?? DapperContext.DefaultRunInMainTask)
         {
             new Func<int>(() =>
             {
@@ -20,9 +20,9 @@ public static class DapperTask
         return function.Run();
     }
 
-    public static Task<TResult> Run<TResult>(this DapperContext? contect, Func<TResult> function)
+    public static Task<TResult> RunAsync<TResult>(this DapperContext? contect, Func<TResult> function)
     {
-        if (contect?.RunInMainTask?? DapperContext.DefaultRunInMainTask)
+        if (contect?.RunInMainTask ?? DapperContext.DefaultRunInMainTask)
         {
             return function.Invoke().FromResult();
         }
@@ -30,23 +30,19 @@ public static class DapperTask
         return function.Run();
     }
 
-    public static Task Run(this DapperContext? context, Func<Task> function)
+    public static Task RunAsync(this DapperContext? context, Func<Task> function)
     {
-        if (context?.RunInMainTask?? DapperContext.DefaultRunInMainTask)
+        if (context?.RunInMainTask ?? DapperContext.DefaultRunInMainTask)
         {
-            new Func<int>(() =>
-            {
-                function.Invoke();
-                return 0;
-            }).FromResult();
+            return function.Invoke();
         }
 
         return function.Run();
     }
 
-    public static Task<TResult> Run<TResult>(this DapperContext? context, Func<Task<TResult>> function)
+    public static Task<TResult> RunAsync<TResult>(this DapperContext? context, Func<Task<TResult>> function)
     {
-        if (context?.RunInMainTask?? DapperContext.DefaultRunInMainTask)
+        if (context?.RunInMainTask ?? DapperContext.DefaultRunInMainTask)
         {
             return function.Invoke();
         }

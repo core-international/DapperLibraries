@@ -5,16 +5,8 @@ using System.Linq;
 
 namespace DapperLibrary.Extensions.Data.Manipulation;
 
-/// <summary>
-///     DataTableExtension class.
-/// </summary>
 public static class DataTableExtension
 {
-    /// <summary>
-    ///     Clones the name of the with.
-    /// </summary>
-    /// <param name="table">The table.</param>
-    /// <returns>DataTable.</returns>
     public static DataTable CloneWithName(this DataTable table)
     {
         var dataTable = table.Clone();
@@ -22,32 +14,17 @@ public static class DataTableExtension
         return dataTable;
     }
 
-    /// <summary>
-    ///     Gets the state of the rows in.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="dataRowState">State of the data row.</param>
-    /// <returns>IEnumerable&lt;DataRow&gt;.</returns>
     public static IEnumerable<DataRow> GetRowsInState(this DataTable dataTable, DataRowState dataRowState)
     {
         return dataTable.Rows.Cast<DataRow>().Where(r => r.RowState == dataRowState);
     }
 
-    /// <summary>
-    ///     Loads the table as insert.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="dataReader">The data reader.</param>
     public static void LoadTableAsInsert(this DataTable dataTable, IDataReader dataReader)
     {
         dataTable.Load(dataReader);
         dataTable.MarkRowsAsInserted();
     }
 
-    /// <summary>
-    ///     Marks the rows as deleted.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
     public static void MarkRowsAsDeleted(this DataTable dataTable)
     {
         foreach (DataRow row in dataTable.Rows)
@@ -56,10 +33,6 @@ public static class DataTableExtension
         }
     }
 
-    /// <summary>
-    ///     Marks the rows as inserted.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
     public static void MarkRowsAsInserted(this DataTable dataTable)
     {
         dataTable.AcceptChanges();
@@ -69,11 +42,6 @@ public static class DataTableExtension
         }
     }
 
-    /// <summary>
-    ///     Patches the bool columns.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="columns">The columns.</param>
     public static void PatchBoolColumns(this DataTable dataTable, DataColumnCollection columns)
     {
         foreach (DataColumn column in columns)
@@ -111,10 +79,6 @@ public static class DataTableExtension
         }
     }
 
-    /// <summary>
-    ///     Puts the null on empty value.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
     public static void PutNullOnEmptyValue(this DataTable dataTable)
     {
         for (var i = 0; i < dataTable.Columns.Count; i++)
@@ -145,10 +109,6 @@ public static class DataTableExtension
         }
     }
 
-    /// <summary>
-    ///     Removes the empty columns.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
     public static void RemoveEmptyColumns(this DataTable dataTable)
     {
         var filledColumns = new bool[dataTable.Columns.Count];
@@ -178,11 +138,6 @@ public static class DataTableExtension
         }
     }
 
-    /// <summary>
-    ///     Sets the primary key.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKey">The primary key.</param>
     public static void SetPrimaryKey(this DataTable dataTable, params string[] primaryKey)
     {
         var dataColumns = new List<DataColumn>();

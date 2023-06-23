@@ -6,20 +6,8 @@ using Newtonsoft.Json;
 
 namespace PropertyBagLibrary.Extensions;
 
-/// <summary>
-///     PropertyBagHelper class.
-/// </summary>
 public static class PropertyBagHelper
 {
-    /// <summary>
-    ///     Enriches the consolidated table with values from loaded table.
-    /// </summary>
-    /// <param name="consolidatedTable">The consolidated table.</param>
-    /// <param name="consolidatedTableRow">The consolidated table row.</param>
-    /// <param name="dateTime">The date time.</param>
-    /// <param name="loadedEntityTableRow">The loaded entity table row.</param>
-    /// <param name="propertyBagColumnName">Name of the property bag.</param>
-    /// <param name="modifiedDateName">Name of the modified date.</param>
     public static bool EnrichConsolidatedTableWithValuesFromLoadedTable(this DataTable consolidatedTable, DataRow consolidatedTableRow,
         DateTime dateTime, DataRow? loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
     {
@@ -33,15 +21,6 @@ public static class PropertyBagHelper
         return modified;
     }
 
-    /// <summary>
-    ///     Enriches the property bag with non available properties.
-    /// </summary>
-    /// <param name="consolidatedTable">The consolidated table.</param>
-    /// <param name="consolidatedTableRow">The consolidated table row.</param>
-    /// <param name="dateTime">The date time.</param>
-    /// <param name="loadedEntityTableRow">The loaded entity table row.</param>
-    /// <param name="propertyBagColumnName">Name of the property bag.</param>
-    /// <param name="modifiedDateName">Name of the modified date.</param>
     public static bool EnrichPropertyBagWithNonAvailableProperties(this DataTable consolidatedTable, DataRow consolidatedTableRow,
         DateTime dateTime, DataRow loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
     {
@@ -69,12 +48,6 @@ public static class PropertyBagHelper
         return modified;
     }
 
-    /// <summary>
-    ///     Gets the dictionaries from property bags.
-    /// </summary>
-    /// <param name="tableRow">The table row.</param>
-    /// <param name="column">The column.</param>
-    /// <returns></returns>
     public static Dictionary<string, object?> GetDictionariesFromPropertyBags(this DataRow tableRow,
         DataColumn? column)
     {
@@ -87,14 +60,6 @@ public static class PropertyBagHelper
         return new Dictionary<string, object?>();
     }
 
-    /// <summary>
-    ///     Manages the property bag properties.
-    /// </summary>
-    /// <param name="consolidatedTableRow">The consolidated table row.</param>
-    /// <param name="dateTime">The date time.</param>
-    /// <param name="loadedEntityTableRow">The loaded entity table row.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="modifiedDateName">Name of the modified date.</param>
     public static bool ManagePropertyBagProperties(this DataRow consolidatedTableRow, object dateTime,
         DataRow? loadedEntityTableRow, DataColumn? column, string modifiedDateName)
     {
@@ -119,12 +84,6 @@ public static class PropertyBagHelper
         return modified;
     }
 
-    /// <summary>
-    ///     Saves the patched dictionary to property bag.
-    /// </summary>
-    /// <param name="tableRow">The table row.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="consolidatedDictionary">The consolidated dictionary.</param>
     public static void SavePatchedDictionaryToPropertyBag(this DataRow tableRow, DataColumn? column,
         Dictionary<string, object?> consolidatedDictionary)
     {
@@ -156,14 +115,6 @@ public static class PropertyBagHelper
         return false;
     }
 
-    /// <summary>
-    ///     Gets the dictionaries from property bags.
-    /// </summary>
-    /// <param name="tableRow">The table row.</param>
-    /// <param name="loadedEntityTableRow">The loaded entity table row.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="consolidatedDictionary">The consolidated dictionary.</param>
-    /// <param name="loadedDictionary">The loaded dictionary.</param>
     private static void GetDictionariesFromPropertyBags(DataRow tableRow, DataRow loadedEntityTableRow,
         DataColumn? column, out Dictionary<string, object?> consolidatedDictionary,
         out Dictionary<string, object?> loadedDictionary)
@@ -184,16 +135,6 @@ public static class PropertyBagHelper
         loadedDictionary = new Dictionary<string, object?>();
     }
 
-    /// <summary>
-    ///     Patches the property if needed.
-    /// </summary>
-    /// <param name="dateTime">The date time.</param>
-    /// <param name="consolidatedDictionary">The consolidated dictionary.</param>
-    /// <param name="key">The key.</param>
-    /// <param name="loadedDictionary">The loaded dictionary.</param>
-    /// <param name="modified">if set to <c>true</c> [modified].</param>
-    /// <param name="modifiedDateName">Name of the modified date.</param>
-    /// <returns></returns>
     private static bool PatchPropertyIfNeeded(object dateTime, Dictionary<string, object?> consolidatedDictionary,
         string key, Dictionary<string, object?> loadedDictionary, bool modified, string modifiedDateName)
     {

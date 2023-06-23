@@ -7,20 +7,8 @@ using DapperLibrary.Statements;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
-/// <summary>
-///     LoadExtension class.
-/// </summary>
 public static partial class LoadDataTableExtension
 {
-    /// <summary>
-    ///     Filters the data table.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="where">The where.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>DataTable.</returns>
     public static async Task<DataTable> LoadDataTableWithConnectionAsync(this DapperContext dapperContext,
         string connectionStringName,
         DataTable dataTable, string where = "1=1", params object[] values)
@@ -29,7 +17,11 @@ public static partial class LoadDataTableExtension
         await DbConnectionUtility.OpenConnectionAsync(dbConnection);
         var dbCommand = dbConnection.CreateCommand();
         dbCommand.CommandText = dataTable.ToSelect(dapperContext.DatabaseModel, where, values);
-        using var reader = await dbCommand.ExecuteReaderAsync();
+        if (dapperContext.DumpCommand)
+        {
+            dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
+        }
+        using var reader = dapperContext.PauseExecution ? null : await dbCommand.ExecuteReaderAsync();
         var table = reader.ToDataTable();
         table.TableName = dataTable.TableName;
         return table;

@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
+using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Exceptions;
 using DapperLibrary.Extensions.Data.Manipulation;
@@ -14,71 +15,29 @@ using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Extensions.Data.Context;
 
-/// <summary>
-///     SaveExtension class
-/// </summary>
 public static partial class SaveDataTableExtension
 {
-    /// <summary>
-    ///     Saves the data table.
-    /// </summary>
-    /// <param name="context">The dapper context.</param>
-    /// <param name="table">The table.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
-    /// <returns></returns>
     public static int SaveDataTableWithConnection(this DapperContext context, DataTable table,
         string connectionStringName,
         IRowPreProcessor? rowPreProcessor,
         int primaryKeySize, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return DapperTask.Run(context, async () => await context.SaveDataTableWithConnectionAsync(table,
-            connectionStringName, rowPreProcessor, primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix)).Result;
+        return context.RunAsync(async () => await context.SaveDataTableWithConnectionAsync(table,
+            connectionStringName, rowPreProcessor, primaryKeySize, emptyTable, logger, progressNotifier, addDateSuffix)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Saves the data table.
-    /// </summary>
-    /// <param name="context">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="logSavedRows">if set to <c>true</c> [log saved rows].</param>
-    /// <param name="conflictOption">The conflict option.</param>
-    /// <param name="rowUpdatedHandler">The row updated handler.</param>
-    /// <param name="useTransaction">if set to <c>true</c> [use transaction].</param>
-    /// <returns></returns>
     public static int SaveDataTableWithConnection(this DapperContext context, string connectionStringName,
         DataTable dataTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool logSavedRows = false,
         ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null, bool useTransaction = false)
     {
-        return context.Run(() => context.SaveDataTableWithConnectionAsync(connectionStringName, dataTable, logger,
+        return context.RunAsync(() => context.SaveDataTableWithConnectionAsync(connectionStringName, dataTable, logger,
             progressNotifier,
-            logSavedRows, conflictOption, rowUpdatedHandler, useTransaction)).Result;
+            logSavedRows, conflictOption, rowUpdatedHandler, useTransaction)).WaitForTask();
     }
 
-    /// <summary>
-    ///     Saves the data table asynchronous.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="table">The table.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
-    /// <returns></returns>
     public static async Task<int> SaveDataTableWithConnectionAsync(this DapperContext dapperContext, DataTable table,
         string connectionStringName,
         IRowPreProcessor? rowPreProcessor,
@@ -98,19 +57,6 @@ public static partial class SaveDataTableExtension
         return n;
     }
 
-    /// <summary>
-    ///     Saves the data table.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="logSavedRows">if set to <c>true</c> [log saved rows].</param>
-    /// <param name="conflictOption">The conflict option.</param>
-    /// <param name="rowUpdatedHandler">The row updated handler.</param>
-    /// <param name="useTransaction"></param>
-    /// <returns></returns>
     public static async Task<int> SaveDataTableWithConnectionAsync(this DapperContext dapperContext,
         string connectionStringName, DataTable dataTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool logSavedRows = false,
@@ -194,10 +140,13 @@ public static partial class SaveDataTableExtension
             {
                 await beginTransaction.RollbackAsync();
             }
+            var dapperContextException = new DapperContextException(e);
             if (dapperContext.ThrowExceptions)
             {
-                throw new DapperContextException(e);
+                throw dapperContextException;
             }
+
+            dapperContext.Exception = dapperContextException;
 
             return -1;
         }

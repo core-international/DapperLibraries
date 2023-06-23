@@ -7,17 +7,9 @@ using DapperLibrary.Providers;
 
 namespace DapperLibrary.OleDb;
 
-/// <summary>
-/// Class SqlProviderFactory.
-/// Implements the <see cref="ProviderFactoryBase" />
-/// </summary>
-/// <seealso cref="ProviderFactoryBase" />
 public class OleDbProviderFactory : ProviderFactoryBase
 {
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="OleDbProviderFactory"/> class.
-    /// </summary>
     public OleDbProviderFactory() : base(OleDbFactory.Instance)
     {
         DatabaseModel.BeginDelimiter = "[";
@@ -43,15 +35,9 @@ public class OleDbProviderFactory : ProviderFactoryBase
         ParameterModel.AddIndex = false;
 
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
+        AddPrefixInParameterName = false;
     }
 
-    /// <summary>
-    /// Prepares the command parameters.
-    /// </summary>
-    /// <param name="dbCommand">The database command.</param>
-    /// <param name="commandText">The command text.</param>
-    /// <param name="values">The values.</param>
-    /// <returns>System.String.</returns>
     public override string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object[] values)
     {
         dbCommand.CommandText = commandText;
@@ -69,11 +55,6 @@ public class OleDbProviderFactory : ProviderFactoryBase
             dbCommand.Parameters.Cast<DbParameter>().Select(p => (object)p.ParameterName).ToArray());
         return dbCommand.CommandText;
     }
-    /// <summary>
-    /// Returns a new instance of the provider's class that implements the
-    /// <see cref="T:System.Data.Common.DbDataAdapter" /> class.
-    /// </summary>
-    /// <returns>A new instance of <see cref="T:System.Data.Common.DbDataAdapter" />.</returns>
     public override DbDataAdapter CreateDataAdapter()
     {
         var dbDataAdapter = base.CreateDataAdapter() as OleDbDataAdapter;
@@ -89,18 +70,10 @@ public class OleDbProviderFactory : ProviderFactoryBase
 
     protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 
-    /// <summary>
-    /// Handles the <see cref="E:RowUpdated" /> event.
-    /// </summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="OleDbRowUpdatedEventArgs"/> instance containing the event data.</param>
     private void OnRowUpdated(object sender, OleDbRowUpdatedEventArgs e)
     {
         RealRowUpdated?.Invoke(sender, e);
     }
 
-    /// <summary>
-    /// Occurs when [real row updated].
-    /// </summary>
     protected override event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
 }

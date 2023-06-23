@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Windows.Threading;
+using CoreLibrary.Model.Utility.Wait;
+using CoreLibrary.Utility.Wait;
+using CoreLibrary.WaitUtility;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -29,6 +33,17 @@ public class Setup : Xunit.Di.Setup
             throw new InvalidOperationException("Build can only be called once.");
         }
 
+        TaskWaiterContainer.Dispatcher = new DispatcherWrapper((Func<DispatcherFrameWrapper>)(() =>
+        {
+            DispatcherFrame dispatcherFrame = new DispatcherFrame();
+            return new DispatcherFrameWrapper((object)dispatcherFrame)
+            {
+                GetContinue = (Func<bool>)(() => dispatcherFrame.Continue),
+                SetContinue = (Action<bool>)(value => dispatcherFrame.Continue = value)
+            };
+        }), (Action<object>)(f => Dispatcher.PushFrame((DispatcherFrame)f)));
+
+        TaskWaiterContainer.TaskWaiter = TaskWaiter.Instance;
         _built = true;
 
         _defaultBuilder.ConfigureServices((_, services) =>
@@ -40,5 +55,4 @@ public class Setup : Xunit.Di.Setup
         _services = _defaultBuilder.Build().Services;
         return _services;
     }
-
 }

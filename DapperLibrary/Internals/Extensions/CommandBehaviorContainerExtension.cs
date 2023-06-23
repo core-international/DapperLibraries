@@ -5,53 +5,52 @@ using System.Linq;
 using DapperLibrary.Model;
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
-namespace DapperLibrary.Internals.Extensions
+namespace DapperLibrary.Internals.Extensions;
+
+internal static class CommandBehaviorContainerExtension
 {
-    internal static class CommandBehaviorContainerExtension
+    public static void CloseConnectionOnDispose(this CommandBehaviorContainer commandBehaviorContainer)
     {
-        public static void CloseConnectionOnDispose(this CommandBehaviorContainer commandBehaviorContainer)
+        commandBehaviorContainer.CommandBehavior = CommandBehavior.Default;
+    }
+
+    public static void CloseConnectionOnReaderClose(this CommandBehaviorContainer commandBehaviorContainer)
+    {
+        commandBehaviorContainer.CommandBehavior = CommandBehavior.CloseConnection;
+    }
+
+    public static List<Tuple> FindConnectionsByConnectionString(this CommandBehaviorContainer commandBehaviorContainer,
+        string connectionStringName)
+    {
+        var firstOrDefault = commandBehaviorContainer.Connections.ContainsKey(connectionStringName)
+            ? commandBehaviorContainer.Connections.FirstOrDefault(c => c.Key == connectionStringName).Value
+            : null;
+        if (firstOrDefault == null)
         {
-            commandBehaviorContainer.CommandBehavior = CommandBehavior.Default;
+            firstOrDefault = new List<Tuple>();
+            commandBehaviorContainer.Connections.Add(connectionStringName, firstOrDefault);
         }
 
-        public static void CloseConnectionOnReaderClose(this CommandBehaviorContainer commandBehaviorContainer)
-        {
-            commandBehaviorContainer.CommandBehavior = CommandBehavior.CloseConnection;
-        }
+        return firstOrDefault;
+    }
 
-        public static List<Tuple> FindConnectionsByConnectionString(this CommandBehaviorContainer commandBehaviorContainer,
-            string connectionStringName)
+    public static DbConnection? GetConnectionsInConnectionBehaviorContainer(this CommandBehaviorContainer commandBehaviorContainer, string connectionStringName,
+        out List<Tuple> connectionsByConnectionString)
+    {
+        connectionsByConnectionString = commandBehaviorContainer.FindConnectionsByConnectionString(connectionStringName);
+        var connectionWithoutDataReader =
+            connectionsByConnectionString.FirstOrDefault(c => c.Item2 == null || c.Item2.IsClosed);
+        DbConnection? connection = null;
+        if (connectionWithoutDataReader != null)
         {
-            var firstOrDefault = commandBehaviorContainer.Connections.ContainsKey(connectionStringName)
-                ? commandBehaviorContainer.Connections.FirstOrDefault(c => c.Key == connectionStringName).Value
-                : null;
-            if (firstOrDefault == null)
+            lock (commandBehaviorContainer.Connections)
             {
-                firstOrDefault = new List<Tuple>();
-                commandBehaviorContainer.Connections.Add(connectionStringName, firstOrDefault);
+                connectionsByConnectionString.Remove(connectionWithoutDataReader);
+                connectionsByConnectionString.Add(new Tuple(connectionWithoutDataReader.Item1, null));
             }
-
-            return firstOrDefault;
+            connection = connectionWithoutDataReader.Item1;
         }
 
-        public static DbConnection? GetConnectionsInConnectionBehaviorContainer(this CommandBehaviorContainer commandBehaviorContainer, string connectionStringName,
-            out List<Tuple> connectionsByConnectionString)
-        {
-            connectionsByConnectionString = commandBehaviorContainer.FindConnectionsByConnectionString(connectionStringName);
-            var connectionWithoutDataReader =
-                connectionsByConnectionString.FirstOrDefault(c => c.Item2 == null || c.Item2.IsClosed);
-            DbConnection? connection = null;
-            if (connectionWithoutDataReader != null)
-            {
-                lock (commandBehaviorContainer.Connections)
-                {
-                    connectionsByConnectionString.Remove(connectionWithoutDataReader);
-                    connectionsByConnectionString.Add(new Tuple(connectionWithoutDataReader.Item1, null));
-                }
-                connection = connectionWithoutDataReader.Item1;
-            }
-
-            return connection;
-        }
+        return connection;
     }
 }

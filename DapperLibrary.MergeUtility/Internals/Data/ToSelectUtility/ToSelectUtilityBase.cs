@@ -1,0 +1,132 @@
+﻿using System.Data.Common;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Internals.Data.Helpers;
+using DapperLibrary.Internals.Data.Wrappers.Base;
+using DapperLibrary.Internals.Interfaces.Data;
+
+namespace DapperLibrary.Internals.Data.ToSelectUtility;
+
+public class ToSelectUtilityBase : IToSelectUtility
+{
+    private readonly WrapperBase _wrapper;
+
+    protected ToSelectUtilityBase(WrapperBase wrapperBase)
+    {
+        _wrapper = wrapperBase;
+    }
+
+    public string ToSelect(out object[] values, params string[] columnNames)
+    {
+        return ToSelect(null, out values, false, false, true, columnNames);
+    }
+
+    public string ToSelect(bool selectIdentity, bool useIdentityInitializer,
+        out object[] values, params string[] columnNames)
+    {
+        return ToSelect(null, out values, selectIdentity, useIdentityInitializer, true, columnNames);
+    }
+
+    public string ToSelect(params string[] columnNames)
+    {
+        return ToSelect(false, false, columnNames);
+    }
+
+    public string ToSelect(bool selectIdentity, bool useIdentityInitializer, params string[] columnNames)
+    {
+        return ToSelect(null, out _, selectIdentity, useIdentityInitializer, false, columnNames);
+    }
+
+    public string ToSelect(DapperContext dataBase, bool selectIdentity, bool useIdentityInitializer,
+        params string[] columnNames)
+    {
+        return ToSelect(dataBase, out _, selectIdentity, useIdentityInitializer,
+            false, columnNames);
+    }
+
+    public string ToSelect(DapperContext database, params string[] columnNames)
+    {
+        return ToSelect(database, out _, false, false, false, columnNames);
+    }
+
+    public string ToSelect(DapperContext database, out object[] values,
+        params string[] columnNames)
+    {
+        return ToSelect(database, out values, false, false, true, columnNames);
+    }
+
+    public string ToSelect(DapperContext database, out object[] values,
+        bool selectIdentity, bool useIdentityInitializer, bool useValues, params string[] columnNames)
+    {
+        var noRows = _wrapper.DataTable.Rows.Count == 0;
+        if (noRows)
+        {
+            if (useIdentityInitializer)
+            {
+                selectIdentity = true;
+            }
+
+            _wrapper.DataTable.Rows.Add(_wrapper.DataTable.NewRow());
+        }
+
+        var returnValue = DataTableToSelectHelper.FillWithData(_wrapper.DataTable, database, out values,
+            selectIdentity, useIdentityInitializer, columnNames, noRows, useValues);
+
+        return returnValue.Append(noRows ? " WHERE 0=1" : string.Empty).ToString();
+    }
+
+    public string ToSelectAdding(string beforeStart, string beforeEnd,
+        params string[] columnNames)
+    {
+        return ToSelectAdding(false, false, beforeStart, beforeEnd, columnNames);
+    }
+
+    public string ToSelectAdding(bool selectIdentity,
+        bool useIdentityInitializer, string beforeStart, string beforeEnd, params string[] columnNames)
+    {
+        var select = DataTableToSelectUtility.ToSelect(_wrapper.DataTable, selectIdentity, useIdentityInitializer,
+            columnNames);
+
+        return TableNameHelper.GetToSelectAdding(_wrapper.DataTable.TableName, beforeStart, beforeEnd, select);
+    }
+
+    public string ToSelectWithParameters(out DbParameter[] dbParameters,
+        params string[] columnNames)
+    {
+        using (var dataBase = DapperContext.CreateInstance())
+        {
+            return ToSelectWithParameters(dataBase, false, false,
+                out dbParameters, columnNames);
+        }
+    }
+
+    public string ToSelectWithParameters(bool selectIdentity,
+        bool useIdentityInitializer, out DbParameter[] dbParameters, params string[] columnNames)
+    {
+        using (var dataBase = DapperContext.CreateInstance())
+        {
+            return ToSelectWithParameters(dataBase, selectIdentity, useIdentityInitializer,
+                out dbParameters, columnNames);
+        }
+    }
+
+    public string ToSelectWithParameters(DapperContext database,
+        out DbParameter[] dbParameters, params string[] columnNames)
+    {
+        var returnValue = ToSelect(false, false, out var values, columnNames);
+
+        returnValue = new ParameterReplacerHelperInternal(database)
+            .CreateParameters(returnValue, out dbParameters, values);
+        return returnValue;
+    }
+
+    public string ToSelectWithParameters(DapperContext database,
+        bool selectIdentity, bool useIdentityInitializer, out DbParameter[] dbParameters,
+        params string[] columnNames)
+    {
+        var returnValue = ToSelect(selectIdentity, useIdentityInitializer, out var values, columnNames);
+
+        returnValue = new ParameterReplacerHelperInternal(database)
+            .CreateParameters(returnValue, out dbParameters, values);
+        return returnValue;
+    }
+}

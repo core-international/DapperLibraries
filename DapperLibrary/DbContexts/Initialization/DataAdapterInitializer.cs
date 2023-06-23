@@ -2,6 +2,7 @@
 using System.Data;
 using System.Data.Common;
 using System.Linq;
+using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.Extensions.Data.Conversion;
 using DapperLibrary.Internals;
 using DapperLibrary.Model;
@@ -17,22 +18,13 @@ public partial class DataAdapterInitializer
 
     public event EventHandler<DbCommandEventArgs>? GetUpdateCommand;
 
-    /// <summary>
-    ///     Initializes the data adapter.
-    /// </summary>
-    /// <param name="context">The dapper context.</param>
-    /// <param name="connectionStringName">Name of the connection string.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="overwriteChanges">The overwrite changes.</param>
-    /// <param name="rowUpdatedHandler">The row updated handler.</param>
-    /// <returns></returns>
     public DbDataAdapter InitializeDataAdapterWithConnection(DapperContext context,
         string connectionStringName,
         DataTable dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
     {
         var dbConnection = context.CreateConnection(connectionStringName);
-        context.Run(() => DbConnectionUtility.OpenConnectionAsync(dbConnection)).Wait();
+        context.RunAsync(() => DbConnectionUtility.OpenConnectionAsync(dbConnection)).WaitForTask();
         var dbCommand = dbConnection.CreateCommand();
         var dbDataAdapter = context.Factory.CreateDataAdapter();
         if (rowUpdatedHandler != null)

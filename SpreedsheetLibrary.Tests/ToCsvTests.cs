@@ -28,7 +28,7 @@ public class ToCsvTests
         table.Rows.Add(dataRow);
         var csv = table.ToCsv(CultureInfo.InvariantCulture);
 
-        var dataTable = CsvHandler.ToDataTable(CultureInfo.InvariantCulture,csv);
+        var dataTable = CultureInfo.InvariantCulture.ToDataTable(csv);
         Assert.DoesNotThrow(() => dataTable.IsEquivalent(table));
     }
 }

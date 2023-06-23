@@ -5,16 +5,10 @@ using SpreadsheetLibrary.Interfaces;
 
 namespace SpreadsheetLibrary.Internals.BaseTypes;
 
-/// <summary>
-///     CommaExtension class.
-/// </summary>
 public class CommaHandler: ICommaHandler
 {
     private readonly CultureInfo _culture;
 
-    /// <summary>
-    ///     The apice
-    /// </summary>
     public const string Apice = "\"";
 
     public CommaHandler(CultureInfo culture)
@@ -22,12 +16,6 @@ public class CommaHandler: ICommaHandler
         _culture = culture;
     }
 
-    /// <summary>
-    ///     Cleans the escaped comma.
-    /// </summary>
-    /// <param name="values">The values.</param>
-    /// <param name="culture">The culture.</param>
-    /// <returns></returns>
     public IEnumerable<string> CleanEscapedComma(IEnumerable<string> values)
     {
         var cleanEscapedComma = values.ToList();
@@ -67,11 +55,6 @@ public class CommaHandler: ICommaHandler
         return cleanEscapedComma;
     }
 
-    /// <summary>
-    ///     Removes the start end apice.
-    /// </summary>
-    /// <param name="newValue">The new value.</param>
-    /// <returns></returns>
     private static string RemoveStartEndApice(string newValue)
     {
         if (newValue.StartsWith(Apice))

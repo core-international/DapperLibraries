@@ -11,15 +11,6 @@ namespace DapperLibrary.Extensions.Data.Manipulation;
 
 public static class DatabaseModelExtension
 {
-    /// <summary>
-    /// Makes the list.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="columns">The columns.</param>
-    /// <param name="maxColumnLength">The maximum column length.</param>
-    /// <param name="makeSafe">The make safe.</param>
-    /// <returns></returns>
-    /// <exception cref="ArgumentException">Invalid column list! - columns</exception>
     public static string MakeList(this DatabaseModel databaseModel, DataColumn[] columns, int maxColumnLength,
         Func<string, int, string>? makeSafe = null)
     {
@@ -45,18 +36,6 @@ public static class DatabaseModelExtension
         return stringBuilder.ToString();
     }
 
-    /// <summary>
-    /// Makes the list.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="columns">The columns.</param>
-    /// <param name="mappedColumnType">Type of the mapped column.</param>
-    /// <param name="maxColumnLength">The maximum column length.</param>
-    /// <param name="textType">Type of the text.</param>
-    /// <param name="getTypeFor">The get type for.</param>
-    /// <param name="makeSafe">The make safe.</param>
-    /// <returns></returns>
-    /// <exception cref="ArgumentException">Invalid column list! - columns</exception>
     public static string MakeList(this DatabaseModel databaseModel, DataColumnCollection columns,
         Func<string, string> mappedColumnType,
         int maxColumnLength, string textType, Func<DataColumn, string>? getTypeFor = null,
@@ -65,19 +44,6 @@ public static class DatabaseModelExtension
         return databaseModel.MakeList(columns, mappedColumnType, maxColumnLength, textType, out _, getTypeFor, makeSafe);
     }
 
-    /// <summary>
-    /// Makes the list.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="columns">The columns.</param>
-    /// <param name="mappedColumnType">Type of the mapped column.</param>
-    /// <param name="maxColumnLength">The maximum column length.</param>
-    /// <param name="textType">Type of the text.</param>
-    /// <param name="columnDefinitions">The column definitions.</param>
-    /// <param name="getTypeFor">The get type for.</param>
-    /// <param name="makeSafe">The make safe.</param>
-    /// <returns></returns>
-    /// <exception cref="ArgumentException">Invalid column list! - columns</exception>
     public static string MakeList(this DatabaseModel databaseModel, DataColumnCollection columns,
         Func<string, string> mappedColumnType,
         int maxColumnLength, string textType, out string[] columnDefinitions,
@@ -111,14 +77,6 @@ public static class DatabaseModelExtension
         return stringBuilder.ToString();
     }
 
-    /// <summary>
-    ///     Inspects a DataTable and return a SQL string that can be used to CREATE a TABLE in SQL Server.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="table">The table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="logger">The logger.</param>
-    /// <returns></returns>
     public static string GetCreateTableSql(this DatabaseModel databaseModel, DataTable table, int primaryKeySize,
         ILogger? logger = null)
     {
@@ -248,18 +206,8 @@ public static class DatabaseModelExtension
         return sql.ToString();
     }
 
-    /// <summary>
-    ///     Adds the default.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="table">The table.</param>
-    /// <param name="i">The i.</param>
-    /// <param name="alterSql">The alter SQL.</param>
-    /// <param name="logger">The logger.</param>
     private static void AddDefault(DatabaseModel databaseModel, DataTable table, int i, StringBuilder alterSql, ILogger? logger = null)
     {
-        // Default values on Date columns, e.g., "DateTime.Now" will not translate to SQL.
-        // This inspects the caption for a simple XML string to see if there is a SQL compliant default value, e.g., "GETDATE()".
         try
         {
             var xml = new XmlDocument();
@@ -284,21 +232,9 @@ public static class DatabaseModelExtension
         }
     }
 
-    /// <summary>
-    ///     Adds the default constraint.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="table">The table.</param>
-    /// <param name="i">The i.</param>
-    /// <param name="usesColumnDefault">if set to <c>true</c> [uses column default].</param>
-    /// <param name="isNumeric">if set to <c>true</c> [is numeric].</param>
-    /// <param name="alterSql">The alter SQL.</param>
-    /// <param name="logger">The logger.</param>
     private static void AddDefaultConstraint(DatabaseModel databaseModel, DataTable table, int i, bool usesColumnDefault,
         bool isNumeric, StringBuilder alterSql, ILogger? logger = null)
     {
-        // DataColumns will add a blank DefaultValue for any AutoIncrement column. 
-        // We only want to create an ALTER statement for those columns that are not set to AutoIncrement. 
         if (table.Columns[i].DefaultValue != DBNull.Value)
         {
             if (usesColumnDefault)
@@ -325,12 +261,6 @@ public static class DatabaseModelExtension
         }
     }
 
-    /// <summary>
-    /// Adds the primary key constraint.
-    /// </summary>
-    /// <param name="databaseModel">The database model.</param>
-    /// <param name="table">The table.</param>
-    /// <param name="sql">The SQL.</param>
     private static void AddPrimaryKeyConstraint(DatabaseModel databaseModel, DataTable table, StringBuilder sql)
     {
         if (table.PrimaryKey.Length > 0)
@@ -355,13 +285,6 @@ public static class DatabaseModelExtension
         }
     }
 
-    /// <summary>
-    ///     Dumps the row.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="dataRow">The data row.</param>
-    /// <param name="itemArray">The item array.</param>
-    /// <returns>System.String.</returns>
     public static string DumpRow(this DatabaseModel databaseModel, DataRow dataRow, object[]? itemArray = null)
     {
         if (itemArray == null)
@@ -377,13 +300,6 @@ public static class DatabaseModelExtension
         }).ToArray());
     }
 
-    /// <summary>
-    ///     Dumps the state of the rows in.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="dataRowState">State of the data row.</param>
     public static void DumpRowsInState(this DatabaseModel databaseModel, DataTable dataTable, ILogger? logger,
         DataRowState dataRowState)
     {
@@ -393,12 +309,6 @@ public static class DatabaseModelExtension
         }
     }
 
-    /// <summary>
-    /// Encloses the in identifiers.
-    /// </summary>
-    /// <param name="databaseModel">The context database model.</param>
-    /// <param name="name">The name.</param>
-    /// <returns></returns>
     public static string EncloseInIdentifiers(this DatabaseModel databaseModel, string? name)
     {
         if (name != null && !name.StartsWith(databaseModel.BeginDelimiter))
@@ -414,14 +324,6 @@ public static class DatabaseModelExtension
         return name ?? string.Empty;
     }
 
-    /// <summary>
-    /// Makes the safe.
-    /// </summary>
-    /// <param name="databaseModel"></param>
-    /// <param name="inputValue">The input value.</param>
-    /// <param name="maxColumnLength">The maximum column length.</param>
-    /// <param name="firstLetterUppercase"></param>
-    /// <returns></returns>
     public static string MakeSafe(this DatabaseModel databaseModel, string? inputValue, int maxColumnLength,
         bool firstLetterUppercase)
     {
@@ -431,12 +333,6 @@ public static class DatabaseModelExtension
         return databaseModel.EncloseInIdentifiers(name.Substring(0, Math.Min(maxColumnLength, name.Length)));
     }
 
-    /// <summary>
-    /// Removes the identifiers.
-    /// </summary>
-    /// <param name="databaseModel">The context database model.</param>
-    /// <param name="value">The value.</param>
-    /// <returns></returns>
     public static string RemoveIdentifiers(this DatabaseModel databaseModel, string? value)
     {
         return value.TrimStart(databaseModel.BeginDelimiter).TrimEnd(databaseModel.EndDelimiter);

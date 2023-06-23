@@ -2,120 +2,60 @@
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
+using CoreLibrary.Extensions.WaitUtility;
 using Dapper;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Tasks;
 
-namespace DapperLibrary.Extensions.Data.Context
+namespace DapperLibrary.Extensions.Data.Context;
+
+public static class QuerySingleExtension
 {
-    /// <summary>
-    /// QuerySingleExtension class.
-    /// </summary>
-    public static class QuerySingleExtension
+    public static T QuerySingle<T>(this DapperContext context, string commandText, object? param = null,
+        DbTransaction? transaction = null, int? commandTimeout = null, CommandType? commandType = null)
     {
-        /// <summary>
-        /// Queries the single.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="context">The dapper context.</param>
-        /// <param name="commandText">The command text.</param>
-        /// <param name="param">The parameter.</param>
-        /// <param name="transaction">The transaction.</param>
-        /// <param name="commandTimeout">The command timeout.</param>
-        /// <param name="commandType">Type of the command.</param>
-        /// <returns></returns>
-        public static T QuerySingle<T>(this DapperContext context, string commandText, object? param = null,
-            DbTransaction? transaction = null, int? commandTimeout = null, CommandType? commandType = null)
-        {
-            return context.Run(() => QuerySingleWithConnectionAsync<T>(context, context.ConnectionStringToRead, commandText, param,
-                transaction, commandTimeout, commandType)).Result;
-        }
+        return context.RunAsync(() => QuerySingleWithConnectionAsync<T>(context, context.ConnectionStringToRead, commandText, param,
+            transaction, commandTimeout, commandType)).WaitForTask();
+    }
 
-        /// <summary>
-        /// Queries the single with connection.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="context">The dapper context.</param>
-        /// <param name="connectionStringName">Name of the connection string.</param>
-        /// <param name="commandText">The command text.</param>
-        /// <param name="param">The parameter.</param>
-        /// <param name="transaction">The transaction.</param>
-        /// <param name="commandTimeout">The command timeout.</param>
-        /// <param name="commandType">Type of the command.</param>
-        /// <returns></returns>
-        public static T QuerySingleWithConnection<T>(this DapperContext context, string connectionStringName,
-            string commandText, object? param = null, DbTransaction? transaction = null, int? commandTimeout = null,
-            CommandType? commandType = null)
-        {
-            return context.Run(() => QuerySingleWithConnectionAsync<T>(context, connectionStringName, commandText, param,
-                transaction, commandTimeout, commandType)).Result;
-        }
+    public static T QuerySingleWithConnection<T>(this DapperContext context, string connectionStringName,
+        string commandText, object? param = null, DbTransaction? transaction = null, int? commandTimeout = null,
+        CommandType? commandType = null)
+    {
+        return context.RunAsync(() => QuerySingleWithConnectionAsync<T>(context, connectionStringName, commandText, param,
+            transaction, commandTimeout, commandType)).WaitForTask();
+    }
 
-        /// <summary>
-        /// Queries the single async.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="dapperContext">The dapper context.</param>
-        /// <param name="commandText">The command text.</param>
-        /// <param name="param">The parameter.</param>
-        /// <param name="transaction">The transaction.</param>
-        /// <param name="commandTimeout">The command timeout.</param>
-        /// <param name="commandType">Type of the command.</param>
-        /// <returns></returns>
-        public static Task<T> QuerySingleAsync<T>(this DapperContext dapperContext, string commandText, object? param = null,
-            DbTransaction? transaction = null, int? commandTimeout = null, CommandType? commandType = null)
-        {
-            return QuerySingleWithConnectionAsync<T>(dapperContext, dapperContext.ConnectionStringToRead,
-                commandText, param,
-                transaction, commandTimeout, commandType);
-        }
+    public static Task<T> QuerySingleAsync<T>(this DapperContext dapperContext, string commandText, object? param = null,
+        DbTransaction? transaction = null, int? commandTimeout = null, CommandType? commandType = null)
+    {
+        return QuerySingleWithConnectionAsync<T>(dapperContext, dapperContext.ConnectionStringToRead,
+            commandText, param,
+            transaction, commandTimeout, commandType);
+    }
 
-        /// <summary>
-        /// Queries the single with connection asynchronous.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="dapperContext">The dapper context.</param>
-        /// <param name="connectionStringName">Name of the connection string.</param>
-        /// <param name="commandText">The command text.</param>
-        /// <param name="param">The parameter.</param>
-        /// <param name="transaction">The transaction.</param>
-        /// <param name="commandTimeout">The command timeout.</param>
-        /// <param name="commandType">Type of the command.</param>
-        /// <returns></returns>
-        public static Task<T> QuerySingleWithConnectionAsync<T>(this DapperContext dapperContext, string connectionStringName,
-            string commandText, object? param = null, DbTransaction? transaction = null, int? commandTimeout = null,
-            CommandType? commandType = null)
-        {
-            return DoQuerySingleWithConnectionAsync<T>(dapperContext, connectionStringName, commandText, param, transaction, commandTimeout??int.MaxValue, commandType);
-        }
+    public static Task<T> QuerySingleWithConnectionAsync<T>(this DapperContext dapperContext, string connectionStringName,
+        string commandText, object? param = null, DbTransaction? transaction = null, int? commandTimeout = null,
+        CommandType? commandType = null)
+    {
+        return DoQuerySingleWithConnectionAsync<T>(dapperContext, connectionStringName, commandText, param, transaction, commandTimeout??int.MaxValue, commandType);
+    }
 
-        /// <summary>
-        /// Does the query single with connection asynchronous.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="context">The dapper context.</param>
-        /// <param name="connectionStringName">Name of the connection string.</param>
-        /// <param name="commandText">The command text.</param>
-        /// <param name="param">The parameter.</param>
-        /// <param name="transaction">The transaction.</param>
-        /// <param name="commandType">Type of the command.</param>
-        /// <returns></returns>
-        private static Task<T> DoQuerySingleWithConnectionAsync<T>(this DapperContext context, string connectionStringName,
-            string commandText, object? param, DbTransaction? transaction
-            , int commandTimeout
-            , CommandType? commandType)
+    private static Task<T> DoQuerySingleWithConnectionAsync<T>(this DapperContext context, string connectionStringName,
+        string commandText, object? param, DbTransaction? transaction
+        , int commandTimeout
+        , CommandType? commandType)
+    {
+        T value;
+        return context.RunAsync(() =>
         {
-            T value;
-            return context.Run(() =>
-            {
-                var dbConnection = context.CreateConnection(connectionStringName);
+            var dbConnection = context.CreateConnection(connectionStringName);
 #if NET35
-                value = dbConnection.Query<T>(commandText, param, transaction, commandType ?? CommandType.Text).FirstOrDefault();
+            value = dbConnection.Query<T>(commandText, param, transaction, commandType ?? CommandType.Text).FirstOrDefault();
 #else
                 value = dbConnection.QuerySingle<T>(commandText, param, transaction, commandTimeout, commandType);
 #endif
-                return value;
-            });
-        }
+            return value;
+        });
     }
 }

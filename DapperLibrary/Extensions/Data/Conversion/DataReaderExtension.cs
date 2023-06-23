@@ -4,16 +4,8 @@ using DapperLibrary.Internals.Extensions;
 
 namespace DapperLibrary.Extensions.Data.Conversion;
 
-/// <summary>
-///     DataReaderExtension class
-/// </summary>
 public static class DataReaderExtension
 {
-    /// <summary>
-    ///     Converts to data table.
-    /// </summary>
-    /// <param name="reader">The reader.</param>
-    /// <returns>DataTable.</returns>
     public static DataTable ToDataTable(this DbDataReader? reader)
     {
         var table = new DataTable();

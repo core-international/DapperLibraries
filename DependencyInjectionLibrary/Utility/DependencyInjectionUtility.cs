@@ -11,47 +11,18 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DependencyInjectionLibrary.Utility;
 
-/// <summary>
-///     DependencyInjectionUtility class.
-/// </summary>
 public class DependencyInjectionUtility
 {
-    /// <summary>
-    ///     The builder
-    /// </summary>
     private DependencyInjectionConfigurationBuilder _builder = null!;
 
-    /// <summary>
-    ///     The configuration
-    /// </summary>
     private IConfigurationRoot _config = null!;
 
-    /// <summary>
-    /// Gets the services.
-    /// </summary>
-    /// <value>
-    /// The services.
-    /// </value>
     public ServiceCollection Services { get; private set; } = null!;
 
-    /// <summary>
-    ///     Gets the service provider.
-    /// </summary>
-    /// <value>The service provider.</value>
     public IServiceProvider ServiceProvider { get; private set; } = null!;
 
-    /// <summary>
-    ///     Gets the configuration.
-    /// </summary>
-    /// <value>The configuration.</value>
     public IConfiguration Configuration { get; private set; } = null!;
 
-    /// <summary>
-    ///     Configures the dependency injection.
-    /// </summary>
-    /// <param name="variable">The variable.</param>
-    /// <param name="addClassesToDependencyInjection">The add classes to dependency injection.</param>
-    /// <returns>IServiceProvider.</returns>
     public IServiceProvider ConfigureDependencyInjection(string variable,
         Action<IServiceCollection, DependencyInjectionConfigurationBuilder, IConfigurationRoot>?
             addClassesToDependencyInjection = null)
@@ -78,11 +49,6 @@ public class DependencyInjectionUtility
         return ServiceProvider;
     }
 
-    /// <summary>
-    ///     Gets the json configuration.
-    /// </summary>
-    /// <param name="variable">The variable.</param>
-    /// <returns>System.String.</returns>
     public static string GetJsonConfiguration(string variable)
     {
         var combine = GetJsonPath(variable);
@@ -95,11 +61,6 @@ public class DependencyInjectionUtility
         return string.Empty;
     }
 
-    /// <summary>
-    /// Gets the json path.
-    /// </summary>
-    /// <param name="variable">The variable.</param>
-    /// <returns>System.String.</returns>
     public static string GetJsonPath(string variable)
     {
         var directoryName = string.IsNullOrEmpty(Environment.GetEnvironmentVariable(variable))
@@ -109,11 +70,6 @@ public class DependencyInjectionUtility
         return combine;
     }
 
-    /// <summary>
-    ///     Configures the services.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="addClassesToDependencyInjection">The add classes to dependency injection.</param>
     private void ConfigureServices(IServiceCollection services,
         Action<IServiceCollection, DependencyInjectionConfigurationBuilder, IConfigurationRoot>?
             addClassesToDependencyInjection)

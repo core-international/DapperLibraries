@@ -14,8 +14,8 @@ namespace DapperLibrary.Statements;
 
 public static class ExistsUtility
 {
-    public static async Task CreateDataTableAsync(DbCommand dbCommand, DataTable dataTable, int primaryKeySize,
-        DatabaseModel databaseModel, ILogger? logger)
+    public static async Task<string> CreateDataTableAsync(DbCommand dbCommand, DataTable dataTable, int primaryKeySize,
+        DatabaseModel databaseModel, ILogger? logger, bool pauseExecution)
     {
         var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, logger);
         var connection = dbCommand.Connection;
@@ -26,17 +26,21 @@ public static class ExistsUtility
         }
 
         dbCommand.CommandText = createTableSql;
-        await dbCommand.ExecuteNonQueryAsync();
+        if (!pauseExecution)
+        {
+            await dbCommand.ExecuteNonQueryAsync();
+        }
         CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
         CacheUtility.Instance.RemoveValueFromCache("Tables");
         if (notOpen)
         {
             connection.CloseConnection();
         }
+        return createTableSql;
     }
 
-    public static async Task EmptyDataTableAsync(DbCommand dbCommand, DatabaseModel databaseModel,
-        ParameterModel parameterModel, string tableName, string where, object[] values)
+    public static async Task<string> EmptyDataTableAsync(DbCommand dbCommand, DatabaseModel databaseModel,
+        ParameterModel parameterModel, string tableName, string where, object[] values, bool pauseExecution)
     {
         if (string.IsNullOrEmpty(where))
         {
@@ -47,16 +51,20 @@ public static class ExistsUtility
         dbCommand.PrepareCommandParameters(parameterModel, dbCommand.CommandText, values);
         if (databaseModel.DumpCommand)
         {
-            databaseModel.DumpedCommand = dbCommand.DumpCommand();
+            databaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
         }
         try
         {
-            await dbCommand.ExecuteNonQueryAsync();
+            if (!pauseExecution)
+            {
+                await dbCommand.ExecuteNonQueryAsync();
+            }
         }
         catch (Exception e)
         {
             throw new DapperContextException(dbCommand.DumpCommand(), e);
         }
+        return dbCommand.CommandText;
     }
 
     public static async Task<bool> TableExistsAsync(DbConnection connection, string tableName)
@@ -69,7 +77,7 @@ public static class ExistsUtility
         var isClosed = connection.State == ConnectionState.Closed;
         if (isClosed)
         {
-            connection.Open();
+            await connection.OpenAsync();
         }
 
         var tableInfoOnTables = CacheUtility.Instance.GetValueFromCache("Tables", () => connection.GetSchema("Tables"))
@@ -79,14 +87,12 @@ public static class ExistsUtility
             .ToList();
 
         var tableNameColumnIndex = tableInfoOnTables.FindIndex(x =>
-            x.Contains("table".ToLowerInvariant()) && x.Contains("name".ToLowerInvariant())); //order
+            x.Contains("table".ToLowerInvariant()) && x.Contains("name".ToLowerInvariant()));
         tableNameColumnIndex = tableNameColumnIndex == -1
             ? tableInfoOnTables.FindIndex(x => x.Contains("table".ToLowerInvariant()))
-            : tableNameColumnIndex; //order
-        tableNameColumnIndex = tableNameColumnIndex == -1
+            : tableNameColumnIndex; tableNameColumnIndex = tableNameColumnIndex == -1
             ? tableInfoOnTables.FindIndex(x => x.Contains("name".ToLowerInvariant()))
-            : tableNameColumnIndex; //order
-
+            : tableNameColumnIndex;
         if (tableNameColumnIndex == -1)
         {
             throw new ApplicationException(

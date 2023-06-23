@@ -6,16 +6,8 @@ using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Internals.Npoi;
 
-/// <summary>
-///     Class ExcelHandler.
-/// </summary>
 internal static class ExcelHandler
 {
-    /// <summary>
-    ///     Gets the workbook.
-    /// </summary>
-    /// <param name="isXlsx">if set to <c>true</c> [is XLSX].</param>
-    /// <returns>IWorkbook.</returns>
     public static IWorkbook CreateNewWorkbook(bool isXlsx = false)
     {
         IWorkbook? workbook;
@@ -31,11 +23,6 @@ internal static class ExcelHandler
         return workbook;
     }
 
-    /// <summary>
-    ///     Determines whether the specified file name is XLSX.
-    /// </summary>
-    /// <param name="fileName">Name of the file.</param>
-    /// <returns><c>true</c> if the specified file name is XLSX; otherwise, <c>false</c>.</returns>
     public static bool IsXlsx(string fileName)
     {
         var isXlsx = false;

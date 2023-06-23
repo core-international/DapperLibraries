@@ -12,20 +12,8 @@ using SpreadsheetLibrary.Model.Excel;
 
 namespace SpreadsheetLibrary.Internals.Npoi;
 
-/// <summary>
-///     Class NpoiExtensions.
-/// </summary>
 internal static class NpoiHelper
 {
-    /// <summary>
-    ///     Creates the workbook.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <param name="defaultSheetName">Default name of the sheet.</param>
-    /// <param name="rowNumber">The row number.</param>
-    /// <param name="columnNumber">The column number.</param>
-    /// <param name="isXlsx"></param>
-    /// <returns>IWorkbook.</returns>
     public static IWorkbook CreateNewWorkbook(IWorkbook? workbook, string defaultSheetName, int rowNumber,
         int columnNumber, bool isXlsx = false)
     {
@@ -36,7 +24,6 @@ internal static class NpoiHelper
             defaultSheetName = "Sheet";
         }
 
-        // create sheet
         var sheet = workbook.GetSheet(defaultSheetName) ?? workbook.CreateSheet(defaultSheetName);
         for (var i = 0; i < rowNumber; i++)
         {
@@ -50,16 +37,8 @@ internal static class NpoiHelper
         return workbook;
     }
 
-    /// <summary>
-    ///     Creates the style.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <param name="fillForegroundColor">Color of the fill foreground.</param>
-    /// <param name="isBold">if set to <c>true</c> [is bold].</param>
-    /// <returns>ICellStyle.</returns>
     public static ICellStyle CreateStyle(IWorkbook workbook, short fillForegroundColor = -1, bool isBold = false)
     {
-        //styling
         var style = workbook.CreateCellStyle();
         if (isBold)
         {
@@ -78,14 +57,6 @@ internal static class NpoiHelper
         return style;
     }
 
-    /// <summary>
-    ///     Fills the workbook.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <param name="sheet">The sheet.</param>
-    /// <param name="table">The table.</param>
-    /// <param name="autosizeColumns">if set to <c>true</c> [autosize columns].</param>
-    /// <param name="colorateColumnNames">if set to <c>true</c> [colorate column names].</param>
     public static void FillWorkbook(IWorkbook workbook, ISheet sheet, DataTable table, bool autosizeColumns = true,
         bool colorateColumnNames = true)
     {
@@ -191,16 +162,6 @@ internal static class NpoiHelper
         GC.Collect();
     }
 
-    /// <summary>
-    ///     Fills the workbook from data table.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <param name="sheetName">Name of the sheet.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="isXlsx"></param>
-    /// <param name="autoSizeColumns">if set to <c>true</c> [automatic size columns].</param>
-    /// <param name="colorColumnNames">if set to <c>true</c> [color column names].</param>
-    /// <returns>IWorkbook.</returns>
     public static IWorkbook FillWorkbookFromDataTable(IWorkbook? workbook, string sheetName, DataTable dataTable, bool isXlsx, bool autoSizeColumns = true, bool colorColumnNames = true)
     {
         workbook = workbook == null
@@ -212,12 +173,6 @@ internal static class NpoiHelper
         return workbook;
     }
 
-    /// <summary>
-    ///     Gets the cell as string.
-    /// </summary>
-    /// <param name="cell">The cell.</param>
-    /// <param name="formulaEvaluator">The formula evaluator.</param>
-    /// <returns>System.Object.</returns>
     public static object? GetCellAsString(ICell? cell, IFormulaEvaluator? formulaEvaluator = null)
     {
         if (cell is null || cell.CellType == CellType.Blank || cell.CellType == CellType.Error)
@@ -286,13 +241,6 @@ internal static class NpoiHelper
         return cell.ToString();
     }
 
-    /// <summary>
-    ///     Gets the formula evaluator.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <returns>IFormulaEvaluator.</returns>
-    /// <exception cref="ArgumentNullException">workbook</exception>
-    /// <exception cref="NotSupportedException"></exception>
     public static IFormulaEvaluator GetFormulaEvaluator(IWorkbook workbook)
     {
         if (workbook == null)
@@ -313,15 +261,6 @@ internal static class NpoiHelper
         return new XSSFFormulaEvaluator(workbook);
     }
 
-    /// <summary>
-    ///     Gets the workbook from data table.
-    /// </summary>
-    /// <param name="sourceWorkbook">The source workbook.</param>
-    /// <param name="sheetName">Name of the sheet.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="fillForegroundColor">The fill foreground color.</param>
-    /// <param name="isBold">Says if the cell is bold.</param>
-    /// <returns>IWorkbook.</returns>
     public static IWorkbook GetWorkbookFromDataTable(IWorkbook sourceWorkbook, string sheetName,
         DataTable dataTable, short fillForegroundColor = HSSFColor.Blue.Index, bool isBold = true)
     {
@@ -346,12 +285,6 @@ internal static class NpoiHelper
         return workbook;
     }
 
-    /// <summary>
-    ///     Inserts the rows.
-    /// </summary>
-    /// <param name="sheet">The sheet.</param>
-    /// <param name="fromRowIndex">Index of from row.</param>
-    /// <param name="rowCount">The row count.</param>
     public static void InsertRows(ISheet sheet, int fromRowIndex, int rowCount)
     {
         if (sheet is HSSFSheet)
@@ -380,12 +313,6 @@ internal static class NpoiHelper
         }
     }
 
-    /// <summary>
-    ///     Saves the workbook to file.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <param name="fileName">Name of the file.</param>
-    /// <param name="logger">The logger.</param>
     public static void SaveWorkbookToFile(IWorkbook workbook, string fileName, ILogger? logger = null)
     {
         try
@@ -399,11 +326,6 @@ internal static class NpoiHelper
         }
     }
 
-    /// <summary>
-    ///     Saves the workbook to file.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <param name="logger">The logger.</param>
     public static byte[]? SaveWorkbookToFile(IWorkbook workbook, ILogger? logger = null)
     {
         try
@@ -421,26 +343,12 @@ internal static class NpoiHelper
         return null;
     }
 
-    /// <summary>
-    ///     Saves the workbook to stream.
-    /// </summary>
-    /// <param name="workbook">The workbook.</param>
-    /// <param name="stream">The stream.</param>
     public static void SaveWorkbookToStream(this IWorkbook workbook, Stream stream)
     {
         workbook.Write(stream);
         stream.Close();
     }
 
-    /// <summary>
-    ///     Saves the worksheet to file.
-    /// </summary>
-    /// <param name="workbookFromDataTable">The workbook from data table.</param>
-    /// <param name="sheetName">Name of the sheet.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="fileName">Name of the file.</param>
-    /// <param name="isXlsx"></param>
-    /// <param name="logger">The logger.</param>
     public static void SaveWorksheetToFile(IWorkbook? workbookFromDataTable, string sheetName, DataTable dataTable,
         string fileName, bool isXlsx, ILogger? logger = null)
     {
@@ -449,14 +357,6 @@ internal static class NpoiHelper
         SaveWorkbookToFile(workbookFromDataTable, fileName, logger);
     }
 
-    /// <summary>
-    ///     Saves the worksheet to file.
-    /// </summary>
-    /// <param name="workbookFromDataTable">The workbook from data table.</param>
-    /// <param name="sheetName">Name of the sheet.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="isXlsx"></param>
-    /// <param name="logger">The logger.</param>
     public static byte[]? SaveWorksheetToFile(IWorkbook? workbookFromDataTable, string sheetName, DataTable dataTable, bool isXlsx, ILogger? logger = null)
     {
         workbookFromDataTable = FillWorkbookFromDataTable(workbookFromDataTable, sheetName, dataTable, isXlsx);
@@ -464,13 +364,6 @@ internal static class NpoiHelper
         return SaveWorkbookToFile(workbookFromDataTable, logger);
     }
 
-    /// <summary>
-    ///     Loads the workbook.
-    /// </summary>
-    /// <param name="format">The format.</param>
-    /// <param name="stream">The stream.</param>
-    /// <returns></returns>
-    /// <exception cref="NotSupportedException"></exception>
     public static IWorkbook LoadWorkbook(this ExcelReaderFormat format, Stream stream)
     {
         switch (format)
@@ -488,14 +381,6 @@ internal static class NpoiHelper
         throw new NotSupportedException();
     }
 
-    /// <summary>
-    ///     Exports to excel.
-    /// </summary>
-    /// <param name="dataset">The dataset.</param>
-    /// <param name="isXlsx"></param>
-    /// <param name="autosizeColumns">if set to <c>true</c> auto size columns.</param>
-    /// <param name="colorColumnNames">if set to <c>true</c> color column names.</param>
-    /// <returns>System.Nullable&lt;IWorkbook&gt;.</returns>
     public static IWorkbook? ToExcel(this DataSet dataset, bool isXlsx, bool autosizeColumns = true,
         bool colorColumnNames = true)
     {

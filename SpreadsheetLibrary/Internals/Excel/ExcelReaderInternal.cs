@@ -10,18 +10,8 @@ using SpreadsheetLibrary.Internals.Npoi;
 
 namespace SpreadsheetLibrary.Internals.Excel;
 
-/// <summary>
-///     Class ExcelReaderInternal.
-/// </summary>
 internal class ExcelReaderInternal : IExcelReader
 {
-    /// <summary>
-    ///     Returns data table object from the excel file with values retrieved as strings.
-    /// </summary>
-    /// <param name="bytes">Excel file bytes.</param>
-    /// <param name="options">Settings you might want to change.</param>
-    /// <returns>DataTable.</returns>
-    /// <exception cref="ArgumentNullException">bytes</exception>
     public DataTable ToDataTable(byte[] bytes, ExcelReaderOptions? options = null)
     {
 #if NET40 || NET35 || NET45 || NET461 || NETSTANDARD
@@ -39,13 +29,6 @@ internal class ExcelReaderInternal : IExcelReader
         return ToDataTable(sheet, options);
     }
 
-    /// <summary>
-    ///     Returns data table object from the excel file with values retrieved as strings.
-    /// </summary>
-    /// <param name="path">Relative or absolute path to the excel file.</param>
-    /// <param name="options">Settings you might want to change.</param>
-    /// <returns>DataTable.</returns>
-    /// <exception cref="ArgumentNullException">path</exception>
     public DataTable ToDataTable(FileInfo path, ExcelReaderOptions? options = null)
     {
         if (string.IsNullOrEmpty(path.FullName))
@@ -67,13 +50,6 @@ internal class ExcelReaderInternal : IExcelReader
         return ToDataTable(sheet, options);
     }
 
-    /// <summary>
-    ///     Loads the header.
-    /// </summary>
-    /// <param name="formulaEvaluator">The formula evaluator.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="row">The row.</param>
-    /// <param name="options">The options.</param>
     private void LoadHeader(IFormulaEvaluator formulaEvaluator, DataTable dataTable, IRow row,
         ExcelReaderOptions? options)
     {
@@ -105,11 +81,6 @@ internal class ExcelReaderInternal : IExcelReader
         }
     }
 
-    /// <summary>
-    ///     Loads the options.
-    /// </summary>
-    /// <param name="options">The options.</param>
-    /// <returns>ExcelReaderOptions.</returns>
     private ExcelReaderOptions LoadOptions(ExcelReaderOptions? options)
     {
         if (options == null)
@@ -122,13 +93,6 @@ internal class ExcelReaderInternal : IExcelReader
         return options;
     }
 
-    /// <summary>
-    ///     Loads the row.
-    /// </summary>
-    /// <param name="formulaEvaluator">The formula evaluator.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="row">The row.</param>
-    /// <param name="options">The options.</param>
     private void LoadRow(IFormulaEvaluator formulaEvaluator, DataTable dataTable, IRow row,
         ExcelReaderOptions? options)
     {
@@ -156,12 +120,6 @@ internal class ExcelReaderInternal : IExcelReader
         }
     }
 
-    /// <summary>
-    ///     Loads the sheet.
-    /// </summary>
-    /// <param name="options">The options.</param>
-    /// <param name="workbook">The workbook.</param>
-    /// <returns>ISheet.</returns>
     private ISheet LoadSheet(ExcelReaderOptions options, IWorkbook workbook)
     {
         if (!string.IsNullOrEmpty(options.SheetName))
@@ -177,24 +135,11 @@ internal class ExcelReaderInternal : IExcelReader
         return workbook.GetSheetAt(0);
     }
 
-    /// <summary>
-    ///     Loads the workbook.
-    /// </summary>
-    /// <param name="stream">The stream.</param>
-    /// <param name="options">The options.</param>
-    /// <returns>IWorkbook.</returns>
-    /// <exception cref="NotSupportedException"></exception>
     private IWorkbook LoadWorkbook(Stream stream, ExcelReaderOptions options)
     {
         return options.Format.LoadWorkbook(stream);
     }
 
-    /// <summary>
-    ///     Loads the workbook.
-    /// </summary>
-    /// <param name="format">The format.</param>
-    /// <param name="stream">The stream.</param>
-    /// <returns></returns>
     internal static IWorkbook LoadWorkbook(ExcelReaderFormat format, byte[] stream)
     {
         var memoryStream = new MemoryStream(stream);
@@ -203,15 +148,6 @@ internal class ExcelReaderInternal : IExcelReader
         return loadWorkbook;
     }
 
-    /// <summary>
-    ///     Converts to data table.
-    /// </summary>
-    /// <param name="sheet">The sheet.</param>
-    /// <param name="options">The options.</param>
-    /// <returns>DataTable.</returns>
-    /// <exception cref="ArgumentNullException">sheet</exception>
-    /// <exception cref="ArgumentOutOfRangeException">options - HeaderRowIndex is not valid.</exception>
-    /// <exception cref="ArgumentException">HeaderRowIndex is not valid. - options</exception>
     private DataTable ToDataTable(ISheet sheet, ExcelReaderOptions options)
     {
 #if NET40 || NET35 || NET45 || NET461 || NETSTANDARD

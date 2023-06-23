@@ -9,16 +9,8 @@ using Microsoft.Data.SqlClient;
 #endif
 namespace DapperLibrary.SqlServer;
 
-/// <summary>
-/// Class SqlProviderFactory.
-/// Implements the <see cref="ProviderFactoryBase" />
-/// </summary>
-/// <seealso cref="ProviderFactoryBase" />
 public class SqlProviderFactory : ProviderFactoryBase
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="SqlProviderFactory"/> class.
-    /// </summary>
     public SqlProviderFactory() : base(SqlClientFactory.Instance)
     {
         DatabaseModel.BeginDelimiter = "[";
@@ -47,11 +39,6 @@ public class SqlProviderFactory : ProviderFactoryBase
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    /// <summary>
-    /// Returns a new instance of the provider's class that implements the
-    /// <see cref="T:System.Data.Common.DbDataAdapter" /> class.
-    /// </summary>
-    /// <returns>A new instance of <see cref="T:System.Data.Common.DbDataAdapter" />.</returns>
     public override DbDataAdapter CreateDataAdapter()
     {
         var dbDataAdapter = base.CreateDataAdapter() as SqlDataAdapter;
@@ -67,19 +54,11 @@ public class SqlProviderFactory : ProviderFactoryBase
 
     protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 
-    /// <summary>
-    /// Handles the <see cref="E:RowUpdated" /> event.
-    /// </summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="SqlRowUpdatedEventArgs"/> instance containing the event data.</param>
     private void OnRowUpdated(object sender, SqlRowUpdatedEventArgs e)
     {
         RealRowUpdated?.Invoke(sender, e);
     }
 
-    /// <summary>
-    /// Occurs when [real row updated].
-    /// </summary>
     protected override event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
         
 }

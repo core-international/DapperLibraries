@@ -8,11 +8,5 @@ public interface ICommandBehaviorContainer
 {
     Dictionary<string, List<Tuple>> Connections { get; }
 
-    /// <summary>
-    ///     Gets or sets the command behavior.
-    /// </summary>
-    /// <value>
-    ///     The command behavior.
-    /// </value>
     CommandBehavior CommandBehavior { get; set; }
 }

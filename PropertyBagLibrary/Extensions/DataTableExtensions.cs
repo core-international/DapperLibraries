@@ -7,19 +7,8 @@ using Newtonsoft.Json;
 
 namespace PropertyBagLibrary.Extensions;
 
-/// <summary>
-///     DataTableExtensions class.
-/// </summary>
 public static class DataTableExtensions
 {
-    /// <summary>
-    ///     Converts the non mandatory columns to property bag.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="mandatoryFields">The mandatory fields.</param>
-    /// <param name="propertyBagColumnName">Name of the property bag.</param>
-    /// <param name="additionalColumnsToAdd">The column definitions.</param>
-    /// <returns></returns>
     public static bool ConvertNonMandatoryColumnsToPropertyBag(this DataTable dataTable, string[] mandatoryFields,
         string propertyBagColumnName, params ColumnDefinition[] additionalColumnsToAdd)
     {
@@ -51,11 +40,6 @@ public static class DataTableExtensions
         return true;
     }
 
-    /// <summary>
-    ///     Adds the implicit mandatory columns.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="implicitMandatoryColumns">The implicit mandatory columns.</param>
     private static void AddImplicitMandatoryColumns(DataTable dataTable, ColumnDefinition[] implicitMandatoryColumns)
     {
         foreach (var columnDefinition in implicitMandatoryColumns)
@@ -67,13 +51,6 @@ public static class DataTableExtensions
         }
     }
 
-    /// <summary>
-    ///     Adds the property bag if needed.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="propertyBagColumnName">Name of the property bag column.</param>
-    /// <param name="hasPropertyBag">if set to <c>true</c> [has property bag].</param>
-    /// <returns></returns>
     private static bool AddPropertyBagIfNeeded(DataTable dataTable, string propertyBagColumnName, bool hasPropertyBag)
     {
         if (!dataTable.Columns.Contains(propertyBagColumnName))
@@ -88,25 +65,11 @@ public static class DataTableExtensions
         return hasPropertyBag;
     }
 
-    /// <summary>
-    ///     Gets the columns to put in property bag.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="mandatoryFields">The mandatory fields.</param>
-    /// <returns></returns>
     private static DataColumn[] GetColumnsToPutInPropertyBag(DataTable dataTable, string[] mandatoryFields)
     {
         return dataTable.Columns.Cast<DataColumn>().Where(c => !mandatoryFields.Contains(c.ColumnName)).ToArray();
     }
 
-    /// <summary>
-    ///     Processes the row.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="propertyBagColumnName">Name of the property bag column.</param>
-    /// <param name="hasPropertyBag">if set to <c>true</c> [has property bag].</param>
-    /// <param name="rowIndex">Index of the row.</param>
-    /// <param name="columnsToPutInPropertyBag">The columns to put in property bag.</param>
     private static void ProcessRow(DataTable dataTable, string propertyBagColumnName, bool hasPropertyBag, int rowIndex,
         params DataColumn[] columnsToPutInPropertyBag)
     {
@@ -145,11 +108,6 @@ public static class DataTableExtensions
         dataTable.Rows[rowIndex][propertyBagColumnName] = JsonConvert.SerializeObject(dictionary);
     }
 
-    /// <summary>
-    ///     Removes the columns put in property bag.
-    /// </summary>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="columnsToPutInPropertyBag">The columns to put in property bag.</param>
     private static void RemoveColumnsPutInPropertyBag(DataTable dataTable, DataColumn[] columnsToPutInPropertyBag)
     {
         foreach (var column in columnsToPutInPropertyBag)

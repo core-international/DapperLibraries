@@ -8,15 +8,6 @@ namespace DapperLibrary.Extensions.Data.Context;
 
 public static partial class CreateOrEmptyTableExtension
 {
-    /// <summary>
-    ///     Creates the or empty database table.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
     public static bool CreateOrEmptyTable(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize,
         bool emptyTable, ILogger? logger = null,
@@ -26,17 +17,6 @@ public static partial class CreateOrEmptyTableExtension
             dataTable, primaryKeySize, emptyTable, logger, progressNotifier);
     }
 
-    /// <summary>
-    ///     Creates the or empty database table.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> empty table.</param>
-    /// <param name="where">The where.</param>
-    /// <param name="values">The values.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
     public static bool CreateOrEmptyTable(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize,
         bool emptyTable, string where, object[] values, ILogger? logger = null,
@@ -45,16 +25,6 @@ public static partial class CreateOrEmptyTableExtension
         return dapperContext.CreateOrEmptyTableWithConnection(dapperContext.ConnectionStringToRead, dataTable, primaryKeySize, emptyTable, where, values, logger, progressNotifier);
     }
 
-    /// <summary>
-    ///     Creates the or empty table asynchronous.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <returns>Task.</returns>
     public static Task CreateOrEmptyTableAsync(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize,
         bool emptyTable, ILogger? logger = null,
@@ -64,18 +34,6 @@ public static partial class CreateOrEmptyTableExtension
             dataTable, primaryKeySize, emptyTable, logger, progressNotifier);
     }
 
-    /// <summary>
-    ///     Creates the or empty table asynchronous.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
-    /// <param name="where">The where.</param>
-    /// <param name="values">The values.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <returns>Task.</returns>
     public static Task<bool> CreateOrEmptyTableAsync(this DapperContext dapperContext,
         DataTable dataTable, int primaryKeySize,
         bool emptyTable, string where, object[] values, ILogger? logger = null,

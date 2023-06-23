@@ -37,7 +37,7 @@
     <Xsd2DbLibraryVersion>1.1.0</Xsd2DbLibraryVersion>
     <MergeTablesVersion>1.1.0</MergeTablesVersion>
     <PdfOcrVersion>1.1.0</PdfOcrVersion>
-    <PdfViewerLibraryVersion>1.27.0</PdfViewerLibraryVersion>
+    <PdfViewerLibraryVersion>2.0.0</PdfViewerLibraryVersion>
     <TitaniumProxyLibraryVersion>1.56.0</TitaniumProxyLibraryVersion>
     <TitaniumWebProxyVersion>1.1.0</TitaniumWebProxyVersion>
     <WebBrowserLibraryVersion>1.2.0</WebBrowserLibraryVersion>
@@ -58,7 +58,7 @@
     <FormLoggingVersion>1.1.0</FormLoggingVersion>
     <EntityFrameworkLibVersion>1.1.0</EntityFrameworkLibVersion>
     <UtilityLibraryVersion>1.1.0</UtilityLibraryVersion>
-    <AppDomainTaskLibraryVersion>1.8.0</AppDomainTaskLibraryVersion>
+    <AppDomainTaskLibraryVersion>1.8.1</AppDomainTaskLibraryVersion>
     <ConfigurationLibraryVersion>1.3.0</ConfigurationLibraryVersion>
     <DataAccessLibraryVersion>2.1.0</DataAccessLibraryVersion>
     <CoreLibraryVersion>2.1.0</CoreLibraryVersion>
@@ -92,7 +92,7 @@
     <BackgroundWorkerLibraryVersion>2.1.0</BackgroundWorkerLibraryVersion>
     <CoreLibrarySerilogLoggerVersion>2.1.0</CoreLibrarySerilogLoggerVersion>
     <WebBrowserLibraryInterfacesVersion>1.2.0</WebBrowserLibraryInterfacesVersion>
-    <PdfLibNetVersion>1.0.0</PdfLibNetVersion>
+    <PdfLibNetVersion>2.0.0</PdfLibNetVersion>
     <PdfToPdfAVersion>1.0.75</PdfToPdfAVersion>
     <UnitTestLibraryVersion>1.1.0</UnitTestLibraryVersion>
     <Xsd2DbVersion>1.1.0</Xsd2DbVersion>
@@ -116,5 +116,17 @@
     <AggiuntaSTAVersion>1.0.0</AggiuntaSTAVersion>
     <Net4xDrawingVersion>4.8.9037</Net4xDrawingVersion>
     <Net4xiTextSharpVersion>5.5.14</Net4xiTextSharpVersion>
+    <SystemConfigurationConfigurationManagerVersion>7.0.0</SystemConfigurationConfigurationManagerVersion>
+    <SystemCodeDomVersion>7.0.0</SystemCodeDomVersion>
+    <SystemSecurityPermissionsVersion>7.0.0</SystemSecurityPermissionsVersion>
+    <MicrosoftExtensionsLogging461Version>2.2.0</MicrosoftExtensionsLogging461Version>
+    <MicrosoftExtensionsLoggingVersion>7.0.0</MicrosoftExtensionsLoggingVersion>
+    <SystemDataCommonVersion>4.3.0</SystemDataCommonVersion>
+    <SystemDrawingCommonVersion>7.0.0</SystemDrawingCommonVersion>
+    <NotifyIconWpfVersion>1.0.0</NotifyIconWpfVersion>
+    <Net4xConfigurationVersion>1.0.0</Net4xConfigurationVersion>
+    <BarcodeVersion>1.0.0</BarcodeVersion>
+    <CompressExistingPDFVersion>2.0.0</CompressExistingPDFVersion>
+    <AppDomainAlternativeVersion>1.8.0</AppDomainAlternativeVersion>
   </PropertyGroup>
 </Project>

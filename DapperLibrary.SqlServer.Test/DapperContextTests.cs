@@ -14,8 +14,8 @@ public class DapperContextTests
     public void TestDoubleGetDataReaderContext()
     {
         var dapperContext = MockedSqlDapperContext.GetInstance();
-        dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()").Dispose();
-        dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()").Dispose();
+        dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()")!.Dispose();
+        dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()")!.Dispose();
         var connectionsCount = dapperContext.Connections.Values.FirstOrDefault()?.Count ?? 0;
         That(connectionsCount, Is.EqualTo(1));
         That(dapperContext.Connections.Values.FirstOrDefault()?.Count(y => y.Item1.State == ConnectionState.Open) ?? 0, Is.EqualTo(0));

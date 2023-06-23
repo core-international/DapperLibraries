@@ -7,20 +7,8 @@ using PropertyBagLibrary.Delegates;
 
 namespace PropertyBagLibrary.Extensions;
 
-/// <summary>
-///     PrimaryKeyPatchRestore class.
-/// </summary>
 public static class PrimaryKeyPatchRestore
 {
-    /// <summary>
-    ///     Puts the generated primary key.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataSet">The data set.</param>
-    /// <param name="valueTuples">The value tuples.</param>
-    /// <param name="generatedIdName">Name of the generated identifier.</param>
-    /// <param name="historicalIdName">Name of the historical identifier.</param>
-    /// <param name="processColumn">The process column.</param>
     public static Task<Dictionary<string, string?[]>> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
         IList<(string, string)> valueTuples, string generatedIdName, string historicalIdName,
         ProcessColumnDelegate processColumn)
@@ -28,15 +16,6 @@ public static class PrimaryKeyPatchRestore
         return PatchPrimaryKeyAsync(dapperContext, dataSet, generatedIdName, historicalIdName, valueTuples, processColumn);
     }
 
-    /// <summary>
-    ///     Puts the generated primary key.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="valueTuples">The value tuples.</param>
-    /// <param name="generatedIdName">Name of the generated identifier.</param>
-    /// <param name="historicalIdName">Name of the historical identifier.</param>
-    /// <param name="processColumn">The process column.</param>
     public static Task<string?[]> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataTable dataTable,
         IList<(string, string)> valueTuples,
         string generatedIdName, string historicalIdName,
@@ -45,15 +24,6 @@ public static class PrimaryKeyPatchRestore
         return PatchPrimaryKeyAsync(dapperContext, dataTable, generatedIdName, historicalIdName, valueTuples, processColumn);
     }
 
-    /// <summary>
-    ///     Puts the historical primary key.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataSet">The data set.</param>
-    /// <param name="valueTuples">The value tuples.</param>
-    /// <param name="historicalIdName">Name of the historical identifier.</param>
-    /// <param name="generatedIdName">Name of the generated identifier.</param>
-    /// <param name="processColumn">The process column.</param>
     public static Task<Dictionary<string, string?[]>> PutHistoricalPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
         IList<(string, string)> valueTuples,
         string historicalIdName, string generatedIdName,
@@ -63,15 +33,6 @@ public static class PrimaryKeyPatchRestore
     }
 
 
-    /// <summary>
-    ///     Patches the primary key.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataSet">The data set.</param>
-    /// <param name="columnToFind">The column to find.</param>
-    /// <param name="columnToPut">The column to put.</param>
-    /// <param name="valueTuples">The value tuples.</param>
-    /// <param name="processColumn">The process column.</param>
     private static async Task<Dictionary<string, string?[]>> PatchPrimaryKeyAsync(DapperContext dapperContext, DataSet dataSet, string columnToFind,
         string columnToPut, IList<(string, string)> valueTuples, ProcessColumnDelegate processColumn)
     {
@@ -86,15 +47,6 @@ public static class PrimaryKeyPatchRestore
         return oldPrimaryKeys;
     }
 
-    /// <summary>
-    ///     Patches the primary key.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="dataTable">The data table.</param>
-    /// <param name="columnToFind">The column to find.</param>
-    /// <param name="columnToPut">The column to put.</param>
-    /// <param name="valueTuples">The value tuples.</param>
-    /// <param name="processColumn">The process column.</param>
     private static async Task<string?[]> PatchPrimaryKeyAsync(DapperContext dapperContext, DataTable dataTable, string columnToFind,
         string columnToPut, IList<(string, string)> valueTuples, ProcessColumnDelegate processColumn)
     {

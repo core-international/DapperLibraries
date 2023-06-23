@@ -10,22 +10,7 @@ namespace DapperLibrary.Archive.Extensions;
 
 public static partial class CreateOrEmptyOriginalAndSaveTableExtension
 {
-    /// <summary>
-    ///     Creates the or empty original and save data table.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="table">The table.</param>
-    /// <param name="conflictOption">The conflict option.</param>
-    /// <param name="primaryKeySize">The primaryKeySize.</param>
-    /// <param name="emptyTable">The emptyTable.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="addDateSuffix">if set to <c>true</c> add date suffix.</param>
-    /// <returns></returns>
-    public static int CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
+    public static (int, string) CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
@@ -35,24 +20,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             primaryKeySize, emptyTable, archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix);
     }
 
-    /// <summary>
-    ///     Creates the or empty original and save data table.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="table">The table.</param>
-    /// <param name="conflictOption">The conflict option.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
-    /// <param name="where">The where.</param>
-    /// <param name="values">The values.</param>
-    /// <param name="archiveSetting">The archive setting.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
-    /// <returns></returns>
-    public static int CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
+    public static (int, string) CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
@@ -62,22 +30,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             logger, progressNotifier, rowPreProcessor, addDateSuffix);
     }
 
-    /// <summary>
-    ///     Creates the or empty original and save table asynchronous.
-    /// </summary>
-    /// <param name="dapperContext">The dapper context.</param>
-    /// <param name="table">The table.</param>
-    /// <param name="conflictOption">The conflict option.</param>
-    /// <param name="primaryKeySize">Size of the primary key.</param>
-    /// <param name="emptyTable">if set to <c>true</c> [empty table].</param>
-    /// <param name="archiveSetting">The archive setting.</param>
-    /// <param name="tableArchiver">The table archiver.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="progressNotifier">The progress notifier.</param>
-    /// <param name="rowPreProcessor">The row pre processor.</param>
-    /// <param name="addDateSuffix">if set to <c>true</c> [add date suffix].</param>
-    /// <returns>System.Int32.</returns>
-    public static Task<int> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
+    public static Task<(int, string)> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
@@ -87,7 +40,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             progressNotifier, rowPreProcessor, addDateSuffix);
     }
 
-    public static Task<int> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
+    public static Task<(int, string)> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)

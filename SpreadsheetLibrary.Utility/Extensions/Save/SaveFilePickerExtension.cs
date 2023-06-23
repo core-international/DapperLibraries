@@ -9,19 +9,8 @@ using SpreadsheetLibrary.Interfaces;
 
 namespace SpreadsheetLibrary.Extensions.Save;
 
-/// <summary>
-///     SaveFilePickerExtension class.
-/// </summary>
 public static class SaveFilePickerExtension
 {
-    /// <summary>
-    ///     Saves the data tables to excel.
-    /// </summary>
-    /// <param name="saveFilePicker">The save file picker.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="dataTables">The data tables.</param>
-    /// <param name="list">The list.</param>
-    /// <returns>System.ValueTuple&lt;System.Boolean, System.String&gt;.</returns>
     public static async Task<(bool, string)> SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, ILogger? logger,
         List<DataTable> dataTables, List<string> list)
     {
@@ -60,16 +49,6 @@ public static class SaveFilePickerExtension
             || !isOK ? string.Empty : saveFile);
     }
 
-    /// <summary>
-    ///     Saves the data tables to excel.
-    /// </summary>
-    /// <param name="saveFilePicker">The save file picker.</param>
-    /// <param name="dataSet">The data set.</param>
-    /// <param name="logger">The logger.</param>
-    /// <param name="saveOverlappings">if set to <c>true</c> save overlapping.</param>
-    /// <param name="dataTables">The data tables.</param>
-    /// <param name="list">The list.</param>
-    /// <param name="isXlsx"></param>
     public static async Task SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, DataSet dataSet, ILogger? logger,
         bool saveOverlappings, List<DataTable> dataTables, List<string> list, bool isXlsx = false)
     {

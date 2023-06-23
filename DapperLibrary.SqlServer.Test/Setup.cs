@@ -1,4 +1,8 @@
 ﻿using System;
+using System.Windows.Threading;
+using CoreLibrary.Model.Utility.Wait;
+using CoreLibrary.Utility.Wait;
+using CoreLibrary.WaitUtility;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -28,6 +32,17 @@ public class Setup : Xunit.Di.Setup
         }
 
         _built = true;
+        TaskWaiterContainer.Dispatcher = new DispatcherWrapper((Func<DispatcherFrameWrapper>)(() =>
+        {
+            DispatcherFrame dispatcherFrame = new DispatcherFrame();
+            return new DispatcherFrameWrapper((object)dispatcherFrame)
+            {
+                GetContinue = (Func<bool>)(() => dispatcherFrame.Continue),
+                SetContinue = (Action<bool>)(value => dispatcherFrame.Continue = value)
+            };
+        }), (Action<object>)(f => Dispatcher.PushFrame((DispatcherFrame)f)));
+
+        TaskWaiterContainer.TaskWaiter = TaskWaiter.Instance;
 
         _defaultBuilder.ConfigureServices((_, services) =>
         {

@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" />
+	<PropertyGroup>
+		<TargetFrameworks>net35;net40;net45;net461;netstandard2.0</TargetFrameworks>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<RootNamespace>DapperLibrary</RootNamespace>
+		<SignAssembly>true</SignAssembly>
+		<AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
+		<PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
+		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
+		<AssemblyVersion>1.0.0.0</AssemblyVersion>
+		<DelaySign>false</DelaySign>
+		<Authors>Piero Viano</Authors>
+		<Company>Piero Viano</Company>
+		<Copyright>Copyright (c) Piero Viano 2023. All rights reserved.</Copyright>
+		<PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+		<DisableImplicitFrameworkReferences Condition="'$(TargetFramework)'!='netstandard2.0' and '$(TargetFramework)'!='netstandard2.1'">true</DisableImplicitFrameworkReferences>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="System" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+		<Reference Include="System.Xml" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+		<Reference Include="System.Xml.Linq" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net461' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+		<Reference Include="System.Data" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+		<Reference Include="System.Core" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net461' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+		<Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net35' or '$(TargetFramework)' == 'net40' or '$(TargetFramework)' == 'net45'" />
+		<Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net461'" Aliases="ms" PrivateAssets="all" />
+		<Reference Include="System.Linq" Condition="'$(TargetFramework)'=='net45'" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="System.Configuration.ConfigurationManager" Version="$(SystemConfigurationConfigurationManagerVersion)" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+		<PackageRefernce Include="Microsoft.Data.SqlClient" Version="5.1.1" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+		<PackageReference Include="System.Data.Common" Version="4.3.0" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+		<PackageReference Include="Net4x.CoreLibrary.Actions" Version="$(CoreLibraryVersion).$(VersionBuildSuffix)" />
+		<PackageReference Include="NuGetUtility" Version="$(NuGetUtilityVersion)" PrivateAssets="All" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="Net4x.$(MSBuildProjectName).props" Pack="True" PackagePath="build\" Condition="Exists('Net4x.$(MSBuildProjectName).props')" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
+	</ItemGroup>
+
+	<Import Project="$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" Condition="Exists('$(UserProfile)\.nuget\packages\nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" />
+</Project>

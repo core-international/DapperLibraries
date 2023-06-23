@@ -36,7 +36,7 @@ public class MergeTableTests : IClassFixture<DatabaseFixture>
             await dataBase.DropTableIfExistsAsync(dbFixture.DataTable).ConfigureAwait(false);
         }
 
-        Assert.Equal(2, mergeDataTable);
+        Assert.Equal(3, mergeDataTable);
     }
 
 }

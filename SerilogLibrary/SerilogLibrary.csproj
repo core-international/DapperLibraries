@@ -48,23 +48,19 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Version="6.0.0" />
 
     <PackageReference Include="Net4x.Serilog" Version="$(SerilogVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Serilog.Extensions.Logging" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)"/>
-    <PackageReference Include="Net4x.Serilog.Sinks.File" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)"/>
+    <PackageReference Include="Net4x.Serilog.Extensions.Logging" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+    <PackageReference Include="Net4x.Serilog.Sinks.File" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net35' or '$(TargetFramework)' == 'net40' or '$(TargetFramework)' == 'net45'">
-    <PackageReference Include="Net4x.Extensions.Configuration.Abstractions" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
     <PackageReference Include="Net4x.Extensions.Configuration.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Extensions.Logging.Library" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-    <PackageReference Include="Net4x.Serilog.Extensions.Logging" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)"/>
-    <PackageReference Include="Net4x.Serilog.Sinks.File" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)"/>
+    <PackageReference Include="Net4x.Serilog.Extensions.Logging" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+    <PackageReference Include="Net4x.Serilog.Sinks.File" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net35' or '$(TargetFramework)' == 'net40' or '$(TargetFramework)' == 'net45'">
-    <Reference Include="System.Configuration" />
-    <Reference Include="System.Linq">
-      <HintPath>$(windir)\Microsoft.NET\Framework64\v4.0.30319\System.Linq.dll</HintPath>
-    </Reference>
+    <Reference Include="System.Configuration" PrivateAssets="all" />
+    <Reference Include="System.Linq" />
   </ItemGroup>
 
 </Project>

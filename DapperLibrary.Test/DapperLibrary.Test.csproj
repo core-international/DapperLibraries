@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+	<Import Project="$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
 	<PropertyGroup>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
 		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
-		<TargetFrameworks>net461;net5.0</TargetFrameworks>
+		<TargetFrameworks>net461;net6.0-windows</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
@@ -21,11 +21,13 @@
 		<PackageReference Include="coverlet.collector" Version="3.1.2" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
 		<PackageReference Include="Moq" Version="4.18.2" />
 		<PackageReference Include="Xunit.Di" Version="2.4.5" />
+		<PackageReference Include="Net4x.WindowsFormsLibrary" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\DapperLibrary.MergeUtility\DapperLibrary.MergeUtility.csproj" />
 		<ProjectReference Include="..\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
 		<ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
 	</ItemGroup>
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
+	<Import Project="$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
 </Project>
