@@ -4,10 +4,10 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Xml;
-using DapperLibrary.Model;
+using DapperLibrary.DbContexts;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Extensions.Data.Manipulation;
+namespace DapperLibrary.Data.Manipulation;
 
 public static class DatabaseModelExtension
 {
@@ -77,7 +77,7 @@ public static class DatabaseModelExtension
         return stringBuilder.ToString();
     }
 
-    public static string GetCreateTableSql(this DatabaseModel databaseModel, DataTable table, int primaryKeySize,
+    public static string GetCreateTableSql(this DatabaseModel databaseModel, DataTable? table, int primaryKeySize, int digits = 14, int decimals = 2,
         ILogger? logger = null)
     {
         var sql = new StringBuilder();
@@ -172,7 +172,7 @@ public static class DatabaseModelExtension
                     isNumeric = true;
                     break;
                 case "SYSTEM.DECIMAL":
-                    sql.AppendFormat($" {databaseModel.DecimalType}");
+                    sql.AppendFormat($" {databaseModel.DecimalType}({digits}, {decimals})");
                     isNumeric = true;
                     break;
                 default:
@@ -206,7 +206,7 @@ public static class DatabaseModelExtension
         return sql.ToString();
     }
 
-    private static void AddDefault(DatabaseModel databaseModel, DataTable table, int i, StringBuilder alterSql, ILogger? logger = null)
+    private static void AddDefault(DatabaseModel databaseModel, DataTable? table, int i, StringBuilder alterSql, ILogger? logger = null)
     {
         try
         {
@@ -232,7 +232,7 @@ public static class DatabaseModelExtension
         }
     }
 
-    private static void AddDefaultConstraint(DatabaseModel databaseModel, DataTable table, int i, bool usesColumnDefault,
+    private static void AddDefaultConstraint(DatabaseModel databaseModel, DataTable? table, int i, bool usesColumnDefault,
         bool isNumeric, StringBuilder alterSql, ILogger? logger = null)
     {
         if (table.Columns[i].DefaultValue != DBNull.Value)
@@ -261,7 +261,7 @@ public static class DatabaseModelExtension
         }
     }
 
-    private static void AddPrimaryKeyConstraint(DatabaseModel databaseModel, DataTable table, StringBuilder sql)
+    private static void AddPrimaryKeyConstraint(DatabaseModel databaseModel, DataTable? table, StringBuilder sql)
     {
         if (table.PrimaryKey.Length > 0)
         {
@@ -289,7 +289,7 @@ public static class DatabaseModelExtension
     {
         if (itemArray == null)
         {
-            itemArray = dataRow.ItemArray!;
+            itemArray = dataRow.ItemArray;
         }
         var names = dataRow.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray();
         var namesLength = names.Length;
@@ -300,7 +300,7 @@ public static class DatabaseModelExtension
         }).ToArray());
     }
 
-    public static void DumpRowsInState(this DatabaseModel databaseModel, DataTable dataTable, ILogger? logger,
+    public static void DumpRowsInState(this DatabaseModel databaseModel, DataTable? dataTable, ILogger? logger,
         DataRowState dataRowState)
     {
         foreach (var dataRow in dataTable.GetRowsInState(dataRowState))

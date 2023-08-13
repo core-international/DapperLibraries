@@ -1,23 +1,24 @@
-﻿using System.IO;
+using System;
 using System.Data;
+using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using SpreadsheetLibrary.Model.Excel;
-using SpreadsheetLibrary.Internals.Interfaces;
-using SpreadsheetLibrary.Internals.Extensions.Excel;
-using System;
-using CoreLibrary.Extensions.WaitUtility;
+using SpreadsheetLibrary.Excel;
+using SpreadsheetLibrary.Extensions.Excel;
+using SpreadsheetLibrary.Interfaces;
 
-namespace SpreadsheetLibrary.Internals.Extensions;
+namespace SpreadsheetLibrary.Extensions;
 
 internal static class ContentHelperExtension
 {
     public static DataSet ToDataSet(this IContentHelper contentHelper, ILogger? logger, bool isXlsx)
     {
-        return new Func<Task<DataSet>>(() => ToDataSetAsync(contentHelper, logger, isXlsx)).Run().WaitForTask();
+        var task = new Func<Task<DataSet>>(() => ToDataSetAsync(contentHelper, logger, isXlsx)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static Task<DataSet> ToDataSetAsync(this IContentHelper contentHelper, ILogger? logger, bool isXlsx)

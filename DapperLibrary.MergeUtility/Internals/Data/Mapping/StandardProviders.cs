@@ -1,23 +1,33 @@
 #if NETSTANDARD
-using Microsoft.Data.SqlClient;
-#endif
-#if NETSTANDARD
+using SqlRowUpdatedEventHandler = Microsoft.Data.SqlClient.SqlRowUpdatedEventHandler;
 using SqlClientFactory = Microsoft.Data.SqlClient.SqlClientFactory;
-#else
-using SqlClientFactory = System.Data.SqlClient.SqlClientFactory;
+using SqlDataAdapter = Microsoft.Data.SqlClient.SqlDataAdapter;
+using SqlDbType = System.Data.SqlDbType;
+using IDbCommand = System.Data.IDbCommand;
+using DbDataAdapter = System.Data.Common.DbDataAdapter;
 #endif
-using System;
+#if NET461
+extern alias ms;
+
+using SqlClientFactory = ms::System.Data.SqlClient.SqlClientFactory;
+using SqlDataAdapter = ms::System.Data.SqlClient.SqlDataAdapter;
+using SqlDbType = ms::System.Data.SqlDbType;
+using IDbCommand = ms::System.Data.IDbCommand;
+using DbDataAdapter = ms::System.Data.Common.DbDataAdapter;
+using SqlRowUpdatedEventHandler = ms::System.Data.SqlClient.SqlRowUpdatedEventHandler;
+#else
 using System.Data;
 using System.Data.Common;
+using System.Data.SqlClient;
+#endif
+using System;
 using System.Data.Odbc;
 using System.Data.OleDb;
-using System.Data.SqlClient;
-using CoreLibrary.Model.EventArgs;
+using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals.Model;
+using DapperLibrary.Model;
 
-namespace DapperLibrary.Internals.Data.Mapping;
+namespace DapperLibrary.Data.Mapping;
 
 public static class StandardProviders
 {
@@ -50,7 +60,7 @@ public static class StandardProviders
             $"SELECT * into {database.EncloseInIdentifiers(tableName)} FROM ({sqlText}) A";
     }
 
-    public static Func<DapperContext, string, string, string> GetSqlClientCreateTableAsSelectText { get; set; }
+    public static Func<IDapperContext, string, string, string> GetSqlClientCreateTableAsSelectText { get; set; }
 
     public static Func<DapperContext, string, string, string> GetOleDbDropTableIfExistsText { get; set; }
 
@@ -58,9 +68,9 @@ public static class StandardProviders
 
     public static Func<DapperContext, string, string, string> GetSqlClientDropTableIfExistsText { get; set; }
 
-    public static Func<DapperContext, string, string, string> GetOleDbCreateTableAsSelectText { get; set; }
+    public static Func<IDapperContext, string, string, string> GetOleDbCreateTableAsSelectText { get; set; }
 
-    public static Func<DapperContext, string, string, string> GetOdbcCreateTableAsSelectText { get; set; }
+    public static Func<IDapperContext, string, string, string> GetOdbcCreateTableAsSelectText { get; set; }
 
     public static void AddStandardFactories()
     {
@@ -75,11 +85,11 @@ public static class StandardProviders
         var b = false;
         if (dataBaseDataAccess.Factory.GetType().Namespace == SqlClient)
         {
-            ((SqlDataAdapter)dbDataAdapter).RowUpdated += (s, e) =>
+            ((SqlDataAdapter)dbDataAdapter).RowUpdated += (_, e) =>
             {
                 onRowUpdated(new ValueEventArgs<IDbCommand>(e.Command));
             };
-            ((SqlDataAdapter)dbDataAdapter).FillError += (s, e) =>
+            ((SqlDataAdapter)dbDataAdapter).FillError += (_, e) =>
             {
                 onFillError(new ValueEventArgs<Exception>(e.Errors));
             };
@@ -87,11 +97,11 @@ public static class StandardProviders
         }
         else if (dataBaseDataAccess.Factory.GetType().Namespace == OleDb)
         {
-            ((OleDbDataAdapter)dbDataAdapter).RowUpdated += (s, e) =>
+            ((OleDbDataAdapter)dbDataAdapter).RowUpdated += (_, e) =>
             {
                 onRowUpdated(new ValueEventArgs<IDbCommand>(e.Command));
             };
-            ((OleDbDataAdapter)dbDataAdapter).FillError += (s, e) =>
+            ((OleDbDataAdapter)dbDataAdapter).FillError += (_, e) =>
             {
                 onFillError(new ValueEventArgs<Exception>(e.Errors));
             };
@@ -100,11 +110,11 @@ public static class StandardProviders
 
         if (dataBaseDataAccess.Factory.GetType().Namespace == Odbc)
         {
-            ((OdbcDataAdapter)dbDataAdapter).RowUpdated += (s, e) =>
+            ((OdbcDataAdapter)dbDataAdapter).RowUpdated += (_, e) =>
             {
                 onRowUpdated(new ValueEventArgs<IDbCommand>(e.Command));
             };
-            ((OdbcDataAdapter)dbDataAdapter).FillError += (s, e) =>
+            ((OdbcDataAdapter)dbDataAdapter).FillError += (_, e) =>
             {
                 onFillError(new ValueEventArgs<Exception>(e.Errors));
             };
@@ -137,7 +147,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardBigInt(out Enum longType, DapperContext dataBaseDataAccess)
+    public static bool StandardBigInt(out Enum? longType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -164,7 +174,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardBinary(out Enum variantType, DapperContext dataBaseDataAccess)
+    public static bool StandardBinary(out Enum? variantType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -191,7 +201,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardBoolType(out Enum boolType, DapperContext dataBaseDataAccess)
+    public static bool StandardBoolType(out Enum? boolType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -218,7 +228,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardCastValueToCorrectDatabaseType(int value, out Enum @enum,
+    public static bool StandardCastValueToCorrectDatabaseType(int value, out Enum? @enum,
         DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
@@ -246,7 +256,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardChar(out Enum fixedStringType, DapperContext dataBaseDataAccess)
+    public static bool StandardChar(out Enum? fixedStringType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -273,7 +283,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardDatabaseTypes(string providerName, out Type type)
+    public static bool StandardDatabaseTypes(string providerName, out Type? type)
     {
         if (providerName == Odbc)
         {
@@ -303,7 +313,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardDateTime(out Enum dateType, DapperContext dataBaseDataAccess)
+    public static bool StandardDateTime(out Enum? dateType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -330,7 +340,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardDecimal(out Enum decimalType, DapperContext dataBaseDataAccess)
+    public static bool StandardDecimal(out Enum? decimalType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -357,7 +367,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardDouble(out Enum doubleType, DapperContext dataBaseDataAccess)
+    public static bool StandardDouble(out Enum? doubleType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -384,7 +394,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardInteger(out Enum intType, DapperContext dataBaseDataAccess)
+    public static bool StandardInteger(out Enum? intType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -411,7 +421,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardSingle(out Enum singleType, DapperContext dataBaseDataAccess)
+    public static bool StandardSingle(out Enum? singleType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -438,7 +448,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardTinyInt(out Enum tinyIntType, DapperContext dataBaseDataAccess)
+    public static bool StandardTinyInt(out Enum? tinyIntType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -465,7 +475,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardVarChar(out Enum stringType, DapperContext dataBaseDataAccess)
+    public static bool StandardVarChar(out Enum? stringType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {
@@ -492,7 +502,7 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardDateTimeOffset(out string dateTimeOffsetType, DapperContext dataBaseDataAccess)
+    public static bool StandardDateTimeOffset(out string? dateTimeOffsetType, DapperContext dataBaseDataAccess)
     {
         switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
         {

@@ -1,32 +1,37 @@
-using Microsoft.Extensions.Logging;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Internals.Extensions;
+using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static partial class CreateTableIfNotExistsExtension
 {
-    public static void CreateDataTableIfNotExists(this DapperContext dapperContext,
-        DataTable dataTable, int primaryKeySize = 100, ILogger? logger = null)
+    public static bool CreateDataTableIfNotExists(this IDapperContext context,
+        DataTable? dataTable, int primaryKeySize = 100, ILogger? logger = null)
     {
-        dapperContext.CreateTableIfNotExistsWithConnection(dapperContext.ConnectionStringToRead,
+        return context.CreateTableIfNotExistsWithConnection(context.ConnectionStringToRead,
             dataTable, primaryKeySize, logger);
     }
 
-    public static async Task CreateDataTableIfNotExistsAsync(this DapperContext dapperContext,
-        DataTable dataTable, int primaryKeySize = 100, ILogger? logger = null)
+    public static async Task<bool> CreateDataTableIfNotExistsAsync(this IDapperContext context,
+        DataTable? dataTable, int primaryKeySize = 100, ILogger? logger = null)
     {
-        var dbConnection = dapperContext.CreateConnection(dapperContext.ConnectionStringToRead);
-        if (!await dbConnection.TableExistsAsync(dataTable.TableName))
+        bool b = false;
+        var dbConnection = context.CreateConnection(context.ConnectionStringToRead);
+        if (!await dbConnection.TableExistsAsync(dataTable.TableName, context.Runner))
         {
-            await dbConnection.CreateCommand().CreateDataTableAsync(dataTable, primaryKeySize, dapperContext.DatabaseModel, dapperContext.PauseExecution, logger);
+            var dbCommand = dbConnection.CreateCommand();
+            dbCommand.Transaction = context.Transaction;
+            await dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, context.DatabaseModel, context.PauseExecution, context.Runner, logger);
+            b = true;
         }
 
-        if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+        if (((IDapperContextInternal)context).CommandBehaviorHelper!.CommandBehavior != CommandBehavior.CloseConnection)
         {
             dbConnection.CloseConnection();
         }
+
+        return b;
     }
 }

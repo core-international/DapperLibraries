@@ -1,14 +1,20 @@
-﻿using System;
+#if NET461
+extern alias ms;
+
+using DataRow = ms::System.Data.DataRow;
+using DbDataReader = ms::System.Data.Common.DbDataReader;
+#else
 using System.Data;
 using System.Data.Common;
+#endif
+using System;
 using System.IO;
 using System.Xml;
-using CoreLibrary.Interfaces.Collections;
-using CoreLibrary.Model.Collections;
+using CoreLibrary.Collections;
 using CoreLibrary.Threads.Utility;
 using CoreLibrary.Utility.Conversion;
 
-namespace DapperLibrary.Internals.Merge.Dump;
+namespace DapperLibrary.Merge.Dump;
 
 internal class DumperInternal
 {
@@ -19,37 +25,25 @@ internal class DumperInternal
     {
     }
 
-    internal XmlDocument DumpDocument
+    internal XmlDocument? DumpDocument
     {
-        get => (XmlDocument)ThreadProperty.Instance.GlobalData?["dumpDocument"];
-        set
-        {
-            if (ThreadProperty.Instance.GlobalData != null)
-            {
-                ThreadProperty.Instance.GlobalData["dumpDocument"] = value;
-            }
-        }
+        get => (XmlDocument?)ThreadProperty.Instance.GlobalData["dumpDocument"]!;
+        set => ThreadProperty.Instance.GlobalData["dumpDocument"] = value;
     }
 
     public static DumperInternal Instance { get; } = new DumperInternal();
 
-    internal XmlElement RootElement
+    internal XmlElement? RootElement
     {
-        get => (XmlElement)ThreadProperty.Instance.GlobalData?["rootElement"];
-        set
-        {
-            if (ThreadProperty.Instance.GlobalData != null)
-            {
-                ThreadProperty.Instance.GlobalData["rootElement"] = value;
-            }
-        }
+        get => (XmlElement?)ThreadProperty.Instance.GlobalData["rootElement"];
+        set => ThreadProperty.Instance.GlobalData["rootElement"] = value;
     }
 
-    internal string CleanName(string tableName)
+    internal string? CleanName(string? tableName)
     {
         tableName =
-            tableName.Replace("[", "").Replace("]", "").Replace("\"", "").Replace("'", "").Replace("\"", "").Replace
-                ("/", "").Replace(" ", "_");
+            tableName?.Replace("[", string.Empty).Replace("]", string.Empty).Replace("\"", string.Empty).Replace("'", string.Empty).Replace("\"", string.Empty).Replace
+                ("/", string.Empty).Replace(" ", "_");
         return tableName;
     }
 
@@ -57,70 +51,88 @@ internal class DumperInternal
     {
         if (DumpDocument == null)
         {
-            DumpDocument = new XmlDocument();
-            DumpDocument.PreserveWhitespace = true;
+            DumpDocument = new XmlDocument
+            {
+                PreserveWhitespace = true
+            };
             RootElement = DumpDocument.CreateElement("Logging");
         }
 
-        DumpDocument.AppendChild(RootElement);
+        if (RootElement != null)
+        {
+            DumpDocument.AppendChild(RootElement);
+        }
+
         return DumpDocument;
     }
 
-    internal string LogDataReaderCurrentRowInternal(DbDataReader dataReader, string tableName,
+    internal string? LogDataReaderCurrentRowInternal(DbDataReader? dataReader, string? tableName,
         string description)
     {
         if (dataReader != null)
         {
             tableName = CleanName(tableName);
-            var el = GetXmlDumpDocument().CreateElement(tableName);
-            if (!string.IsNullOrEmpty(description))
+            if (tableName != null)
             {
-                var str = description;
-                var strs = str.Split('\n');
-                for (var i = 0; i < strs.Length; i++)
+                var el = GetXmlDumpDocument().CreateElement(tableName);
+                if (!string.IsNullOrEmpty(description))
                 {
-                    var tmp = i + 1;
-                    var at = GetXmlDumpDocument().CreateAttribute("ErrorDescription" + tmp);
-                    at.Value = strs[i];
-                    el.Attributes.Append(at);
-                }
-            }
-
-            if (
-                _cache.ContainsKey("CurrentErrorInformations") &&
-                _cache["CurrentErrorInformations"] != null)
-            {
-                var str = DbConvert.Instance.ToString(_cache["CurrentErrorInformations"]);
-                _cache["CurrentErrorInformations"] = null;
-                if (str != null)
-                {
-                    var parts = str.Split('\n');
-                    for (var i = 0; i < parts.Length; i++)
+                    var str = description;
+                    var strs = str.Split('\n');
+                    for (var i = 0; i < strs.Length; i++)
                     {
-                        var cs00003 = i + 1;
-                        var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + cs00003);
-                        at.Value = parts[i];
+                        var tmp = i + 1;
+                        var at = GetXmlDumpDocument().CreateAttribute("ErrorDescription" + tmp);
+                        at.Value = strs[i];
                         el.Attributes.Append(at);
                     }
                 }
-            }
 
-            RootElement.AppendChild(el);
-            for (var i = 0; i < dataReader.FieldCount; i++)
-            {
-                el.AppendChild(GetXmlDumpDocument().CreateElement(CleanName(dataReader.GetName(i))));
-                el.ChildNodes[el.ChildNodes.Count - 1].InnerText = Convert.ToString(dataReader[i]);
+                if (
+                    _cache.ContainsKey("CurrentErrorInformations") &&
+                    _cache["CurrentErrorInformations"] != null)
+                {
+                    var str = DbConvert.Instance.ToString(_cache["CurrentErrorInformations"]);
+                    _cache["CurrentErrorInformations"] = null;
+                    if (str != null)
+                    {
+                        var parts = str.Split('\n');
+                        for (var i = 0; i < parts.Length; i++)
+                        {
+                            var cs00003 = i + 1;
+                            var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + cs00003);
+                            at.Value = parts[i];
+                            el.Attributes.Append(at);
+                        }
+                    }
+                }
+
+                if (RootElement != null)
+                {
+                    RootElement.AppendChild(el);
+                }
+
+                for (var i = 0; i < dataReader.FieldCount; i++)
+                {
+                    var qualifiedName = CleanName(dataReader.GetName(i));
+                    if (qualifiedName != null)
+                    {
+                        el.AppendChild(GetXmlDumpDocument().CreateElement(qualifiedName));
+                    }
+
+                    el.ChildNodes[el.ChildNodes.Count - 1].InnerText = Convert.ToString(dataReader[i]);
+                }
             }
         }
 
         return tableName;
     }
 
-    internal string LogDataTableCurrentRowInternal(DataRow dataRow, string tableName, string description)
+    internal string? LogDataTableCurrentRowInternal(DataRow dataRow, string? tableName, string description)
     {
         if (dataRow != null)
         {
-            var values = new WritableTuple<string, object>[dataRow.Table.Columns.Count];
+            WritableTuple<string?, object>[] values = new WritableTuple<string?, object>[dataRow.Table.Columns.Count];
             for (var i = 0; i < dataRow.Table.Columns.Count; i++)
             {
                 dataRow[i] = new WritableTuple<string, object>(dataRow.Table.Columns[i].ColumnName, dataRow[i]);
@@ -132,57 +144,69 @@ internal class DumperInternal
         return tableName;
     }
 
-    internal string LogDataTableValuesInternal(WritableTuple<string, object>[] values, string tableName,
+    internal string? LogDataTableValuesInternal(WritableTuple<string?, object>[]? values, string? tableName,
         string description)
     {
         if (values != null)
         {
             tableName = CleanName(tableName);
-            var el = GetXmlDumpDocument().CreateElement(tableName);
-            if (!string.IsNullOrEmpty(description))
+            if (tableName != null)
             {
-                var str = description;
-                var strs = str.Split('\n');
-                for (var i = 0; i < strs.Length; i++)
+                var el = GetXmlDumpDocument().CreateElement(tableName);
+                if (!string.IsNullOrEmpty(description))
                 {
-                    var tmp = i + 1;
-                    var at = GetXmlDumpDocument().CreateAttribute("ErrorDescription" + tmp);
-                    at.Value = strs[i];
-                    el.Attributes.Append(at);
-                }
-            }
-
-            if (
-                _cache.ContainsKey("CurrentErrorInformations") &&
-                _cache["CurrentErrorInformations"] != null)
-            {
-                var str = DbConvert.Instance.ToString(_cache["CurrentErrorInformations"]);
-                _cache["CurrentErrorInformations"] = null;
-                if (str != null)
-                {
-                    var parts = str.Split('\n');
-                    for (var i = 0; i < parts.Length; i++)
+                    var str = description;
+                    var strs = str.Split('\n');
+                    for (var i = 0; i < strs.Length; i++)
                     {
-                        var cs00003 = i + 1;
-                        var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + cs00003);
-                        at.Value = parts[i];
+                        var tmp = i + 1;
+                        var at = GetXmlDumpDocument().CreateAttribute("ErrorDescription" + tmp);
+                        at.Value = strs[i];
                         el.Attributes.Append(at);
                     }
                 }
-            }
 
-            RootElement.AppendChild(el);
-            foreach (var t in values)
-            {
-                el.AppendChild(GetXmlDumpDocument().CreateElement(CleanName(t.Item1)));
-                el.ChildNodes[el.ChildNodes.Count - 1].InnerText = Convert.ToString(t);
+                if (
+                    _cache.ContainsKey("CurrentErrorInformations") &&
+                    _cache["CurrentErrorInformations"] != null)
+                {
+                    var str = DbConvert.Instance.ToString(_cache["CurrentErrorInformations"]);
+                    _cache["CurrentErrorInformations"] = null;
+                    if (str != null)
+                    {
+                        var parts = str.Split('\n');
+                        for (var i = 0; i < parts.Length; i++)
+                        {
+                            var cs00003 = i + 1;
+                            var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + cs00003);
+                            at.Value = parts[i];
+                            el.Attributes.Append(at);
+                        }
+                    }
+                }
+
+                if (RootElement != null)
+                {
+                    RootElement.AppendChild(el);
+                }
+
+                foreach (var t in values)
+                {
+                    var qualifiedName = CleanName(t.Item1);
+                    if (qualifiedName != null)
+                    {
+                        el.AppendChild(GetXmlDumpDocument().CreateElement(qualifiedName));
+                    }
+
+                    el.ChildNodes[el.ChildNodes.Count - 1].InnerText = Convert.ToString(t);
+                }
             }
         }
 
         return tableName;
     }
 
-    internal void LogEntryInternal(object entry)
+    internal void LogEntryInternal(object? entry)
     {
         if (entry != null)
         {
@@ -191,7 +215,10 @@ internal class DumperInternal
             var time = GetXmlDumpDocument().CreateAttribute("time");
             time.Value = DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss");
             el.Attributes.Append(time);
-            RootElement.AppendChild(el);
+            if (RootElement != null)
+            {
+                RootElement.AppendChild(el);
+            }
         }
     }
 
@@ -201,8 +228,10 @@ internal class DumperInternal
         {
             if (File.Exists(fileName))
             {
-                var xmlDocument = new XmlDocument();
-                xmlDocument.PreserveWhitespace = true;
+                var xmlDocument = new XmlDocument
+                {
+                    PreserveWhitespace = true
+                };
                 xmlDocument.Load(fileName);
                 var selectSingleNode = DumpDocument.SelectSingleNode("/Logging");
                 if (selectSingleNode != null)

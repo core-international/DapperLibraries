@@ -1,6 +1,6 @@
-﻿namespace DapperLibrary.SqlServer.Test.Models;
+namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class QuarterlyOrder
+public class QuarterlyOrder
 {
     public string? CustomerId { get; set; }
 

@@ -1,7 +1,7 @@
-﻿
+
 using System.Collections.Generic;
 
-namespace DapperLibrary.Internals.Interfaces.Data.Fields;
+namespace DapperLibrary.Interfaces.Data.Fields;
 
 internal interface IFieldIndexer<T> : IEnumerable<T>
 {

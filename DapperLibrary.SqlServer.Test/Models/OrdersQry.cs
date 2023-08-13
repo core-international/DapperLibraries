@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 
 namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class OrdersQry
+public class OrdersQry
 {
     public int OrderId { get; set; }
 

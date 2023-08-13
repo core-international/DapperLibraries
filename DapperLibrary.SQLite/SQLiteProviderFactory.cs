@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data.Common;
 using System.Data.SQLite;
 using DapperLibrary.Providers;
@@ -18,8 +18,6 @@ public class SQLiteProviderFactory : ProviderFactoryBase
         ParameterModel.AddIndex = true;
 
         DatabaseModel.EndOfStatement = ";";
-        DatabaseModel.BeginDelimiter = "";
-        DatabaseModel.EndDelimiter = "";
         DatabaseModel.ParameterPrefix = "$";
         DatabaseModel.FixedStringType = SQLiteDbType.VarChar;
         DatabaseModel.StringType = SQLiteDbType.VarChar;
@@ -61,4 +59,13 @@ public class SQLiteProviderFactory : ProviderFactoryBase
 
     protected override event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
 
+    public void RaiseRowUpdating(RowUpdatingEventArgs e)
+    {
+        RealRowUpdating?.Invoke(this, e);
+    }
+
+    public void RaiseRowUpdated(RowUpdatedEventArgs e)
+    {
+        RealRowUpdated?.Invoke(this, e);
+    }
 }

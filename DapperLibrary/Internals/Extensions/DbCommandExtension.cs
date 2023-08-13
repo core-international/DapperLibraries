@@ -1,28 +1,28 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
+using System.Windows.Input;
 using DapperLibrary.Cache;
-using DapperLibrary.Exceptions;
-using DapperLibrary.Extensions.Data.Manipulation;
-using DapperLibrary.Model;
+using DapperLibrary.Data.Manipulation;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Properties;
 using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-namespace DapperLibrary.Internals.Extensions;
+namespace DapperLibrary;
 
 internal static class DbCommandExtension
 {
 
-#if NET35 || NET45 || NET461 || NET5_0 || NET6_0 || NET7_0
-    public static async Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand, bool pauseExecute = false)
+#if NET35 || NET45 || NET461
+    public static async Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand, IRunner? dapperTask, bool pauseExecute = false)
     {
         T? executeScalarAsync = default;
         if (!pauseExecute)
         {
-            var task = DapperTask.RunAsync(null, () => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); });
+            var task = (dapperTask ?? Runner.Instance).ExecuteAsync(() => { executeScalarAsync = (T)dbCommand.ExecuteScalar(); });
             await task;
         }
         return executeScalarAsync ?? default;
@@ -31,44 +31,52 @@ internal static class DbCommandExtension
 #endif
 
 #if NET35 || NET40
-    public static async Task<DbDataReader?> ExecuteReaderAsync(this DbCommand dbCommand, CommandBehavior commandBehavior, bool pauseExecute = false)
+    public static async Task<DbDataReader?> ExecuteReaderAsync(this DbCommand dbCommand, CommandBehavior commandBehavior, IRunner? dapperTask, bool pauseExecute = false)
     {
         var connection = dbCommand.Connection;
         if (connection.State != ConnectionState.Open)
         {
-            await connection.OpenAsyncInternal();
+            await connection.OpenAsyncInternal(dapperTask);
         }
 
         if (pauseExecute)
         {
             return null;
         }
-        Task<DbDataReader> task = DapperTask.RunAsync(null, () => dbCommand.ExecuteReader(commandBehavior));
+        Task<DbDataReader> task = (dapperTask ?? Runner.Instance).ExecuteAsync(() => dbCommand.ExecuteReader(commandBehavior));
         return await task;
     }
 
 #endif
 
-    public static void CreateDataTable(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, ILogger? logger = null)
+    public static int? CreateDataTable(this DbCommand dbCommand, DataTable? dataTable,
+        int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, IRunner? dapperTask, ILogger? logger = null)
     {
-        DapperTask.RunAsync(null, () => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, databaseModel, pauseExecute, logger)).WaitForTask();
+        var instance = (dapperTask ?? Runner.Instance);
+        var runAsync = instance.ExecuteAsync(() => dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, databaseModel, pauseExecute, instance, logger));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<int?> CreateDataTableAsync(this DbCommand dbCommand, DataTable dataTable,
-        int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, ILogger? logger = null)
+    public static async Task<int?> CreateDataTableAsync(this DbCommand dbCommand, DataTable? dataTable,
+        int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, IRunner? dapperTask, ILogger? logger = null)
     {
-        var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, logger);
+        var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, 14, 2, logger);
         var connection = dbCommand.Connection;
         var notOpen = connection.State != ConnectionState.Open;
         if (notOpen)
         {
-            await connection.OpenAsyncInternal();
+            await connection.OpenAsyncInternal(dapperTask);
         }
 
         dbCommand.CommandText = createTableSql;
 
-        var r = pauseExecute ? 0 : await dbCommand.ExecuteNonQueryAsync();
+        var r = pauseExecute ? 0 : await dbCommand.ExecuteNonQueryAsync(
+#if NET35 || NET40
+            dapperTask
+#endif
+        );
         CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
         CacheUtility.Instance.RemoveValueFromCache("Tables");
         if (notOpen)
@@ -79,13 +87,17 @@ internal static class DbCommandExtension
         return r;
     }
 
-    public static int? EmptyDataTable(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute, params object[] values)
+    public static int? EmptyDataTable(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute, IRunner? dapperTask, params object?[] values)
     {
-        return DapperTask.RunAsync(null, () => dbCommand.EmptyDataTableAsync(databaseModel, parameterModel, tableName, where, pauseExecute, values)).WaitForTask();
+        var instance = (dapperTask ?? Runner.Instance);
+        var runAsync = instance.ExecuteAsync(() => dbCommand.EmptyDataTableAsync(databaseModel, parameterModel, tableName, where, pauseExecute, instance, values));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<int?> EmptyDataTableAsync(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute,
-        params object[] values)
+    public static async Task<int?> EmptyDataTableAsync(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute, IRunner? dapperTask,
+        params object?[] values)
     {
         if (string.IsNullOrEmpty(where))
         {
@@ -103,55 +115,75 @@ internal static class DbCommandExtension
 
             if (!pauseExecute)
             {
-                await dbCommand.ExecuteNonQueryAsync();
+                await dbCommand.ExecuteNonQueryAsync(
+#if NET35 || NET40
+                    dapperTask
+#endif
+                );
             }
         }
         catch (Exception e)
         {
-            throw new DapperContextException(dbCommand.DumpCommand(), e);
+            throw new DapperContextException(dbCommand.DumpErrorInCommand(), e);
         }
 
         return null;
     }
 
 #if NET35 || NET40
-    public static Task<int?> ExecuteNonQueryAsync(this DbCommand dbCommand, bool pauseExecute = false)
+    public static Task<int?> ExecuteNonQueryAsync(this DbCommand dbCommand, IRunner? dapperTask, bool pauseExecute = false)
     {
-        return pauseExecute ? ((int?)null).FromResult() : DapperTask.RunAsync(null, () => (int?)dbCommand.ExecuteNonQuery());
+        return pauseExecute ? ((int?)null).FromResult() : (dapperTask ?? Runner.Instance).ExecuteAsync(() => (int?)dbCommand.ExecuteNonQuery());
     }
 #endif
 
 #if NET35 || NET40
-    public static Task<DbDataReader?> ExecuteReaderAsync(this DbCommand dbCommand, bool pauseExecute = false)
+    public static Task<DbDataReader?> ExecuteReaderAsync(this DbCommand dbCommand, IRunner? dapperTask, bool pauseExecute = false)
     {
-        return DapperTask.RunAsync(null, () => pauseExecute ? null : dbCommand.ExecuteReader(CommandBehaviorContainer.Instance.CommandBehavior));
+        return (dapperTask ?? Runner.Instance).ExecuteAsync(() => pauseExecute ? null : dbCommand.ExecuteReader(CommandBehaviorHandler.Instance.CommandBehavior));
     }
 
 #endif
 
 #if NET40 || NETSTANDARD
-    public static Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand, bool pauseExecute = false)
+    public static Task<T?> ExecuteScalarAsync<T>(this DbCommand dbCommand, IRunner? dapperTask, bool pauseExecute = false)
     {
-        return DapperTask.RunAsync(null, () =>
+        return (dapperTask ?? Runner.Instance).ExecuteAsync(new ExecuteContainer<T>(pauseExecute, dbCommand).ExecuteFunction);
+    }
+
+    private class ExecuteContainer<T>(bool pauseExecute, DbCommand dbCommand)
+    {
+        public T? ExecuteFunction()
         {
             object? executeScalar = pauseExecute ? null : dbCommand.ExecuteScalar();
-            return (T?)(executeScalar == System.DBNull.Value ? default(T) : executeScalar);
-        });
+            return (T?)(executeScalar == DBNull.Value || executeScalar == null ? default(T) : executeScalar);
+        }
     }
 #endif
 
-    public static string PrepareCommandParameters(this DbCommand dbCommand, ParameterModel parameterModel, string commandText, object[] values)
+    public static string PrepareCommandParameters(this DbCommand dbCommand, ParameterModel parameterModel, string? commandText, object?[] values)
     {
-        return parameterModel.PrepareCommandParameters.Invoke(dbCommand, commandText, values);
+        return parameterModel.PrepareCommandParameters.Invoke(dbCommand, commandText??string.Empty, values!);
     }
 
     public static string DumpCommand(this DbCommand? dbCommand)
     {
+        return dbCommand.DumpCommand(false);
+    }
+
+    public static string DumpErrorInCommand(this DbCommand? dbCommand)
+    {
+        return dbCommand.DumpCommand(true);
+    }
+
+    private static string DumpCommand(this DbCommand? dbCommand, bool addError)
+    {
         if (dbCommand != null)
         {
-            var commandText = dbCommand.CommandText;
-            dbCommand.Parameters.Cast<DbParameter>().ForEach(p =>
+            string? commandText = null;
+            dbCommand.Parameters.Cast<DbParameter>().OrderByDescending(p => p.ParameterName.Length).ForEach(p =>
             {
+                commandText ??= dbCommand.CommandText ?? string.Empty;
                 string? value;
                 if (p.Value is string s)
                 {
@@ -165,12 +197,16 @@ internal static class DbCommandExtension
                     }
                     else
                     {
-                        value = p.Value.ToString();
+                        value = p.Value?.ToString() ?? "NULL";
                     }
                 }
 
                 commandText = commandText.Replace(p.ParameterName, value);
             });
+            if (addError)
+            {
+                commandText = string.Format(Resources.DbCommandExtension_DumpCommand_Error, commandText);
+            }
             return commandText;
         }
 

@@ -1,12 +1,20 @@
-﻿using System.Data;
-using CoreLibrary.Extensions.BaseTypes;
-using CoreLibrary.Extensions.StringManipulation;
-using DapperLibrary.Internals.Extensions;
-using DapperLibrary.Internals.Merge.Processing.Base;
-using DapperLibrary.Internals.Merge.Statements;
-using DapperLibrary.Internals.Model;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Merge.Processing;
+using DataRow = ms::System.Data.DataRow;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+using System;
+using CoreLibrary.BaseTypes;
+using CoreLibrary.StringManipulation;
+using DapperLibrary.Extensions;
+using DapperLibrary.Merge.Processing.Base;
+using DapperLibrary.Merge.Statements;
+using DapperLibrary.Model;
+
+namespace DapperLibrary.Merge.Processing;
 
 internal class UpdateProcessor : ProcessorBase<RowUpdateHelper>
 {
@@ -17,21 +25,36 @@ internal class UpdateProcessor : ProcessorBase<RowUpdateHelper>
     public override string Operation =>
         nameof(DmlCommandType.Update);
 
-    protected override string GetFormat(CollectionWrapper<DataRow> sourceDataTableRows, DataTable originalTableRow,
+    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, DataTable? originalTableRow,
         int rowIndex, bool toUpdate)
     {
-        var collectionWrapper = CollectionWrapper<DataRow>.Create(originalTableRow.Rows);
-        var instanceDictionary = collectionWrapper[0].ToInstanceDictionary();
-        var otherInstanceDictionary = sourceDataTableRows[rowIndex].ToInstanceDictionary();
-        var format = new
+        if (originalTableRow != null)
         {
-            OriginalRow = instanceDictionary,
-            RowToMerge = otherInstanceDictionary,
-            Differences = instanceDictionary.GetDetailedDifferences(otherInstanceDictionary),
-            ToUpdate = toUpdate
-        }.FormatAsJson();
-        return format;
+            var collectionWrapper = CollectionWrapper<DataRow>.Create(originalTableRow.Rows);
+            if (collectionWrapper != null)
+            {
+                var instanceDictionary = collectionWrapper[0].ToInstanceDictionary();
+                if (sourceDataTableRows != null)
+                {
+                    var otherInstanceDictionary = sourceDataTableRows[rowIndex].ToInstanceDictionary();
+                    if (instanceDictionary != null && otherInstanceDictionary != null)
+                    {
+                        var format = new
+                        {
+                            OriginalRow = instanceDictionary,
+                            RowToMerge = otherInstanceDictionary,
+                            Differences = instanceDictionary.GetDetailedDifferences(otherInstanceDictionary),
+                            ToUpdate = toUpdate
+                        }.FormatAsJson();
+                        return format;
+                    }
+                }
+            }
+        }
+
+        return String.Empty;
     }
+
 
     protected override void IncrementSaved()
     {

@@ -1,16 +1,24 @@
-using System;
-using System.Data;
-using DapperLibrary.Internals.Model;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Interfaces.Data;
+using DbType = ms::System.Data.DbType;
+using SqlDbType = ms::System.Data.SqlDbType;
+#else
+using System.Data;
+#endif
+
+using System;
+using DapperLibrary.Model;
+
+namespace DapperLibrary.Interfaces.Data;
 
 internal interface IDbTypeMapper
 {
-    DbTypeMapEntry Find(DbType dbType);
+    DbTypeMapEntry? Find(DbType dbType);
 
-    DbTypeMapEntry Find(SqlDbType sqlDbType);
+    DbTypeMapEntry? Find(SqlDbType sqlDbType);
 
-    DbTypeMapEntry Find(Type type);
+    DbTypeMapEntry? Find(Type type);
 
     DbType ToDbType(SqlDbType sqlDbType);
 

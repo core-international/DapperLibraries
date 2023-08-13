@@ -1,12 +1,12 @@
-﻿using System.Linq;
-using DapperLibrary.Extensions.Data.Manipulation;
-using DapperLibrary.Model;
+using System.Linq;
+using DapperLibrary.Data.Manipulation;
+using DapperLibrary.DbContexts;
 
 namespace DapperLibrary.Statements;
 
 public static class SelectCommandUtility
 {
-    public static string ToSelect(DatabaseModel databaseModel ,string tableName, string where, object[] objects, params string[]? columns)
+    public static string ToSelect(DatabaseModel databaseModel ,string tableName, string where, object?[] objects, params string[]? columns)
     {
         if (string.IsNullOrEmpty(where))
         {

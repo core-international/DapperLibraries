@@ -1,26 +1,27 @@
+using System;
+using System.IO;
 using System.Reflection;
 using System.Text;
+using DependencyInjectionLibrary;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Serilog;
 using Serilog.Events;
-using SerilogLibrary.Model.Logging;
-using System;
-using System.IO;
+using SerilogLibrary.Logging;
 using SerilogLoggerFactory = Serilog.Extensions.Logging.SerilogLoggerFactory;
 
-namespace SerilogLibrary.Extensions.Logger;
+namespace SerilogLibrary.Logger;
 
 public static class LoggerConfigurator
 {
     public static void AddSerilog()
     {
-        DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.InjectServices += (_, _) =>
+        ServiceProviderContainer.Instance.InjectServices += (_, _) =>
         {
-            DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Services.ConfigureLogger(DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Builder,
-                DependencyInjectionLibrary.Utility.ServiceProviderContainer.Instance.Config);
+            ServiceProviderContainer.Instance.Services.ConfigureLogger(ServiceProviderContainer.Instance.Builder,
+                ServiceProviderContainer.Instance.Config);
         };
     }
 
@@ -28,18 +29,24 @@ public static class LoggerConfigurator
         ConfigurationBuilder builder,
         IConfigurationRoot config)
     {
-        var microsoftLogger = services.ConfigureLogging((DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder)builder, config);
+        var microsoftLogger = services.ConfigureLogging((DependencyInjectionConfigurationBuilder)builder, config);
         services.AddSingleton(microsoftLogger);
     }
 
     public static Microsoft.Extensions.Logging.ILogger ConfigureLogging(this IServiceCollection services,
-        DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder builder,
+        DependencyInjectionConfigurationBuilder builder,
         IConfigurationRoot config)
     {
-        builder.Logging = new DependencyInjectionLibrary.Extensions.DependencyInjectionConfigurationBuilder.LoggingBuilder(services);
+        builder.Logging = new DependencyInjectionConfigurationBuilder.LoggingBuilder(services);
         builder.Logging.ClearProviders();
 
-        var logSettings = JsonConvert.DeserializeObject<LogSettingsEx>(config.GetSection("LogSettings").Value).ToLogSetting();
+        var value = config.GetSection("LogSettings").Value;
+        LogSettings? logSettings = null;
+        if (value != null)
+        {
+            logSettings = JsonConvert.DeserializeObject<LogSettingsEx>(value)?.ToLogSetting();
+        }
+
         var flushInterval = logSettings?.FlushInterval ?? new TimeSpan(0, 0, 1);
         string file;
         if (logSettings != null && Path.IsPathRooted(logSettings.Path))
@@ -64,7 +71,9 @@ public static class LoggerConfigurator
                     ? logSettings!.RetainedFileCountLimit
                     : 22)
             .CreateLogger();
-        builder.Logging.AddSerilog(Log.Logger,dispose: true);
+
+
+        builder.Logging.AddSerilog(Log.Logger, dispose: true);
         var microsoftLogger = new SerilogLoggerFactory(Log.Logger).CreateLogger<object>();
         return microsoftLogger;
     }

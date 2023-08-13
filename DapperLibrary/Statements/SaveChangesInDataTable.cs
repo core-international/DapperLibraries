@@ -1,23 +1,25 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Interfaces;
+using DapperLibrary.Progress;
 
 namespace DapperLibrary.Statements;
 
 public static class SaveChangesInDataTable
 {
-    public static async Task<int> SaveChangesInDataTableAsync(DapperContext dapperContext,
+    public static async Task<int> SaveChangesInDataTableAsync(IDapperContext dapperContext,
         string connectionStringName,
-        ConflictOption conflictOption, ILogger? logger, IProgressNotifier? progressNotifier, DataTable dataTable)
+        ConflictOption conflictOption, ILogger? logger, IProgressNotifier? progressNotifier, DataTable? dataTable)
     {
         var changes = dataTable.GetChanges();
         var hasChanges = changes != null;
-
-        var saveDataTable = await dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, dataTable,
-            logger, progressNotifier, false, conflictOption);
+        int saveDataTable = 0;
+        if (hasChanges)
+        {
+            saveDataTable = await dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, dataTable,
+                logger, progressNotifier, false, conflictOption);
+        }
 
         return saveDataTable;
     }

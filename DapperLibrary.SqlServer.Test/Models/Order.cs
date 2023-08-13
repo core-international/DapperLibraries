@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class Order
+public class Order
 {
     public int OrderId { get; set; }
 

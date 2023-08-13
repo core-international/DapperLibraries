@@ -1,17 +1,17 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
-using CoreLibrary.Extensions.BaseTypes;
-using CoreLibrary.Extensions.StringManipulation;
+using CoreLibrary.BaseTypes;
+using CoreLibrary.StringManipulation;
 
-namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal class CollectionWrapper<T>
 {
-    protected readonly IEnumerable ObjectToWrap;
+    protected readonly IEnumerable? ObjectToWrap;
 
-    protected List<T> List;
+    protected List<T>? List;
 
-    protected CollectionWrapper(IEnumerable objectToWrap)
+    protected CollectionWrapper(IEnumerable? objectToWrap)
     {
         ObjectToWrap = objectToWrap;
     }
@@ -24,7 +24,7 @@ internal class CollectionWrapper<T>
         set => EnsureList()[index] = value;
     }
 
-    public static CollectionWrapper<T> Create(IEnumerable objectToWrap)
+    public static CollectionWrapper<T>? Create(IEnumerable? objectToWrap)
     {
         if (objectToWrap == null)
         {

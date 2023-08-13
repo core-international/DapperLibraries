@@ -1,20 +1,21 @@
-﻿
 using System;
 using DapperLibrary.DbContexts;
 
-namespace DapperLibrary.MockSqlServer.Internals.Interfaces.SqlServer;
+namespace DapperLibrary.MockSqlServer.Interfaces.SqlServer;
 
 internal interface ILocalDbEnsurer
 {
+    string? DbPathName { get; }
     string ConnectionString { get; set; }
 
-    DapperContext EnsureLocalDb();
+    (IDapperContext Context, string DbPathName) EnsureLocalDb();
 
-    DapperContext EnsureLocalDb(string databasePath);
+    (IDapperContext Context, string DbPathName) EnsureLocalDb(string? databasePath);
 
-    DapperContext EnsureLocalDb(DateTime dateTime, out string databasePath);
+    (IDapperContext Context, string DbPathName) EnsureLocalDb(DateTime dateTime, out string? databasePath);
 
-    DapperContext EnsureLocalDb(DateTime dateTime, string databasePrefix, out string databasePath);
+    (IDapperContext Context, string DbPathName) EnsureLocalDb(DateTime dateTime, string databasePrefix,
+        out string? databasePath);
 
-    string SetConnectionString(string databasePath);
+    string SetConnectionString(string? databasePath);
 }

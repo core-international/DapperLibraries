@@ -1,20 +1,19 @@
 using System;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using SpreadsheetLibrary.Extensions.Data;
-using SpreadsheetLibrary.Interfaces;
+using SpreadsheetLibrary.Data;
 
-namespace SpreadsheetLibrary.Extensions.Save;
+namespace SpreadsheetLibrary.Save;
 
 public static class SaveFilePickerExtension
 {
     public static async Task<(bool, string)> SaveDataTablesToExcelAsync(this ISaveFilePicker saveFilePicker, ILogger? logger,
         List<DataTable> dataTables, List<string> list)
     {
-        var saveFile = "";
+        var saveFile = string.Empty;
         bool isOK = true;
         var any = dataTables.Any(t => t.Rows.Count > 0);
         foreach (var dataTable in dataTables)

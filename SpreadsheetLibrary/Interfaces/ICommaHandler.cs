@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
-namespace SpreadsheetLibrary.Interfaces;
+namespace SpreadsheetLibrary;
 
 public interface ICommaHandler
 {

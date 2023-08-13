@@ -1,8 +1,15 @@
-﻿using System.Data.Common;
-using System.Data;
-using DapperLibrary.Internals.Data.Helpers;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Extensions;
+using DataTable = ms::System.Data.DataTable;
+using DbDataReader = ms::System.Data.Common.DbDataReader;
+#else
+using System.Data;
+using System.Data.Common;
+#endif
+using DapperLibrary.Data.Helpers;
+
+namespace DapperLibrary.Extensions;
 
 public static class DataReaderExtension
 {
@@ -16,9 +23,11 @@ public static class DataReaderExtension
         return dataReader.ToDataTable(null, closeDataReader);
     }
 
-    public static DataTable ToDataTable(this DbDataReader dataReader, string tableName, bool closeDataReader)
+    public static DataTable ToDataTable(this DbDataReader dataReader, string? tableName, bool closeDataReader)
     {
-        return DataReaderHelper.ToDataTable(dataReader, closeDataReader);
+        var dataTable = DataReaderHelper.ToDataTable(dataReader, closeDataReader);
+        dataTable.TableName = tableName;
+        return dataTable;
     }
 
 }

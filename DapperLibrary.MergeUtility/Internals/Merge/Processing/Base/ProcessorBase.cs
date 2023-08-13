@@ -1,15 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using CoreLibrary.Interfaces.Logging;
-using CoreLibrary.Logging;
-using CoreLibrary.Model.Enums.Logging;
-using DapperLibrary.Internals.Merge.Dump;
-using DapperLibrary.Internals.Merge.Statements.Base;
-using DapperLibrary.Internals.Model;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Merge.Processing.Base;
+using DataColumn = ms::System.Data.DataColumn;
+using DataRow = ms::System.Data.DataRow;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CoreLibrary.Logging;
+using DapperLibrary.Merge.Dump;
+using DapperLibrary.Merge.Statements.Base;
+using DapperLibrary.Model;
+
+namespace DapperLibrary.Merge.Processing.Base;
 
 internal abstract class ProcessorBase<TRowHelper>
     where TRowHelper : RowHelperBase
@@ -29,13 +35,13 @@ internal abstract class ProcessorBase<TRowHelper>
 
     public abstract string Operation { get; }
 
-    public bool ProcessRow(ProcessDataRowBeforeSave processRowBeforeSave, string[] primaryKeys,
-        CollectionWrapper<DataRow> sourceDataTableRows,
-        CollectionWrapperByName<DataColumn> sourceDataTableColumns,
-        DataTable originalTableRow, int rowIndex,
-        Dictionary<string, bool> allowDbNulls, KeyValuePair<string, object>[] otherFieldValues,
-        string[] columnNames, DmlCommandType commandType, ref string commandText, ref int processedRows,
-        out KeyValuePair<string, object>[] columnValues, bool isForced)
+    public bool ProcessRow(ProcessDataRowBeforeSave? processRowBeforeSave, string[]? primaryKeys,
+        CollectionWrapper<DataRow>? sourceDataTableRows,
+        CollectionWrapperByName<DataColumn>? sourceDataTableColumns,
+        DataTable? originalTableRow, int rowIndex,
+        Dictionary<string, bool>? allowDbNulls, KeyValuePair<string, object>[]? otherFieldValues,
+        string[]? columnNames, DmlCommandType commandType, ref string? commandText, ref int processedRows,
+        out KeyValuePair<string, object>[]? columnValues, bool isForced)
     {
         var toUpdate = isForced || RowHelper.ToUpdate(sourceDataTableColumns, originalTableRow, sourceDataTableRows,
             rowIndex, allowDbNulls);
@@ -53,14 +59,16 @@ internal abstract class ProcessorBase<TRowHelper>
         var columnsUsedInWhere = columnNames;
         if (toUpdate)
         {
-            var updateFromDataRowInternal = RowHelper.ProcessFromDataRow(sourceDataTableRows[rowIndex],
-                originalTableRow.Rows.Cast<DataRow>().FirstOrDefault(), rowIndex, processRowBeforeSave,
-                otherFieldValues,
-                ref primaryKeys, ref columnsUsedInWhere, ref offset, ref commandText, commandType,
-                out columnValues);
-            MergeHelper.Offset = MergeHelper.Values.Count;
-            processRow = ProcessResult(sourceDataTableRows, rowIndex, ref processedRows, updateFromDataRowInternal,
-                MergeHelper.ExecuteSqlImmediately);
+            if (sourceDataTableRows != null && originalTableRow != null)
+            {
+                var updateFromDataRowInternal = RowHelper.ProcessFromDataRow(sourceDataTableRows[rowIndex],
+                    originalTableRow.Rows.Cast<DataRow>().FirstOrDefault(), rowIndex, processRowBeforeSave,
+                    otherFieldValues, ref primaryKeys, ref columnsUsedInWhere, ref offset, ref commandText, commandType,
+                    out columnValues);
+                MergeHelper.Offset = MergeHelper.Values.Count;
+                processRow = ProcessResult(sourceDataTableRows, rowIndex, ref processedRows, updateFromDataRowInternal,
+                    MergeHelper.ExecuteSqlImmediately);
+            }
         }
         else
         {
@@ -70,12 +78,12 @@ internal abstract class ProcessorBase<TRowHelper>
         return processRow;
     }
 
-    protected abstract string GetFormat(CollectionWrapper<DataRow> sourceDataTableRows, DataTable originalTableRow,
+    protected abstract string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, DataTable? originalTableRow,
         int rowIndex, bool toUpdate);
 
     protected abstract void IncrementSaved();
 
-    protected void LogData(CollectionWrapper<DataRow> sourceDataTableRows, DataTable originalTableRow,
+    protected void LogData(CollectionWrapper<DataRow>? sourceDataTableRows, DataTable? originalTableRow,
         int rowIndex, bool toUpdate, string format)
     {
         if (Logger.MinimumLoggingLevel >= LoggingLevel.Debug)
@@ -84,25 +92,33 @@ internal abstract class ProcessorBase<TRowHelper>
         }
     }
 
-    protected void LogFailure(CollectionWrapper<DataRow> sourceDataTableRows, int rowIndex, string operation)
+    protected void LogFailure(CollectionWrapper<DataRow>? sourceDataTableRows, int rowIndex, string operation)
     {
 #if !NET35
+        if (sourceDataTableRows != null)
+        {
             DumperInternal.Instance.LogDataTableCurrentRowInternal(sourceDataTableRows[rowIndex], MergeHelper.TableName,
                 $"Unable to {operation} the Row: ");
-            LoggerFactory.Instance.GetLogger().Error(Environment.CurrentDirectory);
+        }
+
+        LoggerFactory.Instance.GetLogger().Error(Environment.CurrentDirectory);
 #else
         LoggerFactory.Instance.GetLogger().Error("Failure");
 #endif
     }
 
-    protected bool ProcessResult(CollectionWrapper<DataRow> sourceDataTableRows, int rowIndex, ref int savedRows,
+    protected bool ProcessResult(CollectionWrapper<DataRow>? sourceDataTableRows, int rowIndex, ref int savedRows,
         int saved, bool processResult)
     {
         if (saved > 0)
         {
             IncrementSaved();
             savedRows++;
-            RowHelper.InvokeRowModified(sourceDataTableRows[rowIndex], rowIndex);
+            if (sourceDataTableRows != null)
+            {
+                RowHelper.InvokeRowModified(sourceDataTableRows[rowIndex], rowIndex);
+            }
+
             return processResult;
         }
 

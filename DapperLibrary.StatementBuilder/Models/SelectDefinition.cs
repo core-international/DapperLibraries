@@ -1,4 +1,4 @@
-﻿namespace DapperLibrary.Models
+namespace DapperLibrary
 {
     public class SelectDefinition
     {

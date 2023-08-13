@@ -1,10 +1,8 @@
-﻿using System;
-using DependencyInjectionLibrary.Extensions;
-using DependencyInjectionLibrary.Model;
+using System;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DependencyInjectionLibrary.Interfaces;
+namespace DependencyInjectionLibrary;
 
 public interface IServiceProviderContainer
 {

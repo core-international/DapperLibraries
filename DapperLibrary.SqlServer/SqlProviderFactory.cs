@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.Common;
 using DapperLibrary.Providers;
@@ -18,7 +18,7 @@ public class SqlProviderFactory : ProviderFactoryBase
 
         DatabaseModel.Max = "MAX";
 
-        DatabaseModel.VarBinary = $"{SqlDbType.VarBinary}({{0}})"; ;
+        DatabaseModel.VarBinary = $"{SqlDbType.VarBinary}({{0}})";
         DatabaseModel.TinyInt = SqlDbType.TinyInt.ToString();
         DatabaseModel.DecimalType = SqlDbType.Decimal.ToString();
         DatabaseModel.DoubleType = SqlDbType.Float.ToString();
@@ -41,24 +41,34 @@ public class SqlProviderFactory : ProviderFactoryBase
 
     public override DbDataAdapter CreateDataAdapter()
     {
-        var dbDataAdapter = base.CreateDataAdapter() as SqlDataAdapter;
-        dbDataAdapter!.RowUpdated += OnRowUpdated;
+        var dbDataAdapter = (base.CreateDataAdapter() as SqlDataAdapter)!;
+        dbDataAdapter.RowUpdated += OnRowUpdated;
         dbDataAdapter.RowUpdating += OnRowUpdating;
         return dbDataAdapter;
     }
 
-    private void OnRowUpdating(object sender, SqlRowUpdatingEventArgs e)
+    internal void OnRowUpdating(object sender, SqlRowUpdatingEventArgs e)
     {
         RealRowUpdating?.Invoke(sender,e);
     }
 
     protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 
-    private void OnRowUpdated(object sender, SqlRowUpdatedEventArgs e)
+    public void RaiseRowUpdating(RowUpdatingEventArgs e)
+    {
+        RealRowUpdating?.Invoke(this, e);
+    }
+
+    internal void OnRowUpdated(object sender, SqlRowUpdatedEventArgs e)
     {
         RealRowUpdated?.Invoke(sender, e);
     }
 
     protected override event EventHandler<RowUpdatedEventArgs>? RealRowUpdated;
-        
+
+    public void RaiseRowUpdated(RowUpdatedEventArgs e)
+    {
+        RealRowUpdated?.Invoke(this, e);
+    }
+
 }

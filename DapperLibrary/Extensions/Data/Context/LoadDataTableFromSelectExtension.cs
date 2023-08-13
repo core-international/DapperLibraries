@@ -1,23 +1,22 @@
-﻿using System.Data;
+using System.Data;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Tasks;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static partial class LoadDataTableFromSelectExtension
 {
-    public static DataTable LoadDataTableFromSelectWithConnection(this DapperContext context,
-        string connectionStringName, string select,
-        params object[] values)
+    public static DataTable? LoadDataTableFromSelectWithConnection(this IDapperContext context,
+        string connectionStringName, string? select, params object?[] values)
     {
-        return context.RunAsync(() => context.LoadDataTableFromSelectWithConnectionAsync(connectionStringName, select, values)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => context.LoadDataTableFromSelectWithConnectionAsync(connectionStringName, select, values));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<DataTable> LoadDataTableFromSelectWithConnectionAsync(this DapperContext context,
-        string connectionStringName, string select,
-        params object[] values)
+    public static async Task<DataTable?> LoadDataTableFromSelectWithConnectionAsync(this IDapperContext context,
+        string connectionStringName, string? select, params object?[] values)
     {
         using var dataReader = await context.GetDataReaderWithConnectionAsync(connectionStringName, select, values);
         var table = new DataTable();

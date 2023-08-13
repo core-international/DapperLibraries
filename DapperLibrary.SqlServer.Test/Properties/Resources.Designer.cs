@@ -1,4 +1,4 @@
-﻿
+
 namespace DapperLibrary.SqlServer.Test.Properties {
     using System;
     

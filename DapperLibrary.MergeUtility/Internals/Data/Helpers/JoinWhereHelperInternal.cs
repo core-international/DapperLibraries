@@ -1,16 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals.Interfaces.Data;
+using DapperLibrary.Interfaces.Data;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+namespace DapperLibrary.Data.Helpers;
 
 internal static class JoinWhereHelperInternal
 {
     public static string CreateFullJoin(DapperContext database, ITableMetadata schemaFromSelect, string sourceTable,
-        string targetTable, IDictionary<string, object> dictionary = null)
+        string targetTable, IDictionary<string, object>? dictionary = null)
     {
         return string.Join(" AND ", schemaFromSelect.FieldNames.Select(s =>
                 $"({PutPrefixOnName(database, sourceTable, s)}={GetValueUsingDictionary(database, targetTable, dictionary, s)} OR " +
@@ -22,13 +22,13 @@ internal static class JoinWhereHelperInternal
     }
 
     public static string CreateFullJoin(DapperContext database, ITableMetadata schemaFromSelect,
-        IDictionary<string, object> dictionary = null)
+        IDictionary<string, object>? dictionary = null)
     {
         return CreateFullJoin(database, schemaFromSelect, "a", "b", dictionary);
     }
 
-    public static string CreateFullSet(DapperContext database, ITableMetadata schemaFromSelect, string sourceTable,
-        string targetTable, IDictionary<string, object> dictionary = null)
+    public static string CreateFullSet(DapperContext database, ITableMetadata? schemaFromSelect, string sourceTable,
+        string targetTable, IDictionary<string, object>? dictionary = null)
     {
         var fieldNames = schemaFromSelect?.FieldNames ?? dictionary?.Keys ?? new string[0];
         return string.Join(", ", fieldNames.Select(s =>
@@ -40,13 +40,13 @@ internal static class JoinWhereHelperInternal
     }
 
     public static string CreateFullSet(DapperContext database, ITableMetadata schemaFromSelect,
-        IDictionary<string, object> dictionary = null)
+        IDictionary<string, object>? dictionary = null)
     {
         return CreateFullSet(database, schemaFromSelect, "a", "b", dictionary);
     }
 
     public static string CreateJoin(DapperContext database, ITableMetadata schemaFromSelect, string sourceTable,
-        string targetTable, IDictionary<string, object> dictionary = null)
+        string targetTable, IDictionary<string, object>? dictionary = null)
     {
         return string.Join(" AND ", schemaFromSelect.PrimaryKeys.Select(s =>
                 $"{PutPrefixOnName(database, sourceTable, s)}={GetValueUsingDictionary(database, targetTable, dictionary, s)}")
@@ -57,7 +57,7 @@ internal static class JoinWhereHelperInternal
     }
 
     public static string CreateJoin(DapperContext database, ITableMetadata schemaFromSelect,
-        IDictionary<string, object> dictionary = null)
+        IDictionary<string, object>? dictionary = null)
     {
         return CreateJoin(database, schemaFromSelect, "a", "b", dictionary);
     }
@@ -73,7 +73,7 @@ internal static class JoinWhereHelperInternal
     }
 
     public static object GetValueUsingDictionary(DapperContext database, string targetTable,
-        IDictionary<string, object> dictionary,
+        IDictionary<string, object>? dictionary,
         string s)
     {
         var valueUsingDictionary = GetValueUsingDictionary(dictionary, s, targetTable);
@@ -85,8 +85,8 @@ internal static class JoinWhereHelperInternal
         return PutPrefixOnName(database, targetTable, s);
     }
 
-    public static object GetValueUsingDictionary(IDictionary<string, object> dictionary, string key,
-        string parameter = null)
+    public static object? GetValueUsingDictionary(IDictionary<string, object>? dictionary, string key,
+        string? parameter = null)
     {
         if (dictionary?.ContainsKey(key) ?? false)
         {
@@ -96,7 +96,7 @@ internal static class JoinWhereHelperInternal
                 return func.Invoke();
             }
 
-            if (value is Func<string, string> funcString)
+            if (value is Func<string?, string> funcString)
             {
                 return funcString.Invoke(parameter);
             }

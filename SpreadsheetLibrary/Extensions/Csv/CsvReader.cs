@@ -1,13 +1,12 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using SpreadsheetLibrary.Interfaces;
-using SpreadsheetLibrary.Internals.BaseTypes;
-using SpreadsheetLibrary.Internals.Extensions.Csv;
+using SpreadsheetLibrary.BaseTypes;
+using SpreadsheetLibrary.Extensions.Csv;
 
-namespace SpreadsheetLibrary.Extensions.Csv;
+namespace SpreadsheetLibrary.Csv;
 
 public static class CsvHandler
 {
@@ -49,7 +48,7 @@ public static class CsvHandler
             {
                 break;
             }
-            if (line.All(item => string.IsNullOrEmpty(item?.Replace("\0", ""))))
+            if (line.All(item => string.IsNullOrEmpty(item?.Replace("\0", string.Empty))))
             {
                 continue;
             }

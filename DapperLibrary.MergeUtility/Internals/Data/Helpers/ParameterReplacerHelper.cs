@@ -1,12 +1,19 @@
-﻿using System.Collections.Generic;
+#if NET461
+extern alias ms;
+
+using DbType = ms::System.Data.DbType;
+using DbParameter = ms::System.Data.Common.DbParameter;
+#else
 using System.Data;
 using System.Data.Common;
+#endif
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using DapperLibrary.Base;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Internals.Base;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+namespace DapperLibrary.Data.Helpers;
 
 internal static class ParameterReplacerHelper
 {
@@ -15,15 +22,15 @@ internal static class ParameterReplacerHelper
         return $"{{{index}}}";
     }
 
-    public static DbParameter GetDatabaseParameter(DapperContext context, int offset, int i, DbType parameterType,
-        object parameterValue)
+    public static DbParameter GetDatabaseParameter(IDapperContext context, int offset, int i, DbType parameterType,
+        object? parameterValue)
     {
         return context.ParameterUtility.GetParameter(
             "Par" + (i + offset).ToString(CultureInfo.InvariantCulture),
-            parameterType, parameterValue);
+            parameterType, parameterValue)!;
     }
 
-    public static string GetPatchedParameterName(DapperContext context, DbParameter databaseParameter)
+    public static string? GetPatchedParameterName(IDapperContext context, DbParameter? databaseParameter)
     {
 
         if (databaseParameter != null)
@@ -40,9 +47,10 @@ internal static class ParameterReplacerHelper
         return null;
     }
 
-    public static string ReplaceAnonymousParameters<T>(DapperContext context, string commandText, int offset,
-        out T[] databaseParameters, object[] parameterValues) where T : DbParameter
+    public static string ReplaceAnonymousParameters<T>(IDapperContext context, string? commandText, int offset,
+        out T[] databaseParameters, object?[]? parameterValues) where T : DbParameter
     {
+        commandText ??= string.Empty;
         var regex = new Regex("\\{[0-9]+\\}");
         var matches = regex.Matches(commandText);
         var indexes = new List<int>();
@@ -62,7 +70,7 @@ internal static class ParameterReplacerHelper
         {
             var match = regex.Match(commandText);
             databaseParameters[i] =
-                (T)GetDatabaseParameter(context, offset, i, default, parameterValues[indexes[i]]);
+                (T)GetDatabaseParameter(context, offset, i, default, parameterValues?[indexes[i]]);
             if (EscapeUtility.IsExcaped(commandText, match))
             {
                 continue;
@@ -76,7 +84,7 @@ internal static class ParameterReplacerHelper
         return commandText;
     }
 
-    public static string ReplaceAnonymousParameters(string sqlPart, ref int offset)
+    public static string? ReplaceAnonymousParameters(string? sqlPart, ref int offset)
     {
         offset--;
         var indexOf = ParameterHandler.GetParameterIndex(sqlPart, CreateHelper.AnonymousParameter);
@@ -92,16 +100,17 @@ internal static class ParameterReplacerHelper
         return sqlPart;
     }
 
-    public static string ReplaceNamedParameters(DapperContext context, string commandText, int offset,
-        out DbParameter[] databaseParameters, object[] parameterValues)
+    public static string? ReplaceNamedParameters(IDapperContext context, string? commandText, int offset,
+        out DbParameter[] databaseParameters, object?[] parameterValues)
     {
+        commandText ??= string.Empty;
         databaseParameters = new DbParameter[parameterValues.Length - 1 + 1];
         for (var i = 0; i <= parameterValues.Length - 1; i++)
         {
             databaseParameters[i] = GetDatabaseParameter(context, offset, i,
                 ParameterTypeHelper.GetParameterType(parameterValues[i]), parameterValues[i]);
             var parameter = EscapeUtility.Escape((i + offset).ToString(CultureInfo.InvariantCulture));
-            if (commandText.Contains(parameter))
+            if (parameter != null && (commandText?.Contains(parameter)??false))
             {
                 commandText = EscapeUtility.ReplaceParameterInCommandText(commandText, parameter,
                     GetPatchedParameterName(context, databaseParameters[i]), true);
@@ -111,9 +120,9 @@ internal static class ParameterReplacerHelper
                 var indexOf = ParameterHandler.GetParameterIndex(commandText, CreateHelper.AnonymousParameter);
                 if (indexOf >= 0)
                 {
-                    commandText = commandText.Substring(0, indexOf) +
+                    commandText = commandText?.Substring(0, indexOf) +
                                   GetPatchedParameterName(context, databaseParameters[i]) +
-                                  commandText.Substring(indexOf + 3);
+                                  commandText?.Substring(indexOf + 3);
                 }
             }
         }
@@ -121,7 +130,7 @@ internal static class ParameterReplacerHelper
         return commandText;
     }
 
-    public static string ReplaceToNoOffsetParameters(string sqlPart, int offset)
+    public static string? ReplaceToNoOffsetParameters(string? sqlPart, int offset)
     {
         var i = 0;
         var parameter = EscapeUtility.Escape(offset.ToString());
@@ -149,7 +158,7 @@ internal static class ParameterReplacerHelper
         return sqlPart;
     }
 
-    public static string ReplaceToOffsetParameters(string sqlPart, int offset)
+    public static string? ReplaceToOffsetParameters(string? sqlPart, int offset)
     {
         var i = 0;
         var parameter = EscapeUtility.Escape(i.ToString());
@@ -172,10 +181,10 @@ internal static class ParameterReplacerHelper
         return sqlPart;
     }
 
-    public static string PrepareCommandText1(DapperContext database, string commandText, int initialOffset, bool useParameters)
+    public static string PrepareCommandText1(DapperContext database, string? commandText, int initialOffset, bool useParameters)
     {
         return useParameters
-            ? ReplaceAnonymousParameters(commandText, ref initialOffset)
-            : commandText;
+            ? ReplaceAnonymousParameters(commandText, ref initialOffset)??string.Empty
+            : commandText??string.Empty;
     }
 }

@@ -1,19 +1,25 @@
-﻿using System.Data.Common;
+#if NET461
+extern alias ms;
+
+using DbParameter = ms::System.Data.Common.DbParameter;
+#else
+using System.Data.Common;
+#endif
 using DapperLibrary.DbContexts;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+namespace DapperLibrary.Data.Helpers;
 
 internal class ParameterReplacerHelperInternal
 {
-    private readonly DapperContext _database;
+    private readonly IDapperContext _database;
 
-    public ParameterReplacerHelperInternal(DapperContext database)
+    public ParameterReplacerHelperInternal(IDapperContext database)
     {
         _database = database;
     }
 
-    public string CreateParameters(string commandText, out DbParameter[] databaseParameters,
-        params object[] parameterValues)
+    public string? CreateParameters(string? commandText, out DbParameter[] databaseParameters,
+        params object?[]? parameterValues)
     {
         if (parameterValues == null)
         {
@@ -21,7 +27,7 @@ internal class ParameterReplacerHelperInternal
             return commandText;
         }
 
-        if (_database.DatabaseModel.ParameterPrefix == "")
+        if (_database.DatabaseModel.ParameterPrefix == string.Empty)
         {
             return ParameterReplacerHelper.ReplaceAnonymousParameters(_database, commandText, 0,
                 out databaseParameters, parameterValues);

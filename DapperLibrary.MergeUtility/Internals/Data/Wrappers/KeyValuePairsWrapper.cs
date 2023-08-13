@@ -1,46 +1,47 @@
-﻿using System.Collections.Generic;
+#if NET461
+extern alias ms;
+
+using DataTable = ms::System.Data.DataTable;
+using DbDataReader = ms::System.Data.Common.DbDataReader;
+using DataTableReader = ms::System.Data.DataTableReader;
+#else
 using System.Data;
 using System.Data.Common;
+#endif
+using System.Collections.Generic;
 using System.Linq;
-using DapperLibrary.Internals.Data.Wrappers.Base;
+using DapperLibrary.Data.Wrappers.Base;
 
-namespace DapperLibrary.Internals.Data.Wrappers;
+namespace DapperLibrary.Data.Wrappers;
 
 public class KeyValuePairsWrapper : WrapperBase
 {
-    private DataTable _dataTable;
+    private DataTable? _dataTable;
 
-    public KeyValuePairsWrapper(KeyValuePair<string, object>[][] columnValues, string tableName)
+    public KeyValuePairsWrapper(KeyValuePair<string, object>[][] columnValues, string? tableName)
     {
         InitDataTable(columnValues, tableName);
     }
 
-    public override DataTable DataTable
+    public override DataTable? DataTable
     {
-        get
-        {
-            if (_dataTable == null)
-            {
-            }
-
-            return _dataTable;
-        }
+        get => _dataTable;
         protected set => _dataTable = value;
     }
 
-    public override string TableName { get; protected set; }
+    public override string? TableName { get; protected set; }
 
-    public static implicit operator DataTable(KeyValuePairsWrapper writableTuplesWrapper)
+    public static implicit operator DataTable?(KeyValuePairsWrapper writableTuplesWrapper)
     {
         return writableTuplesWrapper.DataTable;
     }
 
     public static implicit operator DbDataReader(KeyValuePairsWrapper writableTuplesWrapper)
     {
-        return new DataTableReader(writableTuplesWrapper.DataTable);
+        return new DataTableReader(writableTuplesWrapper.DataTable??new DataTable());
     }
 
-    private void InitDataTable(KeyValuePair<string, object>[][] writableTuples, string tableName)
+    private void InitDataTable(KeyValuePair<string, object>[][] writableTuples, string? tableName)
     {
         TableName = tableName;
         _dataTable = new DataTable(TableName);

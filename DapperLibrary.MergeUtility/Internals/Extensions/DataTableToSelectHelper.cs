@@ -1,26 +1,31 @@
-using System.Data;
-using System.Linq;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals.Data.Helpers;
-using DapperLibrary.Internals.Data.ToSelectUtility;
-using DapperLibrary.Internals.Interfaces.Data;
-using DapperLibrary.Internals.Model;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Extensions;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+using System.Linq;
+using DapperLibrary.Data.Context;
+using DapperLibrary.Data.Helpers;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Interfaces.Data;
+using DapperLibrary.Model;
+
+namespace DapperLibrary.Extensions;
 
 internal static class DataTableToSelectHelper
 {
-    public static string DataTableToSelect(this DapperContext database, ITableMetadata schemaFromSelect, string firstPart,
-        string tableName, string @where, string tableToSelect)
+    public static string DataTableToSelect(this IDapperContext database, ITableMetadata? schemaFromSelect, string firstPart,
+        string? tableName, string? @where, string tableToSelect)
     {
         return
             $@"{firstPart} FROM {database.EncloseInIdentifiers(tableName)} a LEFT JOIN ({tableToSelect} {@where ?? string.Empty}) b 
                         ON {JoinWhereHelper.CreateJoin(database, schemaFromSelect)} WHERE {JoinWhereHelper.CreateWhere(database, schemaFromSelect)}";
     }
 
-    public static string TableToSelect(DapperContext database, ref ITableMetadata[] schemaFromSelect,
-        IToSelectUtility toSelectUtility, DataTable dataTable, string tableName, bool useParameters, out object[] values)
+    public static string TableToSelect(IDapperContext database, ref ITableMetadata[]? schemaFromSelect,
+        IToSelectUtility toSelectUtility, DataTable? dataTable, string? tableName, bool useParameters, out object[]? values)
     {
         values = null;
         schemaFromSelect ??= new ITableMetadata[]
@@ -28,8 +33,6 @@ internal static class DataTableToSelectHelper
             new TableMetaData(database.GetColumnNames(tableName).ToArray(),
                 database.GetPrimaryKeyColumnNames(tableName).ToArray())
         };
-
-        toSelectUtility ??= DataTableToSelectUtility.GetInstance(dataTable);
 
         var tableToSelect = useParameters
             ? toSelectUtility.ToSelect(database, out values, database.GetPrimaryKeyColumnNames(tableName).ToArray())

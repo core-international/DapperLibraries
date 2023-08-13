@@ -1,8 +1,8 @@
-﻿using System.Data;
+using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 
-namespace PropertyBagLibrary.Delegates;
+namespace PropertyBagLibrary;
 
-public delegate Task<(bool, string? oldValue)> ProcessColumnDelegate(DapperContext dapperContext, DataColumn dataColumn, DataRow row,
+public delegate Task<(bool, string? oldValue)> ProcessColumnDelegate(IDapperContext dapperContext, DataColumn dataColumn, DataRow row,
     string tableName, string primaryKeyColumn, string columnToFind, string columnToPut);

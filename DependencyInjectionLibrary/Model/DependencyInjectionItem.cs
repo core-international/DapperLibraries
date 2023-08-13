@@ -1,7 +1,7 @@
-﻿using System;
-using DependencyInjectionLibrary.Model.Enums;
+using System;
+using DependencyInjectionLibrary.Enums;
 
-namespace DependencyInjectionLibrary.Model;
+namespace DependencyInjectionLibrary;
 
 public class DependencyInjectionItem
 {

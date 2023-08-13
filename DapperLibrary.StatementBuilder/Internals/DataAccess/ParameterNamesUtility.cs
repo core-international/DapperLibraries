@@ -1,6 +1,6 @@
-﻿using System.Data.Common;
+using System.Data.Common;
 
-namespace DapperLibrary.Internals.DataAccess
+namespace DapperLibrary.DataAccess
 {
     internal class ParameterNamesUtility
     {

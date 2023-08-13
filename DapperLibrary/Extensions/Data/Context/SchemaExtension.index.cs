@@ -1,66 +1,66 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Linq;
 using DapperLibrary.DbContexts;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static partial class SchemaExtension
 {
-    public static bool GetAllowDbNull(this DapperContext dapperContext, string tableName, int index)
+    public static bool GetAllowDbNull(this IDapperContext dapperContext, string? tableName, int index)
     {
         var columnName = GetColumnName(dapperContext, tableName, index);
         return columnName != null && GetAllowDbNull(dapperContext, tableName, columnName);
     }
 
-    public static bool[] GetAllowDbNulls(this DapperContext dapperContext, string tableName)
+    public static bool[] GetAllowDbNulls(this IDapperContext dapperContext, string? tableName)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         return dataTable.Rows.Cast<DataRow>()
             .Select(r=>r.Field<bool>("AllowDBNull")).ToArray();
     }
 
-    public static string? GetColumnName(this DapperContext dapperContext, string tableName, int index)
+    public static string? GetColumnName(this IDapperContext dapperContext, string? tableName, int index)
     {
         var commandText = $"select * from {dapperContext.EncloseInIdentifiers(tableName)} where 0=1";
         using var dataReader = dapperContext.GetDataReader(commandText);
         return dataReader?.GetName(index);
     }
 
-    public static int GetColumnOrdinal(this DapperContext dapperContext, string tableName, int index)
+    public static int GetColumnOrdinal(this IDapperContext dapperContext, string? tableName, int index)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         var columnName = GetColumnName(dapperContext, tableName, index);
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
+            .FirstOrDefault(row => row.SchemaTableRowHasColumn(columnName))!
             .Field<int>("ColumnOrdinal");
     }
 
-    public static int GetColumnSize(this DapperContext dapperContext, string tableName, int index)
+    public static int GetColumnSize(this IDapperContext dapperContext, string? tableName, int index)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         var columnName = GetColumnName(dapperContext, tableName, index);
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
+            .FirstOrDefault(row => row.SchemaTableRowHasColumn(columnName))!
             .Field<int>("ColumnSize");
     }
 
-    public static int[] GetColumnSizes(this DapperContext dapperContext, string tableName)
+    public static int[] GetColumnSizes(this IDapperContext dapperContext, string? tableName)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         return dataTable.Rows.Cast<DataRow>().Select(r=>r.Field<int>("ColumnSize")).ToArray();
     }
 
-    public static Type GetColumnType(this DapperContext dapperContext, string tableName, int index)
+    public static Type GetColumnType(this IDapperContext dapperContext, string? tableName, int index)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         var columnName = GetColumnName(dapperContext, tableName, index);
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
+            .FirstOrDefault(row => row.SchemaTableRowHasColumn(columnName))!
             .Field<Type>("DataType");
     }
 
-    public static Type[] GetColumnTypes(this DapperContext dapperContext, string tableName)
+    public static Type[] GetColumnTypes(this IDapperContext dapperContext, string? tableName)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         var types = new Type[dataTable.Rows.Count];
@@ -71,30 +71,30 @@ public static partial class SchemaExtension
         return types;
     }
 
-    public static short GetNumericPrecision(this DapperContext dapperContext, string tableName, int index)
+    public static short GetNumericPrecision(this IDapperContext dapperContext, string? tableName, int index)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         var columnName = GetColumnName(dapperContext, tableName, index);
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
+            .FirstOrDefault(row => row.SchemaTableRowHasColumn(columnName))!
             .Field<short>("NumericPrecision");
     }
 
-    public static short GetNumericScale(this DapperContext dapperContext, string tableName, int index)
+    public static short GetNumericScale(this IDapperContext dapperContext, string? tableName, int index)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         var columnName = GetColumnName(dapperContext, tableName, index);
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
+            .FirstOrDefault(row => row.SchemaTableRowHasColumn(columnName))!
             .Field<short>("NumericScale");
     }
 
-    public static Enum GetProviderType(this DapperContext dapperContext, string tableName, int index)
+    public static Enum GetProviderType(this IDapperContext dapperContext, string? tableName, int index)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
         var columnName = GetColumnName(dapperContext, tableName, index);
         return dataTable.Rows.Cast<DataRow>()
-            .FirstOrDefault(row => SchemaHelper.TableHasColumn(row, columnName))!
+            .FirstOrDefault(row => row.SchemaTableRowHasColumn(columnName))!
             .Field<Enum>("ProviderType");
     }
 }

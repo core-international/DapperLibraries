@@ -1,9 +1,9 @@
-﻿using Serilog;
-using Serilog.Events;
 using System;
 using System.IO;
+using Serilog;
+using Serilog.Events;
 
-namespace SerilogLibrary.Model.Logging;
+namespace SerilogLibrary.Logging;
 
 public class LogSettings
 {
@@ -21,7 +21,7 @@ public class LogSettings
         set
         {
             var path = Environment.ExpandEnvironmentVariables(value);
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
             _path = path;
         }
     }

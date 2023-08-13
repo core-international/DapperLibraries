@@ -1,31 +1,35 @@
-﻿using System.Data;
+using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
 using Dapper;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Tasks;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static class QueryMultipleExtension
 {
-    public static SqlMapper.GridReader QueryMultiple(this DapperContext context, string commandText, object? param = null,
+    public static SqlMapper.GridReader QueryMultiple(this IDapperContext context, string commandText, object? param = null,
         DbTransaction? transaction = null, int? commandTimeout = null, CommandType? commandType = null)
     {
-        return context.RunAsync(() => QueryMultipleWithConnectionAsync(context, context.ConnectionStringToRead, commandText, param,
-            transaction, commandTimeout, commandType)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => QueryMultipleWithConnectionAsync(context, context.ConnectionStringToRead, commandText, param,
+            transaction, commandTimeout, commandType));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static SqlMapper.GridReader QueryMultipleWithConnection(this DapperContext context, string connectionStringName,
+    public static SqlMapper.GridReader QueryMultipleWithConnection(this IDapperContext context, string connectionStringName,
         string commandText, object? param = null, DbTransaction? transaction = null, int? commandTimeout = null,
         CommandType? commandType = null)
     {
-        return context.RunAsync(() => QueryMultipleWithConnectionAsync(context, connectionStringName, commandText, param,
-            transaction, commandTimeout, commandType)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => QueryMultipleWithConnectionAsync(context, connectionStringName, commandText, param,
+            transaction, commandTimeout, commandType));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static Task<SqlMapper.GridReader> QueryMultipleAsync(this DapperContext dapperContext, string commandText, object? param = null,
+    public static Task<SqlMapper.GridReader> QueryMultipleAsync(this IDapperContext dapperContext, string commandText, object? param = null,
         DbTransaction? transaction = null, int? commandTimeout = null, CommandType? commandType = null)
     {
         return QueryMultipleWithConnectionAsync(dapperContext, dapperContext.ConnectionStringToRead,
@@ -33,18 +37,18 @@ public static class QueryMultipleExtension
             transaction, commandTimeout, commandType);
     }
 
-    public static Task<SqlMapper.GridReader> QueryMultipleWithConnectionAsync(this DapperContext dapperContext, string connectionStringName,
+    public static Task<SqlMapper.GridReader> QueryMultipleWithConnectionAsync(this IDapperContext dapperContext, string connectionStringName,
         string commandText, object? param = null, DbTransaction? transaction = null, int? commandTimeout = null,
         CommandType? commandType = null)
     {
         return DoQueryMultipleWithConnectionAsync(dapperContext, connectionStringName, commandText, param, transaction, commandTimeout, commandType);
     }
 
-    private static Task<SqlMapper.GridReader> DoQueryMultipleWithConnectionAsync(this DapperContext context, string connectionStringName,
+    private static Task<SqlMapper.GridReader> DoQueryMultipleWithConnectionAsync(this IDapperContext context, string connectionStringName,
         string commandText, object? param, DbTransaction? transaction, int? commandTimeout, CommandType? commandType)
     {
         SqlMapper.GridReader value;
-        return context.RunAsync(() =>
+        return context.Runner.ExecuteAsync(() =>
         {
             var dbConnection = context.CreateConnection(connectionStringName);
             value = dbConnection.QueryMultiple(commandText, param, transaction, commandTimeout, commandType);

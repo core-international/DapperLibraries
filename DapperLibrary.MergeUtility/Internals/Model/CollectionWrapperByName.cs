@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using CoreLibrary.Extensions.BaseTypes;
-using CoreLibrary.Extensions.StringManipulation;
+using CoreLibrary.BaseTypes;
+using CoreLibrary.StringManipulation;
 
-namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal class CollectionWrapperByName<T> : CollectionWrapper<T>
 {
@@ -12,9 +12,9 @@ internal class CollectionWrapperByName<T> : CollectionWrapper<T>
 
     private readonly Func<object, string> _keySelector;
 
-    private Dictionary<string, T> _dictionary;
+    private Dictionary<string, T>? _dictionary;
 
-    private CollectionWrapperByName(IEnumerable objectToWrap, Func<object, string> keySelector,
+    private CollectionWrapperByName(IEnumerable? objectToWrap, Func<object, string> keySelector,
         Func<object, T> elementSelector) : base(objectToWrap)
     {
         _keySelector = keySelector;
@@ -40,7 +40,7 @@ internal class CollectionWrapperByName<T> : CollectionWrapper<T>
         set => EnsureDictionary()[index] = value;
     }
 
-    public static CollectionWrapperByName<T> Create(IEnumerable objectToWrap, Func<object, string> keySelector,
+    public static CollectionWrapperByName<T>? Create(IEnumerable? objectToWrap, Func<object, string> keySelector,
         Func<object, T> elementSelector)
     {
         if (objectToWrap == null)

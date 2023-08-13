@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using DapperLibrary.Model;
+using DapperLibrary.Data;
 using Newtonsoft.Json;
 
-namespace PropertyBagLibrary.Extensions;
+namespace PropertyBagLibrary;
 
 public static class DataTableExtensions
 {
@@ -27,7 +27,7 @@ public static class DataTableExtensions
 
             try
             {
-                RemoveColumnsPutInPropertyBag(dataTable, columnsToPutInPropertyBag);
+                RemoveColumnsPutInPropertyBag(dataTable, columnsToPutInPropertyBag, propertyBagColumnName);
             }
             catch
             {
@@ -108,10 +108,15 @@ public static class DataTableExtensions
         dataTable.Rows[rowIndex][propertyBagColumnName] = JsonConvert.SerializeObject(dictionary);
     }
 
-    private static void RemoveColumnsPutInPropertyBag(DataTable dataTable, DataColumn[] columnsToPutInPropertyBag)
+    private static void RemoveColumnsPutInPropertyBag(DataTable dataTable, DataColumn[] columnsToPutInPropertyBag,
+        string propertyBagColumnName)
     {
         foreach (var column in columnsToPutInPropertyBag)
         {
+            if (column.ColumnName == propertyBagColumnName)
+            {
+                continue;
+            }
             dataTable.Columns.Remove(column.ColumnName);
         }
     }

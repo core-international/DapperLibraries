@@ -1,4 +1,4 @@
-﻿namespace DapperLibrary.Models
+namespace DapperLibrary
 {
     public enum Operators
     {

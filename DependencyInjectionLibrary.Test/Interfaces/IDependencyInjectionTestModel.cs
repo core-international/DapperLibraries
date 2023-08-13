@@ -1,4 +1,4 @@
-﻿namespace DependencyInjectionLibrary.Test.Interfaces;
+namespace DependencyInjectionLibrary.Test.Interfaces;
 
 public interface IDependencyInjectionTestModel
 {

@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace SpreadsheetLibrary.Internals.Extensions;
+namespace SpreadsheetLibrary.Extensions;
 
 internal static class CountContainsExtension
 {
@@ -8,7 +8,7 @@ internal static class CountContainsExtension
     {
         int count = 0, n = 0;
 
-        if (substring != "")
+        if (substring != string.Empty)
         {
             while ((n = source.IndexOf(substring, n, StringComparison.InvariantCulture)) != -1)
             {

@@ -1,6 +1,6 @@
-﻿using System.IO;
+using System.IO;
 
-namespace DependencyInjectionLibrary.Internals;
+namespace DependencyInjectionLibrary;
 
 internal class MemoryStreamDisposedAtCollection : MemoryStream
 {

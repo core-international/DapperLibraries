@@ -1,9 +1,9 @@
-﻿using System.IO;
-using SpreadsheetLibrary.Internals.Extensions;
-using SpreadsheetLibrary.Internals.Interfaces;
-using SpreadsheetLibrary.Model.Excel;
+using System.IO;
+using SpreadsheetLibrary.Excel;
+using SpreadsheetLibrary.Extensions;
+using SpreadsheetLibrary.Interfaces;
 
-namespace SpreadsheetLibrary.Internals.BaseTypes;
+namespace SpreadsheetLibrary.BaseTypes;
 
 internal class ContentHelper : IContentHelper
 {

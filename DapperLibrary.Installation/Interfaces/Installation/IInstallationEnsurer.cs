@@ -1,11 +1,6 @@
-
-using System.Collections.Generic;
-
-namespace DapperLibrary.Interfaces.Installation;
+namespace DapperLibrary.Installation;
 
 public interface IInstallationEnsurer
 {
-    void EnsureIsInstalled(string urlOrPath, params string[] keywords);
-
-    List<string> GetInstalledApps();
+    void EnsureIsInstalled(IFileDownloader fileDownloader, string urlOrPath, params string[] keywords);
 }

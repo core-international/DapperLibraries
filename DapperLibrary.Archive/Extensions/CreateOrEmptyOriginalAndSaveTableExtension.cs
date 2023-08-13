@@ -2,41 +2,43 @@ using System;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
-using DapperLibrary.Archive.Interfaces;
-using DapperLibrary.Archive.Model;
+using DapperLibrary.Data;
+using DapperLibrary.Data.Manipulation;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Conversion;
-using DapperLibrary.Extensions.Data.Manipulation;
-using DapperLibrary.Interfaces;
+using DapperLibrary.Progress;
 using DapperLibrary.Statements;
-using DapperLibrary.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive.Extensions;
+namespace DapperLibrary.Archive;
 
 public static partial class CreateOrEmptyOriginalAndSaveTableExtension
 {
-    public static (int, string) CreateOrEmptyOriginalAndSaveTableWithConnection(this DapperContext context, DataTable table,
+    public static (int AffectedRows, string SqlStatement) CreateOrEmptyOriginalAndSaveTableWithConnection(this DapperContext context, DataTable table,
         string connectionStringName, ConflictOption conflictOption, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
     {
-        return context.RunAsync(() => context.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(table, connectionStringName,
+        var runAsync = context.Runner.ExecuteAsync(() => context.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(table, connectionStringName,
             conflictOption, primaryKeySize,
-            emptyTable, "1=1", new object[0], archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix)).WaitForTask();
+            emptyTable, "1=1", new object[0], archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix));
+        
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static (int, string) CreateOrEmptyOriginalAndSaveTableWithConnection(this DapperContext context, DataTable table,
+    public static (int AffectedRows, string SqlStatement) CreateOrEmptyOriginalAndSaveTableWithConnection(this DapperContext context, DataTable table,
         string connectionStringName, ConflictOption conflictOption, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
     {
-        return context.RunAsync(() => context.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(table, connectionStringName, conflictOption, primaryKeySize,
-            emptyTable, where, values, archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => context.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(table, connectionStringName, conflictOption, primaryKeySize,
+            emptyTable, where, values, archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<(int, string)> CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(this DapperContext dapperContext,
+    public static async Task<(int AffectedRows, string SqlStatement)> CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(this DapperContext dapperContext,
         string connectionStringName, DataTable table, ConflictOption conflictOption, int primaryKeySize,
         bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
@@ -45,7 +47,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix);
     }
 
-    public static async Task<(int, string)> CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(this DapperContext dapperContext,
+    public static async Task<(int AffectedRows, string SqlStatement)> CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(this DapperContext dapperContext,
         DataTable table, string connectionStringName, ConflictOption conflictOption, int primaryKeySize,
         bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null,

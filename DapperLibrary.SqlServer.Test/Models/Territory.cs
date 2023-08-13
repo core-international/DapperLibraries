@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class Territory
+public class Territory
 {
     public string TerritoryId { get; set; } = null!;
 

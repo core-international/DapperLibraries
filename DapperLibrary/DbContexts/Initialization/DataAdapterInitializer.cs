@@ -1,61 +1,71 @@
-﻿using System;
+using DapperLibrary.Data;
+using DapperLibrary.Data.Manipulation;
+using DapperLibrary.DbContexts.Data;
+using DapperLibrary.Statements;
+using System;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
-using CoreLibrary.Extensions.WaitUtility;
-using DapperLibrary.Extensions.Data.Conversion;
-using DapperLibrary.Internals;
-using DapperLibrary.Model;
-using DapperLibrary.Statements;
-using DapperLibrary.Tasks;
+using System.Threading.Tasks;
 
 namespace DapperLibrary.DbContexts.Initialization;
 
 public partial class DataAdapterInitializer
 {
     public event EventHandler<DbCommandEventArgs>? GetDeleteCommand;
+    
     public event EventHandler<DbCommandEventArgs>? GetInsertCommand;
 
     public event EventHandler<DbCommandEventArgs>? GetUpdateCommand;
 
-    public DbDataAdapter InitializeDataAdapterWithConnection(DapperContext context,
+    public async Task<DbDataAdapter> InitializeDataAdapterWithConnectionAsync(IDapperContext context,
         string connectionStringName,
-        DataTable dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues,
+        DataTable? dataTable, ConflictOption overwriteChanges = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
     {
         var dbConnection = context.CreateConnection(connectionStringName);
-        context.RunAsync(() => DbConnectionUtility.OpenConnectionAsync(dbConnection)).WaitForTask();
-        var dbCommand = dbConnection.CreateCommand();
+        var runAsync = context.Runner.ExecuteAsync(() => DbConnectionUtility.OpenConnectionAsync(dbConnection, context.Runner));
+        await runAsync;
+        var selectCommand = dbConnection.CreateCommand();
+        selectCommand.Transaction = context.Transaction;
         var dbDataAdapter = context.Factory.CreateDataAdapter();
         if (rowUpdatedHandler != null)
         {
-            context.Factory.RowUpdated += new RowUpdatedContainer(rowUpdatedHandler).Factory_RowUpdated;
+            context.Factory.RowUpdated += new RowUpdatedEventContainer(rowUpdatedHandler).Factory_RowUpdated;
         }
 
-        dbDataAdapter!.SelectCommand = dbCommand;
-        dbCommand.CommandText = dataTable.ToSelect(context.DatabaseModel);
+        dbDataAdapter!.SelectCommand = selectCommand;
+        selectCommand.CommandText = dataTable.ToSelect(context.DatabaseModel);
         var dbCommandBuilder = context.Factory.CreateCommandBuilder();
         dbCommandBuilder!.ConflictOption = overwriteChanges;
         dbCommandBuilder.DataAdapter = dbDataAdapter;
         var builder = dbCommandBuilder;
         dbDataAdapter.InsertCommand = builder.GetInsertCommand();
-        if (dataTable.PrimaryKey.Length > 0)
+        dbDataAdapter.InsertCommand.Transaction = context.Transaction;
+        if ((dataTable?.PrimaryKey.Length ?? 0) > 0)
         {
             dbDataAdapter.UpdateCommand = builder.GetUpdateCommand();
+            dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
             dbDataAdapter.DeleteCommand = builder.GetDeleteCommand();
+            dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
         }
         else
         {
-            var createHelperInternal = new CreateHelperInternal(context);
+            var createHelperInternal = new CreateHelper(context);
             dbDataAdapter.UpdateCommand = dbConnection.CreateCommand();
-            dbDataAdapter.UpdateCommand.CommandText = createHelperInternal.CreateUpdate(context.DatabaseModel,dataTable.TableName,
+            dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
+            dbDataAdapter.UpdateCommand.CommandText = createHelperInternal.CreateUpdate(context.DatabaseModel,
+                dataTable.TableName,
                 dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
-                dataTable.Columns.Cast<DataColumn>().Select(c => c.AutoIncrement).ToArray(), "", out var parameters);
+                dataTable.Columns.Cast<DataColumn>().Select(c => c.AutoIncrement).ToArray(), string.Empty,
+                out var parameters);
             FillParameters(parameters, dbDataAdapter.UpdateCommand);
             dbDataAdapter.DeleteCommand = dbConnection.CreateCommand();
-            dbDataAdapter.DeleteCommand.CommandText = createHelperInternal.CreateDelete(context.DatabaseModel, dataTable.TableName,
+            dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
+            dbDataAdapter.DeleteCommand.CommandText = createHelperInternal.CreateDelete(context.DatabaseModel,
+                dataTable.TableName,
                 dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
-                "", out parameters);
+                string.Empty, out parameters);
             FillParameters(parameters, dbDataAdapter.DeleteCommand);
         }
 
@@ -63,17 +73,20 @@ public partial class DataAdapterInitializer
             new DbCommandEventArgs(dbDataAdapter.InsertCommand ?? dbConnection.CreateCommand());
         GetInsertCommand?.Invoke(this, dbCommandEventArgs);
         dbDataAdapter.InsertCommand = dbCommandEventArgs.Command;
+        dbDataAdapter.InsertCommand.Transaction = context.Transaction;
         dbCommandEventArgs = new DbCommandEventArgs(dbDataAdapter.UpdateCommand);
         GetUpdateCommand?.Invoke(this, dbCommandEventArgs);
         dbDataAdapter.UpdateCommand = dbCommandEventArgs.Command;
+        dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
         dbCommandEventArgs = new DbCommandEventArgs(dbDataAdapter.DeleteCommand);
         GetDeleteCommand?.Invoke(this, dbCommandEventArgs);
         dbDataAdapter.DeleteCommand = dbCommandEventArgs.Command;
+        dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
 
         return dbDataAdapter;
     }
 
-    private static void FillParameters(NameFieldNameVersion[] parameters, DbCommand updateCommand)
+    private static void FillParameters(FieldProperties[] parameters, DbCommand updateCommand)
     {
         foreach (var nameFieldNameVersion in parameters)
         {

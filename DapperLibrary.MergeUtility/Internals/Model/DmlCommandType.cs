@@ -1,4 +1,4 @@
-﻿namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal enum DmlCommandType
 {

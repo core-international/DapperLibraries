@@ -1,36 +1,43 @@
 using System.Data;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
+using DapperLibrary.Data.Conversion;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Conversion;
-using DapperLibrary.Interfaces;
-using DapperLibrary.Tasks;
+using DapperLibrary.Progress;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 internal static class SaveTableInChunksUsingConnectionExtension
 {
-    public static void SaveTableInChunksWithConnection(this DapperContext context,
-        DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
+    public static int SaveTableInChunksWithConnection(this IDapperContext context,
+        DataTable? dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
     {
-        context.RunAsync(() => context.SaveTableInChunksWithConnectionAsync(context.ConnectionStringToRead, dataTable, batchSize, progressNotifier)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => context.SaveTableInChunksWithConnectionAsync(context.ConnectionStringToRead, dataTable, batchSize, progressNotifier));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static void SaveTableInChunksWithConnection(this DapperContext context, string connectionStringName,
-        DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
+    public static int SaveTableInChunksWithConnection(this IDapperContext context, string connectionStringName,
+        DataTable? dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
     {
-        context.RunAsync(() => context.SaveTableInChunksWithConnectionAsync(connectionStringName, dataTable, batchSize, progressNotifier)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => context.SaveTableInChunksWithConnectionAsync(connectionStringName, dataTable, batchSize, progressNotifier));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task SaveTableInChunksWithConnectionAsync(this DapperContext context,
+    public static async Task<int> SaveTableInChunksWithConnectionAsync(this IDapperContext context,
         string connectionStringName,
-        DataTable dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
+        DataTable? dataTable, int batchSize, IProgressNotifier? progressNotifier = null)
     {
+        int n = 0;
         var chunks = dataTable.ToChunks(batchSize);
         for (var index = 0; index < chunks.Count; index++)
         {
             progressNotifier?.SetProgress(index + 1, chunks.Count);
-            await context.SaveDataTableAsync(connectionStringName, chunks[index]);
+            n+=await context.SaveDataTableAsync(connectionStringName, chunks[index]);
         }
+
+        return n;
     }
 }

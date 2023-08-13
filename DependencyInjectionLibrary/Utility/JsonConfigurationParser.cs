@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json.Linq;
 
-namespace DependencyInjectionLibrary.Utility;
+namespace DependencyInjectionLibrary;
 
 public class JsonConfigurationParser
 {
@@ -24,7 +24,7 @@ public class JsonConfigurationParser
         {
             var jsonConfig = JObject.Parse(json);
 
-            VisitJObject(jsonConfig, "");
+            VisitJObject(jsonConfig, string.Empty);
         }
 
         return _data;

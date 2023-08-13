@@ -1,7 +1,7 @@
-﻿namespace DapperLibrary;
+namespace DapperLibrary;
 
 public interface IMergeHelper
 {
     int Merge();
-    int MergeDataTable(params string[] primaryKeys);
+    int MergeDataTable(params string[]? primaryKeys);
 }

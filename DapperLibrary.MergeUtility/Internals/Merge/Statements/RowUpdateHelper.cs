@@ -1,15 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
+#if NET461
+extern alias ms;
+
+using DataRowCollection = ms::System.Data.DataRowCollection;
+using DataColumn = ms::System.Data.DataColumn;
+using DataRow = ms::System.Data.DataRow;
+using DataTable = ms::System.Data.DataTable;
+using DbParameter = ms::System.Data.Common.DbParameter;
+#else
 using System.Data;
 using System.Data.Common;
-using CoreLibrary.Model.EventArgs;
-using DapperLibrary.DataAccess.StatementBuilder;
+#endif
+using System;
+using System.Collections.Generic;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Internals.Extensions;
-using DapperLibrary.Internals.Merge.Statements.Base;
-using DapperLibrary.Internals.Model;
+using DapperLibrary.Extensions;
+using DapperLibrary.Merge.Statements.Base;
+using DapperLibrary.Model;
+using DapperLibrary.StatementBuilder;
 
-namespace DapperLibrary.Internals.Merge.Statements;
+namespace DapperLibrary.Merge.Statements;
 
 internal class RowUpdateHelper : RowHelperBase
 {
@@ -23,21 +32,21 @@ internal class RowUpdateHelper : RowHelperBase
             new ValueEventArgs<Tuple<DataRow, int>>(new Tuple<DataRow, int>(dataRow, rowIndex)));
     }
 
-    public override bool ToUpdate(CollectionWrapperByName<DataColumn> sourceDataTableColumns,
-        DataTable originalTableRow,
-        CollectionWrapper<DataRow> sourceDataTableRows, int index, Dictionary<string, bool> allowDbNulls)
+    public override bool ToUpdate(CollectionWrapperByName<DataColumn>? sourceDataTableColumns,
+        DataTable? originalTableRow,
+        CollectionWrapper<DataRow>? sourceDataTableRows, int index, Dictionary<string, bool>? allowDbNulls)
     {
         return sourceDataTableColumns.CompareRows(originalTableRow,
             sourceDataTableRows, index, allowDbNulls);
     }
 
-    protected override DbParameter[] InitializeCommandText(DapperContext database, DataRow rowWithNewValues,
-        DataRow rowWithOriginalValues, string[] columnsUsedInWhere,
-        KeyValuePair<string, object>[] otherFieldValues,
-        int counterIndex, ref int offset, ref string commandText, ref string[] primaryKeys,
-        out KeyValuePair<string, object>[] columnValues, out object[] parameterValues)
+    protected override DbParameter[]? InitializeCommandText(IDapperContext database, DataRow rowWithNewValues,
+        DataRow? rowWithOriginalValues, string[]? columnsUsedInWhere,
+        KeyValuePair<string, object>[]? otherFieldValues,
+        int counterIndex, ref int offset, ref string? commandText, ref string[]? primaryKeys,
+        out KeyValuePair<string, object>[]? columnValues, out object?[]? parameterValues)
     {
-        DbParameter[] parameters;
+        DbParameter[]? parameters;
         if (commandText == null)
         {
             var oldOffset = offset;

@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class Supplier
+public class Supplier
 {
     public int SupplierId { get; set; }
 

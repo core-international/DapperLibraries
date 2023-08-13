@@ -1,7 +1,13 @@
-﻿using System;
-using System.Data.Common;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Model;
+using DbDataReader = ms::System.Data.Common.DbDataReader;
+#else
+using System.Data.Common;
+#endif
+using System;
+
+namespace DapperLibrary.Model;
 
 internal class DataReaderItem
 {
@@ -12,11 +18,11 @@ internal class DataReaderItem
         _dataReader = dataReader;
     }
 
-    public object this[string columnName]
+    public object? this[string columnName]
     {
         get
         {
-            object obj = null;
+            object? obj = null;
             for (var i = 0; i < _dataReader.FieldCount; i++)
             {
                 if (string.Compare(_dataReader.GetName(i), columnName,

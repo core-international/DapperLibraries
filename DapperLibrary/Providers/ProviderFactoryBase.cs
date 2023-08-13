@@ -1,25 +1,25 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
-using DapperLibrary.Interfaces;
-using DapperLibrary.Model;
+using DapperLibrary.Data;
+using DapperLibrary.DbContexts;
 
 namespace DapperLibrary.Providers;
 
 public abstract class ProviderFactoryBase : IProviderFactory
 {
-    private readonly List<EventHandler<RowUpdatedEventArgs>> _delegates = new();
-    private readonly List<EventHandler<RowUpdatingEventArgs>> _updateingDelegates = new();
+    internal readonly List<EventHandler<RowUpdatedEventArgs>> _delegates = new();
+    internal readonly List<EventHandler<RowUpdatingEventArgs>> _updateingDelegates = new();
 
     public DbProviderFactory ClientFactory { get; protected set; }
 
     public ParameterModel ParameterModel { get; } = new();
 
-    public DatabaseModel DatabaseModel { get; } = new DatabaseModel();
+    public DatabaseModel DatabaseModel { get; set; } = new DatabaseModel();
     
-    public Func<string, string, string> CreateTableAsSelect { get; set; }
+    public Func<string, string?, string>? CreateTableAsSelect { get; set; }
 
     protected ProviderFactoryBase(DbProviderFactory clientFactory)
     {
@@ -108,7 +108,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
         _updateingDelegates.Clear();
     }
 
-    public virtual string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object[] values)
+    public virtual string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object?[] values)
     {
         dbCommand.CommandText = commandText;
         for (var index = 0; index < values.Length; index++)

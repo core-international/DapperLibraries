@@ -1,6 +1,6 @@
-﻿namespace DapperLibrary.SqlServer.Test.Models;
+namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class CustomerAndSuppliersByCity
+public class CustomerAndSuppliersByCity
 {
     public string? City { get; set; }
 

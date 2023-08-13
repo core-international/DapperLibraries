@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.IO;
+using DapperLibrary.Data.Context;
 using NUnit.Framework;
-using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.MockSqlServer.DbContexts;
 using DapperLibrary.SqlServer.Test.Models;
 

@@ -1,20 +1,16 @@
 using System.Data;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
-using DapperLibrary.Archive.Interfaces;
-using DapperLibrary.Archive.Model;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Interfaces;
+using DapperLibrary.Progress;
 using DapperLibrary.Statements;
-using DapperLibrary.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive.Extensions;
+namespace DapperLibrary.Archive;
 
 public static partial class CreateOrEmptyTableExtension
 {
     public static string CreateOrEmptyTableWithConnection(this DapperContext context, string connectionStringName,
-        DataTable dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
         return context.CreateOrEmptyTableWithConnection(connectionStringName, dataTable,
@@ -28,18 +24,21 @@ public static partial class CreateOrEmptyTableExtension
     }
 
     public static string CreateOrEmptyTableWithConnection(this DapperContext context, string connectionStringName,
-        DataTable dataTable, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null)
     {
-        return context.RunAsync(() => context.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
-            primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver, logger, progressNotifier)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => context.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
+            primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver, logger, progressNotifier));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<string> CreateOrEmptyTableWithConnectionAsync(this DapperContext dapperContext, string connectionStringName,
-        DataTable dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null,
+    public static async Task<string> CreateOrEmptyTableWithConnectionAsync(this DapperContext context, string connectionStringName,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null,
         IProgressNotifier? progressNotifier = null)
     {
-        return await dapperContext.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
+        return await context.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
             primaryKeySize, emptyTable, string.Empty,
 #if NET35 || NET40 || NET45
             new object[0],
@@ -49,26 +48,27 @@ public static partial class CreateOrEmptyTableExtension
             archiveSetting, tableArchiver, logger, progressNotifier);
     }
 
-    public static async Task<string> CreateOrEmptyTableWithConnectionAsync(this DapperContext dapperContext, string connectionStringName,
-        DataTable dataTable, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
+    public static async Task<string> CreateOrEmptyTableWithConnectionAsync(this DapperContext context, string connectionStringName,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null)
     {
-        var dbConnection = dapperContext.CreateConnection(connectionStringName);
-        await DbConnectionUtility.OpenConnectionAsync(dbConnection);
+        var dbConnection = context.CreateConnection(connectionStringName);
+        await DbConnectionUtility.OpenConnectionAsync(dbConnection, context.Runner);
         var dbCommand = dbConnection.CreateCommand();
-        if (!await ExistsUtility.TableExistsAsync( dbConnection,dataTable.TableName))
+        dbCommand.Transaction = context.Transaction;
+        if (!await ExistsUtility.TableExistsAsync(dbConnection, dataTable.TableName, context.Runner))
         {
-            return await ExistsUtility.CreateDataTableAsync(dbCommand, dataTable, primaryKeySize, dapperContext.DatabaseModel, logger, dapperContext.PauseExecution);
+            return await ExistsUtility.CreateDataTableAsync(dbCommand, dataTable, primaryKeySize, context.DatabaseModel, logger, context.PauseExecution, context.Runner);
         }
         else if (emptyTable)
         {
             if (tableArchiver != null)
             {
-                await tableArchiver.ArchiveOldTableAsync(dapperContext, connectionStringName, dataTable.TableName,
+                await tableArchiver.ArchiveOldTableAsync(context, connectionStringName, dataTable.TableName,
                     archiveSetting, primaryKeySize, logger, progressNotifier);
             }
 
-            return await ExistsUtility.EmptyDataTableAsync(dbCommand, dapperContext.DatabaseModel, dapperContext.ParameterModel, dataTable.TableName, where, values, dapperContext.PauseExecution);
+            return await ExistsUtility.EmptyDataTableAsync(dbCommand, context.DatabaseModel, context.ParameterModel, dataTable.TableName, where, values, context.PauseExecution, null);
         }
 
         return string.Empty;

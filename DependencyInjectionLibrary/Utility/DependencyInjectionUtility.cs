@@ -1,15 +1,14 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Reflection;
-using DependencyInjectionLibrary.Extensions;
-#if NETSTANDARD
-using System.Text;
-using DependencyInjectionLibrary.Internals;
-#endif
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+#if NETSTANDARD
+using System.Text;
+using DependencyInjectionLibrary;
+#endif
 
-namespace DependencyInjectionLibrary.Utility;
+namespace DependencyInjectionLibrary;
 
 public class DependencyInjectionUtility
 {

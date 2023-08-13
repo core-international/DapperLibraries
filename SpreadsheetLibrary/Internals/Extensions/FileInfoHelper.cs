@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.IO;
-using SpreadsheetLibrary.Model.Excel;
+using SpreadsheetLibrary.Excel;
 
-namespace SpreadsheetLibrary.Internals.Extensions;
+namespace SpreadsheetLibrary.Extensions;
 
 internal static class FileInfoHelper
 {

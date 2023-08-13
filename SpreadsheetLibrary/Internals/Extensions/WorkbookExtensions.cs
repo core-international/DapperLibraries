@@ -1,8 +1,8 @@
 using System.Data;
 using NPOI.SS.UserModel;
-using SpreadsheetLibrary.Internals.Npoi;
+using SpreadsheetLibrary.Npoi;
 
-namespace SpreadsheetLibrary.Internals.Extensions;
+namespace SpreadsheetLibrary.Extensions;
 
 internal static class WorkbookExtensions
 {

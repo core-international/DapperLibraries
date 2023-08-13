@@ -1,6 +1,6 @@
-﻿using DapperLibrary.Internals.Base;
+using DapperLibrary.Base;
 
-namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal static class KeyValuePairs
 {
@@ -8,9 +8,9 @@ internal static class KeyValuePairs
     {
         private readonly string _list;
 
-        public List(string value)
+        public List(string? value)
         {
-            _list = (value ?? "").ToLower();
+            _list = (value ?? string.Empty).ToLower();
             while (_list.Contains(new[] { " =", "= " }))
             {
                 _list = _list.Replace(" =", "=").Replace("= ", "=");

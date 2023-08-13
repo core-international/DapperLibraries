@@ -1,10 +1,16 @@
-﻿using System;
-using System.Data;
-using CoreLibrary.Interfaces.Collections;
-using CoreLibrary.Utility.Conversion;
-using DapperLibrary.Internals.Model;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Extensions;
+using DataRow = ms::System.Data.DataRow;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+using System;
+using CoreLibrary.Collections;
+using DapperLibrary.Model;
+
+namespace DapperLibrary.Extensions;
 
 internal static class DataRowExtension
 {
@@ -13,7 +19,7 @@ internal static class DataRowExtension
         return new DataTableItem(row);
     }
 
-    public static object GetItem(this DataRow row, string columnName)
+    public static object? GetItem(this DataRow row, string columnName)
     {
         return new DataTableItem(row)[columnName];
     }
@@ -23,13 +29,9 @@ internal static class DataRowExtension
         return new DataTableItem(table.Rows[i]);
     }
 
-    public static IInstanceDictionary<string, object> ToInstanceDictionary(this DataRow r)
+    public static IInstanceDictionary<string, object>? ToInstanceDictionary(this DataRow r)
     {
         return r.GetDataRowValues(StringComparer.InvariantCultureIgnoreCase);
     }
 
-    public static T Value<T>(this DataRow row, string columnName)
-    {
-        return DbConvertUtility.Instance.ConvertTo<T>(row.GetItem(columnName), false, false);
-    }
 }

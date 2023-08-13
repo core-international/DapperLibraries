@@ -1,14 +1,21 @@
-﻿using System.Data;
+using System.Data;
 using System.Globalization;
-using DapperLibrary.Extensions.Data.Manipulation;
-using SpreadsheetLibrary.Extensions.Csv;
-using SpreadsheetLibrary.Extensions.Data;
+using DapperLibrary.Data.Compare;
+using SpreadsheetLibrary.Csv;
+using SpreadsheetLibrary.Data;
 
 namespace SpreedsheetLibrary.Tests;
 
+#if NET35 || NET40
+[TestFixture]
+#endif
 public class ToCsvTests
 {
+#if NET35 || NET40
     [Test]
+#else
+    [Test]
+#endif
     public void WhenADataTableHasToBeSavedToCsv_CsvFileIsProduced()
     {
         var table = new DataTable("Test");
@@ -29,6 +36,6 @@ public class ToCsvTests
         var csv = table.ToCsv(CultureInfo.InvariantCulture);
 
         var dataTable = CultureInfo.InvariantCulture.ToDataTable(csv);
-        Assert.DoesNotThrow(() => dataTable.IsEquivalent(table));
+        dataTable.IsEquivalent(table);
     }
 }

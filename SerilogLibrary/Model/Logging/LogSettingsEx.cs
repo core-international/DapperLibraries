@@ -1,7 +1,7 @@
-﻿using Serilog;
+using Serilog;
 using Serilog.Events;
 
-namespace SerilogLibrary.Model.Logging;
+namespace SerilogLibrary.Logging;
 
 public class LogSettingsEx
 {
@@ -19,7 +19,7 @@ public class LogSettingsEx
         set
         {
             var path = System.Environment.ExpandEnvironmentVariables(value);
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
             _path = path;
         }
     }
@@ -35,13 +35,27 @@ public class LogSettingsEx
 
     public LogSettings ToLogSetting()
     {
+        var timeSpanEx = this.FlushInterval;
+        if (timeSpanEx != null)
+        {
+            return new LogSettings()
+            {
+                FlushInterval =
+                    new System.TimeSpan(timeSpanEx.Hour, FlushInterval.Minutes, FlushInterval.Seconds),
+                LogLevel = this.LogLevel,
+                Path = this.Path,
+                RetainedFileCountLimit = this.RetainedFileCountLimit,
+                RollingInterval = this.RollingInterval
+            };
+        }
+
         return new LogSettings()
         {
-            FlushInterval = new System.TimeSpan(this.FlushInterval!.Hour, FlushInterval.Minutes, FlushInterval.Seconds),
             LogLevel = this.LogLevel,
             Path = this.Path,
             RetainedFileCountLimit = this.RetainedFileCountLimit,
             RollingInterval = this.RollingInterval
         };
+
     }
 }

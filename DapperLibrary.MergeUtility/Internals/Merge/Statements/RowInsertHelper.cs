@@ -1,16 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
+#if NET461
+extern alias ms;
+
+using DataRow = ms::System.Data.DataRow;
+using DbParameter = ms::System.Data.Common.DbParameter;
+#else
 using System.Data;
 using System.Data.Common;
+#endif
+using System;
+using System.Collections.Generic;
 using System.Linq;
-using CoreLibrary.Model.EventArgs;
-using DapperLibrary.DataAccess.StatementBuilder;
+using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Internals.Extensions;
-using DapperLibrary.Internals.Merge.Statements.Base;
+using DapperLibrary.Extensions;
+using DapperLibrary.Merge.Statements.Base;
+using DapperLibrary.StatementBuilder;
 
-namespace DapperLibrary.Internals.Merge.Statements;
+namespace DapperLibrary.Merge.Statements;
 
 internal class RowInsertHelper : RowHelperBase
 {
@@ -18,7 +24,7 @@ internal class RowInsertHelper : RowHelperBase
     {
     }
 
-    public string Where { get; set; }
+    public string? Where { get; set; }
 
     public override void InvokeRowModified(DataRow dataRow, int rowIndex)
     {
@@ -26,15 +32,15 @@ internal class RowInsertHelper : RowHelperBase
             new ValueEventArgs<Tuple<DataRow, int>>(new Tuple<DataRow, int>(dataRow, rowIndex)));
     }
 
-    protected override DbParameter[] InitializeCommandText(DapperContext database, DataRow rowWithNewValues,
-        DataRow rowWithOriginalValues,
-        string[] columnsUsedInWhere,
-        KeyValuePair<string, object>[] otherFieldValues,
-        int counterIndex, ref int offset, ref string commandText,
-        ref string[] primaryKeys,
-        out KeyValuePair<string, object>[] columnValues, out object[] parameterValues)
+    protected override DbParameter[]? InitializeCommandText(IDapperContext database, DataRow rowWithNewValues,
+        DataRow? rowWithOriginalValues,
+        string[]? columnsUsedInWhere,
+        KeyValuePair<string, object>[]? otherFieldValues,
+        int counterIndex, ref int offset, ref string? commandText,
+        ref string[]? primaryKeys,
+        out KeyValuePair<string, object>[]? columnValues, out object?[]? parameterValues)
     {
-        DbParameter[] parameters;
+        DbParameter[]? parameters;
         if (commandText == null)
         {
             commandText = MergeCommandBuilder.MakeInsertStatementFromDataRow(rowWithNewValues,

@@ -1,40 +1,54 @@
-﻿using System.Data;
-using System.Data.Common;
-using DapperLibrary.Internals.Data.Wrappers.Base;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Data.Wrappers;
+using DataTable = ms::System.Data.DataTable;
+using DbDataReader = ms::System.Data.Common.DbDataReader;
+using DataTableReader = ms::System.Data.DataTableReader;
+#else
+using System.Data;
+using System.Data.Common;
+#endif
+using DapperLibrary.Data.Wrappers.Base;
+
+namespace DapperLibrary.Data.Wrappers;
 
 public class DataTableWrapper : WrapperBase
 {
-    public DataTableWrapper(DataTable dataTable)
+    public DataTableWrapper(DataTable? dataTable)
     {
         InitDataTable(dataTable);
     }
 
-    public override DataTable DataTable { get; protected set; }
+    public override DataTable? DataTable { get; protected set; }
 
-    public override string TableName
+    public override string? TableName
     {
-        get => DataTable.TableName;
-        protected set => DataTable.TableName = value;
+        get => DataTable?.TableName;
+        protected set
+        {
+            if (DataTable != null)
+            {
+                DataTable.TableName = value;
+            }
+        }
     }
 
-    public static implicit operator DataTableWrapper(DataTable dataTable)
+    public static implicit operator DataTableWrapper(DataTable? dataTable)
     {
         return new DataTableWrapper(dataTable);
     }
 
-    public static implicit operator DataTable(DataTableWrapper dataTableWrapper)
+    public static implicit operator DataTable?(DataTableWrapper dataTableWrapper)
     {
         return dataTableWrapper.DataTable;
     }
 
     public static implicit operator DbDataReader(DataTableWrapper dataTableWrapper)
     {
-        return new DataTableReader(dataTableWrapper.DataTable);
+        return new DataTableReader(dataTableWrapper.DataTable??new DataTable());
     }
 
-    private void InitDataTable(DataTable dataTable)
+    private void InitDataTable(DataTable? dataTable)
     {
         DataTable = dataTable;
     }

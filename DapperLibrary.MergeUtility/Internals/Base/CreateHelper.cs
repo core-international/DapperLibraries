@@ -1,6 +1,6 @@
-﻿using DapperLibrary.Internals.Model;
+using DapperLibrary.Model;
 
-namespace DapperLibrary.Internals.Base;
+namespace DapperLibrary.Base;
 
 internal static class CreateHelper
 {

@@ -1,8 +1,15 @@
-﻿using System.ComponentModel;
+#if NET461
+extern alias ms;
+
+using DataRow = ms::System.Data.DataRow;
+using DbParameter = ms::System.Data.Common.DbParameter;
+#else
 using System.Data;
 using System.Data.Common;
+#endif
+using System.ComponentModel;
 
-namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal class ProcessRowBeforeSaveEventArgs : CancelEventArgs
 {
@@ -16,8 +23,8 @@ internal class ProcessRowBeforeSaveEventArgs : CancelEventArgs
         PrimaryKeys = e.PrimaryKeys;
     }
 
-    public ProcessRowBeforeSaveEventArgs(DataRow rowWithNewValues, DbParameter[] fieldValues, string tableName,
-        DmlCommandType commandType, int rowIndex, string[] primaryKeys)
+    public ProcessRowBeforeSaveEventArgs(DataRow rowWithNewValues, DbParameter[]? fieldValues, string? tableName,
+        DmlCommandType commandType, int rowIndex, string[]? primaryKeys)
     {
         RowWithNewValues = rowWithNewValues;
         FieldValues = fieldValues;
@@ -29,13 +36,13 @@ internal class ProcessRowBeforeSaveEventArgs : CancelEventArgs
 
     public DataRow RowWithNewValues { get; set; }
 
-    public DbParameter[] FieldValues { get; set; }
+    public DbParameter[]? FieldValues { get; set; }
 
-    public string TableName { get; set; }
+    public string? TableName { get; set; }
 
     public DmlCommandType CommandType { get; set; }
 
     public int RowIndex { get; set; }
 
-    public string[] PrimaryKeys { get; set; }
+    public string[]? PrimaryKeys { get; set; }
 }

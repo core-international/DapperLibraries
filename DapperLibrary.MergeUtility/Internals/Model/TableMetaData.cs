@@ -1,6 +1,6 @@
-﻿using DapperLibrary.Internals.Interfaces.Data;
+using DapperLibrary.Interfaces.Data;
 
-namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal class TableMetaData : ITableMetadata
 {

@@ -1,11 +1,8 @@
-﻿using DependencyInjectionLibrary.Extensions;
-using DependencyInjectionLibrary.Interfaces;
-using DependencyInjectionLibrary.Model;
-using DependencyInjectionLibrary.Model.Enums;
+#if NET8_0
+using DependencyInjectionLibrary.Enums;
 using DependencyInjectionLibrary.Test.Interfaces;
 using DependencyInjectionLibrary.Test.Model;
 using Newtonsoft.Json;
-using Xunit;
 #if !NETFRAMEWORK
 using Microsoft.Extensions.Logging;
 #endif
@@ -43,7 +40,8 @@ public class DependencyInjectionTests
         Assert.Equal(secondModel, firstModel);
         if (value != null)
         {
-            Assert.False(string.IsNullOrEmpty(s["DefaultConnection"]));
+            Assert.False(string.IsNullOrEmpty(s!["DefaultConnection"]));
         }
     }
 }
+#endif

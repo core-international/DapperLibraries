@@ -1,26 +1,33 @@
+#if NET461
+extern alias ms;
+
+using DataColumn = ms::System.Data.DataColumn;
+using DataRow = ms::System.Data.DataRow;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
-using CoreLibrary.Interfaces.Collections;
-using CoreLibrary.Model.Collections;
+using CoreLibrary.Collections;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+namespace DapperLibrary.Data.Helpers;
 
 internal static class DataTableHandler
 {
-    public static IEnumerable<DataRow> GetDataRows(DataTable dataTable)
+    public static IEnumerable<DataRow> GetDataRows(DataTable? dataTable)
     {
         return dataTable?.Rows.Cast<DataRow>() ?? new DataRow[0];
     }
 
-    public static IEnumerable<IInstanceDictionary<string, object>> GetDataRowValues(DataTable dataTable,
+    public static IEnumerable<IInstanceDictionary<string, object>?> GetDataRowValues(DataTable dataTable,
         StringComparer stringComparer)
     {
         return GetDataRows(dataTable).Select(r => GetDataRowValues(r, stringComparer));
     }
 
-    public static IInstanceDictionary<string, object> GetDataRowValues(DataRow dataRow,
+    public static IInstanceDictionary<string, object>? GetDataRowValues(DataRow? dataRow,
         StringComparer stringComparer)
     {
         if (dataRow == null)
@@ -61,7 +68,7 @@ internal static class DataTableHandler
         return dictionary;
     }
 
-    public static IInstanceDictionary<string, object>[] GetDataRowValuesAsDictionaryArray(DataTable dataTable)
+    public static IInstanceDictionary<string, object>?[] GetDataRowValuesAsDictionaryArray(DataTable dataTable)
     {
         return GetDataRowValues(dataTable, StringComparer.InvariantCultureIgnoreCase).ToArray();
     }

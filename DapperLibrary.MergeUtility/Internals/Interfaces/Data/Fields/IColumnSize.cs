@@ -1,5 +1,3 @@
-﻿namespace DapperLibrary.Internals.Interfaces.Data.Fields;
+namespace DapperLibrary.Interfaces.Data.Fields;
 
-internal interface IColumnSize : IFieldIndexer<int>
-{
-}
+internal interface IColumnSize : IFieldIndexer<int>;

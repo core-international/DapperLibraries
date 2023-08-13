@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Globalization;
 using System.IO;
 using Microsoft.Extensions.Logging;
-using SpreadsheetLibrary.Internals.Npoi;
+using SpreadsheetLibrary.Npoi;
 
-namespace SpreadsheetLibrary.Extensions.Data;
+namespace SpreadsheetLibrary.Data;
 
 public static class DataSetExtensions
 {
@@ -26,19 +26,19 @@ public static class DataSetExtensions
         }
     }
 
-    public static void ToExcel(this DataSet dataSet, string fileName, bool isXlsx=false, ILogger? logger = null)
+    public static void ToExcel(this DataSet dataSet, string fileName, bool isXlsx = false, ILogger? logger = null)
     {
         var worksheet = dataSet.ToExcel(isXlsx);
         NpoiHelper.SaveWorkbookToFile(worksheet!, fileName, logger);
     }
 
-    public static byte[]? ToExcelBypeArray(this DataSet dataSet, bool isXlsx=false, ILogger? logger = null)
+    public static byte[]? ToExcelBypeArray(this DataSet dataSet, bool isXlsx = false, ILogger? logger = null)
     {
         var worksheet = dataSet.ToExcel(isXlsx);
         return NpoiHelper.SaveWorkbookToFile(worksheet!, logger);
     }
 
-    public static void ToExcel(this DataTable table, string fileName, bool isXlsx=false, ILogger? logger = null)
+    public static void ToExcel(this DataTable table, string fileName, bool isXlsx = false, ILogger? logger = null)
     {
         table.ToExcel(fileName, table.TableName, isXlsx, logger);
     }

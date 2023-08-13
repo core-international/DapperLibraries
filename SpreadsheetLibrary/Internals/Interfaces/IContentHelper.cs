@@ -1,6 +1,6 @@
-﻿using System.IO;
+using System.IO;
 
-namespace SpreadsheetLibrary.Internals.Interfaces;
+namespace SpreadsheetLibrary.Interfaces;
 
 internal interface IContentHelper
 {

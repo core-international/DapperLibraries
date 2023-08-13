@@ -1,10 +1,17 @@
+#if NET461
+extern alias ms;
+
+using DbType = ms::System.Data.DbType;
+using SqlDbType = ms::System.Data.SqlDbType;
+#else
+using System.Data;
+#endif
 using System;
 using System.Collections.Generic;
-using System.Data;
-using DapperLibrary.Internals.Interfaces.Data;
-using DapperLibrary.Internals.Model;
+using DapperLibrary.Interfaces.Data;
+using DapperLibrary.Model;
 
-namespace DapperLibrary.Internals.Data.Mapping;
+namespace DapperLibrary.Data.Mapping;
 
 internal class DbTypeMapperInternal : IDbTypeMapper
 {
@@ -46,55 +53,55 @@ internal class DbTypeMapperInternal : IDbTypeMapper
 
     public static IDbTypeMapper Instance { get; } = new DbTypeMapperInternal();
 
-    public DbTypeMapEntry Find(DbType dbType)
+    public DbTypeMapEntry? Find(DbType dbType)
     {
         return Find(dbType, false);
     }
 
-    public DbTypeMapEntry Find(SqlDbType sqlDbType)
+    public DbTypeMapEntry? Find(SqlDbType sqlDbType)
     {
         return Find(sqlDbType, false);
     }
 
-    public DbTypeMapEntry Find(Type type)
+    public DbTypeMapEntry? Find(Type type)
     {
         return Find(type, false);
     }
 
     public DbType ToDbType(SqlDbType sqlDbType)
     {
-        return Find(sqlDbType, true).DbType;
+        return Find(sqlDbType, true)!.DbType;
     }
 
     public DbType ToDbType(Type type)
     {
-        return Find(type, true).DbType;
+        return Find(type, true)!.DbType;
     }
 
     public Type ToNetType(DbType dbType, out string dateTimeOffsetType)
     {
         dateTimeOffsetType = string.Empty;
-        return Find(dbType, true).Type;
+        return Find(dbType, true)!.Type;
     }
 
     public Type ToNetType(SqlDbType sqlDbType)
     {
-        return Find(sqlDbType, true).Type;
+        return Find(sqlDbType, true)!.Type;
     }
 
     public SqlDbType ToSqlDbType(DbType dbType)
     {
-        return Find(dbType, true).SqlDbType;
+        return Find(dbType, true)!.SqlDbType;
     }
 
     public SqlDbType ToSqlDbType(Type type)
     {
-        return Find(type, true).SqlDbType;
+        return Find(type, true)!.SqlDbType;
     }
 
-    private DbTypeMapEntry Find(DbType dbType, bool throwExceptionIfNotFound)
+    private DbTypeMapEntry? Find(DbType dbType, bool throwExceptionIfNotFound)
     {
-        object obj2 = null;
+        object? obj2 = null;
         foreach (DbTypeMapEntry entry in _dbTypeList)
         {
             if (entry.DbType == dbType)
@@ -109,12 +116,12 @@ internal class DbTypeMapperInternal : IDbTypeMapper
             throw new ApplicationException("Referenced an unsupported DbType");
         }
 
-        return (DbTypeMapEntry)obj2;
+        return (DbTypeMapEntry?)obj2;
     }
 
-    private DbTypeMapEntry Find(SqlDbType sqlDbType, bool throwExceptionIfNotFound)
+    private DbTypeMapEntry? Find(SqlDbType sqlDbType, bool throwExceptionIfNotFound)
     {
-        object obj2 = null;
+        object? obj2 = null;
         foreach (DbTypeMapEntry entry in _dbTypeList)
         {
             if (entry.SqlDbType == sqlDbType)
@@ -129,17 +136,17 @@ internal class DbTypeMapperInternal : IDbTypeMapper
                 "Referenced an unsupported SqlDbType");
         }
 
-        return (DbTypeMapEntry)obj2;
+        return (DbTypeMapEntry?)obj2;
     }
 
-    private DbTypeMapEntry Find(Type type, bool throwExceptionIfNotFound)
+    private DbTypeMapEntry? Find(Type type, bool throwExceptionIfNotFound)
     {
         if (type.IsSubclassOf(typeof(Enum)))
         {
             type = typeof(int);
         }
 
-        object obj2 = null;
+        object? obj2 = null;
         foreach (DbTypeMapEntry entry in _dbTypeList)
         {
             if (entry.Type == type)
@@ -154,7 +161,7 @@ internal class DbTypeMapperInternal : IDbTypeMapper
             throw new ApplicationException("Referenced an unsupported Type");
         }
 
-        return (DbTypeMapEntry)obj2;
+        return (DbTypeMapEntry?)obj2;
     }
 
     #region Nested type: DbTypeMapEntry

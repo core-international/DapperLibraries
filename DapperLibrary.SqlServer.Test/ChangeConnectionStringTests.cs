@@ -1,7 +1,5 @@
-﻿using System.Linq;
-using DapperLibrary.Extensions.Data.Context;
+using System.Linq;
 using DapperLibrary.MockSqlServer.DbContexts;
-using DapperLibrary.Model;
 using NUnit.Framework;
 
 namespace DapperLibrary.SqlServer.Test;
@@ -11,7 +9,7 @@ public class ChangeConnectionStringTests
     [Test]
     public void TestCreateDbPatchConnection()
     {
-        var dapperContext = MockedSqlDapperContext.GetInstance();
+        using var dapperContext = MockedSqlDapperContext.GetInstance();
         dapperContext.CloseConnectionWhenDataReaderCloses();
         dapperContext.SetData(
             "IF EXISTS (SELECT * FROM sys.databases WHERE name = 'tmp')drop database tmp");

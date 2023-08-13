@@ -1,4 +1,4 @@
-﻿namespace DapperLibrary.Internals.Interfaces.Data.Fields;
+namespace DapperLibrary.Interfaces.Data.Fields;
 
 internal interface IAutoIncrementColumn : IFieldIndexer<bool>
 {

@@ -1,4 +1,4 @@
-﻿namespace DapperLibrary.Internals.Interfaces.Data;
+namespace DapperLibrary.Interfaces.Data;
 
 internal interface ITableMetadata
 {

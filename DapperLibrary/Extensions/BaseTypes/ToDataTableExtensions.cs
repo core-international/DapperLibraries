@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Data;
 using System.Reflection;
 
-namespace DapperLibrary.Extensions.BaseTypes;
+namespace DapperLibrary.BaseTypes;
 
 public static class ToDataTableExtensions
 {
@@ -20,14 +20,14 @@ public static class ToDataTableExtensions
         return dataTable;
     }
 
-    public static DataTable ToDataTable<T>(this IEnumerable<T> items)
+    public static DataTable? ToDataTable<T>(this IEnumerable<T> items)
     {
         return items.ToDataTable(string.Empty);
     }
 
-    public static DataTable ToDataTable<T>(this IEnumerable<T> items, string tableName)
+    public static DataTable? ToDataTable<T>(this IEnumerable<T> items, string? tableName)
     {
-        DataTable dataTable = new DataTable(typeof(T).Name);
+        DataTable? dataTable = new DataTable(typeof(T).Name);
         if (!string.IsNullOrEmpty(tableName))
         {
             dataTable.TableName = tableName;

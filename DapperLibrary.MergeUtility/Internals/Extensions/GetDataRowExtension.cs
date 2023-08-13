@@ -1,18 +1,24 @@
-﻿using System;
-using System.Data;
-using CoreLibrary.Interfaces.Collections;
-using DapperLibrary.Internals.Data.Helpers;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Extensions;
+using DataRow = ms::System.Data.DataRow;
+#else
+using System.Data;
+#endif
+using System;
+using CoreLibrary.Collections;
+using DapperLibrary.Data.Helpers;
+
+namespace DapperLibrary.Extensions;
 
 internal static class GetDataRowExtension
 {
-    public static IInstanceDictionary<string, object> GetDataRowValues(this DataRow dataRow)
+    public static IInstanceDictionary<string, object>? GetDataRowValues(this DataRow dataRow)
     {
         return dataRow.GetDataRowValues(StringComparer.InvariantCultureIgnoreCase);
     }
 
-    public static IInstanceDictionary<string, object> GetDataRowValues(this DataRow dataRow,
+    public static IInstanceDictionary<string, object>? GetDataRowValues(this DataRow dataRow,
         StringComparer stringComparer)
     {
         return DataTableHandler.GetDataRowValues(dataRow, stringComparer);

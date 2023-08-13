@@ -1,6 +1,6 @@
-﻿using System.Data;
+using System.Data;
 
-namespace SpreadsheetLibrary.Interfaces;
+namespace SpreadsheetLibrary;
 
 public interface ITableNameSetter
 {

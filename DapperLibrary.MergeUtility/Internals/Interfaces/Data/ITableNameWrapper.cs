@@ -1,11 +1,16 @@
-﻿
-using System.Data;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Interfaces.Data;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+
+namespace DapperLibrary.Interfaces.Data;
 
 internal interface ITableNameWrapper
 {
-    string TableName { get; }
+    string? TableName { get; }
 
-    DataTable DataTable { get; }
+    DataTable? DataTable { get; }
 }

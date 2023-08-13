@@ -1,6 +1,6 @@
-﻿using System.Data;
+using System.Data;
 
-namespace DapperLibrary.Extensions.Data.Conversion;
+namespace DapperLibrary.Data.Conversion;
 
 public static class DataSetExtensions
 {

@@ -1,4 +1,4 @@
-﻿using DependencyInjectionLibrary.Test.Interfaces;
+using DependencyInjectionLibrary.Test.Interfaces;
 
 namespace DependencyInjectionLibrary.Test.Model;
 

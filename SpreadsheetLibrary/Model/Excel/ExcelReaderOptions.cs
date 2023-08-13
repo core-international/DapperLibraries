@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace SpreadsheetLibrary.Model.Excel;
+namespace SpreadsheetLibrary.Excel;
 
 public class ExcelReaderOptions
 {

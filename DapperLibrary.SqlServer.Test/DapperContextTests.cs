@@ -1,7 +1,6 @@
 using System;
 using System.Data;
 using System.Linq;
-using DapperLibrary.Extensions.Data.Context;
 using DapperLibrary.MockSqlServer.DbContexts;
 using NUnit.Framework;
 using static NUnit.Framework.Assert;
@@ -13,7 +12,7 @@ public class DapperContextTests
     [Test]
     public void TestDoubleGetDataReaderContext()
     {
-        var dapperContext = MockedSqlDapperContext.GetInstance();
+        using var dapperContext = MockedSqlDapperContext.GetInstance();
         dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()")!.Dispose();
         dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()")!.Dispose();
         var connectionsCount = dapperContext.Connections.Values.FirstOrDefault()?.Count ?? 0;
@@ -24,7 +23,7 @@ public class DapperContextTests
     [Test]
     public void WhenCloseConnectionOnDispose_DoubleGetDataReaderWorks()
     {
-        var dapperContext = MockedSqlDapperContext.GetInstance();
+        using var dapperContext = MockedSqlDapperContext.GetInstance();
         dapperContext.CloseConnectionWhenDataReaderCloses();
         dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()");
         dapperContext.GetDataReaderWithConnection("DefaultConnection", "select getdate()");
@@ -37,7 +36,7 @@ public class DapperContextTests
     [Test]
     public void WhenGetScalarIsCalled_ThenSucceeds()
     {
-        var dapperContext = MockedSqlDapperContext.GetInstance();
+        using var dapperContext = MockedSqlDapperContext.GetInstance();
         dapperContext.GetScalarWithConnection<DateTime>("DefaultConnection", "select getdate()");
 #if NET45
             dapperContext.ConnectionStringToRead = "DefaultConnection";
@@ -49,7 +48,7 @@ public class DapperContextTests
     [Test]
     public void WhenGetScalarIsCalled2Times_ThenSucceeds()
     {
-        var dapperContext = MockedSqlDapperContext.GetInstance();
+        using var dapperContext = MockedSqlDapperContext.GetInstance();
         dapperContext.CloseConnectionWhenDataReaderCloses();
         dapperContext.GetScalarWithConnection<DateTime>("DefaultConnection", "select getdate()");
         dapperContext.GetScalarWithConnection<DateTime>("DefaultConnection", "select getdate()");

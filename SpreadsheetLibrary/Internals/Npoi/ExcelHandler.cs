@@ -1,10 +1,10 @@
-﻿using System.IO;
+using System.IO;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using SpreadsheetLibrary.Model.Excel;
+using SpreadsheetLibrary.Excel;
 
-namespace SpreadsheetLibrary.Internals.Npoi;
+namespace SpreadsheetLibrary.Npoi;
 
 internal static class ExcelHandler
 {

@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 
 namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class SummaryOfSalesByQuarter
+public class SummaryOfSalesByQuarter
 {
     public DateTime? ShippedDate { get; set; }
 

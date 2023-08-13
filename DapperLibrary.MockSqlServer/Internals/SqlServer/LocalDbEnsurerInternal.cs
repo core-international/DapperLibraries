@@ -1,75 +1,47 @@
-﻿
 using System;
-#if NET40 || NET45 || NET461
-using System.Data.SqlClient;
-#else
-using Microsoft.Data.SqlClient;
-#endif
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Installation;
-using DapperLibrary.MockSqlServer.Internals.Interfaces.SqlServer;
-using DapperLibrary.SqlServer.DbContexts;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
+using DapperLibrary.MockSqlServer.Interfaces.SqlServer;
+using ILogger = System.Diagnostics.ILogger;
 
-namespace DapperLibrary.MockSqlServer.Internals.SqlServer;
+namespace DapperLibrary.MockSqlServer.SqlServer;
 
-internal class LocalDbEnsurerInternal : ILocalDbEnsurer
+internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
+    where TSqlDapperContext : IDapperContext, new()
 {
-    private readonly ILogger _logger;
-    private string _dbPathName;
+    public Func<ILocalDb> GetLocalDb { get; set; }
+    public IInstallationEnsurer installationEnsurer { get; set; }
+    public string? DbPathName { get; internal set; }
 
     public LocalDbEnsurerInternal(ILogger? logger = null)
     {
-        _logger = logger ?? NullLogger.Instance;
+        var loggerInstance = logger ?? LoggerFactoryContainer.Instance.LoggerFactory.GetLogger();
         ConnectionString = "Server=(LocalDB)\\MSSQLLocalDB;Integrated Security=true;";
+        installationEnsurer = InstallationEnsurer.GetInstance(loggerInstance);
+        GetLocalDb = () => LocalDbInternal<TSqlDapperContext>.GetInstance(loggerInstance);
     }
 
-#if NET45
-    public class NullLogger : ILogger, IDisposable
-    {
-        public static NullLogger Instance { get; } = new NullLogger();
-
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
-        {
-                
-        }
-
-        public bool IsEnabled(LogLevel logLevel)
-        {
-            return true;
-        }
-
-        public IDisposable BeginScope<TState>(TState state)
-        {
-            return this;
-        }
-
-        public void Dispose()
-        {
-        }
-    }
-#endif
-    public DapperContext EnsureLocalDb()
+    public (IDapperContext Context, string DbPathName) EnsureLocalDb()
     {
         return EnsureLocalDb(null);
     }
 
     public string ConnectionString { get; set; }
 
-    public string SetConnectionString(string databasePath)
+    public string SetConnectionString(string? databasePath)
     {
         ConnectionString =
             $"Server=(LocalDB)\\MSSQLLocalDB;AttachDbFilename={databasePath};Integrated Security=True;";
         return ConnectionString;
     }
 
-    public DapperContext EnsureLocalDb(string databasePath)
+    public (IDapperContext Context, string DbPathName) EnsureLocalDb(string? databasePath)
     {
-        InstallationEnsurer.GetInstance(_logger).EnsureIsInstalled("https://download.microsoft.com/download/7/c/1/7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi", GetKeywords());
+        var downloader = FileDownloader;
+        installationEnsurer.EnsureIsInstalled(downloader, "https://download.microsoft.com/download/7/c/1/7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi", GetKeywords());
         string connectionStringSettings;
         if (string.IsNullOrEmpty(databasePath))
         {
@@ -78,52 +50,60 @@ internal class LocalDbEnsurerInternal : ILocalDbEnsurer
         else
         {
             connectionStringSettings = SetConnectionString(databasePath);
-            _dbPathName = databasePath;
-            LocalDbInternal.GetInstance(_logger).CreateDatabase(_dbPathName);
+            DbPathName = databasePath;
+            GetLocalDb().CreateDatabase(DbPathName);
         }
 
-        var dataBase = new SqlDapperContext();
-        dataBase.PatchConnectionString += (s, e) =>
+        var dataBase = new TSqlDapperContext();
+        dataBase.PatchConnectionString += (_, e) =>
         {
             e.ConnectionString = connectionStringSettings;
         };
-        dataBase.Disposed += (s, e) =>
+        dataBase.Disposed += (_, _) =>
         {
-            if (!string.IsNullOrEmpty(_dbPathName))
+            var dbPathName = DbPathName ?? dataBase.DbPathName;
+            if (!string.IsNullOrEmpty(dbPathName))
             {
-                LocalDbInternal.GetInstance(_logger).DetachDatabase(Path.GetFileNameWithoutExtension(_dbPathName));
+                var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(dbPathName);
+                GetLocalDb().DetachDatabase(fileNameWithoutExtension!, dbPathName);
             }
         };
-        return dataBase;
+        return (dataBase, DbPathName)!;
     }
+
+    public IFileDownloader FileDownloader
+    {
+        get;
+        set;
+    } = DapperLibrary.FileDownloader.Instance;
 
     private static string[] GetKeywords()
     {
         var sqlServer = "SQL Server";
         var localdb = "LocalDB";
-        var keywords = new string[] { sqlServer, localdb };
+        var keywords = new[] { sqlServer, localdb };
         return keywords;
     }
 
-    public DapperContext EnsureLocalDb(DateTime dateTime, out string databasePath)
+    public (IDapperContext Context, string DbPathName) EnsureLocalDb(DateTime dateTime, out string? databasePath)
     {
         return EnsureLocalDb(dateTime, "LocalDb", out databasePath);
     }
 
-    private string Resolve(string filename)
+    private string? Resolve(string filename)
     {
         return Environment
-            .GetEnvironmentVariable("PATH")
+            .GetEnvironmentVariable("PATH")?
             .Split(';')
             .FirstOrDefault(p => File.Exists(Path.Combine(p, filename)));
     }
-    public DapperContext EnsureLocalDb(DateTime dateTime, string databasePrefix, out string databasePath)
+    public (IDapperContext Context, string DbPathName) EnsureLocalDb(DateTime dateTime, string databasePrefix, out string? databasePath)
     {
         var resolveExeUsingPath =
             Resolve("sqllocaldb.exe");
         var start = new ProcessStartInfo
         {
-            FileName = resolveExeUsingPath,
+            FileName = resolveExeUsingPath!,
             WindowStyle = ProcessWindowStyle.Hidden,
             CreateNoWindow = true,
             Arguments = "stop MSSQLLocalDB"
@@ -136,13 +116,13 @@ internal class LocalDbEnsurerInternal : ILocalDbEnsurer
         var saveDirectory = Environment.GetEnvironmentVariable("TEMP") ?? Environment.CurrentDirectory;
         databasePath = Path.Combine(saveDirectory,
             $"{databasePrefix}_{dateTime.ToString("yyyyMMdd_hhmmss")}.mdf");
-        if (!LocalDbInternal.GetInstance(_logger).AttachExistingDb && File.Exists(databasePath))
+        if (!GetLocalDb().AttachExistingDb && File.Exists(databasePath))
         {
             File.Delete(databasePath);
         }
 
         var changeExtension = databasePath.Replace(".mdf", "_log.ldf");
-        if (!LocalDbInternal.GetInstance(_logger).AttachExistingDb && File.Exists(changeExtension))
+        if (!GetLocalDb().AttachExistingDb && File.Exists(changeExtension))
         {
             File.Delete(changeExtension);
         }

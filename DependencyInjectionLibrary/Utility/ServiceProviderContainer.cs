@@ -1,7 +1,4 @@
-﻿using DependencyInjectionLibrary.Interfaces;
-using DependencyInjectionLibrary.Internals;
-
-namespace DependencyInjectionLibrary.Utility;
+namespace DependencyInjectionLibrary;
 
 public class ServiceProviderContainer
 {
@@ -9,5 +6,5 @@ public class ServiceProviderContainer
     {
     }
 
-    public static IServiceProviderContainer Instance { get; } = new ServiceProviderContainerInternal();
+    public static IServiceProviderContainer Instance { get; set; } = new ServiceProviderContainerInternal();
 }

@@ -1,40 +1,37 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Exceptions;
-using DapperLibrary.Interfaces;
-using DapperLibrary.Internals.Extensions;
+using DapperLibrary.Progress;
 using DapperLibrary.Statements;
-using DapperLibrary.Tasks;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static partial class DeleteRowsByPrimaryKeysExtension
 {
-    public static int DeleteRowsByPrimaryKeysWithConnection(this DapperContext context,
-        string connectionStringName, DataTable dataTable,
+    public static int DeleteRowsByPrimaryKeysWithConnection(this IDapperContext context,
+        string connectionStringName, DataTable? dataTable,
         IProgressNotifier? progressNotifier = null)
     {
-        return context.RunAsync(() => context
-            .DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, dataTable, progressNotifier)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => context.DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, dataTable, progressNotifier));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<int> DeleteRowsByPrimaryKeysWithConnectionAsync(this DapperContext dapperContext,
-        string connectionStringName, DataTable dataTable,
+    public static async Task<int> DeleteRowsByPrimaryKeysWithConnectionAsync(this IDapperContext context,
+        string connectionStringName, DataTable? dataTable,
         IProgressNotifier? progressNotifier = null)
     {
-        DbCommand? dbCommand = null;
         try
         {
             var n = 0;
-            var dbConnection = dapperContext.CreateConnection(connectionStringName);
-            await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-            dbCommand = dbConnection.CreateCommand();
+            var dbConnection = context.CreateConnection(connectionStringName);
+            await DbConnectionUtility.OpenConnectionAsync(dbConnection, context.Runner);
+            var dbCommand = dbConnection.CreateCommand();
+            dbCommand.Transaction = context.Transaction;
             var where = string.Empty;
             var i = 0;
             var values = new List<object>();
@@ -49,7 +46,7 @@ public static partial class DeleteRowsByPrimaryKeysExtension
                     var value = loadedEntityTableRow[pk];
                     values.Add(value);
 
-                    var s = $"{dapperContext.EncloseInIdentifiers(argColumnName)}={{{i}}}";
+                    var s = $"{context.EncloseInIdentifiers(argColumnName)}={{{i}}}";
                     i++;
                     return s;
                 }).ToArray());
@@ -67,21 +64,25 @@ public static partial class DeleteRowsByPrimaryKeysExtension
                 }
 
                 dbCommand.CommandText = $"DELETE FROM {dataTable.TableName} WHERE\n {where}";
-                dbCommand.PrepareCommandParameters(dapperContext.ParameterModel, dbCommand.CommandText, values.ToArray());
-                if (dapperContext.DumpCommand)
+                dbCommand.PrepareCommandParameters(context.ParameterModel, dbCommand.CommandText, values.ToArray());
+                if (context.DumpCommand)
                 {
-                    dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
+                    context.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
                 }
-                n += dapperContext.PauseExecution ? 0 : (int)(await dbCommand.ExecuteNonQueryAsync())!;
-                where = "";
+                n += context.PauseExecution ? 0 : (int)(await dbCommand.ExecuteNonQueryAsync(
+#if NET35 || NET40
+                        context.Runner
+#endif
+                    ))!;
+                where = string.Empty;
                 i = 0;
                 values.Clear();
                 progressNotifier?.SetProgress(index, dataTable.Rows.Count);
             }
 
-            if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            if (((IDapperContextInternal)context).CommandBehaviorHelper!.CommandBehavior != CommandBehavior.CloseConnection)
             {
-                if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+                if (((IDapperContextInternal)context).CommandBehaviorHelper!.CommandBehavior != CommandBehavior.CloseConnection)
                 {
                     dbConnection.CloseConnection();
                 }
@@ -93,12 +94,12 @@ public static partial class DeleteRowsByPrimaryKeysExtension
         catch (Exception e)
         {
             var dapperContextException = new DapperContextException(e);
-            if (dapperContext.ThrowExceptions)
+            if (context.ThrowExceptions)
             {
                 throw dapperContextException;
             }
 
-            dapperContext.Exception = dapperContextException;
+            context.Exception = dapperContextException;
 
             return -1;
         }

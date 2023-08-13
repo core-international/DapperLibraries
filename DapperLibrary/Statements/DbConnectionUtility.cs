@@ -1,7 +1,7 @@
-﻿using System.Data;
+using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
-using DapperLibrary.Internals.Extensions;
+using DapperLibrary.Tasks;
 
 #if NET35 || NET40
 using DapperLibrary.Statements;
@@ -12,14 +12,15 @@ namespace DapperLibrary.Statements;
 public class DbConnectionUtility
 {
 
-    public static Task OpenConnectionAsync(DbConnection connection)
+    public static Task OpenConnectionAsync(DbConnection connection, IRunner? dapperTask)
     {
-        if (connection.State != ConnectionState.Open)
+        if (connection.State == ConnectionState.Open)
         {
-            return connection.OpenAsyncInternal();
+            var taskCompletionSource = new TaskCompletionSource<string>();
+            taskCompletionSource.SetResult(string.Empty);
+            return taskCompletionSource.Task;
         }
-
-       return TaskEx.CompletedTask;
+        return connection.OpenAsyncInternal(dapperTask);
     }
 
     public static void OpenConnection(DbConnection connection)

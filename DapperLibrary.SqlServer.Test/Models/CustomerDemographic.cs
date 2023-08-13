@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class CustomerDemographic
+public class CustomerDemographic
 {
     public string CustomerTypeId { get; set; } = null!;
 

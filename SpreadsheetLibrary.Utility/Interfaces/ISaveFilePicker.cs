@@ -1,6 +1,6 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 
-namespace SpreadsheetLibrary.Interfaces;
+namespace SpreadsheetLibrary;
 
 public interface ISaveFilePicker
 {

@@ -1,22 +1,20 @@
-using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using PropertyBagLibrary.Delegates;
 
-namespace PropertyBagLibrary.Extensions;
+namespace PropertyBagLibrary;
 
 public static class PrimaryKeyPatchRestore
 {
-    public static Task<Dictionary<string, string?[]>> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
+    public static Task<Dictionary<string, string?[]>> PutGeneratedPrimaryKeyAsync(this IDapperContext dapperContext, DataSet dataSet,
         IList<(string, string)> valueTuples, string generatedIdName, string historicalIdName,
         ProcessColumnDelegate processColumn)
     {
         return PatchPrimaryKeyAsync(dapperContext, dataSet, generatedIdName, historicalIdName, valueTuples, processColumn);
     }
 
-    public static Task<string?[]> PutGeneratedPrimaryKeyAsync(this DapperContext dapperContext, DataTable dataTable,
+    public static Task<string?[]> PutGeneratedPrimaryKeyAsync(this IDapperContext dapperContext, DataTable dataTable,
         IList<(string, string)> valueTuples,
         string generatedIdName, string historicalIdName,
         ProcessColumnDelegate processColumn)
@@ -24,7 +22,7 @@ public static class PrimaryKeyPatchRestore
         return PatchPrimaryKeyAsync(dapperContext, dataTable, generatedIdName, historicalIdName, valueTuples, processColumn);
     }
 
-    public static Task<Dictionary<string, string?[]>> PutHistoricalPrimaryKeyAsync(this DapperContext dapperContext, DataSet dataSet,
+    public static Task<Dictionary<string, string?[]>> PutHistoricalPrimaryKeyAsync(this IDapperContext dapperContext, DataSet dataSet,
         IList<(string, string)> valueTuples,
         string historicalIdName, string generatedIdName,
         ProcessColumnDelegate processColumn)
@@ -33,7 +31,7 @@ public static class PrimaryKeyPatchRestore
     }
 
 
-    private static async Task<Dictionary<string, string?[]>> PatchPrimaryKeyAsync(DapperContext dapperContext, DataSet dataSet, string columnToFind,
+    private static async Task<Dictionary<string, string?[]>> PatchPrimaryKeyAsync(IDapperContext dapperContext, DataSet dataSet, string columnToFind,
         string columnToPut, IList<(string, string)> valueTuples, ProcessColumnDelegate processColumn)
     {
         var oldPrimaryKeys = new Dictionary<string, string?[]>();
@@ -47,7 +45,7 @@ public static class PrimaryKeyPatchRestore
         return oldPrimaryKeys;
     }
 
-    private static async Task<string?[]> PatchPrimaryKeyAsync(DapperContext dapperContext, DataTable dataTable, string columnToFind,
+    private static async Task<string?[]> PatchPrimaryKeyAsync(IDapperContext dapperContext, DataTable dataTable, string columnToFind,
         string columnToPut, IList<(string, string)> valueTuples, ProcessColumnDelegate processColumn)
     {
         var oldPrimaryKeys = new string?[dataTable.Rows.Count];
@@ -57,7 +55,7 @@ public static class PrimaryKeyPatchRestore
 #if NET35 || NET40 || NET45
             return new string?[0];
 #else
-            return Array.Empty<string>();
+            return System.Array.Empty<string>();
 #endif
         }
 

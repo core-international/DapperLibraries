@@ -1,17 +1,16 @@
 using System.Data;
 using System.Threading.Tasks;
-using DapperLibrary.Archive.Interfaces;
-using DapperLibrary.Archive.Model;
+using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Interfaces;
+using DapperLibrary.Progress;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-namespace DapperLibrary.Archive.Extensions;
+namespace DapperLibrary.Archive;
 
 public static partial
     class SaveDataTableExtension
 {
-    public static (int, string) SaveDataTable(this DapperContext dapperContext, DataTable table, IRowPreProcessor? rowPreProcessor,
+    public static (int AffectedRows, string? SqlStatement) SaveDataTable(this DapperContext dapperContext, DataTable table, IRowPreProcessor? rowPreProcessor,
         int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
@@ -19,7 +18,7 @@ public static partial
             logger, progressNotifier, addDateSuffix);
     }
 
-    public static Task<(int, string)> SaveDataTableAsync(this DapperContext dapperContext, DataTable table,
+    public static Task<(int AffectedRows, string? SqlStatement)> SaveDataTableAsync(this DapperContext dapperContext, DataTable table,
         IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {

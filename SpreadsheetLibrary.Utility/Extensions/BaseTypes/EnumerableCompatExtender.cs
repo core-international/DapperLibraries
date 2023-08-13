@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace SpreadsheetLibrary.BaseTypes;
 
 public static class EnumerableCompatExtender
 {

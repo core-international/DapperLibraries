@@ -1,4 +1,4 @@
-﻿namespace DependencyInjectionLibrary.Model.Enums;
+namespace DependencyInjectionLibrary.Enums;
 
 public enum LifeCycle
 {

@@ -1,17 +1,14 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
 using Microsoft.Extensions.Logging;
-using SpreadsheetLibrary.Interfaces;
-using SpreadsheetLibrary.Internals.BaseTypes;
-using SpreadsheetLibrary.Internals.Extensions;
-using SpreadsheetLibrary.Internals.Extensions.Csv;
+using SpreadsheetLibrary.Extensions;
+using SpreadsheetLibrary.Extensions.Csv;
 
-namespace SpreadsheetLibrary.Extensions.BaseTypes;
+namespace SpreadsheetLibrary.BaseTypes;
 
 public static class FileInfoExtension
 {
@@ -22,22 +19,28 @@ public static class FileInfoExtension
 
     public static DataSet ToDataSet(this FileInfo info, CultureInfo cultureInfo, ILogger? logger = null)
     {
-        return new Func<Task<DataSet>>(() => ToDataSetAsync(info, cultureInfo, logger)).Run().WaitForTask();
+        var task = new Func<Task<DataSet>>(() => ToDataSetAsync(info, cultureInfo, logger)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static DataSet ToDataSet(this FileInfo fileToProcess,
         ITableNameSetter tableNameSetter,
         ILogger? logger = null)
     {
-        return new Func<Task<DataSet>>(() =>
-            ToDataSetAsync(fileToProcess, CultureInfo.InvariantCulture, tableNameSetter, logger)).Run().WaitForTask();
+        var task = new Func<Task<DataSet>>(() =>
+            ToDataSetAsync(fileToProcess, CultureInfo.InvariantCulture, tableNameSetter, logger)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static DataSet ToDataSet(FileInfo fileToProcess, CultureInfo cultureInfo,
         ITableNameSetter tableNameSetter, ILogger? logger = null)
     {
-        return new Func<Task<DataSet>>(() =>
-            ToDataSetAsync(fileToProcess, cultureInfo, tableNameSetter, logger)).Run().WaitForTask();
+        var task = new Func<Task<DataSet>>(() =>
+            ToDataSetAsync(fileToProcess, cultureInfo, tableNameSetter, logger)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static Task<DataSet> ToDataSetAsync(this FileInfo info, ILogger? logger = null)
@@ -105,7 +108,9 @@ public static class FileInfoExtension
 
     public static DataTable? ToDataTable(this FileInfo info, CultureInfo cultureInfo, ILogger? logger = null)
     {
-        return ToDataSetAsync(info, cultureInfo, logger).WaitForTask().Tables.Cast<DataTable>().FirstOrDefault();
+        var dataSetAsync = ToDataSetAsync(info, cultureInfo, logger);
+        WaiterContainer.Instance.Waiter.WaitForTask(dataSetAsync);
+        return dataSetAsync.Result.Tables.Cast<DataTable>().FirstOrDefault();
     }
 
     public static Task<DataTable?> ToDataTableAsync(this FileInfo info, ILogger? logger = null)

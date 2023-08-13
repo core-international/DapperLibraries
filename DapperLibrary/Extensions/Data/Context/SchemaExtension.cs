@@ -1,29 +1,29 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using DapperLibrary.BaseTypes;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.BaseTypes;
-using DapperLibrary.Model;
+using DapperLibrary.DbContexts.Data;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static partial class SchemaExtension
 {
-    public static IEnumerable<string> GetColumnNames(this DapperContext dapperContext, string tableName)
+    public static IEnumerable<string> GetColumnNames(this IDapperContext dapperContext, string? tableName)
     {
-        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+        var schemaTable = dapperContext.GetSchemaTable(tableName, out _);
 
-        return dataTable.Rows.Cast<DataRow>().Select(c => c.Field<string>("ColumnName"));
+        return schemaTable.Rows.Cast<DataRow>().Select(c => c.Field<string>("ColumnName"));
     }
 
-    public static int GetIdentityColumnIndex(this DapperContext dapperContext, string tableName)
+    public static int GetIdentityColumnIndex(this IDapperContext dapperContext, string? tableName)
     {
-        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+        var schemaTable = dapperContext.GetSchemaTable(tableName, out _);
 
-        for (var i = 0; i < dataTable.Rows.Count; i++)
+        for (var i = 0; i < schemaTable.Rows.Count; i++)
         {
-            var tableRow = dataTable.Rows[i];
+            var tableRow = schemaTable.Rows[i];
 
             if (Convert.ToBoolean(tableRow["IsIdentity"] == DBNull.Value ? false : tableRow["IsIdentity"]))
             {
@@ -34,13 +34,13 @@ public static partial class SchemaExtension
         return -1;
     }
 
-    public static string? GetIdentityColumn(this DapperContext dapperContext, string tableName)
+    public static string? GetIdentityColumn(this IDapperContext dapperContext, string? tableName)
     {
-        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+        var schemaTable = dapperContext.GetSchemaTable(tableName, out _);
 
-        for (var i = 0; i < dataTable.Rows.Count; i++)
+        for (var i = 0; i < schemaTable.Rows.Count; i++)
         {
-            var tableRow = dataTable.Rows[i];
+            var tableRow = schemaTable.Rows[i];
 
             if (Convert.ToBoolean(tableRow["IsIdentity"] == DBNull.Value ? false : tableRow["IsIdentity"]))
             {
@@ -51,19 +51,19 @@ public static partial class SchemaExtension
         return null;
     }
 
-    public static IEnumerable<string> GetPrimaryKeyColumnNames(this DapperContext dapperContext, string tableName)
+    public static IEnumerable<string> GetPrimaryKeyColumnNames(this IDapperContext dapperContext, string? tableName)
     {
-        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+        var schemaTable = dapperContext.GetSchemaTable(tableName, out _);
 
-        return dataTable.Rows.Cast<DataRow>().Where(c => c.Field<bool>("IsKey"))
+        return schemaTable.Rows.Cast<DataRow>().Where(c => c.Field<bool>("IsKey"))
             .Select(c => c.Field<string>("ColumnName"));
     }
 
-    public static SchemaTable[] GetSchemaTable(this DapperContext dapperContext, string tableName)
+    public static SchemaTable[] GetSchemaTable(this IDapperContext dapperContext, string? tableName)
     {
-        var dataTable = dapperContext.GetSchemaTable(tableName, out _);
+        var schemaTable = dapperContext.GetSchemaTable(tableName, out _);
 
-        return dataTable.Rows.Cast<DataRow>().Select(row => new SchemaTable(
+        return schemaTable.Rows.Cast<DataRow>().Select(row => new SchemaTable(
             Convert.ToString(row.GetValue("ColumnName")),
             Convert.ToInt32(row.GetValue("ColumnOrdinal")),
             Convert.ToInt32(row.GetValue("ColumnSize")),
@@ -85,7 +85,7 @@ public static partial class SchemaExtension
         )).OrderBy(r => r.ColumnOrdinal).ToArray();
     }
 
-    public static IEnumerable<string> GetUniqueKeyColumnNames(this DapperContext dapperContext, string tableName)
+    public static IEnumerable<string> GetUniqueKeyColumnNames(this IDapperContext dapperContext, string? tableName)
     {
         var dataTable = dapperContext.GetSchemaTable(tableName, out _);
 

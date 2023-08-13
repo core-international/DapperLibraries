@@ -1,10 +1,10 @@
-﻿using System;
+#if NETFRAMEWORK || NETSTANDARD2_0
+using System;
 using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
 
-#if NETFRAMEWORK || NETSTANDARD2_0
-namespace DapperLibrary.Internals.Extensions
+namespace DapperLibrary
 {
     internal static class DbTransactionExtension
     {
@@ -12,6 +12,10 @@ namespace DapperLibrary.Internals.Extensions
         {
             return new Func<Task>(() =>
             {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return TaskEx.CanceledTask;
+                }
                 transaction.Rollback();
                 return TaskEx.CompletedTask;
             }).Run(cancellationToken);
@@ -21,6 +25,10 @@ namespace DapperLibrary.Internals.Extensions
         {
             return new Func<Task>(() =>
             {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return TaskEx.CanceledTask;
+                }
                 transaction.Commit();
                 return TaskEx.CompletedTask;
             }).Run(cancellationToken);

@@ -1,6 +1,6 @@
-﻿namespace DapperLibrary.SqlServer.Test.Models;
+namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class CurrentProductList
+public class CurrentProductList
 {
     public int ProductId { get; set; }
 

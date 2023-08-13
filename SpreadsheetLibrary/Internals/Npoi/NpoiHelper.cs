@@ -1,16 +1,18 @@
-﻿using System;
-using System.IO;
-using System.Threading.Tasks;
+using System;
 using System.Data;
 using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+using ICSharpCode.SharpZipLib.Zip;
 using Microsoft.Extensions.Logging;
 using NPOI.HSSF.UserModel;
 using NPOI.HSSF.Util;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using SpreadsheetLibrary.Model.Excel;
+using SpreadsheetLibrary.Excel;
 
-namespace SpreadsheetLibrary.Internals.Npoi;
+namespace SpreadsheetLibrary.Npoi;
 
 internal static class NpoiHelper
 {
@@ -111,11 +113,7 @@ internal static class NpoiHelper
             var i = 0;
 
             var collector = new Collector();
-#if NET40 || NET35
-            new Task(async () => await collector.DoCollectAsync()).Start();
-#else
-            Task.Run(collector.DoCollectAsync);
-#endif
+            TaskEx.Run(collector.DoCollectAsync);
             do
             {
                 if (sheet.GetRow(i + 1) == null)
@@ -366,6 +364,9 @@ internal static class NpoiHelper
 
     public static IWorkbook LoadWorkbook(this ExcelReaderFormat format, Stream stream)
     {
+#if NET35 || NET40
+        ZipConstants.DefaultCodePage = Encoding.UTF8.CodePage;
+#endif
         switch (format)
         {
             case ExcelReaderFormat.Xlsx:

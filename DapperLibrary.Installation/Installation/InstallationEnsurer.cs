@@ -1,7 +1,4 @@
-﻿
-using DapperLibrary.Interfaces.Installation;
-using DapperLibrary.Internals.Installation;
-using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace DapperLibrary.Installation;
 

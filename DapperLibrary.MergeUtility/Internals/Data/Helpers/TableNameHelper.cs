@@ -1,12 +1,12 @@
-﻿
+
 using System;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+namespace DapperLibrary.Data.Helpers;
 
 internal static class TableNameHelper
 {
-    public static string GetToSelectAdding(string tableName, string beforeStart, string beforeEnd,
-        string select)
+    public static string? GetToSelectAdding(string tableName, string beforeStart, string beforeEnd,
+        string? select)
     {
         if (select != null)
         {

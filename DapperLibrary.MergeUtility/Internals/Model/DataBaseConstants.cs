@@ -1,6 +1,6 @@
-﻿namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal static class DataBaseConstants
 {
-    public const string AnonymousParameterValue = "?";
+    public const string? AnonymousParameterValue = "?";
 }

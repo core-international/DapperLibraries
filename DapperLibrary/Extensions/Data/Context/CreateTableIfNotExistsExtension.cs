@@ -1,37 +1,38 @@
-using Microsoft.Extensions.Logging;
+using System;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Tasks;
-using DapperLibrary.Internals.Extensions;
-using System;
-using CoreLibrary.Extensions.WaitUtility;
-using DapperLibrary.Exceptions;
+using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static partial class CreateTableIfNotExistsExtension
 {
-    public static bool CreateTableIfNotExistsWithConnection(this DapperContext context,
+    public static bool CreateTableIfNotExistsWithConnection(this IDapperContext context,
         string connectionStringName,
-        DataTable dataTable, int primaryKeySize, ILogger? logger = null)
+        DataTable? dataTable, int primaryKeySize, ILogger? logger = null)
     {
-        return context.RunAsync(() => CreateTableIfNotExistsWithConnectionAsync(context, connectionStringName, dataTable, primaryKeySize, logger)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => CreateTableIfNotExistsWithConnectionAsync(context, connectionStringName, dataTable, primaryKeySize, logger));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<bool> CreateTableIfNotExistsWithConnectionAsync(this DapperContext dapperContext,
+    public static async Task<bool> CreateTableIfNotExistsWithConnectionAsync(this IDapperContext context,
         string connectionStringName,
-        DataTable dataTable, int primaryKeySize, ILogger? logger = null)
+        DataTable? dataTable, int primaryKeySize, ILogger? logger = null)
     {
         try
         {
-            var dbConnection = dapperContext.CreateConnection(connectionStringName);
-            if (!await dbConnection.TableExistsAsync(dataTable.TableName))
+            var dbConnection = context.CreateConnection(connectionStringName);
+            if (!await dbConnection.TableExistsAsync(dataTable.TableName, context.Runner))
             {
-                await dbConnection.CreateCommand().CreateDataTableAsync(dataTable, primaryKeySize, dapperContext.DatabaseModel, dapperContext.PauseExecution, logger);
+                var dbCommand = dbConnection.CreateCommand();
+                dbCommand.Transaction = context.Transaction;
+                await dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, context.DatabaseModel, context.PauseExecution, context.Runner, logger);
             }
 
-            if (dapperContext.CommandBehaviorContainer.CommandBehavior != CommandBehavior.CloseConnection)
+            if (((IDapperContextInternal)context).CommandBehaviorHelper!.CommandBehavior != CommandBehavior.CloseConnection)
             {
                 dbConnection.CloseConnection();
             }
@@ -41,12 +42,12 @@ public static partial class CreateTableIfNotExistsExtension
         catch (Exception e)
         {
             var dapperContextException = new DapperContextException(e);
-            if (dapperContext.ThrowExceptions)
+            if (context.ThrowExceptions)
             {
                 throw dapperContextException;
             }
 
-            dapperContext.Exception = dapperContextException;
+            context.Exception = dapperContextException;
 
             return false;
         }

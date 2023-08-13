@@ -1,15 +1,18 @@
-﻿using System.Data;
+using System.Data;
 using Microsoft.Extensions.Logging;
-using Moq;
-using SpreadsheetLibrary.Extensions.Data;
+using NSubstitute;
+using SpreadsheetLibrary.Data;
+using Assert = NUnit.Framework.Assert;
 
 namespace SpreedsheetLibrary.Tests;
 
+#if NET35 || NET40
+[TestFixture]
+#endif
 public class NpoiTests
 {
     private const string Out = "Out";
     private const string OutTable = "OutTable";
-
     [SetUp]
     public void Setup()
     {
@@ -40,11 +43,15 @@ public class NpoiTests
         dataRow[1] = "B";
         ds.Tables[1].Rows.Add(dataRow);
 
-        ds.ToExcel($"{Out}.xlsx", true, new Mock<ILogger>().Object);
+        ds.ToExcel($"{Out}.xlsx", true, Substitute.For<ILogger>());
         Assert.IsTrue(File.Exists($"{Out}.xlsx"));
     }
 
+#if NET35 || NET40
     [Test]
+#else
+    [Test]
+#endif
     public void WhenADataTableHasToBeSaved_ExcelFileIsProduced()
     {
         var dataTable = new DataTable("Test2");
@@ -55,7 +62,7 @@ public class NpoiTests
         dataRow[1] = "B";
         dataTable.Rows.Add(dataRow);
 
-        dataTable.ToExcel($"{OutTable}.xlsx", true, new Mock<ILogger>().Object);
+        dataTable.ToExcel($"{OutTable}.xlsx", true, Substitute.For<ILogger>());
         Assert.IsTrue(File.Exists($"{OutTable}.xlsx"));
     }
 }

@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Globalization;
-using Xunit;
 
 namespace ExcelReaderTests.Utilities;
 
@@ -14,7 +13,11 @@ public static class DataTableAssert
             var expectedValue = expected.Columns[headerIndex].ToString();
             var excelValue = actual.Columns[headerIndex].ToString();
 
+#if NET35 || NET40
+            Assert.IsTrue(expectedValue.ToLower()== excelValue.ToLower());
+#else
             Assert.Equal(expectedValue, excelValue, true);
+#endif
         }
     }
 
@@ -27,13 +30,23 @@ public static class DataTableAssert
 
             if (headerIndex == duplicatedColumnNumber - 1)
             {
+#if NET35 || NET40
+                Assert.IsTrue(expectedValue!=null);
+                Assert.IsTrue(!string.IsNullOrEmpty(expectedValue));
+                Assert.IsTrue(excelValue != null && excelValue.Length == expectedValue.Length);
+#else
                 Assert.NotNull(expectedValue);
                 Assert.NotEmpty(expectedValue);
                 Assert.True(excelValue != null && excelValue.Length == expectedValue.Length);
+#endif
                 continue;
             }
 
+#if NET35 || NET40
+            Assert.IsTrue(expectedValue?.ToLower()== excelValue?.ToLower());
+#else
             Assert.Equal(expectedValue, excelValue, true);
+#endif
         }
     }
 
@@ -50,7 +63,11 @@ public static class DataTableAssert
         {
             var expectedValue = expected.Rows[rowIndex].ItemArray[colIndex]?.ToString();
             var excelValue = actual.Rows[rowIndex][colIndex].ToString();
+#if NET35 || NET40
+            Assert.IsTrue(expectedValue== excelValue);
+#else
             Assert.Equal(expectedValue, excelValue);
-        }
+#endif
+            }
     }
 }

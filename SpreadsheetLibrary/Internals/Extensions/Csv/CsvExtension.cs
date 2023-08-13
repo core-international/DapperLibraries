@@ -1,14 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
-using SpreadsheetLibrary.Extensions.Csv;
+using SpreadsheetLibrary.Csv;
 
-namespace SpreadsheetLibrary.Internals.Extensions.Csv;
+namespace SpreadsheetLibrary.Extensions.Csv;
 
 internal static class CsvExtension
 {
@@ -46,12 +45,16 @@ internal static class CsvExtension
 
     public static DataSet ToDataSet(this CultureInfo culture, FileInfo filePath)
     {
-        return new Func<Task<DataSet>>(() => ToDataSetAsync(culture, filePath)).Run().WaitForTask();
+        var task = new Func<Task<DataSet>>(() => ToDataSetAsync(culture, filePath)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static DataSet ToDataSet(this CultureInfo culture, string tableName, byte[] bytes)
     {
-        return new Func<Task<DataSet>>(() => ToDataSetAsync(culture, tableName, bytes)).Run().WaitForTask();
+        var task = new Func<Task<DataSet>>(() => ToDataSetAsync(culture, tableName, bytes)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static Task<DataSet> ToDataSetAsync(this CultureInfo culture, FileInfo filePath)
@@ -60,7 +63,7 @@ internal static class CsvExtension
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
         dataSet.Tables.Add(dataTable);
-        return dataSet.FromResult();
+        return dataSet.FromResult()!;
     }
 
     public static Task<DataSet> ToDataSetAsync(this CultureInfo culture, string tableName, byte[] bytes)
@@ -69,17 +72,21 @@ internal static class CsvExtension
         var dataSet = new DataSet();
         dataSet.Tables.Clear();
         dataSet.Tables.Add(dataTable);
-        return dataSet.FromResult();
+        return dataSet.FromResult()!;
     }
 
     public static DataTable ToDataTable(this CultureInfo culture, FileInfo filePath)
     {
-        return new Func<Task<DataTable>>(() => ToDataTableAsync(culture, filePath)).Run().WaitForTask();
+        var task = new Func<Task<DataTable>>(() => ToDataTableAsync(culture, filePath)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static DataTable ToDataTable(this CultureInfo culture, byte[] bytes, string tableName)
     {
-        return new Func<Task<DataTable>>(() => ToDataTableAsync(culture, bytes, tableName)).Run().WaitForTask();
+        var task = new Func<Task<DataTable>>(() => ToDataTableAsync(culture, bytes, tableName)).Run();
+        WaiterContainer.Instance.Waiter.WaitForTask(task);
+        return task.Result;
     }
 
     public static Task<DataTable> ToDataTableAsync(this CultureInfo culture, FileInfo filePath)
@@ -88,7 +95,7 @@ internal static class CsvExtension
         filePath.CopyTo(memoryStream);
         memoryStream.Close();
         var readAllBytes = memoryStream.GetBuffer();
-        return culture.ToDataTable(readAllBytes, Path.GetFileNameWithoutExtension(filePath.FullName)).FromResult();
+        return culture.ToDataTable(readAllBytes, Path.GetFileNameWithoutExtension(filePath.FullName)).FromResult()!;
     }
 
     public static Task<DataTable> ToDataTableAsync(this CultureInfo culture, byte[] bytes, string tableName)
@@ -96,7 +103,7 @@ internal static class CsvExtension
         var decoded = EncodingDetector.Decode(bytes);
         var dataTable = culture.ToDataTable(decoded);
         dataTable.TableName = tableName;
-        return dataTable.FromResult();
+        return dataTable.FromResult()!;
     }
 
     internal static List<string>? GetCleanedValues(CultureInfo culture, TextReader reader)

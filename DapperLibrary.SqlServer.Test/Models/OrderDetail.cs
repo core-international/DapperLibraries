@@ -1,6 +1,6 @@
-﻿namespace DapperLibrary.SqlServer.Test.Models;
+namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class OrderDetail
+public class OrderDetail
 {
     public int OrderId { get; set; }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.Common;
 using System.Data.OleDb;
@@ -38,7 +38,7 @@ public class OleDbProviderFactory : ProviderFactoryBase
         AddPrefixInParameterName = false;
     }
 
-    public override string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object[] values)
+    public override string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object?[] values)
     {
         dbCommand.CommandText = commandText;
         for (var index = 0; index < values.Length; index++)

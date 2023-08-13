@@ -1,9 +1,6 @@
-﻿using System;
-using DependencyInjectionLibrary.Interfaces;
-using DependencyInjectionLibrary.Model;
-using DependencyInjectionLibrary.Utility;
+using System;
 
-namespace DependencyInjectionLibrary.Extensions;
+namespace DependencyInjectionLibrary;
 
 public static class DependencyInjectionExtender
 {

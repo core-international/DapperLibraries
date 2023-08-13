@@ -1,28 +1,25 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
 	<PropertyGroup>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
-		<TargetFrameworks>net6.0-windows</TargetFrameworks>
-		<UseWPF>true</UseWPF>
+		<TargetFrameworks>net45;net48;net8.0-windows</TargetFrameworks>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-		<IncludeSymbols Condition="'$(Configuration)'=='Debug'">true</IncludeSymbols>
-		<SymbolPackageFormat Condition="'$(Configuration)'=='Debug'">snupkg</SymbolPackageFormat>
-		<IncludeSymbols Condition="'$(Configuration)'!='Debug'">false</IncludeSymbols>
+		<IncludeSymbols>true</IncludeSymbols>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
 		<IsPackable>false</IsPackable>
 		<EnableXunitDi>true</EnableXunitDi>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
+		<SignAssembly>True</SignAssembly>
+		<AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
 	</PropertyGroup>
 
 	<ItemGroup>
+		<Reference Include="System.Configuration" Aliases="ms" PrivateAssets="all" Condition="'$(TargetFramework)'=='net45' or '$(TargetFramework)'=='net48'" />
+	</ItemGroup>
+	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
-		<PackageReference Include="NUnit" Version="3.13.3" />
-		<PackageReference Include="NUnit3TestAdapter" Version="4.2.1" />
-		<PackageReference Include="NUnit.Analyzers" Version="3.3.0" />
-		<PackageReference Include="coverlet.collector" Version="3.1.2" />
-		<PackageReference Include="Moq" Version="4.18.2" />
-		<PackageReference Include="Xunit.Di" Version="2.4.5" />
+		<PackageReference Include="Net4x.XunitTests" Version="1.2.0" />
+		<PackageReference Include="Net4x.NunitTests" Version="1.2.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -32,7 +29,7 @@
 		<ProjectReference Include="..\DependencyInjectionLibrary\DependencyInjectionLibrary.csproj" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net6.0-windows'">
+	<ItemGroup Condition="'$(TargetFramework)'=='net6.0-windows'">
 		<PackageReference Include="Microsoft.Extensions.Logging" Version="$(MicrosoftExtensionsLoggingVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="$(MicrosoftExtensionsLoggingVersion)" />
 	</ItemGroup>
@@ -57,5 +54,4 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
 </Project>

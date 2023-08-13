@@ -1,16 +1,15 @@
 using System.Data;
 using System.Threading.Tasks;
-using DapperLibrary.Archive.Interfaces;
-using DapperLibrary.Archive.Model;
+using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Interfaces;
+using DapperLibrary.Progress;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive.Extensions;
+namespace DapperLibrary.Archive;
 
 public static partial class CreateOrEmptyOriginalAndSaveTableExtension
 {
-    public static (int, string) CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
+    public static (int AffectedRows, string SqlStatement) CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
@@ -20,7 +19,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             primaryKeySize, emptyTable, archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix);
     }
 
-    public static (int, string) CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
+    public static (int AffectedRows, string SqlStatement) CreateOrEmptyOriginalAndSaveTable(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
@@ -30,7 +29,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             logger, progressNotifier, rowPreProcessor, addDateSuffix);
     }
 
-    public static Task<(int, string)> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
+    public static Task<(int AffectedRows, string SqlStatement)> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
@@ -40,7 +39,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             progressNotifier, rowPreProcessor, addDateSuffix);
     }
 
-    public static Task<(int, string)> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
+    public static Task<(int AffectedRows, string SqlStatement)> CreateOrEmptyOriginalAndSaveTableAsync(this DapperContext dapperContext, DataTable table,
         ConflictOption conflictOption, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)

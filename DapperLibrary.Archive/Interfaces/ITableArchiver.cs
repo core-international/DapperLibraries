@@ -1,10 +1,9 @@
 using System.Threading.Tasks;
-using DapperLibrary.Archive.Model;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Interfaces;
+using DapperLibrary.Progress;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-namespace DapperLibrary.Archive.Interfaces;
+namespace DapperLibrary.Archive;
 
 public interface ITableArchiver
 {

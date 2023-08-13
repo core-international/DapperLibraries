@@ -1,6 +1,6 @@
-﻿namespace DapperLibrary.SqlServer.Test.Models;
+namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class SalesByCategory
+public class SalesByCategory
 {
     public int CategoryId { get; set; }
 

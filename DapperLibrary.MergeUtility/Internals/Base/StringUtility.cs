@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace DapperLibrary.Internals.Base;
+namespace DapperLibrary.Base;
 
 internal static class StringUtility
 {
@@ -13,11 +13,11 @@ internal static class StringUtility
 
     public static string NewLine = Environment.NewLine;
 
-    public static bool Contains(this string str, IEnumerable<string> values, StringComparison comparisonType = UseCase)
+    public static bool Contains(this string? str, IEnumerable<string>? values, StringComparison comparisonType = UseCase)
     {
         foreach (var entry in values ?? new string[0])
         {
-            if (Regex.IsMatch(str ?? "", Regex.Escape(entry), ToRegEx(comparisonType)))
+            if (Regex.IsMatch(str ?? string.Empty, Regex.Escape(entry), ToRegEx(comparisonType)))
             {
                 return true;
             }
@@ -26,13 +26,13 @@ internal static class StringUtility
         return false;
     }
 
-    public static string Ellipses(this string str, int length, int tail)
+    public static string Ellipses(this string? str, int length, int tail)
     {
         string result;
 
-        if ((str ?? "").Length <= length)
+        if ((str ?? string.Empty).Length <= length)
         {
-            result = str ?? "";
+            result = str ?? string.Empty;
         }
         else if (length < 4)
         {
@@ -54,13 +54,13 @@ internal static class StringUtility
         return result;
     }
 
-    public static bool GreaterThan(this string str, string value, StringComparison comparisonType = UseCase)
+    public static bool GreaterThan(this string? str, string? value, StringComparison comparisonType = UseCase)
     {
         if (str != null & value != null)
         {
             return comparisonType == UseCase
                 ? string.Compare(str, value, StringComparison.Ordinal) > 0
-                : string.Compare(str.ToLower(), value.ToLower(), StringComparison.Ordinal) > 0;
+                : string.Compare(str!.ToLower(), value!.ToLower(), StringComparison.Ordinal) > 0;
         }
 
         return false;
@@ -71,7 +71,7 @@ internal static class StringUtility
         return sb.ToString().GreaterThan(value);
     }
 
-    public static bool In(this string str, IEnumerable<string> values, StringComparison comparisonType = UseCase)
+    public static bool In(this string? str, IEnumerable<string> values, StringComparison comparisonType = UseCase)
     {
         foreach (var entry in values)
         {
@@ -84,34 +84,34 @@ internal static class StringUtility
         return false;
     }
 
-    public static bool In(this string str, string value)
+    public static bool In(this string? str, string value)
     {
-        return value.IndexOf(str, StringComparison.Ordinal) != -1;
+        return value.IndexOf(str??string.Empty, StringComparison.Ordinal) != -1;
     }
 
-    public static string Left(this string str, int length)
+    public static string? Left(this string? str, int length)
     {
         if ((str?.Length ?? 0) == 0 || length == 0)
         {
-            return "";
+            return string.Empty;
         }
 
-        if (length < 0 & str.Length + length >= 0)
+        if (length < 0 & (str?.Length??0) + length >= 0)
         {
-            return str.Substring(0, str.Length + length);
+            return str?.Substring(0, str.Length + length);
         }
 
         if (length > 0)
         {
-            return str.Substring(0, length <= str.Length ? length : str.Length);
+            return str?.Substring(0, length <= str.Length ? length : str.Length);
         }
 
         return str;
     }
 
-    public static string Mid(this string str, int startIndex, int endIndex)
+    public static string? Mid(this string? str, int startIndex, int endIndex)
     {
-        str = str ?? "";
+        str = str ?? string.Empty;
         if (startIndex < 0)
         {
             startIndex += str.Length;
@@ -129,7 +129,7 @@ internal static class StringUtility
 
         if (startIndex == endIndex | startIndex == str.Length)
         {
-            return "";
+            return string.Empty;
         }
 
         if (startIndex > endIndex | startIndex > str.Length)
@@ -142,7 +142,7 @@ internal static class StringUtility
 
     public static string Repeat(this string str, int length)
     {
-        var result = "";
+        var result = string.Empty;
 
         for (var counter = 0; counter < length; counter++)
         {
@@ -152,36 +152,36 @@ internal static class StringUtility
         return result;
     }
 
-    public static string Replace(this string str, string oldValue, string newValue,
+    public static string Replace(this string? str, string oldValue, string newValue,
         StringComparison comparisonType = UseCase)
     {
         if (oldValue.In(new[] { "\\" }))
         {
-            return (str ?? "").Replace(oldValue, newValue);
+            return (str ?? string.Empty).Replace(oldValue, newValue);
         }
 
-        var result = Regex.Replace(str ?? "", Regex.Escape(oldValue), newValue, ToRegEx(comparisonType));
+        var result = Regex.Replace(str ?? string.Empty, Regex.Escape(oldValue), newValue, ToRegEx(comparisonType));
         return result;
     }
 
-    public static string Right(this string str, int length)
+    public static string Right(this string? str, int length)
     {
         if ((str?.Length ?? 0) == 0)
         {
-            return "";
+            return string.Empty;
         }
 
-        if (length < 0 & str.Length + length >= 0)
+        if (length < 0 & (str?.Length??0) + length >= 0)
         {
-            return str.Substring(Math.Abs(length));
+            return str?.Substring(Math.Abs(length))??string.Empty;
         }
 
         if (length > 0)
         {
-            return str.Substring(str.Length - (length <= str.Length ? length : str.Length));
+            return str?.Substring(str.Length - (length <= str.Length ? length : str.Length))??string.Empty;
         }
 
-        return str;
+        return str??string.Empty;
     }
 
     public static RegexOptions ToRegEx(StringComparison option)

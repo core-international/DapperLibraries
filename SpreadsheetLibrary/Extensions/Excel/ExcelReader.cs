@@ -1,9 +1,7 @@
-﻿using SpreadsheetLibrary.Internals.Excel;
 using System.Data;
 using System.IO;
-using SpreadsheetLibrary.Model.Excel;
 
-namespace SpreadsheetLibrary.Extensions.Excel;
+namespace SpreadsheetLibrary.Excel;
 
 public static class ExcelReader
 {

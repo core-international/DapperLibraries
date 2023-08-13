@@ -1,19 +1,16 @@
-<Project Sdk="Microsoft.NET.Sdk">
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
-		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
-		<TargetFrameworks>net461;net6.0</TargetFrameworks>
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-		<IncludeSymbols Condition="'$(Configuration)'=='Debug'">true</IncludeSymbols>
-		<SymbolPackageFormat Condition="'$(Configuration)'=='Debug'">snupkg</SymbolPackageFormat>
-		<IncludeSymbols Condition="'$(Configuration)'!='Debug'">false</IncludeSymbols>
+		<TargetFrameworks>net35;net40;net45;net462;net48;net8.0</TargetFrameworks>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+		<IncludeSymbols>true</IncludeSymbols>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
 		<IsPackable>false</IsPackable>
 		<SignAssembly>True</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
+		<IsTestProject>true</IsTestProject>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -22,14 +19,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="FluentAssertions" Version="6.0.0" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
-		<PackageReference Include="xunit" Version="2.4.1" />
-		<PackageReference Include="xunit.extensibility.core" Version="2.4.1" />
-		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.3" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
-		<PackageReference Include="coverlet.collector" Version="3.1.2" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
-		<PackageReference Include="Moq" Version="4.18.2" />
-		<PackageReference Include="Xunit.Di" Version="2.4.5" />
+		<PackageReference Include="Net4x.XunitTests" Version="1.2.0" />
+		<PackageReference Include="Net4x.NunitTests" Version="1.2.0" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40'" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.5" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" Condition="'$(TargetFramework)'=='net462' or '$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='net8.0'" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -41,5 +34,4 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>
-	<Import Project = "$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
 </Project>

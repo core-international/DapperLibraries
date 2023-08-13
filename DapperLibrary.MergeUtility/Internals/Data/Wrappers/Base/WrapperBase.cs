@@ -1,11 +1,17 @@
-﻿using System.Data;
-using DapperLibrary.Internals.Interfaces.Data;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Data.Wrappers.Base;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+using DapperLibrary.Interfaces.Data;
+
+namespace DapperLibrary.Data.Wrappers.Base;
 
 public abstract class WrapperBase : ITableNameWrapper
 {
-    public abstract DataTable DataTable { get; protected set; }
+    public abstract DataTable? DataTable { get; protected set; }
 
-    public abstract string TableName { get; protected set; }
+    public abstract string? TableName { get; protected set; }
 }

@@ -1,16 +1,15 @@
 using System.Data;
 using System.Threading.Tasks;
-using DapperLibrary.Archive.Interfaces;
-using DapperLibrary.Archive.Model;
+using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Interfaces;
+using DapperLibrary.Progress;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive.Extensions;
+namespace DapperLibrary.Archive;
 
 public static partial class SaveDataSetExtension
 {
-    public static (int, string[]) SaveDataSet(this DapperContext dapperContext, DataSet dataSet, IRowPreProcessor? rowPreProcessor,
+    public static (int, string?[]) SaveDataSet(this DapperContext dapperContext, DataSet dataSet, IRowPreProcessor? rowPreProcessor,
         int primaryKeySize, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null,
         bool addDateSuffix = false)
@@ -18,7 +17,7 @@ public static partial class SaveDataSetExtension
         return dapperContext.SaveDataSetWithConnection(dataSet, dapperContext.ConnectionStringToRead, rowPreProcessor, primaryKeySize, archiveSetting, tableArchiver, emptyTable, logger, progressNotifier, addDateSuffix);
     }
 
-    public static Task<(int, string[])> SaveDataSetAsync(this DapperContext dapperContext, DataSet dataSet,
+    public static Task<(int, string?[])> SaveDataSetAsync(this DapperContext dapperContext, DataSet dataSet,
         IRowPreProcessor? rowPreProcessor, int primaryKeySize, ArchiveSetting archiveSetting,
         ITableArchiver? tableArchiver, bool emptyTable,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null,

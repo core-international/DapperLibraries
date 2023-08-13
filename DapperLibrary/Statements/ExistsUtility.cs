@@ -1,34 +1,38 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
 using DapperLibrary.Cache;
-using DapperLibrary.Exceptions;
-using DapperLibrary.Extensions.Data.Manipulation;
-using DapperLibrary.Internals.Extensions;
-using DapperLibrary.Model;
+using DapperLibrary.Data.Manipulation;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Tasks;
 using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Statements;
 
 public static class ExistsUtility
 {
-    public static async Task<string> CreateDataTableAsync(DbCommand dbCommand, DataTable dataTable, int primaryKeySize,
-        DatabaseModel databaseModel, ILogger? logger, bool pauseExecution)
+    public static async Task<string> CreateDataTableAsync(DbCommand dbCommand, DataTable? dataTable, int primaryKeySize,
+        DatabaseModel databaseModel, ILogger? logger, bool pauseExecution, IRunner? dapperTask = null)
     {
-        var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, logger);
+        var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, 14, 2, logger);
         var connection = dbCommand.Connection;
         var notOpen = connection.State != ConnectionState.Open;
         if (notOpen)
         {
-            await connection.OpenAsyncInternal();
+            await connection.OpenAsyncInternal(dapperTask);
         }
 
         dbCommand.CommandText = createTableSql;
         if (!pauseExecution)
         {
-            await dbCommand.ExecuteNonQueryAsync();
+            await dbCommand.ExecuteNonQueryAsync(
+#if NET35 || NET40
+                dapperTask
+#endif
+            );
         }
         CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
         CacheUtility.Instance.RemoveValueFromCache("Tables");
@@ -40,7 +44,7 @@ public static class ExistsUtility
     }
 
     public static async Task<string> EmptyDataTableAsync(DbCommand dbCommand, DatabaseModel databaseModel,
-        ParameterModel parameterModel, string tableName, string where, object[] values, bool pauseExecution)
+        ParameterModel parameterModel, string tableName, string where, object?[] values, bool pauseExecution, IRunner? dapperTask)
     {
         if (string.IsNullOrEmpty(where))
         {
@@ -57,17 +61,21 @@ public static class ExistsUtility
         {
             if (!pauseExecution)
             {
-                await dbCommand.ExecuteNonQueryAsync();
+                await dbCommand.ExecuteNonQueryAsync(
+#if NET35 || NET40
+                    dapperTask
+#endif
+                );
             }
         }
         catch (Exception e)
         {
-            throw new DapperContextException(dbCommand.DumpCommand(), e);
+            throw new DapperContextException(dbCommand.DumpErrorInCommand(), e);
         }
         return dbCommand.CommandText;
     }
 
-    public static async Task<bool> TableExistsAsync(DbConnection connection, string tableName)
+    public static async Task<bool> TableExistsAsync(DbConnection connection, string tableName, IRunner? dapperTask)
     {
         if (connection == null)
         {
@@ -77,14 +85,23 @@ public static class ExistsUtility
         var isClosed = connection.State == ConnectionState.Closed;
         if (isClosed)
         {
+#if NET35 || NET40
+            await connection.OpenAsync(dapperTask);
+#else
             await connection.OpenAsync();
+#endif
         }
 
-        var tableInfoOnTables = CacheUtility.Instance.GetValueFromCache("Tables", () => connection.GetSchema("Tables"))
+        DataTable GetValue()
+        {
+            return connection.GetSchema("Tables");
+        }
+
+        var tableInfoOnTables = CacheUtility.Instance.GetValueFromCache("Tables", GetValue)?
             .Columns
             .Cast<DataColumn>()
-            .Select(x => x.ColumnName?.ToLowerInvariant() ?? "")
-            .ToList();
+            .Select(x => x.ColumnName?.ToLowerInvariant() ?? string.Empty)
+            .ToList() ?? new List<string>();
 
         var tableNameColumnIndex = tableInfoOnTables.FindIndex(x =>
             x.Contains("table".ToLowerInvariant()) && x.Contains("name".ToLowerInvariant()));
@@ -95,8 +112,7 @@ public static class ExistsUtility
             : tableNameColumnIndex;
         if (tableNameColumnIndex == -1)
         {
-            throw new ApplicationException(
-                "Failed to spot which column holds the names of the tables in the dictionary-table of the DB");
+            return false;
         }
 
         var constraints = new string[tableNameColumnIndex + 1];

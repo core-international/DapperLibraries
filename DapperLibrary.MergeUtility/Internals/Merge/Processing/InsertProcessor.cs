@@ -1,11 +1,19 @@
-﻿using System.Data;
-using CoreLibrary.Extensions.StringManipulation;
-using DapperLibrary.Internals.Extensions;
-using DapperLibrary.Internals.Merge.Processing.Base;
-using DapperLibrary.Internals.Merge.Statements;
-using DapperLibrary.Internals.Model;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Merge.Processing;
+using DataRow = ms::System.Data.DataRow;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+using System;
+using CoreLibrary.StringManipulation;
+using DapperLibrary.Extensions;
+using DapperLibrary.Merge.Processing.Base;
+using DapperLibrary.Merge.Statements;
+using DapperLibrary.Model;
+
+namespace DapperLibrary.Merge.Processing;
 
 internal class InsertProcessor : ProcessorBase<RowInsertHelper>
 {
@@ -16,11 +24,15 @@ internal class InsertProcessor : ProcessorBase<RowInsertHelper>
     public override string Operation =>
         nameof(DmlCommandType.Insert);
 
-    protected override string GetFormat(CollectionWrapper<DataRow> sourceDataTableRows, DataTable originalTableRow,
+    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, DataTable? originalTableRow,
         int rowIndex, bool toUpdate)
     {
-        var formatAsJson = new { RowToInsert = sourceDataTableRows[rowIndex].ToInstanceDictionary() }.FormatAsJson();
-        return formatAsJson;
+        if (sourceDataTableRows != null)
+        {
+            var formatAsJson = new { RowToInsert = sourceDataTableRows[rowIndex].ToInstanceDictionary() }.FormatAsJson();
+            return formatAsJson;
+        }
+        return String.Empty;
     }
 
     protected override void IncrementSaved()

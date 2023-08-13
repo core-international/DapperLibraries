@@ -1,7 +1,6 @@
-﻿using System;
-using CoreLibrary.Model.EventArgs;
+using System;
 
-namespace DapperLibrary.Internals.Merge.Base;
+namespace DapperLibrary.Merge.Base;
 
 internal abstract class MergeHelperEventBase<TItem>
 {
@@ -20,9 +19,9 @@ internal abstract class MergeHelperEventBase<TItem>
         RowUpdated?.Invoke(o, valueEventArgs);
     }
 
-    public virtual event EventHandler<ValueEventArgs<TItem>> RowDeleted;
+    public virtual event EventHandler<ValueEventArgs<TItem>>? RowDeleted;
 
-    public virtual event EventHandler<ValueEventArgs<TItem>> RowInserted;
+    public virtual event EventHandler<ValueEventArgs<TItem>>? RowInserted;
 
-    public virtual event EventHandler<ValueEventArgs<TItem>> RowUpdated;
+    public virtual event EventHandler<ValueEventArgs<TItem>>? RowUpdated;
 }

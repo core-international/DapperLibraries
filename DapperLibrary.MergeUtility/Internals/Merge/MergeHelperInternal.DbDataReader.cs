@@ -1,20 +1,26 @@
-﻿using System.Data;
-using System.Data.Common;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Internals.Data.Wrappers;
-using DapperLibrary.Internals.Extensions;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Merge;
+using DataTable = ms::System.Data.DataTable;
+using DbDataReader = ms::System.Data.Common.DbDataReader;
+#else
+using System.Data;
+using System.Data.Common;
+#endif
+using DapperLibrary.Data.Wrappers;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Extensions;
+
+namespace DapperLibrary.Merge;
 
 internal partial class MergeHelperInternal
 {
-    public MergeHelperInternal(DapperContext database, DbDataReader dataReader, string tableName) : this(
-        (DapperContext) database,
-        new DataReaderWrapper(dataReader, tableName).DataTable)
+    public MergeHelperInternal(IDapperContext database, DbDataReader dataReader, string? tableName) : this(
+        database, new DataReaderWrapper(dataReader, tableName).DataTable)
     {
     }
 
-    public DataTable GetDiffsTable(DbDataReader dataReader, string[] primaryKeys,
+    public DataTable? GetDiffsTable(DbDataReader dataReader, string[] primaryKeys,
         out int modifiedRows)
     {
         return GetDiffsTable(dataReader.ToDataTable(TableName, true), primaryKeys, out modifiedRows);

@@ -1,43 +1,43 @@
 using System;
 using System.Data;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
-using DapperLibrary.Archive.Interfaces;
-using DapperLibrary.Archive.Model;
+using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Interfaces;
-using DapperLibrary.Tasks;
+using DapperLibrary.Progress;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive.Extensions;
+namespace DapperLibrary.Archive;
 
 public static partial class SaveDataTableExtension
 {
-    public static (int, string) SaveDataTableWithConnection(this DapperContext context, DataTable table,
+    public static (int AffectedRows, string? SqlStatement) SaveDataTableWithConnection(this DapperContext context, DataTable table,
         string connectionStringName, IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable,
         ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
-        return context.RunAsync(() => context.SaveDataTableWithConnectionAsync(table, connectionStringName,
+        var runAsync = context.Runner.ExecuteAsync(() => context.SaveDataTableWithConnectionAsync(table, connectionStringName,
             rowPreProcessor,
-            primaryKeySize, emptyTable, archiveSetting, tableArchiver, logger, progressNotifier, addDateSuffix)).WaitForTask();
+            primaryKeySize, emptyTable, archiveSetting, tableArchiver, logger, progressNotifier, addDateSuffix));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
-    public static async Task<(int, string)> SaveDataTableWithConnectionAsync(this DapperContext dapperContext, DataTable table, string connectionStringName,
+    public static async Task<(int AffectedRows, string? SqlStatement)> SaveDataTableWithConnectionAsync(this DapperContext dapperContext, DataTable table, string connectionStringName,
         IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
         ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
     {
         var n = 0;
-        (int, string) saved= default;
+        (int AffectedRows, string? SqlStatement) saved= default;
         try
         {
             logger?.LogInformation($"Saving worksheet: '{table.TableName}' ");
             saved = await dapperContext.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(connectionStringName,
                 table, ConflictOption.OverwriteChanges, primaryKeySize,
                 emptyTable, archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix);
-            if (saved.Item1 >= 0)
+            if (saved.AffectedRows >= 0)
             {
-                n += saved.Item1;
+                n += saved.AffectedRows;
             }
         }
         catch (Exception e)
@@ -45,12 +45,12 @@ public static partial class SaveDataTableExtension
             if (logger != null)
             {
                 logger.LogError(e, e.Message);
-                return (-1, saved.Item2);
+                return (-1, saved.SqlStatement);
             }
 
             throw;
         }
 
-        return (n, saved.Item2);
+        return (n, saved.SqlStatement);
     }
 }

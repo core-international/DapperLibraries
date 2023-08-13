@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
-using System.Threading;
 
-namespace SpreadsheetLibrary.Internals.Npoi;
+namespace SpreadsheetLibrary.Npoi;
 
 internal class Collector
 {
@@ -12,12 +11,7 @@ internal class Collector
     {
         while (!Finished)
         {
-            var task = new Task(() =>
-            {
-                Thread.Sleep(1000);
-            });
-            task.Start();
-            await task;
+            await TimeSpan.FromMilliseconds(1000).DelayAsync();
             GC.Collect();
         }
     }

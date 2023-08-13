@@ -1,6 +1,6 @@
-using DapperLibrary.Internals.Interfaces.Data;
+using DapperLibrary.Interfaces.Data;
 
-namespace DapperLibrary.Internals.Data.Mapping;
+namespace DapperLibrary.Data.Mapping;
 
 internal static class DbTypeMapper
 {

@@ -1,20 +1,29 @@
-using System;
+#if NET461
+extern alias ms;
+
+using DataColumn = ms::System.Data.DataColumn;
+using DataTable = ms::System.Data.DataTable;
+#else
 using System.Data;
+#endif
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using DapperLibrary.Base;
+using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Internals.Base;
-using DapperLibrary.Internals.Extensions;
+using DapperLibrary.Extensions;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+namespace DapperLibrary.Data.Helpers;
 
 internal static class DataTableToSelectHelper
 {
-    public static StringBuilder FillWithData(DataTable dataTable, DapperContext database,
-        out object[] values,
+    public static StringBuilder FillWithData(DataTable? dataTable, IDapperContext? database,
+        out object[]? values,
         bool selectIdentity,
         bool useIdentityInitializer,
-        string[] columnNames, bool noRows, bool useValues)
+        string[]? columnNames, bool noRows, bool useValues)
     {
         if (database == null)
         {
@@ -27,7 +36,7 @@ internal static class DataTableToSelectHelper
             selectIdentity = true;
         }
 
-        var dataColumnCollection = dataTable.Columns.Cast<DataColumn>().ToList();
+        var dataColumnCollection = dataTable?.Columns.Cast<DataColumn>().ToList()?? new List<DataColumn>();
         if (columnNames != null && columnNames.Length > 0)
         {
             columnNames = dataColumnCollection.Where(c =>
@@ -45,19 +54,19 @@ internal static class DataTableToSelectHelper
         if (!selectIdentity)
         {
             columnCollection = dataColumnCollection
-                .Where(c => !c.AutoIncrement && (columnNames?.Contains(c.ColumnName) ?? true)).ToList();
+                .Where(c => !c.AutoIncrement && columnNames.Contains(c.ColumnName)).ToList();
         }
 
         if (useValues)
         {
-            values = new object[columnCollection.Count * dataTable.Rows.Count];
+            values = new object[columnCollection.Count * dataTable?.Rows.Count??0];
         }
         else
         {
             values = null;
         }
 
-        for (var i = 0; i < dataTable.Rows.Count; i++)
+        for (var i = 0; i < dataTable?.Rows.Count; i++)
         {
             if (i == 0)
             {
@@ -70,7 +79,7 @@ internal static class DataTableToSelectHelper
             }
 
             var n = 0;
-            string emptyField;
+            string? emptyField;
             for (var j = 0; j < columnCollection.Count; j++)
             {
                 if (useValues)
@@ -80,7 +89,7 @@ internal static class DataTableToSelectHelper
                 else
                 {
                     var value = dataTable.Rows[i][columnCollection[j].ColumnName];
-                    emptyField = database.ValueAsString(value);
+                    emptyField = database.MergeValueAsString(value);
                 }
 
                 if (noRows)
@@ -94,7 +103,7 @@ internal static class DataTableToSelectHelper
                 }
 
                 returnValue.Append(i == 0
-                    ? string.Format(" {0} {1}{2}{3}", emptyField, database!.DatabaseModel.BeginDelimiter,
+                    ? string.Format(" {0} {1}{2}{3}", emptyField, database.DatabaseModel.BeginDelimiter,
                         columnCollection[j].ColumnName, database.DatabaseModel.EndDelimiter)
                     : emptyField);
                 if (j < columnCollection.Count - 1)
@@ -102,7 +111,7 @@ internal static class DataTableToSelectHelper
                     returnValue.Append(", ");
                 }
 
-                if (useValues)
+                if (useValues && values != null)
                 {
                     values[i * columnCollection.Count + j - n] = dataTable.Rows[i][columnCollection[j].ColumnName];
                 }
@@ -112,24 +121,23 @@ internal static class DataTableToSelectHelper
         return returnValue;
     }
 
-    public static string GetStringValue(DataTable dataTable, DapperContext database, int j)
+    public static string? GetStringValue(DataTable? dataTable, IDapperContext database, int j)
     {
-        string placeHolder;
-        var value = dataTable.Rows[0][j];
+        var value = dataTable?.Rows[0][j];
         if (value == DBNull.Value)
         {
             value = null;
         }
 
-        placeHolder = database.ValueAsString(value);
+        var placeHolder = database.MergeValueAsString(value);
         return placeHolder;
     }
 
-    public static string InitializeEmptyField(DataTable dataTable, DapperContext database, int j,
+    public static string? InitializeEmptyField(DataTable? dataTable, IDapperContext database, int j,
         bool selectIdentity,
         bool useIdentityInitializer)
     {
-        if (dataTable.Columns[j].AutoIncrement)
+        if (dataTable?.Columns[j].AutoIncrement??false)
         {
             if (selectIdentity)
             {

@@ -1,7 +1,7 @@
 using System;
 using System.Data;
 
-namespace DapperLibrary.Extensions.Data.Manipulation;
+namespace DapperLibrary.Data.Manipulation;
 
 public static class DataColumnExtender
 {

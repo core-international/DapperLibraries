@@ -1,42 +1,46 @@
 using System;
 using System.Data;
 using System.Threading.Tasks;
-using CoreLibrary.Extensions.WaitUtility;
+using DapperLibrary.BaseTypes;
+using DapperLibrary.Data.Manipulation;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Exceptions;
-using DapperLibrary.Extensions.Data.Conversion;
-using DapperLibrary.Internals.Extensions;
-using DapperLibrary.Model;
 using DapperLibrary.Statements;
-using DapperLibrary.Tasks;
 
-namespace DapperLibrary.Extensions.Data.Context;
+namespace DapperLibrary.Data.Context;
 
 public static partial class GetTableColumnsFromDbExtension
 {
-    public static DataColumnCollection? GetTableColumnsFromDbWithConnection(this DapperContext context,
-        string connectionStringName, DataTable dataTable)
+    public static DataColumnCollection? GetTableColumnsFromDbWithConnection(this IDapperContext context,
+        string connectionStringName, DataTable? dataTable)
     {
-        return context.RunAsync(() => context.GetTableColumnsFromDbWithConnectionAsync(connectionStringName, dataTable)).WaitForTask();
+        var runAsync = context.Runner.ExecuteAsync(() => context.GetTableColumnsFromDbWithConnectionAsync(connectionStringName, dataTable));
+
+        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+        return runAsync.Result;
     }
 
     public static async Task<DataColumnCollection?> GetTableColumnsFromDbWithConnectionAsync(
-        this DapperContext dapperContext,
-        string connectionStringName, DataTable dataTable)
+        this IDapperContext context,
+        string connectionStringName, DataTable? dataTable)
     {
         try
         {
-            var dbConnection = dapperContext.CreateConnection(connectionStringName);
+            var dbConnection = context.CreateConnection(connectionStringName);
             var dbCommand = dbConnection.CreateCommand();
-            dbCommand.CommandText = dataTable.ToSelect(dapperContext.DatabaseModel);
-            await DbConnectionUtility.OpenConnectionAsync(dbConnection);
-            if (dapperContext.DumpCommand)
+            dbCommand.Transaction = context.Transaction;
+            dbCommand.CommandText = dataTable.ToSelect(context.DatabaseModel);
+            await DbConnectionUtility.OpenConnectionAsync(dbConnection, context.Runner);
+            if (context.DumpCommand)
             {
-                dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
+                context.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
             }
-            if (!dapperContext.PauseExecution)
+            if (!context.PauseExecution)
             {
-                using var dataReader = await dbCommand.ExecuteReaderAsync(CommandBehaviorContainer.Instance.CommandBehavior);
+                using var dataReader = await dbCommand.ExecuteReaderAsync(context.CommandBehavior
+#if NET35 || NET40
+                    , context.Runner
+#endif
+                );
                 var table = dataReader.ToDataTable();
                 return table.Columns;
             }
@@ -46,12 +50,12 @@ public static partial class GetTableColumnsFromDbExtension
         catch (Exception e)
         {
             var dapperContextException = new DapperContextException(e);
-            if (dapperContext.ThrowExceptions)
+            if (context.ThrowExceptions)
             {
                 throw dapperContextException;
             }
 
-            dapperContext.Exception = dapperContextException;
+            context.Exception = dapperContextException;
 
             return null;
         }

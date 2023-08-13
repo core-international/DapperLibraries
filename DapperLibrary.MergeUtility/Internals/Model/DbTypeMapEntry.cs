@@ -1,8 +1,15 @@
-using System;
+#if NET461
+extern alias ms;
+
+using DbType = ms::System.Data.DbType;
+using SqlDbType = ms::System.Data.SqlDbType;
+#else
 using System.Data;
+#endif
+using System;
 using System.Runtime.InteropServices;
 
-namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 [StructLayout(LayoutKind.Sequential)]
 internal class DbTypeMapEntry

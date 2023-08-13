@@ -1,12 +1,9 @@
-﻿using System;
-using DependencyInjectionLibrary.Extensions;
-using DependencyInjectionLibrary.Interfaces;
-using DependencyInjectionLibrary.Model;
-using DependencyInjectionLibrary.Model.Enums;
+using System;
+using DependencyInjectionLibrary.Enums;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DependencyInjectionLibrary.Internals;
+namespace DependencyInjectionLibrary;
 
 internal class ServiceProviderContainerInternal : IServiceProviderContainer
 {

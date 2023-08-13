@@ -1,8 +1,15 @@
-﻿using System;
+#if NET461
+extern alias ms;
+
+using DataColumn = ms::System.Data.DataColumn;
+using DataRow = ms::System.Data.DataRow;
+#else
 using System.Data;
+#endif
+using System;
 using System.Linq;
 
-namespace DapperLibrary.Internals.Model;
+namespace DapperLibrary.Model;
 
 internal class DataTableItem
 {
@@ -13,11 +20,11 @@ internal class DataTableItem
         _row = row;
     }
 
-    public object this[string columnName]
+    public object? this[string columnName]
     {
         get
         {
-            object obj = null;
+            object? obj = null;
             if (_row.Table.Columns.Cast<DataColumn>()
                 .Any(c =>
                     string.Compare(c.ColumnName, columnName, StringComparison.InvariantCultureIgnoreCase) == 0))

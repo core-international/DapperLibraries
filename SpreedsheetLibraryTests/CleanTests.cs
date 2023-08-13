@@ -1,4 +1,4 @@
-﻿using SpreadsheetLibrary.Extensions.BaseTypes;
+using SpreadsheetLibrary.Extensions.BaseTypes;
 using static NUnit.Framework.Assert;
 
 namespace SpreedsheetLibrary.Test

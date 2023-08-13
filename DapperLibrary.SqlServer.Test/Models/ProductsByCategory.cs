@@ -1,6 +1,6 @@
-﻿namespace DapperLibrary.SqlServer.Test.Models;
+namespace DapperLibrary.SqlServer.Test.Models;
 
-public partial class ProductsByCategory
+public class ProductsByCategory
 {
     public string CategoryName { get; set; } = null!;
 

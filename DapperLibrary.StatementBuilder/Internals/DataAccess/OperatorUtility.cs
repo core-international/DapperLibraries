@@ -1,6 +1,4 @@
-﻿using DapperLibrary.Models;
-
-namespace DapperLibrary.Internals.DataAccess
+namespace DapperLibrary.DataAccess
 {
     public class OperatorUtility
     {
@@ -26,7 +24,7 @@ namespace DapperLibrary.Internals.DataAccess
                     return " NOT LIKE ";
             }
 
-            return "";
+            return string.Empty;
         }
     }
 }

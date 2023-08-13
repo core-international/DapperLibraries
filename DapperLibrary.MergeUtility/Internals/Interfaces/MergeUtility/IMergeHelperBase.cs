@@ -1,16 +1,16 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using DapperLibrary.DbContexts;
 
-namespace DapperLibrary.Internals.Interfaces.MergeUtility;
+namespace DapperLibrary.Interfaces.MergeUtility;
 
 internal interface IMergeHelperBase
 {
-    void AddEventHandlers(DapperContext database);
+    void AddEventHandlers(IDapperContext database);
 
     int Merge(params KeyValuePair<string, object>[] otherFieldValues);
 
     bool UseCreateTableFromSelect { get; set; }
 
-    string GeneratedSql { get; }
+    string? GeneratedSql { get; }
 
 }

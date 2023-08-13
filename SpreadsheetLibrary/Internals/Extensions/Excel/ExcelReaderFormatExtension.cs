@@ -1,14 +1,12 @@
 using System;
-using System.IO;
 using System.Data;
+using System.IO;
 using Microsoft.Extensions.Logging;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using SpreadsheetLibrary.Model.Excel;
-using SpreadsheetLibrary.Interfaces;
-using SpreadsheetLibrary.Internals.Excel;
+using SpreadsheetLibrary.Excel;
 
-namespace SpreadsheetLibrary.Internals.Extensions.Excel;
+namespace SpreadsheetLibrary.Extensions.Excel;
 
 internal static class ExcelReaderFormatExtension
 {

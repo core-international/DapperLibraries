@@ -1,17 +1,20 @@
-﻿#if NETSTANDARD
+#if NETSTANDARD
 using Microsoft.Data.SqlClient;
+using System.Data;
+#elif NET461
+extern alias ms;
+
+using SqlDbType =ms::System.Data.SqlDbType;
 #else
-using System.Data.SqlClient;
+using System.Data;
 #endif
 using System;
-using System.Data;
 using System.Data.Odbc;
 using System.Data.OleDb;
 using System.Globalization;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Internals.Data.Mapping;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+namespace DapperLibrary.Data.Helpers;
 
 internal class DatabaseTypesHelper
 {
@@ -28,13 +31,13 @@ internal class DatabaseTypesHelper
         {
             switch (_database.Factory.ProviderType.Namespace)
             {
-                case StandardProviders.Odbc:
+                case Mapping.StandardProviders.Odbc:
                     return "1000";
 
-                case StandardProviders.OleDb:
+                case Mapping.StandardProviders.OleDb:
                     return "1000";
 
-                case StandardProviders.SqlClient:
+                case Mapping.StandardProviders.SqlClient:
                     return "MAX";
 
             }
@@ -49,13 +52,13 @@ internal class DatabaseTypesHelper
         {
             switch (_database.Factory.ProviderType.Namespace)
             {
-                case StandardProviders.Odbc:
+                case Mapping.StandardProviders.Odbc:
                     return $"{FixedStringType}({32})";
 
-                case StandardProviders.OleDb:
+                case Mapping.StandardProviders.OleDb:
                     return $"{FixedStringType}({32})";
 
-                case StandardProviders.SqlClient:
+                case Mapping.StandardProviders.SqlClient:
                     return SqlDbType.UniqueIdentifier.ToString();
             }
 
@@ -63,107 +66,107 @@ internal class DatabaseTypesHelper
         }
     }
 
-    public Enum BoolType
+    public Enum? BoolType
     {
         get
         {
-            if (StandardProviders.StandardBoolType(out var boolType, _database))
+            if (Mapping.StandardProviders.StandardBoolType(out var boolType, _database))
             {
                 return boolType;
             }
 
-            return _database.DatabaseModel.BoolType;
+            return _database.DatabaseModel.BoolType!;
         }
     }
 
-    public Enum DateType
+    public Enum? DateType
     {
         get
         {
-            if (StandardProviders.StandardDateTime(out var dateType, _database))
+            if (Mapping.StandardProviders.StandardDateTime(out var dateType, _database))
             {
                 return dateType;
             }
 
-            return _database.DatabaseModel.DateType;
+            return _database.DatabaseModel.DateType!;
         }
     }
 
-    public string DateTimeOffsetType
+    public string? DateTimeOffsetType
     {
         get
         {
-            if (StandardProviders.StandardDateTimeOffset(out var dateType, _database))
+            if (Mapping.StandardProviders.StandardDateTimeOffset(out var dateType, _database))
             {
                 return dateType;
             }
 
-            return _database.DatabaseModel.DateTimeOffsetType;
+            return _database.DatabaseModel.DateTimeOffsetType!;
         }
     }
 
-    public Enum DecimalType
+    public Enum? DecimalType
     {
         get
         {
-            if (StandardProviders.StandardDecimal(out var decimalType, _database))
+            if (Mapping.StandardProviders.StandardDecimal(out var decimalType, _database))
             {
                 return decimalType;
             }
 
-            return _database.DatabaseModel.DecimalTypeEnum;
+            return _database.DatabaseModel.DecimalTypeEnum!;
         }
     }
 
-    public Enum DoubleType
+    public Enum? DoubleType
     {
         get
         {
-            if (StandardProviders.StandardDouble(out var doubleType, _database))
+            if (Mapping.StandardProviders.StandardDouble(out var doubleType, _database))
             {
                 return doubleType;
             }
 
-            return _database.DatabaseModel.DoubleTypeEnum;
+            return _database.DatabaseModel.DoubleTypeEnum!;
         }
     }
 
-    public Enum FixedStringType
+    public Enum? FixedStringType
     {
         get
         {
-            if (StandardProviders.StandardChar(out var fixedStringType, _database))
+            if (Mapping.StandardProviders.StandardChar(out var fixedStringType, _database))
             {
                 return fixedStringType;
             }
 
-            return _database.DatabaseModel.FixedStringType;
+            return _database.DatabaseModel.FixedStringType!;
         }
     }
 
-    public Enum IntType
+    public Enum? IntType
     {
         get
         {
-            if (StandardProviders.StandardInteger(out var intType, _database))
+            if (Mapping.StandardProviders.StandardInteger(out var intType, _database))
             {
                 return intType;
             }
 
-            return _database.DatabaseModel.IntTypeEnum;
+            return _database.DatabaseModel.IntTypeEnum!;
         }
     }
 
-    public Enum LongType
+    public Enum? LongType
     {
         get
         {
-            if (StandardProviders.StandardBigInt(out var longType, _database))
+            if (Mapping.StandardProviders.StandardBigInt(out var longType, _database))
             {
                 return longType;
             }
 
-            return _database.DatabaseModel.LongType;
+            return _database.DatabaseModel.LongType!;
         }
     }
 
@@ -173,75 +176,75 @@ internal class DatabaseTypesHelper
         {
             switch (_database.Factory.ProviderType.Namespace)
             {
-                case StandardProviders.Odbc:
+                case Mapping.StandardProviders.Odbc:
                     return OdbcType.SmallInt;
 
-                case StandardProviders.OleDb:
+                case Mapping.StandardProviders.OleDb:
                     return OleDbType.SmallInt;
 
-                case StandardProviders.SqlClient:
+                case Mapping.StandardProviders.SqlClient:
                     return SqlDbType.SmallInt;
             }
 
-            return _database.DatabaseModel.ShortType;
+            return _database.DatabaseModel.ShortType!;
         }
     }
 
-    public Enum SingleType
+    public Enum? SingleType
     {
         get
         {
-            if (StandardProviders.StandardSingle(out var singleType, _database))
+            if (Mapping.StandardProviders.StandardSingle(out var singleType, _database))
             {
                 return singleType;
             }
 
-            return _database.DatabaseModel.SingleTypeEnum;
+            return _database.DatabaseModel.SingleTypeEnum!;
         }
     }
 
-    public Enum StringType
+    public Enum? StringType
     {
         get
         {
-            if (StandardProviders.StandardVarChar(out var stringType, _database))
+            if (Mapping.StandardProviders.StandardVarChar(out var stringType, _database))
             {
                 return stringType;
             }
 
-            return _database.DatabaseModel.StringType;
+            return _database.DatabaseModel.StringType!;
         }
     }
 
-    public Enum TinyIntType
+    public Enum? TinyIntType
     {
         get
         {
-            if (StandardProviders.StandardTinyInt(out var tinyIntType, _database))
+            if (Mapping.StandardProviders.StandardTinyInt(out var tinyIntType, _database))
             {
                 return tinyIntType;
             }
 
-            return _database.DatabaseModel.TinyIntType;
+            return _database.DatabaseModel.TinyIntType!;
         }
     }
 
-    public Enum VariantType
+    public Enum? VariantType
     {
         get
         {
-            if (StandardProviders.StandardBinary(out var variantType, _database))
+            if (Mapping.StandardProviders.StandardBinary(out var variantType, _database))
             {
                 return variantType;
             }
 
-            return _database.DatabaseModel.VariantType;
+            return _database.DatabaseModel.VariantType!;
         }
     }
 
-    public Enum CastValueToCorrectDatabaseType(int value)
+    public Enum? CastValueToCorrectDatabaseType(int value)
     {
-        if (StandardProviders.StandardCastValueToCorrectDatabaseType(value, out var @enum, _database))
+        if (Mapping.StandardProviders.StandardCastValueToCorrectDatabaseType(value, out var @enum, _database))
         {
             return @enum;
         }
@@ -249,20 +252,20 @@ internal class DatabaseTypesHelper
         return
             (Enum)
             Enum.Parse(
-                _database.DatabaseModel.ShortType.GetType(),
+                _database.DatabaseModel.ShortType!.GetType(),
                 value.ToString(CultureInfo.InvariantCulture));
     }
 
-    public Enum DotNetToDbType(Type valueType, out bool requiresSerialize, out string dateTimeOffsetType)
+    public Enum? DotNetToDbType(Type valueType, out bool requiresSerialize, out string? dateTimeOffsetType)
     {
-        Enum returnValue;
+        Enum? returnValue;
         (new DatabaseTypesHelper(_database)).DotNetToDbTypeInternal(valueType,
             out requiresSerialize,
             out returnValue, out dateTimeOffsetType);
         return returnValue;
     }
 
-    public void DotNetToDbTypeInternal(Type valueType, out bool requiresSerialize, out Enum returnValue, out string dateTimeOffsetType)
+    public void DotNetToDbTypeInternal(Type valueType, out bool requiresSerialize, out Enum? returnValue, out string? dateTimeOffsetType)
     {
         requiresSerialize = false;
         returnValue = default;

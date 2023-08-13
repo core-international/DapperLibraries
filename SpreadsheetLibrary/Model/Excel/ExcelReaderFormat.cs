@@ -1,4 +1,4 @@
-﻿namespace SpreadsheetLibrary.Model.Excel;
+namespace SpreadsheetLibrary.Excel;
 
 public enum ExcelReaderFormat
 {

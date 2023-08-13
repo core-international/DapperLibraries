@@ -1,8 +1,8 @@
-﻿using System.Data;
+using System.Data;
 using System.IO;
-using SpreadsheetLibrary.Model.Excel;
+using SpreadsheetLibrary.Excel;
 
-namespace SpreadsheetLibrary.Interfaces;
+namespace SpreadsheetLibrary;
 
 public interface IExcelReader
 {

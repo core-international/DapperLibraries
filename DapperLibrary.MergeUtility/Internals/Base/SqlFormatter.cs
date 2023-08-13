@@ -1,29 +1,28 @@
-﻿
 using System;
 using System.Collections.Generic;
 using System.Text;
-using DapperLibrary.Internals.Model;
+using DapperLibrary.Model;
 
-namespace DapperLibrary.Internals.Base;
+namespace DapperLibrary.Base;
 
 public class SqlFormatter
 {
     private int _caseLevel;
     private int _parenLevel;
     private int _procLevel;
-    private StringBuilder _result;
-    private string _stmt;
-    public string LastResult { get; private set; }
+    private StringBuilder? _result;
+    private string? _stmt;
+    public string? LastResult { get; private set; }
 
     public bool Success { get; private set; }
 
     private int TabLevel { get; set; }
 
-    public string Format(string sql, string options = null)
+    public string? Format(string? sql, string? options = null)
     {
-        string token; var stmtIndex = 0; int tknIndex; int tmpIndex;
-        var previousToken = ""; var cte = -1;
-        var currentKeyword = new List<string> { "" }; var startTime = DateTime.Now;
+        string? token; var stmtIndex = 0; int tknIndex; int tmpIndex;
+        var previousToken = string.Empty; var cte = -1;
+        var currentKeyword = new List<string> { string.Empty };
         var args = new KeyValuePairs.List(options);
 
         string[] sqlFunctions =
@@ -36,9 +35,9 @@ public class SqlFormatter
 
         Success = false;
         _stmt = sql;
-        _result = new StringBuilder("");
+        _result = new StringBuilder(string.Empty);
 
-        sql = sql.Replace("''", Ascii.SUB.ToString());
+        sql = (sql ?? string.Empty).Replace("''", Ascii.SUB.ToString());
 
         try
         {
@@ -122,14 +121,14 @@ public class SqlFormatter
 
             token = previousToken + token;
             stmtIndex -= previousToken.Length;
-            previousToken = "";
+            previousToken = string.Empty;
 
-            if (token.Right(5).Equals("(case", StringUtility.IgnoreCase))
+            if ((token.Right(5)).Equals("(case", StringUtility.IgnoreCase))
             {
                 token = token.Left(-4);
             }
 
-            if (token.Contains("(") || token.Contains(")"))
+            if (token != null && (token.Contains("(") || token.Contains(")")))
             {
                 _parenLevel += NetParens(token);
                 if (_parenLevel < 0)
@@ -143,7 +142,7 @@ public class SqlFormatter
                 token = token.Replace(func + "(", func + "(", StringUtility.IgnoreCase);
             }
 
-            if (token == "")
+            if (token == string.Empty)
             {
                 if (stmtIndex < sql.Length)
                 {
@@ -153,10 +152,10 @@ public class SqlFormatter
                 break;
             }
 
-            stmtIndex = stmtIndex + token.Length;
+            stmtIndex = stmtIndex + token?.Length??0;
             System.Diagnostics.Debug.Print(token);
 
-            switch (token.ToLower())
+            switch (token?.ToLower())
             {
                 case "order":
                 case "group":
@@ -189,7 +188,7 @@ public class SqlFormatter
                     break;
             }
 
-            switch (token.ToLower())
+            switch (token?.ToLower())
             {
                 case "select":
                     if (cte == TabLevel)
@@ -197,7 +196,7 @@ public class SqlFormatter
                         token = Tabs(true) + token.ToLower();
                         cte = -1;
                     }
-                    else if (currentKeyword[TabLevel] == "")
+                    else if (currentKeyword[TabLevel] == string.Empty)
                     {
                         token = Tabs() + token.ToLower();
                     }
@@ -207,11 +206,11 @@ public class SqlFormatter
                     }
                     else if (!currentKeyword[TabLevel].In(new[] { "select", "insert", "insert into", "if" }))
                     {
-                        token = (_result.GreaterThan("") &
+                        token = (_result.GreaterThan(string.Empty) &
                                  _result.ToString().Right(4) !=
                                  StringUtility.NewLine.Repeat(2)
                             ? StringUtility.NewLine
-                            : "") + Tabs(true, 1) + token.ToLower();
+                            : string.Empty) + Tabs(true, 1) + token.ToLower();
                     }
                     else
                     {
@@ -250,11 +249,11 @@ public class SqlFormatter
                     currentKeyword[TabLevel] = token.ToLower();
                     if (buffer != "if")
                     {
-                        token = (_result.GreaterThan("") &
+                        token = (_result.GreaterThan(string.Empty) &
                                  !buffer.In(new[] { "select", "if" }) &
                                  _result.ToString().Right(2) != StringUtility.NewLine
                             ? StringUtility.NewLine
-                            : "") + Tabs(true) + token.ToLower();
+                            : string.Empty) + Tabs(true) + token.ToLower();
                     }
                     else
                     {
@@ -291,7 +290,7 @@ public class SqlFormatter
                     break;
 
                 case "case":
-                    token = (currentKeyword[TabLevel] == "func" ? Tabs(true) + "\t" : "") + token.ToLower();
+                    token = (currentKeyword[TabLevel] == "func" ? Tabs(true) + "\t" : string.Empty) + token.ToLower();
                     _caseLevel++;
                     break;
 
@@ -401,10 +400,10 @@ public class SqlFormatter
                     break;
 
                 case "declare":
-                    if (currentKeyword[TabLevel].GreaterThan(""))
+                    if (currentKeyword[TabLevel].GreaterThan(string.Empty))
                     {
                         token = StringUtility.NewLine + Tabs(true) + token.ToUpper();
-                        currentKeyword[TabLevel] = "";
+                        currentKeyword[TabLevel] = string.Empty;
                     }
                     else
                     {
@@ -425,16 +424,16 @@ public class SqlFormatter
                     token = (_result.ToString().Right(4) !=
                              StringUtility.NewLine + StringUtility.NewLine
                                 ? StringUtility.NewLine
-                                : "") + Tabs(true) +
+                                : string.Empty) + Tabs(true) +
                             token.ToUpper();
                     break;
 
                 case "begin":
-                    token = (currentKeyword[TabLevel] != "if" ? StringUtility.NewLine : "") + Tabs(true) +
+                    token = (currentKeyword[TabLevel] != "if" ? StringUtility.NewLine : string.Empty) + Tabs(true) +
                             token.ToUpper() +
                             StringUtility.NewLine;
                     _procLevel++;
-                    currentKeyword[TabLevel] = "";
+                    currentKeyword[TabLevel] = string.Empty;
                     break;
 
                 case "return":
@@ -483,19 +482,19 @@ public class SqlFormatter
                     break;
             }
 
-            if (token.Equals("(select", StringUtility.IgnoreCase))
+            if ((token??string.Empty).Equals("(select", StringUtility.IgnoreCase))
             {
                 TabLevel++;
-                token = (_result.ToString().Right(1) != "\t" ? Tabs(true) : "") + "(" +
+                token = (_result.ToString().Right(1) != "\t" ? Tabs(true) : string.Empty) + "(" +
                         StringUtility.NewLine + Tabs() +
                         "select";
                 currentKeyword.Add("select");
             }
 
-            if (token.Equals("(partition", StringUtility.IgnoreCase))
+            if ((token ?? string.Empty).Equals("(partition", StringUtility.IgnoreCase))
             {
                 TabLevel++;
-                token = (_result.ToString().Right(1) != "\t" ? Tabs(true) : "") + "(" +
+                token = (_result.ToString().Right(1) != "\t" ? Tabs(true) : string.Empty) + "(" +
                         StringUtility.NewLine + Tabs() +
                         "partition";
                 currentKeyword.Add("partition");
@@ -508,25 +507,25 @@ public class SqlFormatter
             }
 
             tknIndex = 0;
-            var intBuffer = token.IndexOf("(", StringComparison.Ordinal);
-            tknIndex = token.IndexOf(")", tknIndex, StringComparison.Ordinal);
+            var intBuffer = (token ?? string.Empty).IndexOf("(", StringComparison.Ordinal);
+            tknIndex = (token ?? string.Empty).IndexOf(")", tknIndex, StringComparison.Ordinal);
             while (_parenLevel < TabLevel)
             {
                 while (intBuffer > 0 & intBuffer <= tknIndex)
                 {
-                    intBuffer = token.IndexOf("(", intBuffer + 1, StringComparison.Ordinal);
-                    tknIndex = token.IndexOf(")", tknIndex + 1, StringComparison.Ordinal);
+                    intBuffer = (token ?? string.Empty).IndexOf("(", intBuffer + 1, StringComparison.Ordinal);
+                    tknIndex = (token ?? string.Empty).IndexOf(")", tknIndex + 1, StringComparison.Ordinal);
                 }
 
                 if (currentKeyword[TabLevel] != "func")
                 {
                     token = token.Left(tknIndex) + StringUtility.NewLine + Tabs() +
-                            token.Right(token.Length - tknIndex);
+                            token.Right((token ?? string.Empty).Length - tknIndex);
                 }
 
                 currentKeyword.RemoveAt(TabLevel);
                 TabLevel--;
-                tknIndex = token.IndexOf(")", tknIndex + 1, StringComparison.Ordinal);
+                tknIndex = (token ?? string.Empty).IndexOf(")", tknIndex + 1, StringComparison.Ordinal);
             }
 
             if (currentKeyword[TabLevel].In(new[] { "select", "set" }, StringUtility.IgnoreCase) &
@@ -616,21 +615,21 @@ public class SqlFormatter
         return $"/*\r\nFormatting terminated on error: {message}\r\n*/\r\n\r\n{_stmt}";
     }
 
-    private int NetDelims(string s, string t1, string t2)
+    private int NetDelims(string? s, string t1, string t2)
     {
         int index;
         var result = 0;
-        string literal = null;
+        string? literal = null;
 
         if (!s.Contains(new[] { t1, t2 }))
         {
             return 0;
         }
 
-        for (index = 0; index < s.Length; index++)
+        for (index = 0; index < (s?.Length??0); index++)
         {
-            var chr = s.Substring(index, 1);
-            var str = index < s.Length - 2 ? s.Substring(index, 2) : null;
+            var chr = s?.Substring(index, 1);
+            var str = index < s?.Length - 2 ? s?.Substring(index, 2) : null;
 
             if (chr.In("'\""))
             {
@@ -703,13 +702,13 @@ public class SqlFormatter
         return result;
     }
 
-    private int NetParens(string s)
+    private int NetParens(string? s)
     {
         int index;
         var result = 0;
-        string literal = null;
+        string? literal = null;
 
-        for (index = 0; index < s.Length; index++)
+        for (index = 0; index < s?.Length; index++)
         {
             switch (literal)
             {
@@ -784,20 +783,20 @@ public class SqlFormatter
     {
         var indent = TabLevel + _procLevel + _caseLevel;
 
-        return (newline & _result.GreaterThan("") &
-                _result.ToString().Right(maxnewlines * 2) !=
+        return (newline & (_result?.GreaterThan(string.Empty)??false) &
+                (_result??new StringBuilder()).ToString().Right(maxnewlines * 2) !=
                 StringUtility.NewLine.Repeat(maxnewlines)
             ? StringUtility.NewLine
-            : "") + "\t".Repeat(indent);
+            : string.Empty) + "\t".Repeat(indent);
     }
 
-    private string UnFormat(string str)
+    private string UnFormat(string? str)
     {
         var index = 0;
         int eot;
         var result = new StringBuilder();
 
-        while (index < str.Length)
+        while (index < str?.Length)
         {
             var ch = str.Substring(index, 1);
 
@@ -876,14 +875,14 @@ public class SqlFormatter
                 case " ":
                     if (result.ToString().Right(1).In(new[] { "(", " " }))
                     {
-                        ch = "";
+                        ch = string.Empty;
                     }
 
                     break;
 
                 case "(":
                     if (result.ToString().Right(1) != " " &
-                        str.Mid(index + 1, index + 7).Equals("select", StringUtility.IgnoreCase))
+                        (str.Mid(index + 1, index + 7)??string.Empty).Equals("select", StringUtility.IgnoreCase))
                     {
                         ch = " " + ch;
                     }

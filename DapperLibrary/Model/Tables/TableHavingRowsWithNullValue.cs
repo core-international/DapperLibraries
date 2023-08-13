@@ -1,14 +1,15 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using DapperLibrary.Extensions.BaseTypes;
+using DapperLibrary.BaseTypes;
+using DapperLibrary.Data;
 
-namespace DapperLibrary.Model.Tables;
+namespace DapperLibrary.Tables;
 
 public class TableHavingRowsWithNullValue : IEnumerable<RowWithNullValues>
 {
-    public TableHavingRowsWithNullValue(DataTable table)
+    public TableHavingRowsWithNullValue(DataTable? table)
     {
         Table = table;
     }
@@ -25,7 +26,7 @@ public class TableHavingRowsWithNullValue : IEnumerable<RowWithNullValues>
         set => Table.Rows[rowIndex].SetValue(columnName, value);
     }
 
-    public RowWithNullValues? this[int rowIndex] => Table.Rows[rowIndex];
+    public RowWithNullValues this[int rowIndex] => Table.Rows[rowIndex];
 
     public DataRowCollection Rows => Table.Rows;
 
@@ -39,7 +40,7 @@ public class TableHavingRowsWithNullValue : IEnumerable<RowWithNullValues>
         set { Table.PrimaryKey = value; }
     }
 
-    public DataTable Table { get; }
+    public DataTable? Table { get; }
 
     public string? TableName
     {
@@ -64,15 +65,15 @@ public class TableHavingRowsWithNullValue : IEnumerable<RowWithNullValues>
 
     public string[] PrimaryKeyNames
     {
-        get { return PrimaryKey.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(); }
+        get { return PrimaryKey.Select(c => c.ColumnName).ToArray(); }
     }
 
-    public static implicit operator TableHavingRowsWithNullValue(DataTable table)
+    public static implicit operator TableHavingRowsWithNullValue(DataTable? table)
     {
         return new TableHavingRowsWithNullValue(table);
     }
 
-    public static implicit operator DataTable(TableHavingRowsWithNullValue value)
+    public static implicit operator DataTable?(TableHavingRowsWithNullValue value)
     {
         return value.Table;
     }

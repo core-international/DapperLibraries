@@ -1,14 +1,12 @@
-﻿using System.Data;
-using System.Globalization;
 using System;
+using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using NPOI.SS.UserModel;
-using SpreadsheetLibrary.Model.Excel;
-using SpreadsheetLibrary.Interfaces;
-using SpreadsheetLibrary.Internals.Npoi;
+using SpreadsheetLibrary.Npoi;
 
-namespace SpreadsheetLibrary.Internals.Excel;
+namespace SpreadsheetLibrary.Excel;
 
 internal class ExcelReaderInternal : IExcelReader
 {

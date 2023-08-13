@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Data.Common;
-using DapperLibrary.Model;
+using System.Reflection;
+using DapperLibrary.DbContexts;
 using DapperLibrary.Providers;
 
 namespace DapperLibrary.Generic;
@@ -40,23 +41,21 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
     public override DbDataAdapter CreateDataAdapter()
     {
         var dbDataAdapter = base.CreateDataAdapter();
-        var eventInfo = dbDataAdapter!.GetType().GetEvent("RowUpdated");
+        EventInfo? eventInfo = dbDataAdapter.GetType().GetEvent("RowUpdated");
 
         if (eventInfo != null)
         {
             var methodInfo = GetType().GetMethod("OnRowUpdated");
-            if (eventInfo.EventHandlerType != null)
             {
                 Delegate handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
                 eventInfo.AddEventHandler(dbDataAdapter, handler);
             }
         }
-        eventInfo = dbDataAdapter!.GetType().GetEvent("RowUpdating");
+        eventInfo = dbDataAdapter.GetType().GetEvent("RowUpdating");
 
         if (eventInfo != null)
         {
             var methodInfo = GetType().GetMethod("OnRowUpdating");
-            if (eventInfo.EventHandlerType != null)
             {
                 Delegate handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
                 eventInfo.AddEventHandler(dbDataAdapter, handler);

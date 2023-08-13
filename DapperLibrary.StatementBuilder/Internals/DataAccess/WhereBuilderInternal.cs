@@ -1,15 +1,14 @@
-﻿using System.Data.Common;
+using System.Data.Common;
+using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Extensions.Data.Context;
-using DapperLibrary.Models;
 
-namespace DapperLibrary.Internals.DataAccess
+namespace DapperLibrary.DataAccess
 {
     internal class WhereBuilderInternal
     {
-        private readonly DapperContext context;
+        private readonly IDapperContext context;
 
-        public WhereBuilderInternal(DapperContext database)
+        public WhereBuilderInternal(IDapperContext database)
         {
             context = database;
         }
@@ -32,7 +31,7 @@ namespace DapperLibrary.Internals.DataAccess
 
         public string MakePrimaryKeysWhere(string[] primaryKeys, Operators[] operators, ref int initialOffset)
         {
-            var whereSql = "";
+            var whereSql = string.Empty;
             for (var i = 0; i < primaryKeys.Length; i++)
             {
                 object tmp = whereSql;
@@ -77,7 +76,7 @@ namespace DapperLibrary.Internals.DataAccess
         public string MakePrimaryKeysWhere(string[] primaryKeys, Operators[] operators,
             string[] parameterNames)
         {
-            var whereSql = "";
+            var whereSql = string.Empty;
             for (var i = 0; i < primaryKeys.Length && i < parameterNames.Length; i++)
             {
                 var tmp = whereSql;
@@ -128,7 +127,7 @@ namespace DapperLibrary.Internals.DataAccess
         public string MakePrimaryKeysWhere(string[] primaryKeys, Operators[] operators,
             DbParameter[] parameters, int initialOffset, bool useParameterName)
         {
-            var whereSql = "";
+            var whereSql = string.Empty;
             for (var i = 0; i < primaryKeys.Length; i++)
             {
                 if (operators == null || operators[i] == Operators.Equal)
@@ -168,7 +167,7 @@ namespace DapperLibrary.Internals.DataAccess
                 }
             }
 
-            if (whereSql == "")
+            if (whereSql == string.Empty)
             {
                 whereSql = "(1=1)";
             }

@@ -1,8 +1,6 @@
-﻿
+
 using System;
 
-namespace DapperLibrary.Internals.Interfaces.Data.Fields;
+namespace DapperLibrary.Interfaces.Data.Fields;
 
-internal interface IFieldType : IFieldIndexer<Type>
-{
-}
+internal interface IFieldType : IFieldIndexer<Type>;

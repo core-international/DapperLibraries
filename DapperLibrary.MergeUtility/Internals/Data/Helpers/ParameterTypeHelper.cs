@@ -1,11 +1,17 @@
-﻿using System.Data;
-using DapperLibrary.Internals.Data.Mapping;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Data.Helpers;
+using DbType = ms::System.Data.DbType;
+#else
+using System.Data;
+#endif
+using DapperLibrary.Data.Mapping;
+
+namespace DapperLibrary.Data.Helpers;
 
 internal static class ParameterTypeHelper
 {
-    public static DbType GetParameterType(object parameterValue)
+    public static DbType GetParameterType(object? parameterValue)
     {
         var parameterType = default(DbType);
         if (parameterValue != null)

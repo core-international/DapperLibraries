@@ -1,13 +1,18 @@
-﻿using System.Data;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Interfaces;
-using DapperLibrary.Internals.Interfaces.MergeUtility;
+#if NET461
+extern alias ms;
 
-namespace DapperLibrary.Internals.Merge.Injection;
+using DataTable = ms::System.Data.DataTable;
+#else
+using System.Data;
+#endif
+using DapperLibrary.DbContexts;
+using DapperLibrary.Interfaces.MergeUtility;
+
+namespace DapperLibrary.Merge.Injection;
 
 internal class MergeHelperCreator : IMergeHelperCreator
 {
-    public IMergeHelper CreateMergeHelper(DapperContext database, DataTable dataTable)
+    public IMergeHelper CreateMergeHelper(DapperContext database, DataTable? dataTable)
     {
         return new MergeHelperInternal(database, dataTable);
     }

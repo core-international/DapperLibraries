@@ -1,29 +1,61 @@
-﻿#nullable enable
 using DapperLibrary.DbContexts;
-using DapperLibrary.MockSqlServer.Internals.SqlServer;
-using Microsoft.Extensions.Logging;
+using DapperLibrary.SqlServer.DbContexts;
 
 namespace DapperLibrary.MockSqlServer.DbContexts;
 
-public static class MockedSqlDapperContext
+public class MockedSqlDapperContext : MockedSqlDapperContext<SqlDapperContext>
 {
-    public static DapperContext GetInstance(ILogger? logger)
+    protected MockedSqlDapperContext()
     {
-        return new LocalDbEnsurerInternal(logger).EnsureLocalDb();
     }
 
-    public static DapperContext GetInstance(ILogger? logger, string path)
+    protected static MockedSqlDapperContext<SqlDapperContext> SqlDapperContext { get; } = new();
+
+    public new static bool ReuseDb
     {
-        return new LocalDbEnsurerInternal(logger).EnsureLocalDb(path);
+        get => SqlDapperContext.ReuseDb;
+        set => SqlDapperContext.ReuseDb = value;
     }
 
-    public static DapperContext GetInstance()
+    public new static string? ReusedFileName
     {
-        return new LocalDbEnsurerInternal(null).EnsureLocalDb();
+        get => SqlDapperContext.ReusedFileName;
+        set => SqlDapperContext.ReusedFileName = value;
     }
 
-    public static DapperContext GetInstance(string path)
+    public new static bool UseMaster
     {
-        return new LocalDbEnsurerInternal(null).EnsureLocalDb(path);
+        get => SqlDapperContext.UseMaster;
+        set => SqlDapperContext.UseMaster = value;
+    }
+
+    public new static IDapperContext GetInstance(System.Diagnostics.ILogger? logger)
+    {
+        return SqlDapperContext.GetInstance(logger);
+    }
+
+    public new static IDapperContext GetInstance(System.Diagnostics.ILogger? logger, string? path)
+    {
+        return SqlDapperContext.GetInstance(logger, path);
+    }
+
+    public new static IDapperContext GetInstance()
+    {
+        return SqlDapperContext.GetInstance();
+    }
+
+    public new static IDapperContext GetInstance(string? path)
+    {
+        return SqlDapperContext.GetInstance(path);
+    }
+
+    public new static ContextCreator Use()
+    {
+        return SqlDapperContext.Use();
+    }
+
+    public new static ContextCreator UseOnce()
+    {
+        return SqlDapperContext.UseOnce();
     }
 }
