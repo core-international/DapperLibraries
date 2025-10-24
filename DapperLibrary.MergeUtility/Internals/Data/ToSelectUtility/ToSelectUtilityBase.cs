@@ -1,9 +1,8 @@
 #if NET461
 extern alias ms;
-
-using DbParameter = ms::System.Data.Common.DbParameter;
+using Common_DbParameter = ms::System.Data.Common.DbParameter;
 #else
-using System.Data.Common;
+using Common_DbParameter = System.Data.Common.DbParameter;
 #endif
 using System;
 using DapperLibrary.Data.Helpers;
@@ -96,7 +95,7 @@ public class ToSelectUtilityBase : IToSelectUtility
         return TableNameHelper.GetToSelectAdding(_wrapper.DataTable?.TableName??String.Empty, beforeStart, beforeEnd, select);
     }
 
-    public string ToSelectWithParameters(out DbParameter[] dbParameters,
+    public string ToSelectWithParameters(out Common_DbParameter[] dbParameters,
         params string[] columnNames)
     {
         using var dataBase = DapperContext.CreateInstance();
@@ -105,7 +104,7 @@ public class ToSelectUtilityBase : IToSelectUtility
     }
 
     public string ToSelectWithParameters(bool selectIdentity,
-        bool useIdentityInitializer, out DbParameter[] dbParameters, params string[] columnNames)
+        bool useIdentityInitializer, out Common_DbParameter[] dbParameters, params string[] columnNames)
     {
         using (var dataBase = DapperContext.CreateInstance())
         {
@@ -115,7 +114,7 @@ public class ToSelectUtilityBase : IToSelectUtility
     }
 
     public string ToSelectWithParameters(IDapperContext database,
-        out DbParameter[] dbParameters, params string[] columnNames)
+        out Common_DbParameter[] dbParameters, params string[] columnNames)
     {
         var returnValue = ToSelect(false, false, out var values, columnNames);
 
@@ -125,7 +124,7 @@ public class ToSelectUtilityBase : IToSelectUtility
     }
 
     public string ToSelectWithParameters(IDapperContext database,
-        bool selectIdentity, bool useIdentityInitializer, out DbParameter[] dbParameters,
+        bool selectIdentity, bool useIdentityInitializer, out Common_DbParameter[] dbParameters,
         params string[] columnNames)
     {
         var returnValue = ToSelect(selectIdentity, useIdentityInitializer, out var values, columnNames);

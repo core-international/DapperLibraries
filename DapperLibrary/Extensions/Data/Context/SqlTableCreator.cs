@@ -1,4 +1,5 @@
 using System.Data;
+using System.Linq;
 using DapperLibrary.DbContexts;
 
 namespace DapperLibrary.Data.Context;
@@ -8,7 +9,7 @@ public static class SqlTableCreator
     public static string GetCreateFromDataTableSql(this IDapperContext dapperContext, string tableName, DataTable? table)
     {
         var sql = "CREATE TABLE " + dapperContext.EncloseInIdentifiers(tableName) + " (\n";
-        foreach (DataColumn column in table.Columns)
+        foreach (DataColumn column in table?.Columns.Cast<DataColumn>() ?? [])
         {
             sql += dapperContext.EncloseInIdentifiers(column.ColumnName) + " " +
                    SqlGetType(dapperContext, column, column.MaxLength) +
@@ -16,7 +17,7 @@ public static class SqlTableCreator
         }
 
         sql = sql.TrimEnd(',', '\n') + "\n";
-        if (table.PrimaryKey.Length > 0)
+        if (table?.PrimaryKey.Length > 0)
         {
             sql += "CONSTRAINT " + dapperContext.EncloseInIdentifiers("PK_" + tableName) +
                    " PRIMARY KEY CLUSTERED (";
@@ -28,7 +29,7 @@ public static class SqlTableCreator
             sql = sql.TrimEnd(',') + "))\n";
         }
 
-        if (table.PrimaryKey.Length == 0 && !sql.EndsWith(")"))
+        if ((table?.PrimaryKey.Length??0) == 0 && !sql.EndsWith(")"))
         {
             sql += ")";
         }
@@ -50,14 +51,13 @@ public static class SqlTableCreator
                 {
                     return $"{dapperContext.DatabaseModel.DecimalType}({numericPrecision}, {numericScale})";
                 }
-                else if (numericPrecision > 10)
+
+                if (numericPrecision > 10)
                 {
                     return $"{dapperContext.DatabaseModel.LongType}";
                 }
-                else
-                {
-                    return $"{dapperContext.DatabaseModel.IntType}";
-                }
+
+                return $"{dapperContext.DatabaseModel.IntType}";
 
             case "System.Double":
                 return $"{dapperContext.DatabaseModel.DoubleType}";

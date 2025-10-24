@@ -18,7 +18,7 @@ public static partial class CreateTableExtension
             logger, progressNotifier);
     }
 
-    public static (int AffectedRows, string? SqlStatement) CreateOrEmptyOriginalAndSaveDataTableWithConnection(this DapperContext context,
+    public static (int AffectedRows, string SqlStatement) CreateOrEmptyOriginalAndSaveDataTableWithConnection(this DapperContext context,
         string connectionStringName, DataTable table,
         ConflictOption conflictOption, int primaryKeySize,
         bool emptyTable, ArchiveSetting archiveSetting,

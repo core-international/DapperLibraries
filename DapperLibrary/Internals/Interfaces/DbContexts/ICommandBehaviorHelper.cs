@@ -4,9 +4,8 @@ using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.D
 
 namespace DapperLibrary.DbContexts;
 
-internal interface ICommandBehaviorHelper
+internal interface ICommandBehaviorHelper 
 {
     Dictionary<string, List<Tuple>> Connections { get; }
-
     CommandBehavior CommandBehavior { get; set; }
 }

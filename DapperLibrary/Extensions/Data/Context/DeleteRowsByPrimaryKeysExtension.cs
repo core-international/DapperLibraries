@@ -35,12 +35,12 @@ public static partial class DeleteRowsByPrimaryKeysExtension
             var where = string.Empty;
             var i = 0;
             var values = new List<object>();
-            var dataRowCollection = dataTable.Rows.Cast<DataRow>().ToArray();
+            var dataRowCollection = dataTable?.Rows.Cast<DataRow>().ToArray()??[];
             for (var index = 0; index < dataRowCollection.Length; index++)
             {
                 progressNotifier?.SetProgress(index + 1, dataRowCollection.Length);
                 var loadedEntityTableRow = dataRowCollection[index];
-                var join = string.Join(" AND ", dataTable.PrimaryKey.Select(pk =>
+                var join = string.Join(" AND ", dataTable?.PrimaryKey.Select(pk =>
                 {
                     var argColumnName = pk.ColumnName;
                     var value = loadedEntityTableRow[pk];
@@ -49,10 +49,10 @@ public static partial class DeleteRowsByPrimaryKeysExtension
                     var s = $"{context.EncloseInIdentifiers(argColumnName)}={{{i}}}";
                     i++;
                     return s;
-                }).ToArray());
+                }).ToArray() ?? []);
                 where += string.IsNullOrEmpty(where) ? join : $" OR\n {join}";
                 if ((index % SaveDataTableInChunksExtension.ChunkSize != 0 || index == 0) &&
-                    index != dataTable.Rows.Count - 1)
+                    index != (dataTable?.Rows.Count??0) - 1)
                 {
                     continue;
                 }
@@ -63,21 +63,26 @@ public static partial class DeleteRowsByPrimaryKeysExtension
                     where = "0=1";
                 }
 
-                dbCommand.CommandText = $"DELETE FROM {dataTable.TableName} WHERE\n {where}";
-                dbCommand.PrepareCommandParameters(context.ParameterModel, dbCommand.CommandText, values.ToArray());
+                dbCommand.CommandText = $"DELETE FROM {context.EncloseInIdentifiers(dataTable?.TableName)} WHERE\n {where}";
+                dbCommand.PrepareCommandParameters(context.DatabaseModel, context.ParameterModel, dbCommand.CommandText, values.ToArray());
                 if (context.DumpCommand)
                 {
                     context.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
                 }
-                n += context.PauseExecution ? 0 : (int)(await dbCommand.ExecuteNonQueryAsync(
+                n += context.PauseExecution ? 0 : await dbCommand.ExecuteNonQueryAsync(
 #if NET35 || NET40
-                        context.Runner
+                    context.Runner
 #endif
-                    ))!;
+                )
+#if NET35 || NET40
+                ?? 0
+#endif
+                ;
+                context.SetOutputParameterValues(values, dbCommand);
                 where = string.Empty;
                 i = 0;
                 values.Clear();
-                progressNotifier?.SetProgress(index, dataTable.Rows.Count);
+                progressNotifier?.SetProgress(index, dataTable?.Rows.Count??0);
             }
 
             if (((IDapperContextInternal)context).CommandBehaviorHelper!.CommandBehavior != CommandBehavior.CloseConnection)

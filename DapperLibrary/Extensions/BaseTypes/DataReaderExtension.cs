@@ -14,7 +14,7 @@ public static class DataReaderExtension
         return taskCompletionSource.Task;
     }
 
-    public static DataTable? ToDataTable(this DbDataReader? reader)
+    public static DataTable ToDataTable(this DbDataReader? reader)
     {
         var table = new DataTable();
         if (reader != null)

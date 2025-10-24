@@ -8,27 +8,47 @@ namespace DapperLibrary.DbContexts;
 
 public partial class DapperContext
 {
-    public virtual DataTable? GetDataTableWithConnection(string connectionStringName, string? commandText, ILogger? logger,
-        params object?[] values)
+    public virtual DataTable? GetDataTableWithConnection(string connectionStringName, string? commandText,
+        ILogger? logger,
+        params object[] values)
+    {
+        return GetDataTableWithConnection(connectionStringName, commandText, CommandType.Text, logger, values);
+    }
+
+    public virtual Task<DataTable?> GetDataTableWithConnectionAsync(string connectionStringName,
+        string? commandText, params object[] values)
+    {
+        return GetDataTableWithConnectionAsync(connectionStringName, commandText, CommandType.Text, null, values);
+    }
+
+    public virtual Task<DataTable?> GetDataTableWithConnectionAsync(string connectionStringName, string? commandText,
+        ILogger? logger, params object[] values)
+    {
+        return GetDataTableWithConnectionAsync(connectionStringName, commandText, CommandType.Text, logger, values);
+    }
+
+    public virtual DataTable? GetDataTableWithConnection(string connectionStringName, string? commandText,
+        CommandType commandType,
+        ILogger? logger, params object[] values)
     {
         var runAsync = Runner.ExecuteAsync(() =>
-            GetDataTableWithConnectionAsync(connectionStringName, commandText, logger, values!));
+            GetDataTableWithConnectionAsync(connectionStringName, commandText, commandType, logger, values));
 
         WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
         return runAsync.Result;
     }
 
     public virtual Task<DataTable?> GetDataTableWithConnectionAsync(string connectionStringName,
-        string? commandText, params object[]? values)
+        string? commandText, CommandType commandType, params object[] values)
     {
-        return GetDataTableWithConnectionAsync(connectionStringName, commandText, (ILogger?)null, values);
+        return GetDataTableWithConnectionAsync(connectionStringName, commandText, commandType, null, values);
     }
 
-    public virtual async Task<DataTable?> GetDataTableWithConnectionAsync(string connectionStringName, string? commandText,
-        ILogger? logger, params object[]? values)
+    public virtual async Task<DataTable?> GetDataTableWithConnectionAsync(string connectionStringName, string? commandText, CommandType commandType,
+        ILogger? logger, params object[] values)
     {
         var dataReader =
-            await GetDataReaderWithConnectionAsync(connectionStringName, commandText, values!);
+            await GetDataReaderWithConnectionAsync(connectionStringName, commandText, commandType, values);
         try
         {
             if (dataReader != null)

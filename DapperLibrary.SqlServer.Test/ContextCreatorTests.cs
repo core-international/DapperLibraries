@@ -1,13 +1,13 @@
 using System;
 using DapperLibrary.DbContexts;
 using DapperLibrary.MockSqlServer.DbContexts;
-using NUnit.Framework;
+using Xunit;
 
 namespace DapperLibrary.SqlServer.Test;
 
 public class ContextCreatorTests
 {
-    [Test]
+    [Fact]
     public void UseContextCreatoreOnceTest()
     {
         DapperContext.ContextCreator = null;
@@ -15,6 +15,6 @@ public class ContextCreatorTests
         var dapperContext = DapperContext.CreateInstance();
         var dateTime = dapperContext.GetScalar<DateTime>("select getdate()");
         dapperContext.Dispose();
-        Assert.IsNotNull(contextCreator.CreateContext);
+        Assert.True(null != contextCreator.CreateContext);
     }
 }

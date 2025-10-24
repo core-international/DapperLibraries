@@ -1,6 +1,6 @@
 using System;
 using System.Data.Common;
-using DapperLibrary.DbContexts;
+using DapperLibrary.Model;
 
 namespace DapperLibrary.Data;
 
@@ -20,7 +20,7 @@ public interface IProviderFactory
 
     public Type ProviderType { get; }
 
-    DatabaseModel DatabaseModel { get; set; }
+    IDatabaseModel DatabaseModel { get; set; }
 
     Func<string, string?, string>? CreateTableAsSelect { get; set; }
 

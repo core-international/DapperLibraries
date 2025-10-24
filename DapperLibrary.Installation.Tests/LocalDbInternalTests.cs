@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.Data;
+using System.Diagnostics;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Installation.Tests.Internals;
 using DapperLibrary.MockSqlServer.DbContexts;
@@ -31,8 +32,8 @@ public class LocalDbInternalTests
     public void CreateDatabase_ShouldCreateNewDatabase_WhenDbFileNameIsNotProvided()
     {
         // Arrange
-        var dbName = "TestDb";
-        var dbFileName = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!, "TestDb.mdf");
+        var dbName = $"TestDb{Guid.NewGuid()}";
+        var dbFileName = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!,$"{dbName}.mdf");
         if (File.Exists(dbFileName))
         {
             File.Delete(dbFileName);
@@ -41,6 +42,7 @@ public class LocalDbInternalTests
 
         // Act
         var result = _localDbInternal.CreateDatabase(dbName, dbFileName);
+        _localDbInternal.DropDatabase(dbName);
 
         // Assert
         Assert.True(result);
@@ -51,8 +53,8 @@ public class LocalDbInternalTests
     {
         // Arrange
         _localDbInternal.AttachExistingDb = false;
-        var dbName = "TestDb";
-        var dbFileName = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!, "TestDb.mdf");
+        var dbName = $"TestDb{Guid.NewGuid()}";
+        var dbFileName = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!, $"{dbName}.mdf");
         if (File.Exists(dbFileName))
         {
             File.Delete(dbFileName);
@@ -62,6 +64,7 @@ public class LocalDbInternalTests
         // Act
         var result = _localDbInternal.CreateDatabase(dbName, dbFileName);
         _dapperContextMock.DbPathName = dbFileName;
+        _localDbInternal.DropDatabase(dbName);
         _dapperContextMock.Dispose();
 
         // Assert
@@ -92,7 +95,7 @@ public class LocalDbInternalTests
     public void GetLocalDb_ShouldCreateAndOpenConnection_WhenDatabaseFileDoesNotExists()
     {
         // Arrange
-        var dbName = "TestDb";
+        var dbName = $"TestDb{Guid.NewGuid()}";
         var dbFolder = "C:\\Temp";
         var dbFileName = Path.Combine(dbFolder, dbName + ".mdf");
 
@@ -107,30 +110,35 @@ public class LocalDbInternalTests
         }
 
         // Act
-        var connection = _localDbInternal.GetLocalDb(dbName, dbFolder);
+        using var connection = _localDbInternal.GetLocalDb(dbName, dbFolder);
         var connectionState = connection!.State;
-        connection.Dispose();
+        var command =connection.CreateCommand();
+        command.CommandText ="use master; drop database [" + dbName + "]";
+        command.ExecuteNonQuery();
 
         // Assert
         Assert.NotNull(connection);
-        Assert.Equal(System.Data.ConnectionState.Open, connectionState);
+        Assert.Equal(ConnectionState.Open, connectionState);
     }
 
     [Fact]
     public void GetLocalDb_ShouldDeleteAndRecreateDatabase_WhenDeleteIfExistsIsTrue()
     {
         // Arrange
-        var dbName = "TestDb";
+        var dbName = $"TestDb{Guid.NewGuid()}";
         var dbFolder = "C:\\Temp";
+        Directory.CreateDirectory(dbFolder);
         var dbFileName = Path.Combine(dbFolder, dbName + ".mdf");
         File.Create(dbFileName).Dispose();
 
         // Act
-        var connection = _localDbInternal.GetLocalDb(dbName, dbFolder, deleteIfExists: true);
+        using var connection = _localDbInternal.GetLocalDb(dbName, dbFolder, deleteIfExists: true);
+        var connectionState = connection!.State;
+        _localDbInternal.DropDatabase(dbName);
 
         // Assert
         Assert.NotNull(connection);
-        Assert.Equal(System.Data.ConnectionState.Open, connection.State);
+        Assert.Equal(ConnectionState.Open, connectionState);
         _localDbInternal.Received().CreateDatabase(dbName, dbFileName);
     }
 

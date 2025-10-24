@@ -11,15 +11,15 @@ using Xunit;
 
 namespace DapperLibrary.SqlServer.Test;
 
-public class CreaTabellaTests
+public class CreateTableTests
 {
     [Fact]
-    public async Task CreaTabella_ShouldAddDecimals()
+    public async Task CreateTable_ShouldAddDecimals()
     {
         // Prepare
         double prezzominimo = 0.0;
         List<Book> list = new List<Book>();
-        Book book = new Book()
+        Book book = new Book
         {
             ISBN13 = "9788867582143",
             DataPubblicazione = new DateTime(2024, 10, 24),
@@ -44,8 +44,8 @@ public class CreaTabellaTests
         dataTable.PrimaryKey=[dataTable.Columns["ISBN13"]!];
 
         //Act
-        await dapperContext.CreateTableIfNotExistsAsync("ClassificaFastbook", dataTable, 13, null);
-        await dapperContext.DeleteRowsByPrimaryKeysAsync(dataTable, null);
+        await dapperContext.CreateTableIfNotExistsAsync("ClassificaFastbook", dataTable, 13);
+        await dapperContext.DeleteRowsByPrimaryKeysAsync(dataTable);
         var n = await dapperContext.SaveDataTableAsync(dataTable);
         await dapperContext.DropTableIfExistsAsync(dataTable);
         

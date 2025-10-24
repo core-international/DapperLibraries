@@ -2,9 +2,7 @@ using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.Tasks;
-
 #if NET35 || NET40
-using DapperLibrary.Statements;
 #endif
 
 namespace DapperLibrary.Statements;

@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using Serilog;
 using Serilog.Events;
 
@@ -18,8 +20,8 @@ public class LogSettingsEx
         get => _path;
         set
         {
-            var path = System.Environment.ExpandEnvironmentVariables(value);
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
+            var path = Environment.ExpandEnvironmentVariables(value);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
             _path = path;
         }
     }
@@ -35,26 +37,26 @@ public class LogSettingsEx
 
     public LogSettings ToLogSetting()
     {
-        var timeSpanEx = this.FlushInterval;
+        var timeSpanEx = FlushInterval;
         if (timeSpanEx != null)
         {
-            return new LogSettings()
+            return new LogSettings
             {
                 FlushInterval =
-                    new System.TimeSpan(timeSpanEx.Hour, FlushInterval.Minutes, FlushInterval.Seconds),
-                LogLevel = this.LogLevel,
-                Path = this.Path,
-                RetainedFileCountLimit = this.RetainedFileCountLimit,
-                RollingInterval = this.RollingInterval
+                    new TimeSpan(timeSpanEx.Hour, FlushInterval.Minutes, FlushInterval.Seconds),
+                LogLevel = LogLevel,
+                Path = Path,
+                RetainedFileCountLimit = RetainedFileCountLimit,
+                RollingInterval = RollingInterval
             };
         }
 
-        return new LogSettings()
+        return new LogSettings
         {
-            LogLevel = this.LogLevel,
-            Path = this.Path,
-            RetainedFileCountLimit = this.RetainedFileCountLimit,
-            RollingInterval = this.RollingInterval
+            LogLevel = LogLevel,
+            Path = Path,
+            RetainedFileCountLimit = RetainedFileCountLimit,
+            RollingInterval = RollingInterval
         };
 
     }

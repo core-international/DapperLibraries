@@ -1,36 +1,25 @@
-using Assert = NUnit.Framework.Assert;
 using SpreadsheetLibrary.Excel;
+using Xunit;
 
 namespace SpreedsheetLibrary.Tests;
 
-#if NET35 || NET40
-[TestFixture]
-#endif
 public class ExcelReaderOptionsTests
 {
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void Constructor_Should_Set_Default_Values()
     {
         // Act
         var options = new ExcelReaderOptions();
 
         // Assert
-        Assert.AreEqual(ExcelReaderFormat.Xlsx, options.Format);
-        Assert.IsTrue(options.RemoveEmptyRows);
-        Assert.IsTrue(options.AllowDuplicateColumns);
-        Assert.AreEqual(0, options.HeaderRowIndex);
-        Assert.IsNull(options.MaxColumns);
+        Assert.Equal(ExcelReaderFormat.Xlsx, options.Format);
+        Assert.True(options.RemoveEmptyRows);
+        Assert.True(options.AllowDuplicateColumns);
+        Assert.Equal(0, options.HeaderRowIndex);
+        Assert.Null(options.MaxColumns);
     }
 
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void Validate_Should_Throw_Exception_When_SheetName_And_SheetIndex_Are_Defined()
     {
         // Arrange
@@ -41,34 +30,13 @@ public class ExcelReaderOptionsTests
         };
 
         // Act & Assert
-#if NET35 || NET40
-        try
-        {
-            options.Validate();
-            Assert.Fail();
-        }
-        catch (ArgumentException e)
-        {
-            Console.WriteLine(e);
-        }
-#else
         Assert.Throws<ArgumentException>(() => options.Validate());
-#endif
     }
 
-#if NET35 || NET40
-    public void Validate_Should_Not_Throw_Exception_When_Valid_Format()
-    {
-        Validate_Should_Not_Throw_Exception_When_Valid_Format(ExcelReaderFormat.Xlsx);
-        Validate_Should_Not_Throw_Exception_When_Valid_Format(ExcelReaderFormat.Xls);
-    }
-
-    private void Validate_Should_Not_Throw_Exception_When_Valid_Format(ExcelReaderFormat format)
-#else
-    [TestCase(ExcelReaderFormat.Xlsx)]
-    [TestCase(ExcelReaderFormat.Xls)]
+    [Theory]
+    [InlineData(ExcelReaderFormat.Xlsx)]
+    [InlineData(ExcelReaderFormat.Xls)]
     public void Validate_Should_Not_Throw_Exception_When_Valid_Format(ExcelReaderFormat format)
-#endif
     {
         // Arrange
         var options = new ExcelReaderOptions
@@ -80,11 +48,7 @@ public class ExcelReaderOptionsTests
         options.Validate();
     }
 
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void Validate_Should_Throw_Exception_When_Invalid_Format()
     {
         // Arrange
@@ -94,26 +58,10 @@ public class ExcelReaderOptionsTests
         };
 
         // Act & Assert
-#if NET35 || NET40
-        try
-        {
-            options.Validate();
-            Assert.Fail();
-        }
-        catch (ArgumentException e)
-        {
-            Console.WriteLine(e);
-        }
-#else
         Assert.Throws<ArgumentException>(() => options.Validate());
-#endif
     }
 
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void Validate_Should_Not_Throw_Exception_When_SheetName_Is_Null()
     {
         // Arrange
@@ -127,11 +75,7 @@ public class ExcelReaderOptionsTests
         options.Validate();
     }
 
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void Validate_Should_Not_Throw_Exception_When_Both_SheetName_And_SheetIndex_Are_Null()
     {
         // Arrange

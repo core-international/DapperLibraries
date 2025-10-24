@@ -1,5 +1,7 @@
+using ConfigurationLibrary.Arguments;
 using DapperLibrary.DbContexts;
 using DapperLibrary.SqlServer.DbContexts;
+using System.Diagnostics;
 
 namespace DapperLibrary.MockSqlServer.DbContexts;
 
@@ -29,12 +31,12 @@ public class MockedSqlDapperContext : MockedSqlDapperContext<SqlDapperContext>
         set => SqlDapperContext.UseMaster = value;
     }
 
-    public new static IDapperContext GetInstance(System.Diagnostics.ILogger? logger)
+    public new static IDapperContext GetInstance(ILogger? logger)
     {
         return SqlDapperContext.GetInstance(logger);
     }
 
-    public new static IDapperContext GetInstance(System.Diagnostics.ILogger? logger, string? path)
+    public new static IDapperContext GetInstance(ILogger? logger, string? path)
     {
         return SqlDapperContext.GetInstance(logger, path);
     }
@@ -48,6 +50,18 @@ public class MockedSqlDapperContext : MockedSqlDapperContext<SqlDapperContext>
     {
         return SqlDapperContext.GetInstance(path);
     }
+
+#if NET5_0_OR_GREATER
+    public static IDapperContext UseTestContainerMsSql(string? databaseToRestorePath = null)
+    {
+        var booleanFromArgument = ArgumentGetter.Instance.BooleanFromArguments["UseDocker"];
+        ArgumentGetter.Instance.BooleanFromArguments["UseDocker"] = true;
+        DatabaseToRestorePath = databaseToRestorePath ?? string.Empty;
+        var dapperContext = GetInstance();
+        ArgumentGetter.Instance.BooleanFromArguments["UseDocker"] = booleanFromArgument;
+        return dapperContext;
+    }
+#endif
 
     public new static ContextCreator Use()
     {

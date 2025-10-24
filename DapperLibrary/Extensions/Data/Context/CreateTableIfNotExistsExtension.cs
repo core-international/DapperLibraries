@@ -25,7 +25,7 @@ public static partial class CreateTableIfNotExistsExtension
         try
         {
             var dbConnection = context.CreateConnection(connectionStringName);
-            if (!await dbConnection.TableExistsAsync(dataTable.TableName, context.Runner))
+            if (!await dbConnection.TableExistsAsync(dataTable?.TableName??string.Empty, context.Runner))
             {
                 var dbCommand = dbConnection.CreateCommand();
                 dbCommand.Transaction = context.Transaction;

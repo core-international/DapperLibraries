@@ -3,7 +3,7 @@
     <PropertyGroup>
         <PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
-        <TargetFrameworks>net35;net40;net45;net462;net48;net8.0</TargetFrameworks>
+        <TargetFrameworks>net48;net8.0</TargetFrameworks>
         <LangVersion>latest</LangVersion>
         <IsPackable>false</IsPackable>
         <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
@@ -18,7 +18,7 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
         <PackageReference Include="Net4x.CoreLibrary.Logging" Version="$(CoreLibraryVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.NunitTests" Version="$(Net4xMsTestsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.XunitTests" Version="$(Net4xMsTestsVersion).$(VersionBuildSuffix)" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\DapperLibrary.Archive\DapperLibrary.Archive.csproj" />

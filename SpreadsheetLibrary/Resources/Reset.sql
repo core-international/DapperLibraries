@@ -1,5 +1,5 @@
 ﻿IF NOT EXISTS (
-		SELECT count(1)
+		SELECT 1
 		FROM INFORMATION_SCHEMA.TABLES
 		WHERE table_name = 'ClassificaFastbook'
 		)

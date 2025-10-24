@@ -1,10 +1,10 @@
-using System.Data.Common;
-using DapperLibrary.BaseTypes;
 #if NET45 || NET461
 using System.Data.SqlClient;
 #else
 using Microsoft.Data.SqlClient;
 #endif
+using System.Data.Common;
+using DapperLibrary.BaseTypes;
 using Xunit;
 
 namespace DapperLibrary.Test.Extensions;

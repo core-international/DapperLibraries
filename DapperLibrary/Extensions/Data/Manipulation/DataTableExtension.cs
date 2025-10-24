@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using DapperLibrary.DbContexts;
+using DapperLibrary.Model;
 using DapperLibrary.Statements;
 using DapperLibrary.Tables;
 
@@ -123,19 +123,19 @@ public static class DataTableExtension
         }
     }
 
-    public static DataTable? CloneWithName(this DataTable? table)
+    public static DataTable CloneWithName(this DataTable table)
     {
         var dataTable = table.Clone();
         dataTable.TableName = table.TableName;
         return dataTable;
     }
 
-    public static IEnumerable<DataRow> GetRowsInState(this DataTable? dataTable, DataRowState dataRowState)
+    public static IEnumerable<DataRow> GetRowsInState(this DataTable dataTable, DataRowState dataRowState)
     {
         return dataTable.Rows.Cast<DataRow>().Where(r => r.RowState == dataRowState);
     }
 
-    public static void LoadTableAsInsert(this DataTable? dataTable, IDataReader dataReader)
+    public static void LoadTableAsInsert(this DataTable dataTable, IDataReader dataReader)
     {
         dataTable.Load(dataReader);
         dataTable.MarkRowsAsInserted();
@@ -149,7 +149,7 @@ public static class DataTableExtension
         }
     }
 
-    public static void MarkRowsAsInserted(this DataTable? dataTable)
+    public static void MarkRowsAsInserted(this DataTable dataTable)
     {
         dataTable.AcceptChanges();
         foreach (DataRow row in dataTable.Rows)
@@ -158,7 +158,7 @@ public static class DataTableExtension
         }
     }
 
-    public static void PatchBoolColumns(this DataTable? dataTable, DataColumnCollection columns)
+    public static void PatchBoolColumns(this DataTable dataTable, DataColumnCollection columns)
     {
         foreach (DataColumn column in columns)
         {
@@ -195,7 +195,7 @@ public static class DataTableExtension
         }
     }
 
-    public static void PutNullOnEmptyValue(this DataTable? dataTable)
+    public static void PutNullOnEmptyValue(this DataTable dataTable)
     {
         for (var c = 0; c < dataTable.Columns.Count; c++)
         {
@@ -224,7 +224,7 @@ public static class DataTableExtension
         }
     }
 
-    public static void RemoveEmptyColumns(this DataTable? dataTable)
+    public static void RemoveEmptyColumns(this DataTable dataTable)
     {
         var filledColumns = new bool[dataTable.Columns.Count];
         for (var r = 0; r < dataTable.Rows.Count; r++)
@@ -253,7 +253,7 @@ public static class DataTableExtension
         }
     }
 
-    public static void SetPrimaryKey(this DataTable? dataTable, params string[] primaryKey)
+    public static void SetPrimaryKey(this DataTable dataTable, params string[] primaryKey)
     {
         var dataColumns = new List<DataColumn>();
         foreach (var s in primaryKey)
@@ -266,12 +266,12 @@ public static class DataTableExtension
         dataTable.PrimaryKey = dataColumns.ToArray();
     }
 
-    public static IDataReader ToDataReader(this DataTable? table)
+    public static IDataReader ToDataReader(this DataTable table)
     {
         return new DataTableReader(table);
     }
 
-    public static string ToSelect(this DataTable? dataTable, DatabaseModel databaseModel, string where = "0=1", params object?[] values)
+    public static string ToSelect(this DataTable dataTable, IDatabaseModel databaseModel, string where = "0=1", params object?[] values)
     {
         var columns = dataTable.Columns.Cast<DataColumn>().Select(c => databaseModel.EncloseInIdentifiers(c.ColumnName)).ToArray();
         return SelectCommandUtility.ToSelect(databaseModel, dataTable.TableName, where, values, columns);

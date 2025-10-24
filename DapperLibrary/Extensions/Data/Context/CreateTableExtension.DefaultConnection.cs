@@ -93,12 +93,18 @@ public static partial class CreateTableExtension
         try
         {
             var connection = context.CreateConnection(context.ConnectionStringToRead);
-            if (await connection.TableExistsAsync(dataTable.TableName, context.Runner))
+            var tableName = dataTable.TableName;
+            if (await connection.TableExistsAsync(tableName, context.Runner))
             {
-                await context.SetDataAsync($"drop table {context.EncloseInIdentifiers(dataTable.TableName)}");
+                await context.SetDataAsync($"drop table {context.EncloseInIdentifiers(tableName)}");
             }
 
-            CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
+            if (tableName != null)
+            {
+                CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{tableName}");
+                CacheUtility.Instance.RemoveValueFromCacheContaining(tableName, context.ConnectionString.Current.ConnectionString);
+            }
+
             CacheUtility.Instance.RemoveValueFromCache("Tables");
         }
         catch (Exception e)

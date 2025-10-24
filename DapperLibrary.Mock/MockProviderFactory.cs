@@ -51,7 +51,7 @@ public class MockProviderFactory : ProviderFactoryBase
 
     protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;
 
-    private void OnRowUpdated(object sender, global::Mock.Data.MockRowUpdatedEventArgs e)
+    private void OnRowUpdated(object sender, MockRowUpdatedEventArgs e)
     {
         RealRowUpdated?.Invoke(sender, e);
     }

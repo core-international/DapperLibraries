@@ -1,11 +1,10 @@
 #if NET461
 extern alias ms;
-
 using DataRow = ms::System.Data.DataRow;
 using DbParameter = ms::System.Data.Common.DbParameter;
 #else
-using System.Data;
-using System.Data.Common;
+using DataRow = System.Data.DataRow;
+using DbParameter = System.Data.Common.DbParameter;
 #endif
 
 namespace DapperLibrary.Model;

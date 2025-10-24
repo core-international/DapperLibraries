@@ -1,9 +1,8 @@
 #if NET461
 extern alias ms;
-
 using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataTable = System.Data.DataTable;
 #endif
 using DapperLibrary.DbContexts;
 using DapperLibrary.Interfaces.MergeUtility;

@@ -119,13 +119,13 @@ internal static class DataTableToSelectHelper
         bool selectIdentity,
         bool useIdentityInitializer)
     {
-        if (dataTable.Columns[j].AutoIncrement)
+        if (dataTable != null && dataTable.Columns[j].AutoIncrement)
         {
             if (selectIdentity)
             {
                 if (!string.IsNullOrEmpty(database.DatabaseModel.IdentityInitializer) && useIdentityInitializer)
                 {
-                    return database.DatabaseModel.IdentityInitializer;
+                    return database.DatabaseModel.IdentityInitializer??string.Empty;
                 }
 
                 return GetStringValue(dataTable, database, j);

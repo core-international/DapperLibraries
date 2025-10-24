@@ -1,11 +1,10 @@
 using System;
 using System.Data;
 using DapperLibrary.BaseTypes;
-using NUnit.Framework;
+using Xunit;
 
 namespace DapperLibrary.SqlServer.Test;
 
-[TestFixture]
 public class DataRowExtensionTests
 {
     private DataTable CreateSampleDataTable()
@@ -16,7 +15,7 @@ public class DataRowExtensionTests
         return dataTable;
     }
 
-    [Test]
+    [Fact]
     public void ToString_ColumnExists_ReturnsStringValue()
     {
         // Arrange
@@ -28,10 +27,10 @@ public class DataRowExtensionTests
         var result = dataRow.ToString("Name");
 
         // Assert
-        Assert.That(result, Is.EqualTo("John"));
+        Assert.True(result == ("John"));
     }
 
-    [Test]
+    [Fact]
     public void IsNullOrEmpty_ColumnExists_ReturnsFalse()
     {
         // Arrange
@@ -43,10 +42,10 @@ public class DataRowExtensionTests
         var result = dataRow.IsNullOrEmpty("Name");
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.False(result);
     }
 
-    [Test]
+    [Fact]
     public void StartsWith_ColumnExists_ReturnsTrue()
     {
         // Arrange
@@ -58,10 +57,10 @@ public class DataRowExtensionTests
         var result = dataRow.StartsWith("Name", "Jo");
 
         // Assert
-        Assert.IsTrue(result);
+        Assert.True(result);
     }
 
-    [Test]
+    [Fact]
     public void GetValue_ColumnExists_ReturnsColumnValue()
     {
         // Arrange
@@ -73,10 +72,10 @@ public class DataRowExtensionTests
         var result = dataRow.GetValue("Name");
 
         // Assert
-        Assert.That(result, Is.EqualTo("John"));
+        Assert.True(result == ("John"));
     }
 
-    [Test]
+    [Fact]
     public void GetValue_ColumnDoesNotExist_ReturnsNull()
     {
         // Arrange
@@ -87,10 +86,10 @@ public class DataRowExtensionTests
         var result = dataRow.GetValue("NonExistentColumn");
 
         // Assert
-        Assert.IsNull(result);
+        Assert.Null(result);
     }
 
-    [Test]
+    [Fact]
     public void SetValue_ColumnExists_SetsColumnValue()
     {
         // Arrange
@@ -101,10 +100,10 @@ public class DataRowExtensionTests
         dataRow.SetValue("Name", "John");
 
         // Assert
-        Assert.That(dataRow["Name"], Is.EqualTo("John"));
+        Assert.True(dataRow["Name"] == ("John"));
     }
 
-    [Test]
+    [Fact]
     public void SetValue_ColumnDoesNotExist_ReturnsFalse()
     {
         // Arrange
@@ -115,10 +114,10 @@ public class DataRowExtensionTests
         var result = dataRow.SetValue("NonExistentColumn", "Value");
 
         // Assert
-        Assert.IsFalse(result);
+        Assert.False(result);
     }
 
-    [Test]
+    [Fact]
     public void GetOriginalItemArray_ColumnDoesNotExist_ReturnsArrayWithDBNullValues()
     {
         // Arrange
@@ -131,12 +130,12 @@ public class DataRowExtensionTests
         var result = dataRow.GetOriginalItemArray();
 
         // Assert
-        Assert.That(result.Length, Is.EqualTo(2) ); // Assuming there are two columns in the sample data
-        Assert.That(result[0], Is.EqualTo(DBNull.Value));
-        Assert.That(result[1], Is.EqualTo(DBNull.Value));
+        Assert.True(result.Length == (2) ); // Assuming there are two columns in the sample data
+        Assert.True(result[0] == (DBNull.Value));
+        Assert.True(result[1] == (DBNull.Value));
     }
 
-    [Test]
+    [Fact]
     public void GetOriginalItemArray_ReturnsOriginalItemArray()
     {
         // Arrange
@@ -150,8 +149,8 @@ public class DataRowExtensionTests
         var result = dataRow.GetOriginalItemArray();
 
         // Assert
-        Assert.That(result.Length, Is.EqualTo(2)); // Assuming there are two columns in the sample data
-        Assert.That(result[0], Is.EqualTo(DBNull.Value));
-        Assert.That(result[1], Is.EqualTo("John"));
+        Assert.True(result.Length == (2)); // Assuming there are two columns in the sample data
+        Assert.True(result[0] == (DBNull.Value));
+        Assert.True(result[1] == ("John"));
     }
 }

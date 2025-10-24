@@ -4,19 +4,19 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Xml;
-using DapperLibrary.DbContexts;
+using DapperLibrary.Model;
 using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Data.Manipulation;
 
 public static class DatabaseModelExtension
 {
-    public static string MakeList(this DatabaseModel databaseModel, DataColumn[] columns, int maxColumnLength,
+    public static string MakeList(this IDatabaseModel databaseModel, DataColumn[] columns, int maxColumnLength,
         Func<string, int, string>? makeSafe = null)
     {
         if (columns == null || columns.Length < 1)
         {
-            throw new ArgumentException("Invalid column list!", nameof(columns));
+            throw new ArgumentException(@"Invalid column list!", nameof(columns));
         }
 
         var stringBuilder = new StringBuilder();
@@ -36,7 +36,7 @@ public static class DatabaseModelExtension
         return stringBuilder.ToString();
     }
 
-    public static string MakeList(this DatabaseModel databaseModel, DataColumnCollection columns,
+    public static string MakeList(this IDatabaseModel databaseModel, DataColumnCollection columns,
         Func<string, string> mappedColumnType,
         int maxColumnLength, string textType, Func<DataColumn, string>? getTypeFor = null,
         Func<string, int, string>? makeSafe = null)
@@ -44,7 +44,7 @@ public static class DatabaseModelExtension
         return databaseModel.MakeList(columns, mappedColumnType, maxColumnLength, textType, out _, getTypeFor, makeSafe);
     }
 
-    public static string MakeList(this DatabaseModel databaseModel, DataColumnCollection columns,
+    public static string MakeList(this IDatabaseModel databaseModel, DataColumnCollection columns,
         Func<string, string> mappedColumnType,
         int maxColumnLength, string textType, out string[] columnDefinitions,
         Func<DataColumn, string>? getTypeFor = null,
@@ -52,7 +52,7 @@ public static class DatabaseModelExtension
     {
         if (columns == null || columns.Count < 1)
         {
-            throw new ArgumentException("Invalid column list!", nameof(columns));
+            throw new ArgumentException(@"Invalid column list!", nameof(columns));
         }
 
         var definitions = new List<string>();
@@ -77,13 +77,13 @@ public static class DatabaseModelExtension
         return stringBuilder.ToString();
     }
 
-    public static string GetCreateTableSql(this DatabaseModel databaseModel, DataTable? table, int primaryKeySize, int digits = 14, int decimals = 2,
+    public static string GetCreateTableSql(this IDatabaseModel databaseModel, DataTable? table, int primaryKeySize, int digits = 14, int decimals = 2,
         ILogger? logger = null)
     {
         var sql = new StringBuilder();
         var alterSql = new StringBuilder();
 
-        sql.Append($"CREATE TABLE {databaseModel.EncloseInIdentifiers(table.TableName)} (");
+        sql.Append($"CREATE TABLE {databaseModel.EncloseInIdentifiers(table?.TableName)} (");
 
         string GetColumnSize(int index)
         {
@@ -92,14 +92,14 @@ public static class DatabaseModelExtension
                 : databaseModel.Max;
         }
 
-        for (var i = 0; i < table.Columns.Count; i++)
+        for (var i = 0; i < (table?.Columns.Count??0); i++)
         {
             var isNumeric = false;
             var usesColumnDefault = true;
 
-            sql.Append($"\n\t{databaseModel.EncloseInIdentifiers(table.Columns[i].ColumnName)}");
+            sql.Append($"\n\t{databaseModel.EncloseInIdentifiers(table?.Columns[i].ColumnName)}");
 
-            switch (table.Columns[i].DataType.ToString().ToUpper())
+            switch (table?.Columns[i].DataType.ToString().ToUpper())
             {
                 case "SYSTEM.BOOLEAN":
                     sql.Append($" {databaseModel.BitType}");
@@ -176,11 +176,11 @@ public static class DatabaseModelExtension
                     isNumeric = true;
                     break;
                 default:
-                    sql.AppendFormat($" {databaseModel.VarCharType}", table.Columns[i].MaxLength);
+                    sql.AppendFormat($" {databaseModel.VarCharType}", table?.Columns[i].MaxLength??100);
                     break;
             }
 
-            if (table.Columns[i].AutoIncrement)
+            if (table?.Columns[i].AutoIncrement??false)
             {
                 sql.AppendFormat(" IDENTITY({0},{1})",
                     table.Columns[i].AutoIncrementSeed,
@@ -191,7 +191,7 @@ public static class DatabaseModelExtension
                 AddDefaultConstraint(databaseModel, table, i, usesColumnDefault, isNumeric, alterSql, logger);
             }
 
-            if (!table.Columns[i].AllowDBNull)
+            if (!table?.Columns[i].AllowDBNull??false)
             {
                 sql.Append(" NOT NULL");
             }
@@ -206,18 +206,21 @@ public static class DatabaseModelExtension
         return sql.ToString();
     }
 
-    private static void AddDefault(DatabaseModel databaseModel, DataTable? table, int i, StringBuilder alterSql, ILogger? logger = null)
+    private static void AddDefault(IDatabaseModel databaseModel, DataTable? table, int i, StringBuilder alterSql, ILogger? logger = null)
     {
         try
         {
             var xml = new XmlDocument();
 
-            xml.LoadXml(table.Columns[i].Caption);
+            if (table != null)
+            {
+                xml.LoadXml(table.Columns[i].Caption);
 
-            alterSql.Append(
-                $"\nALTER TABLE {databaseModel.EncloseInIdentifiers(table.TableName)} ADD CONSTRAINT " +
-                $"[DF_{table.TableName.ReplaceNonAlphaNumeric()}_{table.Columns[i].ColumnName.ReplaceNonAlphaNumeric()}]  DEFAULT " +
-                $"({xml.GetElementsByTagName("defaultValue")[0]?.InnerText ?? "NULL"}) FOR {databaseModel.EncloseInIdentifiers(table.Columns[i].ColumnName)};");
+                alterSql.Append(
+                    $"\nALTER TABLE {databaseModel.EncloseInIdentifiers(table.TableName)} ADD CONSTRAINT " +
+                    $"[DF_{table.TableName.ReplaceNonAlphaNumeric()}_{table.Columns[i].ColumnName.ReplaceNonAlphaNumeric()}]  DEFAULT " +
+                    $"({xml.GetElementsByTagName("defaultValue")[0]?.InnerText ?? "NULL"}) FOR {databaseModel.EncloseInIdentifiers(table.Columns[i].ColumnName)};");
+            }
         }
         catch (Exception ex)
         {
@@ -232,26 +235,26 @@ public static class DatabaseModelExtension
         }
     }
 
-    private static void AddDefaultConstraint(DatabaseModel databaseModel, DataTable? table, int i, bool usesColumnDefault,
+    private static void AddDefaultConstraint(IDatabaseModel databaseModel, DataTable? table, int i, bool usesColumnDefault,
         bool isNumeric, StringBuilder alterSql, ILogger? logger = null)
     {
-        if (table.Columns[i].DefaultValue != DBNull.Value)
+        if (table?.Columns[i].DefaultValue != DBNull.Value)
         {
             if (usesColumnDefault)
             {
                 if (isNumeric)
                 {
                     alterSql.Append(
-                        $"\nALTER TABLE {databaseModel.EncloseInIdentifiers(table.TableName)} ADD CONSTRAINT " +
-                        $"[DF_{table.TableName.ReplaceNonAlphaNumeric()}_{table.Columns[i].ColumnName.ReplaceNonAlphaNumeric()}] " +
-                        $"DEFAULT ({table.Columns[i].DefaultValue}) FOR {databaseModel.EncloseInIdentifiers(table.Columns[i].ColumnName)};");
+                        $"\nALTER TABLE {databaseModel.EncloseInIdentifiers(table?.TableName)} ADD CONSTRAINT " +
+                        $"[DF_{table?.TableName.ReplaceNonAlphaNumeric()}_{table?.Columns[i].ColumnName.ReplaceNonAlphaNumeric()}] " +
+                        $"DEFAULT ({table?.Columns[i].DefaultValue}) FOR {databaseModel.EncloseInIdentifiers(table?.Columns[i].ColumnName)};");
                 }
                 else
                 {
                     alterSql.Append(
-                        $"\nALTER TABLE {databaseModel.EncloseInIdentifiers(table.TableName)} ADD CONSTRAINT " +
-                        $"[DF_{table.TableName.ReplaceNonAlphaNumeric()}_{table.Columns[i].ColumnName.ReplaceNonAlphaNumeric()}] " +
-                        $"DEFAULT ('{table.Columns[i].DefaultValue}') FOR {databaseModel.EncloseInIdentifiers(table.Columns[i].ColumnName)};");
+                        $"\nALTER TABLE {databaseModel.EncloseInIdentifiers(table?.TableName)} ADD CONSTRAINT " +
+                        $"[DF_{table?.TableName.ReplaceNonAlphaNumeric()}_{table?.Columns[i].ColumnName.ReplaceNonAlphaNumeric()}] " +
+                        $"DEFAULT ('{table?.Columns[i].DefaultValue}') FOR {databaseModel.EncloseInIdentifiers(table?.Columns[i].ColumnName)};");
                 }
             }
             else
@@ -261,9 +264,9 @@ public static class DatabaseModelExtension
         }
     }
 
-    private static void AddPrimaryKeyConstraint(DatabaseModel databaseModel, DataTable? table, StringBuilder sql)
+    private static void AddPrimaryKeyConstraint(IDatabaseModel databaseModel, DataTable? table, StringBuilder sql)
     {
-        if (table.PrimaryKey.Length > 0)
+        if (table?.PrimaryKey.Length > 0)
         {
             var primaryKeySql = new StringBuilder();
 
@@ -285,7 +288,7 @@ public static class DatabaseModelExtension
         }
     }
 
-    public static string DumpRow(this DatabaseModel databaseModel, DataRow dataRow, object[]? itemArray = null)
+    public static string DumpRow(this IDatabaseModel databaseModel, DataRow dataRow, object[]? itemArray = null)
     {
         if (itemArray == null)
         {
@@ -300,16 +303,16 @@ public static class DatabaseModelExtension
         }).ToArray());
     }
 
-    public static void DumpRowsInState(this DatabaseModel databaseModel, DataTable? dataTable, ILogger? logger,
+    public static void DumpRowsInState(this IDatabaseModel databaseModel, DataTable? dataTable, ILogger? logger,
         DataRowState dataRowState)
     {
-        foreach (var dataRow in dataTable.GetRowsInState(dataRowState))
+        foreach (var dataRow in dataTable?.GetRowsInState(dataRowState) ?? [])
         {
             logger?.LogInformation($"Row {dataRowState} => {databaseModel.DumpRow(dataRow, dataRow.ItemArray)}");
         }
     }
 
-    public static string EncloseInIdentifiers(this DatabaseModel databaseModel, string? name)
+    public static string EncloseInIdentifiers(this IDatabaseModel databaseModel, string? name)
     {
         if (name != null && !name.StartsWith(databaseModel.BeginDelimiter))
         {
@@ -321,10 +324,14 @@ public static class DatabaseModelExtension
             name = $"{name}{databaseModel.EndDelimiter}";
         }
 
+        if (string.IsNullOrEmpty(name))
+        {
+            throw new ArgumentException(nameof(name));
+        }
         return name ?? string.Empty;
     }
 
-    public static string MakeSafe(this DatabaseModel databaseModel, string? inputValue, int maxColumnLength,
+    public static string MakeSafe(this IDatabaseModel databaseModel, string? inputValue, int maxColumnLength,
         bool firstLetterUppercase)
     {
         var name = inputValue?.Trim();
@@ -333,7 +340,7 @@ public static class DatabaseModelExtension
         return databaseModel.EncloseInIdentifiers(name.Substring(0, Math.Min(maxColumnLength, name.Length)));
     }
 
-    public static string RemoveIdentifiers(this DatabaseModel databaseModel, string? value)
+    public static string RemoveIdentifiers(this IDatabaseModel databaseModel, string? value)
     {
         return value.TrimStart(databaseModel.BeginDelimiter).TrimEnd(databaseModel.EndDelimiter);
     }

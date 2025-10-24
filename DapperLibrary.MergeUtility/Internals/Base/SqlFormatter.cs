@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using DapperLibrary.Model;
 
@@ -153,7 +154,7 @@ public class SqlFormatter
             }
 
             stmtIndex = stmtIndex + token?.Length??0;
-            System.Diagnostics.Debug.Print(token);
+            Debug.Print(token);
 
             switch (token?.ToLower())
             {

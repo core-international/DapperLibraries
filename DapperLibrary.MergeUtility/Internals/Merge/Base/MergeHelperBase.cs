@@ -1,11 +1,10 @@
 #if NET461
 extern alias ms;
-
-using DataTable = ms::System.Data.DataTable;
 using DbParameter = ms::System.Data.Common.DbParameter;
+using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
-using System.Data.Common;
+using DbParameter = System.Data.Common.DbParameter;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 using System.Collections.Generic;

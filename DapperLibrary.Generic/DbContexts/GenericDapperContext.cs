@@ -1,11 +1,12 @@
+using System.Data.Common;
+using DapperLibrary.Configuration;
+using DapperLibrary.DbContexts;
 #if NETSTANDARD2_1 || NET45 || NET461
 using Microsoft.Extensions.Configuration;
 #endif
+
 #if NET35 || NET40 || NET45
-using DapperLibrary.Configuration;
 #endif
-using System.Data.Common;
-using DapperLibrary.DbContexts;
 
 namespace DapperLibrary.Generic.DbContexts;
 

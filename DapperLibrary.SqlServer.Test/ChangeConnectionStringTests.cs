@@ -1,12 +1,12 @@
 using System.Linq;
 using DapperLibrary.MockSqlServer.DbContexts;
-using NUnit.Framework;
+using Xunit;
 
 namespace DapperLibrary.SqlServer.Test;
 
 public class ChangeConnectionStringTests
 {
-    [Test]
+    [Fact]
     public void TestCreateDbPatchConnection()
     {
         using var dapperContext = MockedSqlDapperContext.GetInstance();
@@ -19,10 +19,9 @@ public class ChangeConnectionStringTests
         var dbName=dapperContext.GetScalar<string>( "select DB_NAME()");
         var connectionsCount = dapperContext.Connections.Count;
         var contains = dapperContext.Connections.FirstOrDefault().Value[0].Item1.ConnectionString.Contains("tmp");
-        dapperContext.Dispose();
-        Assert.That(dbName == "tmp");
-        Assert.That(connectionsCount == 1);
-        Assert.That(contains);
+        Assert.True(dbName == "tmp");
+        Assert.True(connectionsCount == 1);
+        Assert.True(contains);
     }
 
     private void DapperContext_PatchConnectionString(object sender, ConnectionStringEventArgs e)

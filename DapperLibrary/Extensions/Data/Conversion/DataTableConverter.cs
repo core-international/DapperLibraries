@@ -17,7 +17,7 @@ public static class DataTableConverter
         var tables = new List<DataTable?>();
         var originalRowIndex = 0;
         var chunkNumber = 1;
-        HandleChunks(originalTable.Rows, tables, batchSize, setProgressiveName, ref originalRowIndex, ref chunkNumber);
+        HandleChunks(originalTable?.Rows, tables, batchSize, setProgressiveName, ref originalRowIndex, ref chunkNumber);
 
         return tables;
     }
@@ -117,7 +117,7 @@ public static class DataTableConverter
         }
     }
 
-    private static void SetTableName(DataTable originalTable, bool setProgressiveName, DataTable? newDt, int chunkNumber)
+    private static void SetTableName(DataTable originalTable, bool setProgressiveName, DataTable newDt, int chunkNumber)
     {
         if (setProgressiveName)
         {

@@ -1,8 +1,9 @@
+using System;
 using System.Data;
 
 namespace DapperLibrary;
 
-public class DataRowChangeEventArgsAllowCancel : System.EventArgs
+public class DataRowChangeEventArgsAllowCancel : EventArgs
 {
 
     public DataRowChangeEventArgsAllowCancel(DataRow row, DataRowAction action)

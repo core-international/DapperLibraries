@@ -1,5 +1,5 @@
-﻿using NSubstitute;
-using System.Diagnostics;
+﻿using System.Diagnostics;
+using NSubstitute;
 using Xunit;
 using ILogger = System.Diagnostics.ILogger;
 
@@ -39,9 +39,6 @@ public class InstallationEnsurerInternalTests
         var installedApps = new List<string?>(); // No apps installed
         installationEnsurer.When(x => x.GetInstalledApps()).DoNotCallBase();
         installationEnsurer.GetInstalledApps().Returns(installedApps);
-
-        // Simulate environment
-        var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".msi");
 
         // Act
         installationEnsurer.EnsureIsInstalled(fileDownloader, "https://example.com/installer.msi", keywords);

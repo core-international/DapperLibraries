@@ -17,7 +17,7 @@ public class QueryExtensionTests
         dapperContext.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        dapperContext.Query<int>(commandText);
+        dapperContext.QueryWithDynamicParameters<int>(commandText);
         var sql = dapperContext.DropTableIfExists(dataTable);
 
         // Assert
@@ -34,7 +34,7 @@ public class QueryExtensionTests
         dapperContext.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        dapperContext.QueryWithConnection<int>("connectionStringName", commandText);
+        dapperContext.QueryWithConnectionAndDynamicParameters<int>("connectionStringName", commandText);
         var sql = dapperContext.DropTableIfExists(dataTable);
 
         // Assert
@@ -51,7 +51,7 @@ public class QueryExtensionTests
         await dapperContext.CreateDataTableIfNotExistsAsync(dataTable);
 
         // Act
-        await dapperContext.QueryAsync<int>(commandText);
+        await dapperContext.QueryWithDynamicParametersAsync<int>(commandText);
         var sql = await dapperContext.DropTableIfExistsAsync(dataTable);
 
         // Assert
@@ -68,7 +68,7 @@ public class QueryExtensionTests
         await dapperContext.CreateDataTableIfNotExistsAsync(dataTable);
 
         // Act
-        await dapperContext.QueryWithConnectionAsync<int>("connectionStringName", commandText);
+        await dapperContext.QueryWithConnectionAndDynamicParametersAsync<int>("connectionStringName", commandText);
         var sql = await dapperContext.DropTableIfExistsAsync(dataTable);
 
         // Assert
@@ -86,7 +86,7 @@ public class QueryExtensionTests
         var commandText = $"SELECT * FROM {dataTable.TableName}";
 
         // Act
-        await dapperContext.DoQueryWithConnectionAsync<int>("connectionStringName", commandText, null, null, true, null, null);
+        await dapperContext.DoQueryWithConnectionAndDynamicParametersAsync<int>("connectionStringName", commandText, null, null, true, null, null);
         var sql=await dapperContext.DropTableIfExistsAsync(dataTable);
 
         // Assert

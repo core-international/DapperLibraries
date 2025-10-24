@@ -1,13 +1,12 @@
 #if NET461
 extern alias ms;
-
 using DbDataReader = ms::System.Data.Common.DbDataReader;
 using DataTable = ms::System.Data.DataTable;
 using DataTableReader = ms::System.Data.DataTableReader;
 #else
-using DataTableReader = System.Data.DataTableReader;
 using DbDataReader = System.Data.Common.DbDataReader;
-using System.Data;
+using DataTable = System.Data.DataTable;
+using DataTableReader = System.Data.DataTableReader;
 #endif
 using System.Collections.Generic;
 using System.Linq;

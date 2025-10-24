@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using DapperLibrary.Cache;
 using DapperLibrary.Data.Manipulation;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Model;
 using DapperLibrary.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -15,7 +16,7 @@ namespace DapperLibrary.Statements;
 public static class ExistsUtility
 {
     public static async Task<string> CreateDataTableAsync(DbCommand dbCommand, DataTable? dataTable, int primaryKeySize,
-        DatabaseModel databaseModel, ILogger? logger, bool pauseExecution, IRunner? dapperTask = null)
+        IDatabaseModel databaseModel, ILogger? logger, bool pauseExecution, IRunner? dapperTask = null)
     {
         var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, 14, 2, logger);
         var connection = dbCommand.Connection;
@@ -34,7 +35,13 @@ public static class ExistsUtility
 #endif
             );
         }
-        CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
+
+        var tableName = dataTable?.TableName;
+        if (tableName != null)
+        {
+            CacheUtility.Instance.RemoveValueFromCacheContaining(tableName, dbCommand.Connection.ConnectionString);
+            CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{tableName}");
+        }
         CacheUtility.Instance.RemoveValueFromCache("Tables");
         if (notOpen)
         {
@@ -43,7 +50,7 @@ public static class ExistsUtility
         return createTableSql;
     }
 
-    public static async Task<string> EmptyDataTableAsync(DbCommand dbCommand, DatabaseModel databaseModel,
+    public static async Task<string> EmptyDataTableAsync(DbCommand dbCommand, IDatabaseModel databaseModel,
         ParameterModel parameterModel, string tableName, string where, object?[] values, bool pauseExecution, IRunner? dapperTask)
     {
         if (string.IsNullOrEmpty(where))
@@ -52,7 +59,7 @@ public static class ExistsUtility
         }
 
         dbCommand.CommandText = $"delete from {databaseModel.EncloseInIdentifiers(tableName)} where {where}";
-        dbCommand.PrepareCommandParameters(parameterModel, dbCommand.CommandText, values);
+        dbCommand.PrepareCommandParameters(databaseModel, parameterModel, dbCommand.CommandText, values);
         if (databaseModel.DumpCommand)
         {
             databaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
@@ -66,6 +73,10 @@ public static class ExistsUtility
                     dapperTask
 #endif
                 );
+                if (values != null)
+                {
+                    databaseModel.SetOutputParameterValues(values!, dbCommand);
+                }
             }
         }
         catch (Exception e)

@@ -15,8 +15,11 @@ using DapperLibrary.Cache;
 using DapperLibrary.Configuration;
 using DapperLibrary.Data;
 using DapperLibrary.Data.Context;
+using DapperLibrary.DbContexts.Enumerable;
 using DapperLibrary.DbContexts.Initialization;
+using DapperLibrary.DbContexts.LowLevel;
 using DapperLibrary.Helpers;
+using DapperLibrary.Model;
 using DapperLibrary.Tasks;
 #if NET45
 using Microsoft.Extensions.Configuration;
@@ -35,16 +38,18 @@ using ConnectionModelAlias = System.Configuration.ConnectionStringSettings;
 using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
 #endif
 
-public partial class DapperContext : IDapperContext, IDapperContextInternal
+public partial class DapperContext : IDapperContext, IDapperContextInternal, IDapperContextUsingParameters
 {
     private readonly IConfiguration? _configuration;
 
-    internal readonly ConnectionModelAlias? _model;
+    public ConnectionModelAlias? ConnectionStringModel { get; set; }
 
     private EventHandler<ConnectionStringEventArgs> _handler = EmptyEventHandler;
     private readonly object _lockObject = new();
 
     private DbTransaction? _transaction;
+    private ILowLevelDapperContext? lowLevel;
+    private EnumerableContext enumerableContext = null!;
 
     public DapperContext(IProviderFactory factory) : this(factory, null, null)
     {
@@ -65,7 +70,9 @@ public partial class DapperContext : IDapperContext, IDapperContextInternal
             model = ConfigurationManagerAlias.ConnectionStrings[DefaultConnectionStringToRead];
         }
 
-        _model = model;
+        ConnectionStringToRead = DefaultConnectionStringToRead;
+        ConnectionStringModel = model;
+        ConnectionStringToRead = model?.Name??string.Empty;
         ((IDapperContextInternal)this).CommandBehaviorHelper = new CommandBehaviorHandler();
         Runner = new Runner(this);
         DataAdapterInitializer = new DataAdapterInitializer();
@@ -85,6 +92,24 @@ public partial class DapperContext : IDapperContext, IDapperContextInternal
     }
 
     public IRunner Runner { get; set; }
+
+    public ILowLevelDapperContext LowLevel
+    {
+        get
+        {
+            lowLevel ??= new LowLevelDapperContext(this);
+            return lowLevel;
+        }
+    }
+
+    internal EnumerableContext EnumerableContext
+    {
+        get
+        {
+            enumerableContext ??= new EnumerableContext(this);
+            return enumerableContext;
+        }
+    }
 
     public static ContextCreator? ContextCreator { get; set; }
 
@@ -109,7 +134,7 @@ public partial class DapperContext : IDapperContext, IDapperContextInternal
     public EventHandler<ConnectionStringEventArgs>[] Handlers => _handler.GetInvocationList()
         .Cast<EventHandler<ConnectionStringEventArgs>>().Where(e => e != EmptyEventHandler).ToArray();
 
-    public string ConnectionStringToRead { get; set; } = DefaultConnectionStringToRead;
+    public string ConnectionStringToRead { get; set; }
 
     public IProviderFactory Factory { get; internal set; }
 
@@ -118,7 +143,7 @@ public partial class DapperContext : IDapperContext, IDapperContextInternal
     public Dictionary<string, List<Tuple>> Connections =>
         ((IDapperContextInternal)this).CommandBehaviorHelper!.Connections;
 
-    public DatabaseModel DatabaseModel => Factory.DatabaseModel;
+    public IDatabaseModel DatabaseModel => Factory.DatabaseModel;
 
     public bool DumpCommand
     {
@@ -249,9 +274,9 @@ public partial class DapperContext : IDapperContext, IDapperContextInternal
 
     public string GetConnectionString(string connectionStringName)
     {
-        var modelConnectionString = _model == null
+        var modelConnectionString = ConnectionStringModel == null
             ? _configuration?.GetConnectionString(connectionStringName)
-            : _model.ConnectionString;
+            : ConnectionStringModel.ConnectionString;
         var connectionString = string.IsNullOrEmpty(DefaultConnectionString)
             ? modelConnectionString
             : DefaultConnectionString;
@@ -352,7 +377,7 @@ public partial class DapperContext : IDapperContext, IDapperContextInternal
     public static IDapperContext CreateInstance(ContextCreator? contextCreator,
         ConnectionModelAlias? connectionStringSettings)
     {
-        if (contextCreator != null && contextCreator.CreateContext != null)
+        if (contextCreator is { CreateContext: not null })
         {
             var cancelValueEventArgs = contextCreator.RaiseCreatingConnection(connectionStringSettings);
             if (cancelValueEventArgs.Cancel)

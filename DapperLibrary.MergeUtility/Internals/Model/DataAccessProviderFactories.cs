@@ -1,7 +1,4 @@
 #if NETSTANDARD
-using Microsoft.Data.SqlClient;
-using DapperLibrary;
-using DapperLibrary.Model;
 using SqlClientFactory = Microsoft.Data.SqlClient.SqlClientFactory;
 using DbProviderFactory = System.Data.Common.DbProviderFactory;
 #elif NET461

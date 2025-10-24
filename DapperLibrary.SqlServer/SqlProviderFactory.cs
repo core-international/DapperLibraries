@@ -7,6 +7,7 @@ using System.Data.SqlClient;
 #else
 using Microsoft.Data.SqlClient;
 #endif
+
 namespace DapperLibrary.SqlServer;
 
 public class SqlProviderFactory : ProviderFactoryBase

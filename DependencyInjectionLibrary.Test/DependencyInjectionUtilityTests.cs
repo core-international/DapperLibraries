@@ -6,16 +6,9 @@ using LifeCycle = DependencyInjectionLibrary.Enums.LifeCycle;
 
 namespace DependencyInjectionLibrary.Test;
 
-#if NET35 || NET40
-[TestFixture]
-#endif
 public class DependencyInjectionUtilityTests
 {
-#if NET40
-    [Test]
-#elif !NET35
     [Fact]
-#endif
     public void ConfigureDependencyInjection_Should_Configure_Services()
     {
         // Arrange
@@ -40,23 +33,13 @@ public class DependencyInjectionUtilityTests
         _ = utility.ConfigureDependencyInjection(variable, addClassesToDI);
 
         // Assert
-#if NET35 || NET40
-        Assert.IsTrue(utility.Services != null);
-        Assert.IsTrue(utility.ServiceProvider != null);
-        Assert.IsTrue(utility.Configuration != null);
-#else
         Assert.NotNull(utility.Services);
         Assert.NotNull(utility.ServiceProvider);
         Assert.NotNull(utility.Configuration);
-#endif
         // Add more assertions as needed
     }
 
-#if NET35 || NET40
-    [Test]
-#else
     [Fact]
-#endif
     public void GetJsonConfiguration_Should_Return_Valid_Json()
     {
         // Arrange
@@ -67,18 +50,10 @@ public class DependencyInjectionUtilityTests
         var json = DependencyInjectionUtility.GetJsonConfiguration(variable);
 
         // Assert
-#if NET35 || NET40
-        Assert.IsTrue(expectedJson!= json);
-#else
         Assert.NotEqual(expectedJson, json);
-#endif
     }
 
-#if NET35 || NET40
-    [Test]
-#else
     [Fact]
-#endif
     public void GetJsonPath_Should_Return_Valid_Path()
     {
         // Arrange
@@ -89,18 +64,10 @@ public class DependencyInjectionUtilityTests
         var path = DependencyInjectionUtility.GetJsonPath(variable);
 
         // Assert
-#if NET35 || NET40
-        Assert.IsTrue(expectedPath == path);
-#else
         Assert.Equal(expectedPath, path);
-#endif
     }
 
-#if NET40
-    [Test]
-#elif !NET35 
     [Fact]
-#endif
     public void ConfigureDependencyInjection_Should_Handle_No_AddClassesToDependencyInjection()
     {
         // Arrange
@@ -111,23 +78,13 @@ public class DependencyInjectionUtilityTests
         _ = utility.ConfigureDependencyInjection(variable);
 
         // Assert
-#if NET35 || NET40
-        Assert.IsTrue(utility.Services != null);
-        Assert.IsTrue(utility.ServiceProvider != null);
-        Assert.IsTrue(utility.Configuration != null);
-#else
         Assert.NotNull(utility.Services);
         Assert.NotNull(utility.ServiceProvider);
         Assert.NotNull(utility.Configuration);
-#endif
         // Add more assertions as needed
     }
 
-#if NET40
-    [Test]
-#elif !NET35
     [Fact]
-#endif
     public void ConfigureDependencyInjection_Should_Handle_Empty_Json()
     {
         // Arrange
@@ -140,23 +97,13 @@ public class DependencyInjectionUtilityTests
         _ = utility.ConfigureDependencyInjection(variable, addClassesToDI);
 
         // Assert
-#if NET35 || NET40
-        Assert.IsTrue(utility.Services != null);
-        Assert.IsTrue(utility.ServiceProvider != null);
-        Assert.IsTrue(utility.Configuration != null);
-#else
         Assert.NotNull(utility.Services);
         Assert.NotNull(utility.ServiceProvider);
         Assert.NotNull(utility.Configuration);
-#endif
         // Add more assertions as needed
     }
 
-#if NET35 || NET40
-    [Test]
-#else
     [Fact]
-#endif
     public void GetJsonConfiguration_Should_Handle_Nonexistent_File()
     {
         // Arrange
@@ -166,10 +113,6 @@ public class DependencyInjectionUtilityTests
         var json = DependencyInjectionUtility.GetJsonConfiguration(variable);
 
         // Assert
-#if NET35 || NET40
-        Assert.IsTrue(string.Empty != json);
-#else
         Assert.NotEqual(string.Empty, json);
-#endif
     }
 }

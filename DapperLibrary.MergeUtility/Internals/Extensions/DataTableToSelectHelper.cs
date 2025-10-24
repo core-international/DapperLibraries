@@ -1,9 +1,8 @@
 #if NET461
 extern alias ms;
-
 using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataTable = System.Data.DataTable;
 #endif
 using System.Linq;
 using DapperLibrary.Data.Context;
@@ -17,10 +16,10 @@ namespace DapperLibrary.Extensions;
 internal static class DataTableToSelectHelper
 {
     public static string DataTableToSelect(this IDapperContext database, ITableMetadata? schemaFromSelect, string firstPart,
-        string? tableName, string? @where, string tableToSelect)
+        string? tableName, string? e, string tableToSelect)
     {
         return
-            $@"{firstPart} FROM {database.EncloseInIdentifiers(tableName)} a LEFT JOIN ({tableToSelect} {@where ?? string.Empty}) b 
+            $@"{firstPart} FROM {database.EncloseInIdentifiers(tableName)} a LEFT JOIN ({tableToSelect} {e ?? string.Empty}) b 
                         ON {JoinWhereHelper.CreateJoin(database, schemaFromSelect)} WHERE {JoinWhereHelper.CreateWhere(database, schemaFromSelect)}";
     }
 

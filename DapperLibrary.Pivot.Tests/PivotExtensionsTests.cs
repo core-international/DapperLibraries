@@ -3,6 +3,7 @@ using Xunit;
 
 namespace DapperLibrary.Pivot.Tests;
 
+[Collection("Non-Parallel Collection")]
 public class PivotExtensionsTests
 {
     [Fact]

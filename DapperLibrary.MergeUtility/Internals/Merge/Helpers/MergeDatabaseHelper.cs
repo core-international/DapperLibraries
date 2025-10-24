@@ -1,13 +1,14 @@
 #if NET461
 extern alias ms;
-
-using DataRowCollection = ms::System.Data.DataRowCollection;
-using DataRow = ms::System.Data.DataRow;
-using DataTable = ms::System.Data.DataTable;
 using DbParameter = ms::System.Data.Common.DbParameter;
+using DataRow = ms::System.Data.DataRow;
+using DataRowCollection = ms::System.Data.DataRowCollection;
+using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
-using System.Data.Common;
+using DbParameter = System.Data.Common.DbParameter;
+using DataRow = System.Data.DataRow;
+using DataRowCollection = System.Data.DataRowCollection;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 using System.Collections.Generic;

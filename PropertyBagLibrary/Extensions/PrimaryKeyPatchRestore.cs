@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
@@ -55,7 +56,7 @@ public static class PrimaryKeyPatchRestore
 #if NET35 || NET40 || NET45
             return new string?[0];
 #else
-            return System.Array.Empty<string>();
+            return Array.Empty<string>();
 #endif
         }
 

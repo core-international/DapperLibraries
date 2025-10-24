@@ -5,7 +5,7 @@ namespace DapperLibrary.Data;
 
 internal class JsonObject : Dictionary<string, string>
 {
-    private Formatting formatting;
+    private readonly Formatting formatting;
 
     public JsonObject(Formatting formatting)
     {

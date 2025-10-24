@@ -101,11 +101,12 @@ public static class PropertyBagHelper
         {
             return consolidatedTableRow.ManagePropertyBagProperties(dateTime, loadedEntityTableRow, column, modifiedDateName);
         }
-        else if (column != null &&
-                 loadedEntityTableRow != null &&
-                 consolidatedTableRow[column.ColumnName].ToString().IsNullOrWhiteSpace() &&
-                 loadedEntityTableRow.Table.Columns.Contains(column.ColumnName) &&
-                 !loadedEntityTableRow[column.ColumnName].ToString().IsNullOrWhiteSpace())
+
+        if (column != null &&
+            loadedEntityTableRow != null &&
+            consolidatedTableRow[column.ColumnName].ToString().IsNullOrWhiteSpace() &&
+            loadedEntityTableRow.Table.Columns.Contains(column.ColumnName) &&
+            !loadedEntityTableRow[column.ColumnName].ToString().IsNullOrWhiteSpace())
         {
             consolidatedTableRow[column.ColumnName] = loadedEntityTableRow[column.ColumnName];
             consolidatedTableRow[modifiedDateName] = dateTime;

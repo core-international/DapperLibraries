@@ -1,3 +1,4 @@
+using DapperLibrary.MockSqlServer.DbContexts;
 using Xunit;
 
 namespace DapperLibrary.Test.Extensions.Data.Context;
@@ -8,7 +9,7 @@ public class DumpCommandTests
     public void TestDumpCommand()
     {
         // Arrange
-        using var dapperContext = MockSqlServer.DbContexts.MockedSqlDapperContext.GetInstance();
+        using var dapperContext = MockedSqlDapperContext.GetInstance();
         dapperContext.DumpCommand = true;
         string commandText = string.Empty;
         dapperContext.CommandDumped += (_, e) =>

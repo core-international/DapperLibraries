@@ -1,6 +1,8 @@
 ﻿using System.Data.Common;
 using DapperLibrary.Test.Internals;
 using NSubstitute;
+using DapperLibrary.Test.Statements;
+
 #if NETFRAMEWORK
 using System.Data.SqlClient;
 #else
@@ -165,7 +167,7 @@ public class ProviderFactoryBaseTests
         var values = new object[] { 1 };
 
         // Act
-        var result = factory.PrepareCommandParameters(dbCommand, commandText, values);
+        var result = factory.PrepareCommandParameters(new TestDatabaseModel(), dbCommand, commandText, values);
 
         // Assert
         Assert.Equal("SELECT * FROM Users WHERE Id = @Par0", result);

@@ -1,13 +1,12 @@
-using System;
-
 #if NET35 || NET40 || NET45
-using DapperLibrary.Configuration;
 #endif
 
+using System;
+using DapperLibrary.Configuration;
+using DapperLibrary.Wrappers;
 #if NET45 || NET461 || NETSTANDARD || NET5_0 || NET6_0 || NET7_0
 using Microsoft.Extensions.Configuration;
 #endif
-using DapperLibrary.Wrappers;
 
 namespace DapperLibrary.Providers;
 

@@ -1,9 +1,8 @@
 #if NET461
 extern alias ms;
-
 using DbParameter = ms::System.Data.Common.DbParameter;
 #else
-using System.Data.Common;
+using DbParameter = System.Data.Common.DbParameter;
 #endif
 using System;
 using System.Collections.Generic;

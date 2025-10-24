@@ -5,7 +5,6 @@ using ConnectionStringSettingsAlias = ms::System.Configuration.ConnectionStringS
 using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
 #endif
 using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
 using DapperLibrary.SQLite.DbContexts;
 using Microsoft.Extensions.Configuration;
 using NSubstitute;

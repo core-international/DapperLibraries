@@ -232,8 +232,6 @@ internal static class NpoiHelper
 
                 return evaluatedCellValue.FormatAsString();
             }
-
-            return cell.ToString();
         }
 
         return cell.ToString();
@@ -335,7 +333,7 @@ internal static class NpoiHelper
         }
         catch
         {
-            logger?.LogInformation($"The workbook was not saved.");
+            logger?.LogInformation("The workbook was not saved.");
         }
 
         return null;

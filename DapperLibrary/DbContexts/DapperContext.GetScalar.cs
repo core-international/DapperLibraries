@@ -9,23 +9,35 @@ public partial class DapperContext
 {
     public virtual T? GetScalarWithConnection<T>(string connectionStringName, string? commandText, params object?[] values)
     {
+        return GetScalarWithConnection<T>(connectionStringName, commandText, CommandType.Text, values);
+    }
+
+    public virtual Task<T?> GetScalarWithConnectionAsync<T>(string connectionStringName, string? commandText,
+        params object?[] values)
+    {
+        return GetScalarWithConnectionAsync<T>(connectionStringName, commandText, CommandType.Text, values);
+    }
+
+    public virtual T? GetScalarWithConnection<T>(string connectionStringName, string? commandText, CommandType commandType, params object?[] values)
+    {
         var runAsync =
-            Runner.ExecuteAsync(() => GetScalarWithConnectionAsync<T>(connectionStringName, commandText, values));
+            Runner.ExecuteAsync(() => GetScalarWithConnectionAsync<T>(connectionStringName, commandText, commandType, values));
 
         WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
         return runAsync.Result;
     }
 
-    public virtual async Task<T?> GetScalarWithConnectionAsync<T>(string connectionStringName, string? commandText,
+    public virtual async Task<T?> GetScalarWithConnectionAsync<T>(string connectionStringName, string? commandText, CommandType commandType,
         params object?[] values)
     {
         try
         {
             var dbConnection = CreateConnection(connectionStringName);
             var dbCommand = dbConnection.CreateCommand();
+            dbCommand.CommandType = commandType;
             dbCommand.Transaction = Transaction;
             await DbConnectionUtility.OpenConnectionAsync(dbConnection, Runner);
-            dbCommand.PrepareCommandParameters(ParameterModel, commandText, values);
+            dbCommand.PrepareCommandParameters(DatabaseModel, ParameterModel, commandText, values);
             T? executeScalarAsync;
             try
             {
@@ -34,7 +46,18 @@ public partial class DapperContext
                     DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
                 }
 
-                executeScalarAsync = PauseExecution ? default : await dbCommand.ExecuteScalarAsync<T>(Runner);
+                if (PauseExecution)
+                {
+                    executeScalarAsync = default;
+                }
+                else
+                {
+                    executeScalarAsync = await dbCommand.ExecuteScalarAsync<T>(Runner);
+                    if (values != null)
+                    {
+                        this.SetOutputParameterValues(values!, dbCommand);
+                    }
+                }
             }
             catch (Exception e)
             {

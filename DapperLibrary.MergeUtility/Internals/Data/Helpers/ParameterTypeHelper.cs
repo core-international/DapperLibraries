@@ -1,9 +1,8 @@
 #if NET461
 extern alias ms;
-
 using DbType = ms::System.Data.DbType;
 #else
-using System.Data;
+using DbType = System.Data.DbType;
 #endif
 using DapperLibrary.Data.Mapping;
 

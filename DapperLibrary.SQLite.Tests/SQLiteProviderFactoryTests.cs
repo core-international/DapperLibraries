@@ -38,15 +38,20 @@ public class SQLiteProviderFactoryTests
         Assert.Equal(factory.ParameterModel.PrepareCommandParameters, factory.PrepareCommandParameters);
     }
 
+    internal class TestSQLiteProviderFactory(SQLiteDataAdapter sqliteDataAdapter) : SQLiteProviderFactory
+    {
+        public override DbDataAdapter CreateDataAdapter()
+        {
+            return sqliteDataAdapter;
+        }
+    }
+
     [Fact]
     public void CreateDataAdapter_ShouldReturnSQLiteDataAdapterAndAttachEventHandlers()
     {
         // Arrange
-        var factory = Substitute.ForPartsOf<SQLiteProviderFactory>();
         var sqliteDataAdapter = new SQLiteDataAdapter();
-
-        factory.When(x => x.CreateDataAdapter()).DoNotCallBase();
-        factory.CreateDataAdapter().Returns(sqliteDataAdapter);
+        var factory = new TestSQLiteProviderFactory(sqliteDataAdapter);
 
         // Act
         var adapter = factory.CreateDataAdapter();

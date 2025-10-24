@@ -1,10 +1,10 @@
 #if NET461
 extern alias ms;
-
 using DbType = ms::System.Data.DbType;
 using SqlDbType = ms::System.Data.SqlDbType;
 #else
-using System.Data;
+using DbType = System.Data.DbType;
+using SqlDbType = System.Data.SqlDbType;
 #endif
 using System;
 using System.Collections.Generic;
@@ -163,8 +163,4 @@ internal class DbTypeMapperInternal : IDbTypeMapper
 
         return (DbTypeMapEntry?)obj2;
     }
-
-    #region Nested type: DbTypeMapEntry
-
-    #endregion
 }

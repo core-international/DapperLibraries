@@ -6,7 +6,6 @@ using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSetti
 #endif
 using System;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
 using DapperLibrary.SqlServer.DbContexts;
 using Microsoft.Extensions.Configuration;
 using NSubstitute;

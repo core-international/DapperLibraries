@@ -30,13 +30,17 @@ public class TableArchiver : ITableArchiver
         await CreateArchiveTableIfNotExists(dapperContext, connectionStringName, tableName, archiveSetting,
             primaryKeySize,
             logger, columnsToAdd);
-        loadTable.Table.TableName = $"{archiveSetting.PrefixArchived}{loadTable.Table.TableName}";
-        archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable.Table);
-        EnrichPrimaryKeyWithModifiedDate(loadTable.Table, columnsToAdd);
-        await dapperContext.DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, loadTable.Table,
-            progressNotifier);
-        await dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, loadTable.Table, logger, progressNotifier,
-            false, ConflictOption.OverwriteChanges);
+        if (loadTable.Table != null)
+        {
+            loadTable.Table.TableName = $"{archiveSetting.PrefixArchived}{loadTable.Table.TableName}";
+            archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable.Table);
+            EnrichPrimaryKeyWithModifiedDate(loadTable.Table, columnsToAdd);
+            await dapperContext.DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, loadTable.Table,
+                progressNotifier);
+            await dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, loadTable.Table, logger,
+                progressNotifier,
+                false, ConflictOption.OverwriteChanges);
+        }
     }
 
     public async Task CreateArchiveTableIfNotExists(DapperContext dapperContext, string connectionStringName,
@@ -53,13 +57,17 @@ public class TableArchiver : ITableArchiver
         var loadTable =
             await dapperContext.LoadDataTableFromNameWithConnectionAsync(connectionStringName, tableName, false, "0=1");
         archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable.Table);
-        EnrichPrimaryKeyWithModifiedDate(loadTable.Table, columnsToAdd);
-        loadTable.Table.TableName = $"{archiveSetting.PrefixArchived}{loadTable.Table.TableName}";
-        await dapperContext.CreateTableIfNotExistsWithConnectionAsync(connectionStringName, loadTable.Table, primaryKeySize,
-            logger);
+        if (loadTable.Table != null)
+        {
+            EnrichPrimaryKeyWithModifiedDate(loadTable.Table, columnsToAdd);
+            loadTable.Table.TableName = $"{archiveSetting.PrefixArchived}{loadTable.Table.TableName}";
+            await dapperContext.CreateTableIfNotExistsWithConnectionAsync(connectionStringName, loadTable.Table,
+                primaryKeySize,
+                logger);
+        }
     }
 
-    private static void EnrichPrimaryKeyWithModifiedDate(DataTable? loadTable, params string[] columnsToAdd)
+    private static void EnrichPrimaryKeyWithModifiedDate(DataTable loadTable, params string[] columnsToAdd)
     {
         var list = loadTable.PrimaryKey.ToList();
         foreach (var columnToAdd in columnsToAdd)

@@ -23,7 +23,7 @@ public static class DictionariesToTableExtender
         return dataTables;
     }
 
-    public static DataTable? ToDatabaseTable(this IDapperContext dapperContext, IEnumerable<KeyValueModel> keyValueModels, string tableName)
+    public static DataTable ToDatabaseTable(this IDapperContext dapperContext, IEnumerable<KeyValueModel> keyValueModels, string tableName)
     {
         var table = keyValueModels.ToDataTable();
         table.TableName = tableName;

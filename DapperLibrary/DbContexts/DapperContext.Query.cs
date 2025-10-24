@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Text.RegularExpressions;
 #if NET35
 using System.Linq;
 #endif
 using System.Threading.Tasks;
 using Dapper;
+using DapperLibrary.Data;
 using DapperLibrary.Statements;
 using Microsoft.Extensions.Logging;
 
@@ -13,37 +15,32 @@ namespace DapperLibrary.DbContexts;
 
 public partial class DapperContext
 {
-    public virtual IEnumerable<T>? QueryWithConnection<T>(string connectionStringName, string? commandText,
-        object values, CommandType? commandType = null, ILogger? logger = null)
+    public virtual IEnumerable<T>? QueryWithConnectionUsingDynamicParameters<T>(string connectionStringName, string? commandText,
+        object? dynamicParameters, CommandType? commandType = null, ILogger? logger = null)
     {
-#if NET40_OR_GREATER || NETSTANDARD
-        (commandText, commandType) = this.UseDynamicParameter(commandText ?? string.Empty, values, commandType);
-#endif
         var runAsync = Runner.ExecuteAsync(() =>
-            QueryWithConnectionAsync<T>(connectionStringName, commandText, values!, commandType, logger));
+            QueryWithConnectionUsingDynamicParametersAsync<T>(connectionStringName, commandText, dynamicParameters!, commandType, logger));
 
         WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
         return runAsync.Result;
     }
 
-    public virtual async Task<IEnumerable<T>?> QueryWithConnectionAsync<T>(string connectionStringName,
-        string? commandText, object values, CommandType? commandType = null, ILogger? logger = null)
+    public virtual async Task<IEnumerable<T>?> QueryWithConnectionUsingDynamicParametersAsync<T>(string connectionStringName,
+        string? commandText, object? dynamicParameters, CommandType? commandType = null, ILogger? logger = null)
     {
+        commandType = this.CleanCommandType(commandType, ref commandText);
         IEnumerable<T>? result;
         try
         {
             var dbConnection = CreateConnection(connectionStringName);
             await DbConnectionUtility.OpenConnectionAsync(dbConnection, Runner);
-#if NET40_OR_GREATER || NETSTANDARD
-            (commandText, commandType) = this.UseDynamicParameter(commandText ?? string.Empty, values, commandType);
-#endif
 #if NET45_OR_GREATER || NETSTANDARD
-            result = await dbConnection.QueryAsync<T>(commandText, values ?? new object(), Transaction, commandType: commandType);
+            result = await dbConnection.QueryAsync<T>(commandText, dynamicParameters ?? new object(), Transaction, null, commandType);
 #else
 #if NET40
-            result = dbConnection.Query<T>(commandText, values ?? new object(), Transaction, commandType: commandType);
+            result = dbConnection.Query<T>(commandText, dynamicParameters ?? new object(), Transaction, false, null, commandType);
 #else
-            result = dbConnection.Query<T>(commandText,values?? new object(),Transaction);
+            result = dbConnection.Query<T>(commandText, dynamicParameters ?? new object(), Transaction, commandType ?? CommandType.Text);
 #endif
 #endif
         }
@@ -64,30 +61,24 @@ public partial class DapperContext
         return result;
     }
 
-    public virtual T? QueryFirstOrDefaultWithConnection<T>(string connectionStringName, string? commandText,
-        object values, CommandType? commandType = null, ILogger? logger = null)
+    public virtual T? QueryFirstOrDefaultWithConnectionUsingDynamicParameters<T>(string connectionStringName, string? commandText,
+        object? dynamicParameters, CommandType? commandType = null, ILogger? logger = null)
     {
-#if NET40_OR_GREATER || NETSTANDARD
-        (commandText, commandType) = this.UseDynamicParameter(commandText ?? string.Empty, values, commandType);
-#endif
         var runAsync = Runner.ExecuteAsync(() =>
-            QueryFirstOrDefaultWithConnectionAsync<T>(connectionStringName, commandText, values!, commandType, logger));
+            QueryFirstOrDefaultWithConnectionUsingDynamicParametersAsync<T>(connectionStringName, commandText, dynamicParameters!, commandType, logger));
 
         WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
         return runAsync.Result;
     }
 
-    public virtual async Task<T?> QueryFirstOrDefaultWithConnectionAsync<T>(string connectionStringName,
-        string? commandText, object values, CommandType? commandType = null, ILogger? logger = null)
+    public virtual async Task<T?> QueryFirstOrDefaultWithConnectionUsingDynamicParametersAsync<T>(string connectionStringName,
+        string? commandText, object? values, CommandType? commandType = null, ILogger? logger = null)
     {
         T? result;
         try
         {
             var dbConnection = CreateConnection(connectionStringName);
             await DbConnectionUtility.OpenConnectionAsync(dbConnection, Runner);
-#if NET40_OR_GREATER || NETSTANDARD
-            (commandText, commandType) = this.UseDynamicParameter(commandText ?? string.Empty, values, commandType);
-#endif
 #if NET45_OR_GREATER || NETSTANDARD
             result = await dbConnection.QueryFirstOrDefaultAsync<T>(commandText, values ?? new object(), Transaction, commandType: commandType);
 #else

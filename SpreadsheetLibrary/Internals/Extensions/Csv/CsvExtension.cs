@@ -120,8 +120,7 @@ internal static class CsvExtension
             readLine += $"{Lf}{line}";
         }
 
-        var strings = readLine?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None)
-            .ToArray();
+        var strings = readLine?.Split(new[] { culture.TextInfo.ListSeparator }, StringSplitOptions.None);
         var cleanEscapedComma = strings != null
             ? culture.GetCommaHandler().CleanEscapedComma(strings.ToList())
             : null;

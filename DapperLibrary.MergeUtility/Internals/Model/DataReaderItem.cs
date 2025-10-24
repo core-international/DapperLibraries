@@ -1,9 +1,8 @@
 #if NET461
 extern alias ms;
-
 using DbDataReader = ms::System.Data.Common.DbDataReader;
 #else
-using System.Data.Common;
+using DbDataReader = System.Data.Common.DbDataReader;
 #endif
 using System;
 

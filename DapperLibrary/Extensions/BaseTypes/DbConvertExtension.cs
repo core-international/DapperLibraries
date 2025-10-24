@@ -259,31 +259,31 @@ public static class DbConvertExtension
         switch (value.GetType().Name)
         {
             case "Int32":
-                return Convert.ToString(value);
+                break;
 
             case "Int16":
-                return Convert.ToString(value);
+                break;
 
             case "Int64":
-                return Convert.ToString(value);
+                break;
 
             case "Byte":
-                return Convert.ToString(value);
+                break;
 
             case "Boolean":
-                return Convert.ToString(value);
+                break;
 
             case "Single":
-                return Convert.ToString(value);
+                break;
 
             case "Double":
-                return Convert.ToString(value);
+                break;
 
             case "Decimal":
-                return Convert.ToString(value);
+                break;
 
             case "DateTime":
-                return Convert.ToString(value);
+                break;
 
             case "String":
                 return "\"" + Convert.ToString(value) + "\"";

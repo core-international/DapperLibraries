@@ -3,6 +3,7 @@ using System.Data;
 using System.Data.Common;
 using System.Data.OleDb;
 using System.Linq;
+using DapperLibrary.Model;
 using DapperLibrary.Providers;
 
 namespace DapperLibrary.OleDb;
@@ -18,18 +19,18 @@ public class OleDbProviderFactory : ProviderFactoryBase
         DatabaseModel.Max = string.Empty;
 
         DatabaseModel.VarBinary = $"{OleDbType.VarBinary}({{0}})";
-        DatabaseModel.TinyInt = OleDbType.TinyInt.ToString();
-        DatabaseModel.DecimalType = OleDbType.Decimal.ToString();
-        DatabaseModel.DoubleType = OleDbType.Double.ToString();
-        DatabaseModel.SingleType = OleDbType.Single.ToString();
-        DatabaseModel.UniqueIdentifier = OleDbType.Guid.ToString();
+        DatabaseModel.TinyInt = nameof(OleDbType.TinyInt);
+        DatabaseModel.DecimalType = nameof(OleDbType.Decimal);
+        DatabaseModel.DoubleType = nameof(OleDbType.Double);
+        DatabaseModel.SingleType = nameof(OleDbType.Single);
+        DatabaseModel.UniqueIdentifier = nameof(OleDbType.Guid);
         DatabaseModel.VarCharType = $"{OleDbType.VarChar}({{0}})";
         DatabaseModel.CharType = $"{OleDbType.Char}({{0}})";
-        DatabaseModel.DateTimeType = OleDbType.Date.ToString();
-        DatabaseModel.BigIntType = OleDbType.BigInt.ToString();
-        DatabaseModel.IntType = OleDbType.Integer.ToString();
-        DatabaseModel.SmallIntType = OleDbType.SmallInt.ToString();
-        DatabaseModel.BitType = OleDbType.Boolean.ToString();
+        DatabaseModel.DateTimeType = nameof(OleDbType.Date);
+        DatabaseModel.BigIntType = nameof(OleDbType.BigInt);
+        DatabaseModel.IntType = nameof(OleDbType.Integer);
+        DatabaseModel.SmallIntType = nameof(OleDbType.SmallInt);
+        DatabaseModel.BitType = nameof(OleDbType.Boolean);
 
         ParameterModel.ParameterPrefix = "?";
         ParameterModel.AddIndex = false;
@@ -38,7 +39,7 @@ public class OleDbProviderFactory : ProviderFactoryBase
         AddPrefixInParameterName = false;
     }
 
-    public override string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object?[] values)
+    public override string PrepareCommandParameters(IDatabaseModel databaseModel, IDbCommand dbCommand, string commandText, object?[] values)
     {
         dbCommand.CommandText = commandText;
         for (var index = 0; index < values.Length; index++)

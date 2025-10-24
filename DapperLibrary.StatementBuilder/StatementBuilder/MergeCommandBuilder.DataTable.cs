@@ -7,7 +7,7 @@ namespace DapperLibrary.StatementBuilder
 {
     public partial class MergeCommandBuilder
     {
-        private DapperLibrary.StatementBuilder.CreateStatementHelper CreateStatementHelper { get; }
+        private CreateStatementHelper CreateStatementHelper { get; }
 
         public string MakeDeleteStatementFromDataRow(DataRow sourceDataRow, string tableName,
             string[] columnsUsedInWhere,

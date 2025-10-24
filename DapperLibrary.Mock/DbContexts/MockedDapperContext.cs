@@ -1,30 +1,30 @@
 #if NET35 || NET40 || NET45 || NET461
 extern alias ms;
-using ConfigurationManagerAlias = ms::System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = ms::System.Configuration.ConnectionStringSettings;
+using ConfigurationManager = ms::System.Configuration.ConfigurationManager;
+using ConnectionStringSettings = ms::System.Configuration.ConnectionStringSettings;
 #else
-using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
+using ConfigurationManager = System.Configuration.ConfigurationManager;
+using ConnectionStringSettings = System.Configuration.ConnectionStringSettings;
 #endif
+using System;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Helpers;
 #if NET45 || NETSTANDARD || NET461
 using Microsoft.Extensions.Configuration;
 #endif
 #if NET35 || NET40 || NET45
 using DapperLibrary.Configuration;
 #endif
-using System;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
 
 namespace DapperLibrary.Mock.DbContexts;
 
 public class MockedDapperContext : DapperContext
 {
-    public MockedDapperContext() : this(ConfigurationManagerAlias.ConnectionStrings[DefaultConnectionStringToRead])
+    public MockedDapperContext() : this(ConfigurationManager.ConnectionStrings[DefaultConnectionStringToRead])
     {
     }
 
-    public MockedDapperContext(ConnectionStringSettingsAlias alias) : base(new MockProviderFactory(), alias)
+    public MockedDapperContext(ConnectionStringSettings alias) : base(new MockProviderFactory(), alias)
     {
     }
 

@@ -31,7 +31,10 @@ public class LocalDbEnsurerInternalTests
     public void EnsureLocalDb_ShouldUseProvidedDatabasePath()
     {
         // Arrange
-        var databasePath = "C:\\temp\\testdb.mdf";
+        var databasePath = $"C:\\temp\\testdb{Guid.NewGuid()}.mdf";
+        _installationEnsurerMock.EnsureIsInstalled(Arg.Any<IFileDownloader>(),
+            Arg.Any<string>(), Arg.Any<string[]>()).Returns(true);
+
 
         // Act
         var result = _localDbEnsurer.EnsureLocalDb(databasePath);
@@ -62,15 +65,18 @@ public class LocalDbEnsurerInternalTests
     public void EnsureLocalDb_ShouldDetachDatabaseOnContextDisposed()
     {
         // Arrange
-        var databasePath = "C:\\temp\\testdb.mdf";
+        var dbName = $"testdb{Guid.NewGuid()}";
+        var databasePath = $"C:\\temp\\{dbName}.mdf";
         _localDbEnsurer.GetLocalDb = () => _localDbMock;
+        _installationEnsurerMock.EnsureIsInstalled(Arg.Any<IFileDownloader>(),
+            Arg.Any<string>(), Arg.Any<string[]>()).Returns(true);
+
         var db = _localDbEnsurer.EnsureLocalDb(databasePath);
 
         // Act
         db.Context.Dispose();
 
         // Assert
-        var dbName = "testdb";
         _localDbMock.Received(1).DetachDatabase(dbName, databasePath);
     }
 
@@ -79,6 +85,9 @@ public class LocalDbEnsurerInternalTests
     {
         // Arrange
         string? databasePath = null;
+        _installationEnsurerMock.EnsureIsInstalled(Arg.Any<IFileDownloader>(),
+            Arg.Any<string>(), Arg.Any<string[]>()).Returns(true);
+
 
         // Act
         var result = _localDbEnsurer.EnsureLocalDb(databasePath);

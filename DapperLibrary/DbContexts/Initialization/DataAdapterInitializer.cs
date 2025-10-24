@@ -1,12 +1,12 @@
-using DapperLibrary.Data;
-using DapperLibrary.Data.Manipulation;
-using DapperLibrary.DbContexts.Data;
-using DapperLibrary.Statements;
 using System;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
+using DapperLibrary.Data;
+using DapperLibrary.Data.Manipulation;
+using DapperLibrary.DbContexts.Data;
+using DapperLibrary.Statements;
 
 namespace DapperLibrary.DbContexts.Initialization;
 
@@ -35,53 +35,78 @@ public partial class DataAdapterInitializer
         }
 
         dbDataAdapter!.SelectCommand = selectCommand;
-        selectCommand.CommandText = dataTable.ToSelect(context.DatabaseModel);
-        var dbCommandBuilder = context.Factory.CreateCommandBuilder();
-        dbCommandBuilder!.ConflictOption = overwriteChanges;
-        dbCommandBuilder.DataAdapter = dbDataAdapter;
-        var builder = dbCommandBuilder;
-        dbDataAdapter.InsertCommand = builder.GetInsertCommand();
-        dbDataAdapter.InsertCommand.Transaction = context.Transaction;
-        if ((dataTable?.PrimaryKey.Length ?? 0) > 0)
+        if (dataTable != null)
         {
-            dbDataAdapter.UpdateCommand = builder.GetUpdateCommand();
-            dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
-            dbDataAdapter.DeleteCommand = builder.GetDeleteCommand();
-            dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
-        }
-        else
-        {
-            var createHelperInternal = new CreateHelper(context);
-            dbDataAdapter.UpdateCommand = dbConnection.CreateCommand();
-            dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
-            dbDataAdapter.UpdateCommand.CommandText = createHelperInternal.CreateUpdate(context.DatabaseModel,
-                dataTable.TableName,
-                dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
-                dataTable.Columns.Cast<DataColumn>().Select(c => c.AutoIncrement).ToArray(), string.Empty,
-                out var parameters);
-            FillParameters(parameters, dbDataAdapter.UpdateCommand);
-            dbDataAdapter.DeleteCommand = dbConnection.CreateCommand();
-            dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
-            dbDataAdapter.DeleteCommand.CommandText = createHelperInternal.CreateDelete(context.DatabaseModel,
-                dataTable.TableName,
-                dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
-                string.Empty, out parameters);
-            FillParameters(parameters, dbDataAdapter.DeleteCommand);
+            selectCommand.CommandText = dataTable.ToSelect(context.DatabaseModel);
+            var dbCommandBuilder = context.Factory.CreateCommandBuilder();
+            dbCommandBuilder!.ConflictOption = overwriteChanges;
+            dbCommandBuilder.DataAdapter = dbDataAdapter;
+            var builder = dbCommandBuilder;
+            dbDataAdapter.InsertCommand = builder.GetInsertCommand();
+            dbDataAdapter.InsertCommand.Transaction = context.Transaction;
+            if (dataTable.PrimaryKey.Length > 0)
+            {
+                dbDataAdapter.UpdateCommand = builder.GetUpdateCommand();
+                dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
+                dbDataAdapter.DeleteCommand = builder.GetDeleteCommand();
+                dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
+            }
+            else
+            {
+                var createHelperInternal = new CreateHelper(context);
+                dbDataAdapter.UpdateCommand = dbConnection.CreateCommand();
+                dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
+                FieldProperties[]? parameters = null;
+                if (dataTable != null)
+                {
+                    dbDataAdapter.UpdateCommand.CommandText = createHelperInternal.CreateUpdate(context.DatabaseModel,
+                        dataTable.TableName,
+                        dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
+                        dataTable.Columns.Cast<DataColumn>().Select(c => c.AutoIncrement).ToArray(), string.Empty,
+                        out parameters);
+                    FillParameters(parameters, dbDataAdapter.UpdateCommand);
+                    dbDataAdapter.DeleteCommand = dbConnection.CreateCommand();
+                    dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
+                    dbDataAdapter.DeleteCommand.CommandText = createHelperInternal.CreateDelete(context.DatabaseModel,
+                        dataTable.TableName,
+                        dataTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray(),
+                        string.Empty, out parameters);
+                }
+
+                if (parameters != null)
+                {
+                    FillParameters(parameters, dbDataAdapter.DeleteCommand);
+                }
+            }
         }
 
         var dbCommandEventArgs =
             new DbCommandEventArgs(dbDataAdapter.InsertCommand ?? dbConnection.CreateCommand());
         GetInsertCommand?.Invoke(this, dbCommandEventArgs);
         dbDataAdapter.InsertCommand = dbCommandEventArgs.Command;
-        dbDataAdapter.InsertCommand.Transaction = context.Transaction;
+        var insertCommand = dbDataAdapter.InsertCommand;
+        if (insertCommand != null)
+        {
+            insertCommand.Transaction = context.Transaction;
+        }
+
         dbCommandEventArgs = new DbCommandEventArgs(dbDataAdapter.UpdateCommand);
         GetUpdateCommand?.Invoke(this, dbCommandEventArgs);
         dbDataAdapter.UpdateCommand = dbCommandEventArgs.Command;
-        dbDataAdapter.UpdateCommand.Transaction = context.Transaction;
+        var updateCommand = dbDataAdapter.UpdateCommand;
+        if (updateCommand != null)
+        {
+            updateCommand.Transaction = context.Transaction;
+        }
+
         dbCommandEventArgs = new DbCommandEventArgs(dbDataAdapter.DeleteCommand);
         GetDeleteCommand?.Invoke(this, dbCommandEventArgs);
         dbDataAdapter.DeleteCommand = dbCommandEventArgs.Command;
-        dbDataAdapter.DeleteCommand.Transaction = context.Transaction;
+        var deleteCommand = dbDataAdapter.DeleteCommand;
+        if (deleteCommand != null)
+        {
+            deleteCommand.Transaction = context.Transaction;
+        }
 
         return dbDataAdapter;
     }

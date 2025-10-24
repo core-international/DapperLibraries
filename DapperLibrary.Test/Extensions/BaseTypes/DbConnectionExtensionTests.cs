@@ -63,7 +63,7 @@ public class DbConnectionExtensionTests
         connection.CreateCommand().Returns(dbCommand);
 
         // Act
-        var (reader, command) = await connection.ExecuteReaderAsync(commandText, pauseExecution, null, null);
+        var (reader, command) = await connection.ExecuteReaderAsync(commandText, pauseExecution, null);
 
         // Assert
         Assert.Null(reader);

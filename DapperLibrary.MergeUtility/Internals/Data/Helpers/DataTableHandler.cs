@@ -1,11 +1,12 @@
 #if NET461
 extern alias ms;
-
 using DataColumn = ms::System.Data.DataColumn;
 using DataRow = ms::System.Data.DataRow;
 using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataColumn = System.Data.DataColumn;
+using DataRow = System.Data.DataRow;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 using System.Collections.Generic;
@@ -44,13 +45,13 @@ internal static class DataTableHandler
                 instanceDictionary;
         }
 
-        var @join = string.Join(", ", dataRow.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName)
+        var @in = string.Join(", ", dataRow.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName)
 #if NET35
                 .ToArray()
 #endif
         );
         var tableTableName =
-            $"{dataRow.Table.TableName}{@join}";
+            $"{dataRow.Table.TableName}{@in}";
 
         var array = instanceDictionary[tableTableName];
         if (array == null)

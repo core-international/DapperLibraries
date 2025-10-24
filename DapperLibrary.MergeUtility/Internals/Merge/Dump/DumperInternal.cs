@@ -1,11 +1,10 @@
 #if NET461
 extern alias ms;
-
-using DataRow = ms::System.Data.DataRow;
 using DbDataReader = ms::System.Data.Common.DbDataReader;
+using DataRow = ms::System.Data.DataRow;
 #else
-using System.Data;
-using System.Data.Common;
+using DbDataReader = System.Data.Common.DbDataReader;
+using DataRow = System.Data.DataRow;
 #endif
 using System;
 using System.IO;

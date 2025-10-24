@@ -2,19 +2,16 @@ using System.Data;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using SpreadsheetLibrary.Data;
-using Assert = NUnit.Framework.Assert;
+using Xunit;
 
 namespace SpreedsheetLibrary.Tests;
 
-#if NET35 || NET40
-[TestFixture]
-#endif
 public class NpoiTests
 {
     private const string Out = "Out";
     private const string OutTable = "OutTable";
-    [SetUp]
-    public void Setup()
+
+    public NpoiTests()
     {
         if (File.Exists($"{Out}.xlsx"))
         {
@@ -27,7 +24,7 @@ public class NpoiTests
         }
     }
 
-    [Test]
+    [Fact]
     public void WhenADatasetHasToBeSaved_ExcelFileIsProduced()
     {
         var ds = new DataSet();
@@ -44,14 +41,10 @@ public class NpoiTests
         ds.Tables[1].Rows.Add(dataRow);
 
         ds.ToExcel($"{Out}.xlsx", true, Substitute.For<ILogger>());
-        Assert.IsTrue(File.Exists($"{Out}.xlsx"));
+        Assert.True(File.Exists($"{Out}.xlsx"));
     }
 
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void WhenADataTableHasToBeSaved_ExcelFileIsProduced()
     {
         var dataTable = new DataTable("Test2");
@@ -63,6 +56,6 @@ public class NpoiTests
         dataTable.Rows.Add(dataRow);
 
         dataTable.ToExcel($"{OutTable}.xlsx", true, Substitute.For<ILogger>());
-        Assert.IsTrue(File.Exists($"{OutTable}.xlsx"));
+        Assert.True(File.Exists($"{OutTable}.xlsx"));
     }
 }

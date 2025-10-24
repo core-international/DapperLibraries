@@ -1,11 +1,10 @@
 #if NET461
 extern alias ms;
-
-using DataTable = ms::System.Data.DataTable;
 using DbDataReader = ms::System.Data.Common.DbDataReader;
+using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
-using System.Data.Common;
+using DbDataReader = System.Data.Common.DbDataReader;
+using DataTable = System.Data.DataTable;
 #endif
 
 namespace DapperLibrary.Data.Helpers;

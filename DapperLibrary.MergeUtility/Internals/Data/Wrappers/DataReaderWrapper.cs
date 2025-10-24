@@ -1,12 +1,12 @@
 #if NET461
 extern alias ms;
-
-using DataTableReader = ms::System.Data.DataTableReader;
-using DataTable = ms::System.Data.DataTable;
 using DbDataReader = ms::System.Data.Common.DbDataReader;
+using DataTable = ms::System.Data.DataTable;
+using DataTableReader = ms::System.Data.DataTableReader;
 #else
-using System.Data;
-using System.Data.Common;
+using DbDataReader = System.Data.Common.DbDataReader;
+using DataTable = System.Data.DataTable;
+using DataTableReader = System.Data.DataTableReader;
 #endif
 using DapperLibrary.Data.Wrappers.Base;
 
@@ -42,7 +42,7 @@ public class DataReaderWrapper : WrapperBase
     private DataTable InitTable(DbDataReader dbDataReader, string? tableName)
     {
         TableName = tableName;
-        var dataTable = new DataTable()
+        var dataTable = new DataTable
         {
             TableName = tableName
         };

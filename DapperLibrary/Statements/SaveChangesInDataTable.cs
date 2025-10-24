@@ -1,8 +1,8 @@
-using Microsoft.Extensions.Logging;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Progress;
+using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Statements;
 
@@ -12,7 +12,7 @@ public static class SaveChangesInDataTable
         string connectionStringName,
         ConflictOption conflictOption, ILogger? logger, IProgressNotifier? progressNotifier, DataTable? dataTable)
     {
-        var changes = dataTable.GetChanges();
+        var changes = dataTable?.GetChanges();
         var hasChanges = changes != null;
         int saveDataTable = 0;
         if (hasChanges)

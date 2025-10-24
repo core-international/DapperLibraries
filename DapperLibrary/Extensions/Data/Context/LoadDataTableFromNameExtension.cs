@@ -8,7 +8,7 @@ namespace DapperLibrary.Data.Context;
 
 public static partial class LoadDataTableFromNameExtension
 {
-    public static (DataTable Table, string SqlStatement) LoadDataTableFromNameWithConnection(this IDapperContext context, string connectionStringName,
+    public static (DataTable? Table, string SqlStatement) LoadDataTableFromNameWithConnection(this IDapperContext context, string connectionStringName,
         string tableName, bool asInserted = false, string where = "1=1", params object?[] values)
     {
         var runAsync = context.Runner.ExecuteAsync(() => LoadDataTableFromNameWithConnectionAsync(context, connectionStringName, tableName, asInserted, where));
@@ -17,7 +17,7 @@ public static partial class LoadDataTableFromNameExtension
         return runAsync.Result;
     }
 
-    public static (DataTable Table, string SqlStatement) LoadDataTableFromNameWithConnection(this IDapperContext context, string connectionStringName,
+    public static (DataTable? Table, string SqlStatement) LoadDataTableFromNameWithConnection(this IDapperContext context, string connectionStringName,
         string tableName, string where = "1=1", params object?[] values)
     {
         var runAsync = context.Runner.ExecuteAsync(() => LoadDataTableFromNameWithConnectionAsync(context, connectionStringName, tableName, false, where));

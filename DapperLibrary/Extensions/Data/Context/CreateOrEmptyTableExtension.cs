@@ -1,11 +1,10 @@
+using System;
+using System.Data;
+using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Progress;
 using DapperLibrary.Statements;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Data;
-using System.Data.Common;
-using System.Threading.Tasks;
 
 namespace DapperLibrary.Data.Context;
 
@@ -63,7 +62,7 @@ public static partial class CreateOrEmptyTableExtension
             else if (emptyTable)
             {
                 await dbCommand.EmptyDataTableAsync(context.DatabaseModel, context.ParameterModel,
-                    dataTable.TableName, where, context.PauseExecution, context.Runner, values);
+                    dataTable?.TableName ?? string.Empty, where, context.PauseExecution, context.Runner, values);
             }
 
             return true;

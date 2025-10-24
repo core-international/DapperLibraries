@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using Serilog;
 using Serilog.Events;
 using SerilogLibrary.Logging;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
 using SerilogLoggerFactory = Serilog.Extensions.Logging.SerilogLoggerFactory;
 
 namespace SerilogLibrary.Logger;
@@ -33,7 +34,7 @@ public static class LoggerConfigurator
         services.AddSingleton(microsoftLogger);
     }
 
-    public static Microsoft.Extensions.Logging.ILogger ConfigureLogging(this IServiceCollection services,
+    public static ILogger ConfigureLogging(this IServiceCollection services,
         DependencyInjectionConfigurationBuilder builder,
         IConfigurationRoot config)
     {
@@ -56,7 +57,7 @@ public static class LoggerConfigurator
         else
         {
             file = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!,
-                $"{Assembly.GetEntryAssembly()!.GetName().Name}.log");
+                $"{(Assembly.GetEntryAssembly()??Assembly.GetCallingAssembly()).GetName().Name}.log");
         }
 
         Log.Logger = new LoggerConfiguration()

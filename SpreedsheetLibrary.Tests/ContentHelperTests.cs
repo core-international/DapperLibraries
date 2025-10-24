@@ -1,19 +1,13 @@
 using System.Reflection;
 using SpreadsheetLibrary.BaseTypes;
 using SpreadsheetLibrary.Excel;
+using Xunit;
 
 namespace SpreedsheetLibrary.Tests;
 
-#if NET35 || NET40
-[TestFixture]
-#endif
 public class ContentHelperTests
 {
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void GetLength_Should_Return_File_Length()
     {
         // Arrange
@@ -24,29 +18,13 @@ public class ContentHelperTests
         long length = contentHelper.GetLength();
 
         // Assert
-        Assert.IsTrue(length>0);
+        Assert.True(length>0);
     }
 
-#if NET35 || NET40
-    public void IsXlsm_Should_Return_Correct_Result()
-    {
-        var items = new (bool expectedResult, ExcelReaderFormat format)[]
-        {
-            new (true, ExcelReaderFormat.Xlsm),
-            new (false, ExcelReaderFormat.Xlsx)
-        };
-        foreach (var valueTuple in items)
-        {
-            IsXlsm_Should_Return_Correct_Result(valueTuple.expectedResult, valueTuple.format);
-        }
-    }
-
-    private void IsXlsm_Should_Return_Correct_Result(bool expectedResult, ExcelReaderFormat format)
-#else
-    [TestCase(true, ExcelReaderFormat.Xlsm)]
-    [TestCase(false, ExcelReaderFormat.Xlsx)]
+    [Theory]
+    [InlineData(true, ExcelReaderFormat.Xlsm)]
+    [InlineData(false, ExcelReaderFormat.Xlsx)]
     public void IsXlsm_Should_Return_Correct_Result(bool expectedResult, ExcelReaderFormat format)
-#endif
     {
         // Arrange
         var fileInfoMock = new FileInfo($"test.{format}");
@@ -56,29 +34,13 @@ public class ContentHelperTests
         bool result = contentHelper.IsXlsm();
 
         // Assert
-        Assert.AreEqual(expectedResult, result);
+        Assert.Equal(expectedResult, result);
     }
 
-#if NET35 || NET40
-    public void IsXlsx_Should_Return_Correct_Result()
-    {
-        var items = new (bool expectedResult, ExcelReaderFormat format)[]
-        {
-            new (false, ExcelReaderFormat.Xlsm),
-            new (true, ExcelReaderFormat.Xlsx)
-        };
-        foreach (var valueTuple in items)
-        {
-            IsXlsx_Should_Return_Correct_Result(valueTuple.expectedResult, valueTuple.format);
-        }
-    }
-
+    [Theory]
+    [InlineData(true, ExcelReaderFormat.Xlsx)]
+    [InlineData(false, ExcelReaderFormat.Xlsm)]
     public void IsXlsx_Should_Return_Correct_Result(bool expectedResult, ExcelReaderFormat format)
-#else
-    [TestCase(true, ExcelReaderFormat.Xlsx)]
-    [TestCase(false, ExcelReaderFormat.Xlsm)]
-    public void IsXlsx_Should_Return_Correct_Result(bool expectedResult, ExcelReaderFormat format)
-#endif
     {
         // Arrange
         var fileInfoMock = new FileInfo($"test.{format}");
@@ -88,6 +50,6 @@ public class ContentHelperTests
         bool result = contentHelper.IsXlsx();
 
         // Assert
-        Assert.AreEqual(expectedResult, result);
+        Assert.Equal(expectedResult, result);
     }
 }

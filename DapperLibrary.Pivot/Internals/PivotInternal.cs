@@ -75,21 +75,26 @@ public class PivotInternal : IPivot
             pivotDataTable.Columns.Add(columnName, typeof(int));
             return pivotDataTable;
         }
-        for (var i = 0; i < sourceDatatable.Rows.Count; i++)
-        {
-            var dataRow = sourceDatatable.Rows[i];
-            for (var index = 0; index < dataRow.ItemArray.Length; index++)
-            {
-                if (pivotDataTable != null && (pivotDataTable.Columns.Contains(sourceDatatable.Columns[index].ColumnName) ||
-                                               IsColumnWithValues(columnsWithDataToPivot, sourceDatatable.Columns[index].ColumnName)))
-                {
-                    continue;
-                }
 
-                var o = DbConvert.Instance.ToString(dataRow.ItemArray[index]) ?? string.Empty;
-                if (pivotDataTable != null && !pivotDataTable.Columns.Contains(o))
+        if (sourceDatatable != null)
+        {
+            for (var i = 0; i < sourceDatatable.Rows.Count; i++)
+            {
+                var dataRow = sourceDatatable.Rows[i];
+                for (var index = 0; index < dataRow.ItemArray.Length; index++)
                 {
-                    pivotDataTable.Columns.Add(o);
+                    if (pivotDataTable != null &&
+                        (pivotDataTable.Columns.Contains(sourceDatatable.Columns[index].ColumnName) ||
+                         IsColumnWithValues(columnsWithDataToPivot, sourceDatatable.Columns[index].ColumnName)))
+                    {
+                        continue;
+                    }
+
+                    var o = DbConvert.Instance.ToString(dataRow.ItemArray[index]) ?? string.Empty;
+                    if (pivotDataTable != null && !pivotDataTable.Columns.Contains(o))
+                    {
+                        pivotDataTable.Columns.Add(o);
+                    }
                 }
             }
         }

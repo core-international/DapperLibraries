@@ -24,7 +24,7 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         GetLocalDb = () => LocalDbInternal<TSqlDapperContext>.GetInstance(loggerInstance);
     }
 
-    public (IDapperContext Context, string DbPathName) EnsureLocalDb()
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb()
     {
         return EnsureLocalDb(null);
     }
@@ -38,10 +38,15 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         return ConnectionString;
     }
 
-    public (IDapperContext Context, string DbPathName) EnsureLocalDb(string? databasePath)
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(string? databasePath)
     {
         var downloader = FileDownloader;
-        installationEnsurer.EnsureIsInstalled(downloader, "https://download.microsoft.com/download/7/c/1/7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi", GetKeywords());
+        if (!installationEnsurer.EnsureIsInstalled(downloader,
+                "https://download.microsoft.com/download/7/c/1/7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi",
+                GetKeywords()))
+        {
+            return (null, null);
+        }
         string connectionStringSettings;
         if (string.IsNullOrEmpty(databasePath))
         {
@@ -68,7 +73,7 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
                 GetLocalDb().DetachDatabase(fileNameWithoutExtension!, dbPathName);
             }
         };
-        return (dataBase, DbPathName)!;
+        return (dataBase, DbPathName);
     }
 
     public IFileDownloader FileDownloader
@@ -85,7 +90,7 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         return keywords;
     }
 
-    public (IDapperContext Context, string DbPathName) EnsureLocalDb(DateTime dateTime, out string? databasePath)
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(DateTime dateTime, out string? databasePath)
     {
         return EnsureLocalDb(dateTime, "LocalDb", out databasePath);
     }
@@ -97,7 +102,8 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
             .Split(';')
             .FirstOrDefault(p => File.Exists(Path.Combine(p, filename)));
     }
-    public (IDapperContext Context, string DbPathName) EnsureLocalDb(DateTime dateTime, string databasePrefix, out string? databasePath)
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(DateTime dateTime, string databasePrefix,
+        out string? databasePath)
     {
         var resolveExeUsingPath =
             Resolve("sqllocaldb.exe");
@@ -115,7 +121,7 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         Process.Start(start)?.WaitForExit();
         var saveDirectory = Environment.GetEnvironmentVariable("TEMP") ?? Environment.CurrentDirectory;
         databasePath = Path.Combine(saveDirectory,
-            $"{databasePrefix}_{dateTime.ToString("yyyyMMdd_hhmmss")}.mdf");
+            $"{databasePrefix}_{dateTime:yyyyMMdd_hhmmss}.mdf");
         if (!GetLocalDb().AttachExistingDb && File.Exists(databasePath))
         {
             File.Delete(databasePath);

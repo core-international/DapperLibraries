@@ -1,58 +1,66 @@
 ﻿#if NET40_OR_GREATER || NETSTANDARD
 
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
+using System.Linq.Expressions;
 using Dapper;
-using DapperLibrary.DbContexts;
 
-namespace DapperLibrary;
-
-internal static class ParametersUsingReflection
+namespace DapperLibrary
 {
-    internal static (string, CommandType?) UseDynamicParameter(this IDapperContext context, string sql, object param, CommandType? commandType = null)
+    internal static class ParametersUsingReflection
     {
-        if (commandType.HasValue)
+        private static readonly ConcurrentDictionary<Type, Func<object, DynamicParameters>> _paramConverters = new();
+
+        public static DynamicParameters ToDynamicParameters(object? param)
         {
-            if (commandType == CommandType.StoredProcedure && context.Factory.GetType().Name.Contains("SqlClient"))
+            if (param == null)
+                return new DynamicParameters();
+
+            if (param is DynamicParameters dp)
+                return dp;
+
+            if (param is IEnumerable<KeyValuePair<string, object>> dictionary)
+                return new DynamicParameters(dictionary);
+
+            var converter = _paramConverters.GetOrAdd(param.GetType(), CreateConverter);
+            return converter(param);
+        }
+
+        private static Func<object, DynamicParameters> CreateConverter(Type type)
+        {
+            var paramObj = Expression.Parameter(typeof(object), "param");
+            var typedParam = Expression.Convert(paramObj, type);
+
+            var resultVar = Expression.Variable(typeof(DynamicParameters), "result");
+            var newResult = Expression.New(typeof(DynamicParameters));
+
+            var addMethod = typeof(DynamicParameters).GetMethod("Add", new[] { typeof(string), typeof(object) })!;
+
+            var bodyExpressions = new List<Expression>
             {
-                commandType = CommandType.Text;
-                var parameters = ToDynamicParameters(param) ?? new DynamicParameters();
-                sql = $@"EXEC {sql} {string.Join(",", parameters.ParameterNames.Select(p => $"@{p}=@{p}").ToArray())}";
+                Expression.Assign(resultVar, newResult)
+            };
+
+            foreach (var prop in type.GetProperties().Where(p => p.GetGetMethod() != null))
+            {
+                var propAccess = Expression.Property(typedParam, prop);
+                var addCall = Expression.Call(
+                    resultVar,
+                    addMethod,
+                    Expression.Constant(prop.Name),
+                    Expression.Convert(propAccess, typeof(object))
+                );
+                bodyExpressions.Add(addCall);
             }
-        }
-        else
-        {
-            commandType = CommandType.Text;
-        }
 
-        return (sql, commandType);
-    }
+            bodyExpressions.Add(resultVar);
 
-    internal static DynamicParameters ToDynamicParameters(object param)
-    {
-        if (param == null)
-        {
-            return new DynamicParameters();
+            var body = Expression.Block(new[] { resultVar }, bodyExpressions);
+
+            return Expression.Lambda<Func<object, DynamicParameters>>(body, paramObj).Compile();
         }
-
-        if (param is DynamicParameters dp)
-        {
-            return dp;
-        }
-
-        if (param is IEnumerable<KeyValuePair<string, object>> dictionary)
-        {
-            return new DynamicParameters(dictionary);
-        }
-
-        var result = new DynamicParameters();
-        foreach (var prop in param.GetType().GetProperties())
-        {
-            result.Add(prop.Name, prop.GetValue(param, new object[0]));
-        }
-
-        return result;
     }
 }
 

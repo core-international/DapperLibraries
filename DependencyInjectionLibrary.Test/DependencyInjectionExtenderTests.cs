@@ -4,16 +4,9 @@ using LifeCycle = DependencyInjectionLibrary.Enums.LifeCycle;
 
 namespace DependencyInjectionLibrary.Test;
 
-#if NET35 || NET40
-[TestFixture]
-#endif
 public class DependencyInjectionExtenderTests
 {
-#if NET40
-    [Test]
-#elif !NET35
     [Fact]
-#endif
     public void ConfigureDependencyInjection_Should_Configure_ServiceProvider_Container_And_Return_ServiceProvider()
     {
         // Arrange

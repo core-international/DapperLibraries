@@ -1,15 +1,16 @@
-using System;
-using System.Diagnostics;
-using System.IO;
-using DapperLibrary.Data.Context;
-using DapperLibrary.DbContexts;
-using DapperLibrary.MockSqlServer.DbContexts;
-using DapperLibrary.MockSqlServer.Interfaces.SqlServer;
 #if NET40 || NET45 || NET461
 using System.Data.SqlClient;
 #else
 using Microsoft.Data.SqlClient;
 #endif
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime;
+using DapperLibrary.Data.Context;
+using DapperLibrary.DbContexts;
+using DapperLibrary.MockSqlServer.DbContexts;
+using DapperLibrary.MockSqlServer.Interfaces.SqlServer;
 
 namespace DapperLibrary.MockSqlServer.SqlServer;
 
@@ -37,65 +38,70 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
         try
         {
             var (dataBase, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb();
-            dataBase.DbPathName = DbFileName;
-            using (dataBase)
+            if (dataBase != null)
             {
-                if (File.Exists(dbFileName))
+                dataBase.DbPathName = DbFileName;
+                using (dataBase)
                 {
-                    if (AttachExistingDb)
+                    if (File.Exists(dbFileName))
                     {
-                        dataBase.SetData(
-                            $@"if(select count(1) from sys.sysdatabases where name='{dbName}')=0 CREATE DATABASE {dataBase.EncloseInIdentifiers(dbName)} ON ( FILENAME = N'{dbFileName}' ) FOR ATTACH");
-                        return true;
-                    }
-
-                    if (!MockedSqlDapperContext.ReuseDb || dbFileName != MockedSqlDapperContext.ReusedFileName)
-                    {
-                        if (DetachDatabase(dbName, dbFileName) && dbFileName != null)
+                        if (AttachExistingDb)
                         {
-                            File.Delete(dbFileName);
-                            if (File.Exists(Path.ChangeExtension(dbFileName, ".ldf")))
-                            {
-                                File.Delete(Path.ChangeExtension(dbFileName, ".ldf"));
-                            }
+                            dataBase.SetData(
+                                $@"if(select count(1) from sys.sysdatabases where name='{dbName}')=0 CREATE DATABASE {dataBase.EncloseInIdentifiers(dbName)} ON ( FILENAME = N'{dbFileName}' ) FOR ATTACH");
+                            return true;
                         }
 
-                        MockedSqlDapperContext.ReusedFileName = null;
-                    }
-                }
+                        if (!MockedSqlDapperContext.ReuseDb || dbFileName != MockedSqlDapperContext.ReusedFileName)
+                        {
+                            DropDatabase(dbName, dbFileName);
 
-                try
-                {
-                    if (!File.Exists(dbFileName))
-                    {
-                        dataBase.SetData($"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
+                            MockedSqlDapperContext.ReusedFileName = null;
+                        }
                     }
-                    dataBase.SetData($"if(select count(1) from sys.sysdatabases where name='{dbName}')>0 DROP DATABASE IF EXISTS {dataBase.EncloseInIdentifiers(dbName)}");
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e);
+
                     try
                     {
-                        dataBase.SetData($"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
-                    }
-                    catch (Exception exception)
-                    {
-                        Console.WriteLine(exception);
-                    }
-                }
-                if (File.Exists(dbFileName) && dbFileName != null)
-                {
-                    File.Delete(dbFileName);
-                }
+                        if (!File.Exists(dbFileName))
+                        {
+                            dataBase.SetData(
+                                $"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
+                        }
 
-                var changeExtension = dbFileName?.Substring(0, dbFileName.Length - 4) + "_log.ldf";
-                if (File.Exists(changeExtension))
-                {
-                    File.Delete(changeExtension);
+                        dataBase.SetData(
+                            $"if(select count(1) from sys.sysdatabases where name='{dbName}')>0 DROP DATABASE IF EXISTS {dataBase.EncloseInIdentifiers(dbName)}");
+                    }
+                    catch (Exception e)
+                    {
+                        _logger?.Log(DiagnosticLevel.Error, e, "Error in CreateDatabase",
+                            Application.Instance.ProductName);
+                        try
+                        {
+                            dataBase.SetData(
+                                $"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
+                        }
+                        catch (Exception exception)
+                        {
+                            _logger?.Log(DiagnosticLevel.Error, exception, "Error in CreateDatabase",
+                                Application.Instance.ProductName);
+                        }
+                    }
+
+                    if (File.Exists(dbFileName) && dbFileName != null)
+                    {
+                        File.Delete(dbFileName);
+                    }
+
+                    var changeExtension = dbFileName?.Substring(0, dbFileName.Length - 4) + "_log.ldf";
+                    if (File.Exists(changeExtension))
+                    {
+                        File.Delete(changeExtension);
+                    }
+
+                    dataBase.SetData(string.Format("CREATE DATABASE {0} ON (NAME = N'{2}', FILENAME = '{1}')",
+                        dataBase.EncloseInIdentifiers(dbName),
+                        dbFileName, dbName));
                 }
-                dataBase.SetData(string.Format("CREATE DATABASE {0} ON (NAME = N'{2}', FILENAME = '{1}')", dataBase.EncloseInIdentifiers(dbName),
-                    dbFileName, dbName));
             }
 
             if (File.Exists(dbFileName))
@@ -112,6 +118,34 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
         }
     }
 
+    public void DropDatabase(string dbName)
+    {
+        DropDatabase(dbName, null);
+    }
+
+    private void DropDatabase(string dbName, string? dbFileName)
+    {
+        if (string.IsNullOrEmpty(dbFileName))
+        {
+            var (localDb, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb();
+            localDb.DbPathName = DbFileName;
+            dbFileName = DbFileName;
+            if (string.IsNullOrEmpty(dbFileName))
+            {
+                dbFileName=localDb.GetScalar<string>("SELECT physical_name AS FilePath FROM sys.master_files WHERE DB_NAME(database_id) = {0}", dbName);
+            }
+            localDb.Dispose();
+        }
+        if (DetachDatabase(dbName, dbFileName) && dbFileName != null)
+        {
+            File.Delete(dbFileName);
+            if (File.Exists(Path.ChangeExtension(dbFileName, ".ldf")))
+            {
+                File.Delete(Path.ChangeExtension(dbFileName, ".ldf"));
+            }
+        }
+    }
+
     public bool AttachExistingDb { get; set; }
 
     public bool DetachDatabase(string dbName, string? path)
@@ -119,34 +153,41 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
         try
         {
             var (localDb, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb();
-            localDb.DbPathName = DbFileName;
-            using (localDb)
+            if (localDb != null)
             {
-                try
+                localDb.DbPathName = DbFileName;
+                using (localDb)
                 {
-                    localDb.SetData($"alter database {localDb.EncloseInIdentifiers(dbName)} set single_user with rollback immediate");
-                    localDb.SetData($"exec sp_detach_db '{dbName}'");
-                }
-                catch (Exception e)
-                {
-                    _logger?.Log(DiagnosticLevel.Error, null, "Error detaching database", null);
-                }
-                if (path == null || !File.Exists(path))
-                {
+                    try
+                    {
+                        localDb.SetData(
+                            $"alter database {localDb.EncloseInIdentifiers(dbName)} set single_user with rollback immediate");
+                        localDb.SetData($"exec sp_detach_db '{dbName}'");
+                    }
+                    catch (Exception e)
+                    {
+                        _logger?.Log(DiagnosticLevel.Error, null, "Error detaching database", null);
+                    }
+
+                    if (path == null || !File.Exists(path))
+                    {
+                        return true;
+                    }
+
+                    if (!MockedSqlDapperContext.ReuseDb || path != MockedSqlDapperContext.ReusedFileName)
+                    {
+                        File.Delete(path);
+                        if (File.Exists(Path.ChangeExtension(path, ".ldf")))
+                        {
+                            File.Delete(Path.ChangeExtension(path, ".ldf"));
+                        }
+                    }
+
                     return true;
                 }
-
-                if (!MockedSqlDapperContext.ReuseDb || path != MockedSqlDapperContext.ReusedFileName)
-                {
-                    File.Delete(path);
-                    if (File.Exists(Path.ChangeExtension(path, ".ldf")))
-                    {
-                        File.Delete(Path.ChangeExtension(path, ".ldf"));
-                    }
-                }
-
-                return true;
             }
+
+            return true;
         }
         catch (Exception ex)
         {

@@ -5,6 +5,7 @@ using System.Data.Common;
 using System.Linq;
 using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
+using DapperLibrary.Model;
 
 namespace DapperLibrary.Providers;
 
@@ -17,7 +18,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
 
     public ParameterModel ParameterModel { get; } = new();
 
-    public DatabaseModel DatabaseModel { get; set; } = new DatabaseModel();
+    public IDatabaseModel DatabaseModel { get; set; } = new DatabaseModel();
     
     public Func<string, string?, string>? CreateTableAsSelect { get; set; }
 
@@ -108,14 +109,14 @@ public abstract class ProviderFactoryBase : IProviderFactory
         _updateingDelegates.Clear();
     }
 
-    public virtual string PrepareCommandParameters(IDbCommand dbCommand, string commandText, object?[] values)
+    public virtual string PrepareCommandParameters(IDatabaseModel databaseModel, IDbCommand dbCommand, string commandText, object?[] values)
     {
         dbCommand.CommandText = commandText;
         for (var index = 0; index < values.Length; index++)
         {
             var value = values[index];
             var dbDataParameter = dbCommand.CreateParameter();
-            var s = ParameterModel.AddIndex ? "Par" + index : string.Empty;
+            var s = ParameterModel.AddIndex ? ParameterModel.ParameterName + index : string.Empty;
             dbDataParameter.ParameterName = $"{ParameterModel.ParameterPrefix}{s}";
             dbDataParameter.Value = value;
             dbCommand.Parameters.Add(dbDataParameter);

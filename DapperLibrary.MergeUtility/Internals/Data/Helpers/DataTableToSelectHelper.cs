@@ -1,17 +1,16 @@
 #if NET461
 extern alias ms;
-
 using DataColumn = ms::System.Data.DataColumn;
 using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataColumn = System.Data.DataColumn;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using DapperLibrary.Base;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions;
 
@@ -37,7 +36,7 @@ internal static class DataTableToSelectHelper
         }
 
         var dataColumnCollection = dataTable?.Columns.Cast<DataColumn>().ToList()?? new List<DataColumn>();
-        if (columnNames != null && columnNames.Length > 0)
+        if (columnNames is { Length: > 0 })
         {
             columnNames = dataColumnCollection.Where(c =>
                     columnNames.Any(columnName =>

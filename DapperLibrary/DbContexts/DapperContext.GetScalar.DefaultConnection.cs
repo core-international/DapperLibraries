@@ -9,16 +9,27 @@ public partial class DapperContext
 {
     public virtual T? GetScalar<T>(string? commandText, params object?[] values)
     {
-        return GetScalarWithConnection<T>(ConnectionStringToRead, commandText, values);
+        return GetScalarWithConnection<T>(ConnectionStringToRead, commandText, CommandType.Text, values);
     }
 
-    public virtual async Task<T?> GetScalarAsync<T>(string? commandText, params object?[] values)
+    public virtual Task<T?> GetScalarAsync<T>(string? commandText, params object?[] values)
+    {
+        return GetScalarAsync<T>(commandText, CommandType.Text, values);
+    }
+
+    public virtual T? GetScalar<T>(string? commandText, CommandType commandType, params object?[] values)
+    {
+        return GetScalarWithConnection<T>(ConnectionStringToRead, commandText, commandType, values);
+    }
+
+    public virtual async Task<T?> GetScalarAsync<T>(string? commandText, CommandType commandType, params object?[] values)
     {
         var dbConnection = CreateConnection(ConnectionStringToRead);
         var dbCommand = dbConnection.CreateCommand();
+        dbCommand.CommandType=commandType;
         dbCommand.Transaction = Transaction;
         await DbConnectionUtility.OpenConnectionAsync(dbConnection, Runner);
-        dbCommand.PrepareCommandParameters(ParameterModel, commandText, values);
+        dbCommand.PrepareCommandParameters(DatabaseModel, ParameterModel, commandText, values);
         T? executeScalarAsync;
         try
         {
@@ -27,7 +38,18 @@ public partial class DapperContext
                 DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
             }
 
-            executeScalarAsync = PauseExecution ? default : await dbCommand.ExecuteScalarAsync<T>(Runner);
+            if (PauseExecution)
+            {
+                executeScalarAsync = default;
+            }
+            else
+            {
+                executeScalarAsync = await dbCommand.ExecuteScalarAsync<T>(Runner);
+                if (values != null)
+                {
+                    this.SetOutputParameterValues(values!, dbCommand);
+                }
+            }
         }
         catch (Exception e)
         {

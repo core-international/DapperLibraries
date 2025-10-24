@@ -3,13 +3,13 @@ using DapperLibrary.Data.Context;
 using DapperLibrary.Data.Manipulation;
 using DapperLibrary.MockSqlServer.DbContexts;
 using DapperLibrary.SqlServer.Test.Helpers;
-using NUnit.Framework;
+using Xunit;
 
 namespace DapperLibrary.SqlServer.Test;
 
 public class DataTableTests
 {
-    [Test]
+    [Fact]
     public async Task SaveTableTest()
     {
         var dataTable = DataTableGetterHelper.GetDataTable();
@@ -19,8 +19,8 @@ public class DataTableTests
         int saveUpdateDataTable;
         using (var dataBase = MockedSqlDapperContext.GetInstance())
         {
-            var tableName = dataTable.TableName;
-            dataBase.DropTableIfExists(tableName);
+            var tableName = dataTable!.TableName;
+            await dataBase.DropTableIfExistsAsync(tableName);
             dataBase.CreateTableIfNotExists(dataTable.TableName, dataTable, 10);
             saveDataTable = await dataBase.SaveDataTableAsync(dataTable);
 
@@ -35,13 +35,13 @@ public class DataTableTests
         }
 
         const int two = 2;
-        Assert.That(saveDataTable, Is.EqualTo(two));
+        Assert.True(saveDataTable == (two));
         const int expected = 1;
-        Assert.That(saveUpdateDataTable, Is.EqualTo(expected));
-        Assert.That(scalar, Is.EqualTo(one));
+        Assert.True(saveUpdateDataTable == (expected));
+        Assert.True(scalar == (one));
     }
 
-    [Test]
+    [Fact]
     public void ToSelectTest()
     {
         var dataTable = DataTableGetterHelper.GetDataTable();
@@ -52,6 +52,6 @@ public class DataTableTests
             dataBase.DropTableIfExists(dataTable);
         }
 
-        Assert.That(!string.IsNullOrEmpty(select));
+        Assert.True(!string.IsNullOrEmpty(select));
     }
 }

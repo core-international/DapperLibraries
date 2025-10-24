@@ -1,3 +1,4 @@
+using System;
 using System.Data;
 using System.Threading.Tasks;
 using DapperLibrary.DbContexts;
@@ -56,19 +57,20 @@ public static partial class CreateOrEmptyTableExtension
         await DbConnectionUtility.OpenConnectionAsync(dbConnection, context.Runner);
         var dbCommand = dbConnection.CreateCommand();
         dbCommand.Transaction = context.Transaction;
-        if (!await ExistsUtility.TableExistsAsync(dbConnection, dataTable.TableName, context.Runner))
+        if (!await ExistsUtility.TableExistsAsync(dbConnection, dataTable?.TableName??string.Empty, context.Runner))
         {
             return await ExistsUtility.CreateDataTableAsync(dbCommand, dataTable, primaryKeySize, context.DatabaseModel, logger, context.PauseExecution, context.Runner);
         }
-        else if (emptyTable)
+
+        if (emptyTable)
         {
             if (tableArchiver != null)
             {
-                await tableArchiver.ArchiveOldTableAsync(context, connectionStringName, dataTable.TableName,
+                await tableArchiver.ArchiveOldTableAsync(context, connectionStringName, dataTable?.TableName??String.Empty,
                     archiveSetting, primaryKeySize, logger, progressNotifier);
             }
 
-            return await ExistsUtility.EmptyDataTableAsync(dbCommand, context.DatabaseModel, context.ParameterModel, dataTable.TableName, where, values, context.PauseExecution, null);
+            return await ExistsUtility.EmptyDataTableAsync(dbCommand, context.DatabaseModel, context.ParameterModel, dataTable?.TableName??string.Empty, where, values, context.PauseExecution, null);
         }
 
         return string.Empty;

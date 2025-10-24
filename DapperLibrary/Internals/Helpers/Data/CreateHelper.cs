@@ -3,6 +3,7 @@ using System.Data;
 using DapperLibrary.Data.Manipulation;
 using DapperLibrary.DbContexts;
 using DapperLibrary.DbContexts.Data;
+using DapperLibrary.Model;
 
 namespace DapperLibrary.Data;
 
@@ -15,7 +16,7 @@ internal class CreateHelper
         _dapperContext = dapperContext;
     }
 
-    public string CreateDelete(DatabaseModel databaseModel, string tableName, string[] fieldNames, string where,
+    public string CreateDelete(IDatabaseModel databaseModel, string tableName, string[] fieldNames, string where,
         out FieldProperties[] parameters)
     {
         string commandText;
@@ -45,7 +46,7 @@ internal class CreateHelper
         return commandText;
     }
 
-    public string CreateInsert(DatabaseModel databaseModel, string tableName, string[] fieldNames,
+    public string CreateInsert(IDatabaseModel databaseModel, string tableName, string[] fieldNames,
         bool[] isAutoIncrement,
         out FieldProperties[] parameters)
     {
@@ -101,7 +102,7 @@ internal class CreateHelper
         return commandText;
     }
 
-    public string CreateUpdate(DatabaseModel databaseModel, string tableName, string[] fieldNames,
+    public string CreateUpdate(IDatabaseModel databaseModel, string tableName, string[] fieldNames,
         bool[] isAutoIncrement, string where,
         out FieldProperties[] parameters)
     {

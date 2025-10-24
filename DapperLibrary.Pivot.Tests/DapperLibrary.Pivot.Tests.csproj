@@ -3,7 +3,7 @@
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
 		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
-		<TargetFrameworks>net45;net461;net48;net8.0-windows</TargetFrameworks>
+		<TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>

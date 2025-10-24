@@ -1,11 +1,12 @@
 #if NET461
 extern alias ms;
-
 using DataColumn = ms::System.Data.DataColumn;
 using DataRow = ms::System.Data.DataRow;
 using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataColumn = System.Data.DataColumn;
+using DataRow = System.Data.DataRow;
+using DataTable = System.Data.DataTable;
 #endif
 using System.Collections.Generic;
 using CoreLibrary.Utility.Conversion;

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
-		<TargetFrameworks>net35;net40;net45;net462;net48;net8.0</TargetFrameworks>
+		<TargetFrameworks>net48;net8.0</TargetFrameworks>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<IncludeSymbols>true</IncludeSymbols>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -21,7 +21,6 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
 		<PackageReference Include="Net4x.XunitTests" Version="1.2.0" />
-		<PackageReference Include="Net4x.NunitTests" Version="1.2.0" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40'" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.5" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" Condition="'$(TargetFramework)'=='net462' or '$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='net8.0'" />
 	</ItemGroup>
 

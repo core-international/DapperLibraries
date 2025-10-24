@@ -1,9 +1,9 @@
 ﻿using System;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Helpers;
+using Microsoft.Extensions.Configuration;
 using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
 using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
-using Microsoft.Extensions.Configuration;
 
 namespace DapperLibrary.Firebird.DbContexts;
 

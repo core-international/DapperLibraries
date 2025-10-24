@@ -2,7 +2,7 @@ using System;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Helpers;
 using Microsoft.Extensions.Configuration;
-using Npgsql; // PostgreSQL provider
+// PostgreSQL provider
 using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
 using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
 

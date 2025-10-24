@@ -1,24 +1,25 @@
-#if NETSTANDARD
-using SqlRowUpdatedEventHandler = Microsoft.Data.SqlClient.SqlRowUpdatedEventHandler;
-using SqlClientFactory = Microsoft.Data.SqlClient.SqlClientFactory;
-using SqlDataAdapter = Microsoft.Data.SqlClient.SqlDataAdapter;
-using SqlDbType = System.Data.SqlDbType;
-using IDbCommand = System.Data.IDbCommand;
-using DbDataAdapter = System.Data.Common.DbDataAdapter;
-#endif
 #if NET461
 extern alias ms;
-
 using SqlClientFactory = ms::System.Data.SqlClient.SqlClientFactory;
 using SqlDataAdapter = ms::System.Data.SqlClient.SqlDataAdapter;
 using SqlDbType = ms::System.Data.SqlDbType;
 using IDbCommand = ms::System.Data.IDbCommand;
 using DbDataAdapter = ms::System.Data.Common.DbDataAdapter;
 using SqlRowUpdatedEventHandler = ms::System.Data.SqlClient.SqlRowUpdatedEventHandler;
+#elif NETSTANDARD
+using SqlRowUpdatedEventHandler = Microsoft.Data.SqlClient.SqlRowUpdatedEventHandler;
+using SqlClientFactory = Microsoft.Data.SqlClient.SqlClientFactory;
+using SqlDataAdapter = Microsoft.Data.SqlClient.SqlDataAdapter;
+using SqlDbType = System.Data.SqlDbType;
+using IDbCommand = System.Data.IDbCommand;
+using DbDataAdapter = System.Data.Common.DbDataAdapter;
 #else
-using System.Data;
-using System.Data.Common;
-using System.Data.SqlClient;
+using SqlClientFactory = System.Data.SqlClient.SqlClientFactory;
+using SqlDataAdapter = System.Data.SqlClient.SqlDataAdapter;
+using SqlDbType = System.Data.SqlDbType;
+using IDbCommand = System.Data.IDbCommand;
+using DbDataAdapter = System.Data.Common.DbDataAdapter;
+using SqlRowUpdatedEventHandler = System.Data.SqlClient.SqlRowUpdatedEventHandler;
 #endif
 using System;
 using System.Data.Odbc;
@@ -126,19 +127,19 @@ public static class StandardProviders
 
     public static bool GetStandardDataAdapter(DbDataAdapter returnVal, Delegate lowLevelGetterRowUpdated)
     {
-        if (returnVal != null && returnVal is SqlDataAdapter)
+        if (returnVal is SqlDataAdapter)
         {
             ((SqlDataAdapter)returnVal).RowUpdated += (SqlRowUpdatedEventHandler)lowLevelGetterRowUpdated;
             return true;
         }
 
-        if (returnVal != null && returnVal is OleDbDataAdapter)
+        if (returnVal is OleDbDataAdapter)
         {
             ((OleDbDataAdapter)returnVal).RowUpdated += (OleDbRowUpdatedEventHandler)lowLevelGetterRowUpdated;
             return true;
         }
 
-        if (returnVal != null && returnVal is OdbcDataAdapter)
+        if (returnVal is OdbcDataAdapter)
         {
             ((OdbcDataAdapter)returnVal).RowUpdated += (OdbcRowUpdatedEventHandler)lowLevelGetterRowUpdated;
             return true;

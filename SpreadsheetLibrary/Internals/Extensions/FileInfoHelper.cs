@@ -18,7 +18,7 @@ internal static class FileInfoHelper
 
     public static bool IsCsvFile(this FileInfo filesToProcess)
     {
-        return Path.GetExtension(filesToProcess.FullName).ToLower() == FileInfoHelper.Csv;
+        return Path.GetExtension(filesToProcess.FullName).ToLower() == Csv;
     }
 
     public static bool IsExcelFile(this FileInfo filesToProcess)

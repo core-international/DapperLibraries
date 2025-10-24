@@ -309,7 +309,7 @@ internal static class DapperContextExtension
                             }
 
                             var value = parameters[i].Value;
-                            if (value != null && value is string && parameters[i].DbType != DbType.AnsiString &&
+                            if (value is string && parameters[i].DbType != DbType.AnsiString &&
                                 parameters[i].DbType !=
                                 DbType.AnsiStringFixedLength && parameters[i].DbType !=
                                 DbType.StringFixedLength && parameters[i].DbType != DbType.String &&
@@ -412,12 +412,10 @@ internal static class DapperContextExtension
         {
             return $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
         }
-        else
+
+        if (context.DatabaseModel.FormatDatetimeAsString != null)
         {
-            if (context.DatabaseModel.FormatDatetimeAsString != null)
-            {
-                context.DatabaseModel.FormatDatetimeAsString.Invoke(dateTime);
-            }
+            context.DatabaseModel.FormatDatetimeAsString.Invoke(dateTime);
         }
 
         return $"'{dateTime:s}'";

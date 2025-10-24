@@ -1,10 +1,10 @@
 #if NET461
 extern alias ms;
-
 using DataColumn = ms::System.Data.DataColumn;
 using DataRow = ms::System.Data.DataRow;
 #else
-using System.Data;
+using DataColumn = System.Data.DataColumn;
+using DataRow = System.Data.DataRow;
 #endif
 using System;
 using System.Linq;

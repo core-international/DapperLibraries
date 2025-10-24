@@ -6,16 +6,9 @@ using LifeCycle = DependencyInjectionLibrary.Enums.LifeCycle;
 
 namespace DependencyInjectionLibrary.Test;
 
-#if NET35 || NET40
-[TestFixture]
-#endif
 public class ServiceProviderContainerTests
 {
-#if NET35 || NET40
-    [Test]
-#else
     [Fact]
-#endif
     public void AddClassesToDependencyInjection_Should_Add_Services_Based_On_DependencyInjectionItems()
     {
         // Arrange
@@ -39,11 +32,7 @@ public class ServiceProviderContainerTests
         container.AddClassesToDependencyInjection(servicesMock, builderMock, configMock);
     }
 
-#if NET35 || NET40
-    [Test]
-#else
     [Fact]
-#endif
     public void InjectServices_Should_Invoke_Event()
     {
         // Arrange
@@ -56,10 +45,6 @@ public class ServiceProviderContainerTests
         container.InvokeInjectServices();
 
         // Assert
-#if NET35 || NET40
-        Assert.IsTrue(eventInvoked);
-#else
         Assert.True(eventInvoked);
-#endif
     }
 }

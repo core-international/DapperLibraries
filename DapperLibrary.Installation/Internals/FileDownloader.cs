@@ -1,5 +1,3 @@
-using System.Net;
-
 namespace DapperLibrary;
 
 public class FileDownloader : IFileDownloader

@@ -1,13 +1,14 @@
 #if NET461
 extern alias ms;
-
+using DbParameter = ms::System.Data.Common.DbParameter;
 using DataColumn = ms::System.Data.DataColumn;
 using DataRow = ms::System.Data.DataRow;
 using DataTable = ms::System.Data.DataTable;
-using DbParameter = ms::System.Data.Common.DbParameter;
 #else
-using System.Data;
-using System.Data.Common;
+using DbParameter = System.Data.Common.DbParameter;
+using DataColumn = System.Data.DataColumn;
+using DataRow = System.Data.DataRow;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 using System.Collections.Generic;
@@ -82,7 +83,7 @@ internal abstract class RowHelperBase
                 if (!MergeHelper.UseParameters)
                 {
                     var arrangeParameters = MergeHelper.Database.ArrangeParameters(parameters, MergeHelper.TableName, out _)??new object[0];
-                    text = string.Format(text??String.Empty, arrangeParameters.Select((p) => GetParameterValeAsString(p, MergeHelper.Database)).ToArray());
+                    text = string.Format(text??String.Empty, arrangeParameters.Select(p => GetParameterValeAsString(p, MergeHelper.Database)).ToArray());
                     parameterValues = new object[0];
                 }
                 isSaved = MergeHelper.Database.SetData(text, parameterValues?? new object[0]);

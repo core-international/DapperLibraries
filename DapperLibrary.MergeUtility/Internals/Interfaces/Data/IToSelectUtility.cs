@@ -1,9 +1,8 @@
 #if NET461
 extern alias ms;
-
-using DbParameter = ms::System.Data.Common.DbParameter;
+using Common_DbParameter = ms::System.Data.Common.DbParameter;
 #else
-using System.Data.Common;
+using Common_DbParameter = System.Data.Common.DbParameter;
 #endif
 using DapperLibrary.DbContexts;
 
@@ -36,16 +35,16 @@ internal interface IToSelectUtility
     string? ToSelectAdding(bool selectIdentity,
         bool useIdentityInitializer, string beforeStart, string beforeEnd, params string[] columnNames);
 
-    string ToSelectWithParameters(out DbParameter[] dbParameters,
+    string ToSelectWithParameters(out Common_DbParameter[] dbParameters,
         params string[] columnNames);
 
     string ToSelectWithParameters(bool selectIdentity,
-        bool useIdentityInitializer, out DbParameter[] dbParameters, params string[] columnNames);
+        bool useIdentityInitializer, out Common_DbParameter[] dbParameters, params string[] columnNames);
 
     string ToSelectWithParameters(IDapperContext database,
-        out DbParameter[] dbParameters, params string[] columnNames);
+        out Common_DbParameter[] dbParameters, params string[] columnNames);
 
     string ToSelectWithParameters(IDapperContext database,
-        bool selectIdentity, bool useIdentityInitializer, out DbParameter[] dbParameters,
+        bool selectIdentity, bool useIdentityInitializer, out Common_DbParameter[] dbParameters,
         params string[] columnNames);
 }

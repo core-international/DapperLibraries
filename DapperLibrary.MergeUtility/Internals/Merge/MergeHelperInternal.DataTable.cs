@@ -1,16 +1,18 @@
 #if NET461
 extern alias ms;
-
 using DataColumn = ms::System.Data.DataColumn;
 using DataRow = ms::System.Data.DataRow;
 using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataColumn = System.Data.DataColumn;
+using DataRow = System.Data.DataRow;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using DapperLibrary.Data.Context;
+using DapperLibrary.Data.ToSelectUtility;
 using DapperLibrary.Data.Wrappers;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions;
@@ -26,7 +28,7 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
     private MergeHelperWorker? _dataTableMergeHelperWorker;
 
     public MergeHelperInternal(IDapperContext database, DataTable? dataTable) : base(database,
-        Data.ToSelectUtility.DataTableToSelectUtility.GetInstance(dataTable), new DataTableWrapper(dataTable))
+        DataTableToSelectUtility.GetInstance(dataTable), new DataTableWrapper(dataTable))
     {
         if (_dataTableMergeHelperWorker != null)
         {

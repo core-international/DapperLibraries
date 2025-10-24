@@ -10,7 +10,7 @@ namespace DapperLibrary.StatementBuilder
         public MergeCommandBuilder(IDapperContext database)
         {
             context = database;
-            CreateStatementHelper = new DapperLibrary.StatementBuilder.CreateStatementHelper(context);
+            CreateStatementHelper = new CreateStatementHelper(context);
         }
 
         public string MakeDeleteStatementFromDataReader(DbDataReader sourceDataReader, string tableName,

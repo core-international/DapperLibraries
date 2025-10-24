@@ -1,13 +1,16 @@
 #if NET461
 extern alias ms;
-
 using DataColumn = ms::System.Data.DataColumn;
-using DataRow = ms::System.Data.DataRow;
-using DataTable = ms::System.Data.DataTable;
-using DataSet = ms::System.Data.DataSet;
 using DataRelation = ms::System.Data.DataRelation;
+using DataRow = ms::System.Data.DataRow;
+using DataSet = ms::System.Data.DataSet;
+using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataColumn = System.Data.DataColumn;
+using DataRelation = System.Data.DataRelation;
+using DataRow = System.Data.DataRow;
+using DataSet = System.Data.DataSet;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 

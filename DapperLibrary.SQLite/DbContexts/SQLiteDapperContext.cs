@@ -1,10 +1,10 @@
 #if NET461 || NET40 || NET45 || NET461
 extern alias ms;
-using ConfigurationManagerAlias = ms::System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = ms::System.Configuration.ConnectionStringSettings;
+using ConnectionStringSettings = ms::System.Configuration.ConnectionStringSettings;
+using ConfigurationManager = ms::System.Configuration.ConfigurationManager;
 #else
-using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
+using ConnectionStringSettings = System.Configuration.ConnectionStringSettings;
+using ConfigurationManager = System.Configuration.ConfigurationManager;
 #endif
 #if NET45 || NET461 || NETSTANDARD
 using Microsoft.Extensions.Configuration;
@@ -12,9 +12,9 @@ using Microsoft.Extensions.Configuration;
 #if NET35 || NET40 || NET45
 using DapperLibrary.Configuration;
 #endif
+using System;
 using System.Data.SQLite;
 using DapperLibrary.DbContexts;
-using System;
 using DapperLibrary.Helpers;
 
 namespace DapperLibrary.SQLite.DbContexts;
@@ -22,7 +22,7 @@ namespace DapperLibrary.SQLite.DbContexts;
 
 public class SQLiteDapperContext : DapperContext
 {
-    private static ConnectionStringSettingsAlias _connectionStringSettings = new("ConnectionString",
+    private static ConnectionStringSettings _connectionStringSettings = new("ConnectionString",
         "Data Source=InMemory;Mode=Memory;Cache=Shared", typeof(SQLiteParameter).Namespace);
 
     public static ContextCreator Use()
@@ -65,11 +65,11 @@ public class SQLiteDapperContext : DapperContext
         }
     }
 
-    public SQLiteDapperContext() : this(ConfigurationManagerAlias.ConnectionStrings[DefaultConnectionStringToRead])
+    public SQLiteDapperContext() : this(ConfigurationManager.ConnectionStrings[DefaultConnectionStringToRead])
     {
     }
 
-    public SQLiteDapperContext(ConnectionStringSettingsAlias alias) : base(new SQLiteProviderFactory(), alias)
+    public SQLiteDapperContext(ConnectionStringSettings alias) : base(new SQLiteProviderFactory(), alias)
     {
     }
 

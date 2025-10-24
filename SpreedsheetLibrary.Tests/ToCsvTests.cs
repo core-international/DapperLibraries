@@ -3,19 +3,13 @@ using System.Globalization;
 using DapperLibrary.Data.Compare;
 using SpreadsheetLibrary.Csv;
 using SpreadsheetLibrary.Data;
+using Xunit;
 
 namespace SpreedsheetLibrary.Tests;
 
-#if NET35 || NET40
-[TestFixture]
-#endif
 public class ToCsvTests
 {
-#if NET35 || NET40
-    [Test]
-#else
-    [Test]
-#endif
+    [Fact]
     public void WhenADataTableHasToBeSavedToCsv_CsvFileIsProduced()
     {
         var table = new DataTable("Test");

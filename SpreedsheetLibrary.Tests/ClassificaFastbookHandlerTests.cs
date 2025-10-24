@@ -4,13 +4,14 @@ using CoreLibrary.Logging;
 using DapperLibrary.MockSqlServer.DbContexts;
 using SpreadsheetLibrary.Data;
 using SpreadsheetLibrary.Properties;
+using Xunit;
 
 namespace SpreedsheetLibrary.Tests;
 
-[TestFixture]
+
 public class ClassificaFastbookHandlerTests
 {
-    [Test]
+    [Fact]
     public async Task WhenEsportaClassificaFastbookIsDoneThenExcelFileIsCreated()
     {
         var fileName = Path.Combine(Environment.GetEnvironmentVariable("Temp")!, "ClassificaFastbook.xlsx");
@@ -64,7 +65,7 @@ public class ClassificaFastbookHandlerTests
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            await LoggerFactory.Instance.InfoAsync(e);
         }
     }
 }

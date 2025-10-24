@@ -6,14 +6,14 @@ namespace DapperLibrary.Data.Context;
 
 public static partial class LoadDataTableFromNameExtension
 {
-    public static (DataTable Table, string SqlStatement) LoadDataTableFromName(this IDapperContext context,
+    public static (DataTable? Table, string SqlStatement) LoadDataTableFromName(this IDapperContext context,
         string tableName, bool asInserted = false, string where = "1=1", params object?[] values)
     {
         return LoadDataTableFromNameWithConnection(context, context.ConnectionStringToRead,
             tableName, asInserted, where, values);
     }
 
-    public static (DataTable Table, string SqlStatement) LoadDataTableFromName(this IDapperContext context, string tableName,
+    public static (DataTable? Table, string SqlStatement) LoadDataTableFromName(this IDapperContext context, string tableName,
         string where = "1=1", params object?[] values)
     {
         return LoadDataTableFromNameWithConnection(context, context.ConnectionStringToRead, tableName, false, where,

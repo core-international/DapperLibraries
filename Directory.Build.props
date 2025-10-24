@@ -4,7 +4,7 @@
   <PropertyGroup>
     <VersionPrefix>$(DapperLibraryVersion)</VersionPrefix>
     <SolutionDir Condition="'$(SolutionDir)'==''">$(MSBuildThisFileDirectory)</SolutionDir>
-    <VersionSuffix>5</VersionSuffix>
+    <VersionSuffix>4</VersionSuffix>
   </PropertyGroup>
   <PropertyGroup>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>

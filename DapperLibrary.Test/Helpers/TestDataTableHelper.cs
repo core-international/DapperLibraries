@@ -38,7 +38,7 @@ public static class TestDataTableHelper
 
     public static DataTable CreateDataTableWithChanges()
     {
-        var table = TestDataTableHelper.GetInMemoryDataTable();
+        var table = GetInMemoryDataTable();
 
         // Modify data for testing changes
         table.Rows[0]["Name"] = "UpdatedName";
@@ -50,7 +50,7 @@ public static class TestDataTableHelper
 
     public static IEnumerable<DataRow> CreateDataRows()
     {
-        var dataTable = TestDataTableHelper.GetEmptyDataTable();
+        var dataTable = GetEmptyDataTable();
         dataTable.Columns.Add("Column1", typeof(int));
         dataTable.Columns.Add("Column2", typeof(string));
         var dataRow1 = dataTable.NewRow();
@@ -64,7 +64,7 @@ public static class TestDataTableHelper
 
     public static DataTable? GetDataTableFromXml()
     {
-        var dataTable = TestDataTableHelper.GetEmptyDataTable();
+        var dataTable = GetEmptyDataTable();
         if (File.Exists(DataTableXml))
         {
             File.Delete(DataTableXml!);

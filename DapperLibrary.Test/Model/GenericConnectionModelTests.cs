@@ -1,3 +1,4 @@
+using System.Configuration;
 using DapperLibrary.Data;
 using Xunit;
 
@@ -7,7 +8,7 @@ namespace DapperLibrary.Test.Model;
 extern alias ms;
 using ConnectionStringSettings =ms::System.Configuration.ConnectionStringSettings;
 #else
-using ConnectionStringSettings=System.Configuration.ConnectionStringSettings;
+using ConnectionStringSettings=ConnectionStringSettings;
 #endif
 
 public class GenericConnectionModelTests

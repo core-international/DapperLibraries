@@ -7,27 +7,27 @@ namespace DapperLibrary.DbContexts;
 
 public partial class DapperContext
 {
-    public virtual IEnumerable<T>? Query<T>(string? commandText, object values, CommandType? commandType = null,
+    public virtual IEnumerable<T>? QueryUsingDynamicParameters<T>(string? commandText, object dynamicParameters, CommandType? commandType = null,
         ILogger? logger = null)
     {
-        return QueryWithConnection<T>(ConnectionStringToRead, commandText, values, commandType, logger);
+        return QueryWithConnectionUsingDynamicParameters<T>(ConnectionStringToRead, commandText, dynamicParameters, commandType, logger);
     }
 
-    public virtual async Task<IEnumerable<T>?> QueryAsync<T>(string? commandText, object values, CommandType? commandType = null,
+    public virtual async Task<IEnumerable<T>?> QueryUsingDynamicParametersAsync<T>(string? commandText, object dynamicParameters, CommandType? commandType = null,
         ILogger? logger = null)
     {
-        return await QueryWithConnectionAsync<T>(ConnectionStringToRead, commandText, values, commandType, logger);
+        return await QueryWithConnectionUsingDynamicParametersAsync<T>(ConnectionStringToRead, commandText, dynamicParameters, commandType, logger);
     }
 
-    public virtual T? QueryFirstOrDefault<T>(string? commandText, object values, CommandType? commandType = null,
+    public virtual T? QueryFirstOrDefaultUsingDynamicParameters<T>(string? commandText, object dynamicParameters, CommandType? commandType = null,
         ILogger? logger = null)
     {
-        return QueryFirstOrDefaultWithConnection<T>(ConnectionStringToRead, commandText, values, commandType, logger);
+        return QueryFirstOrDefaultWithConnectionUsingDynamicParameters<T>(ConnectionStringToRead, commandText, dynamicParameters, commandType, logger);
     }
 
-    public virtual async Task<T?> QueryFirstOrDefaultAsync<T>(string? commandText, object values, CommandType? commandType = null,
+    public virtual async Task<T?> QueryFirstOrDefaultUsingDynamicParametersAsync<T>(string? commandText, object dynamicParameters, CommandType? commandType = null,
         ILogger? logger = null)
     {
-        return await QueryFirstOrDefaultWithConnectionAsync<T>(ConnectionStringToRead, commandText, values, commandType, logger);
+        return await QueryFirstOrDefaultWithConnectionUsingDynamicParametersAsync<T>(ConnectionStringToRead, commandText, dynamicParameters, commandType, logger);
     }
 }

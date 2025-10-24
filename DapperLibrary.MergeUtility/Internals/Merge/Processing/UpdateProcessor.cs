@@ -1,10 +1,10 @@
 #if NET461
 extern alias ms;
-
 using DataRow = ms::System.Data.DataRow;
 using DataTable = ms::System.Data.DataTable;
 #else
-using System.Data;
+using DataRow = System.Data.DataRow;
+using DataTable = System.Data.DataTable;
 #endif
 using System;
 using CoreLibrary.BaseTypes;
@@ -43,7 +43,7 @@ internal class UpdateProcessor : ProcessorBase<RowUpdateHelper>
                         {
                             OriginalRow = instanceDictionary,
                             RowToMerge = otherInstanceDictionary,
-                            Differences = instanceDictionary.GetDetailedDifferences(otherInstanceDictionary),
+                            Differences = InstanceDictionaryExtender.GetDetailedDifferences(instanceDictionary, otherInstanceDictionary),
                             ToUpdate = toUpdate
                         }.FormatAsJson();
                         return format;

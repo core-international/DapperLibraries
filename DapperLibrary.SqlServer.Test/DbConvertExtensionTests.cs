@@ -2,54 +2,55 @@ using System;
 using System.Data;
 using DapperLibrary.BaseTypes;
 using DapperLibrary.SqlServer.Test.Models;
-using NUnit.Framework;
+using Xunit;
 
 namespace DapperLibrary.SqlServer.Test;
 
-[TestFixture]
 public class DbConvertExtensionTests
 {
-    [TestCase(typeof(string), ExpectedResult = DbType.String)]
-    [TestCase(typeof(byte[]), ExpectedResult = DbType.Binary)]
-    [TestCase(typeof(bool), ExpectedResult = DbType.Boolean)]
-    [TestCase(typeof(byte), ExpectedResult = DbType.Byte)]
-    [TestCase(typeof(DateTime), ExpectedResult = DbType.DateTime)]
-    [TestCase(typeof(decimal), ExpectedResult = DbType.Decimal)]
-    [TestCase(typeof(float), ExpectedResult = DbType.Single)]
-    [TestCase(typeof(double), ExpectedResult = DbType.Double)]
-    [TestCase(typeof(short), ExpectedResult = DbType.Int16)]
-    [TestCase(typeof(int), ExpectedResult = DbType.Int32)]
-    [TestCase(typeof(long), ExpectedResult = DbType.Int64)]
-    [TestCase(typeof(object), ExpectedResult = DbType.Object)]
-    public DbType TypeToDbType_ReturnsExpectedType(Type sourceType)
+    [Theory]
+    [InlineData(typeof(string), DbType.String)]
+    [InlineData(typeof(byte[]), DbType.Binary)]
+    [InlineData(typeof(bool), DbType.Boolean)]
+    [InlineData(typeof(byte), DbType.Byte)]
+    [InlineData(typeof(DateTime), DbType.DateTime)]
+    [InlineData(typeof(decimal), DbType.Decimal)]
+    [InlineData(typeof(float), DbType.Single)]
+    [InlineData(typeof(double), DbType.Double)]
+    [InlineData(typeof(short), DbType.Int16)]
+    [InlineData(typeof(int), DbType.Int32)]
+    [InlineData(typeof(long), DbType.Int64)]
+    [InlineData(typeof(object), DbType.Object)]
+    public void TypeToDbType_ReturnsExpectedType(Type sourceType, DbType expected)
     {
         // Act
         var result = sourceType.TypeToDbType();
 
         // Assert
-        return result;
+        Assert.Equal(result, expected);
     }
 
-    [TestCase(typeof(int), 5, 3, ExpectedResult = 1)]
-    [TestCase(typeof(int), 5, 5, ExpectedResult = 0)]
-    [TestCase(typeof(int), 5, 8, ExpectedResult = -1)]
-    [TestCase(typeof(string), "abc", "def", ExpectedResult = -1)]
-    [TestCase(typeof(string), "abc", "abc", ExpectedResult = 0)]
-    [TestCase(typeof(string), "def", "abc", ExpectedResult = 1)]
-    [TestCase(typeof(bool), true, false, ExpectedResult = 1)]
-    [TestCase(typeof(bool), true, true, ExpectedResult = 0)]
-    [TestCase(typeof(bool), false, true, ExpectedResult = -1)]
+    [Theory]
+    [InlineData(typeof(int), 5, 3, 1)]
+    [InlineData(typeof(int), 5, 5, 0)]
+    [InlineData(typeof(int), 5, 8, -1)]
+    [InlineData(typeof(string), "abc", "def", -1)]
+    [InlineData(typeof(string), "abc", "abc", 0)]
+    [InlineData(typeof(string), "def", "abc", 1)]
+    [InlineData(typeof(bool), true, false, 1)]
+    [InlineData(typeof(bool), true, true, 0)]
+    [InlineData(typeof(bool), false, true, -1)]
     // Add more test cases for other types and scenarios
-    public int Compare_ReturnsExpectedResult(Type type, object compareValue, object valueToCompare)
+    public void Compare_ReturnsExpectedResult(Type type, object compareValue, object valueToCompare, int expected)
     {
         // Act
         var result = type.Compare(compareValue, valueToCompare);
 
         // Assert
-        return result;
+        Assert.Equal(result, expected);
     }
 
-    [Test]
+    [Fact]
     public void CompareArrays_NullArrays_ReturnsZero()
     {
         // Arrange
@@ -60,24 +61,24 @@ public class DbConvertExtensionTests
         var result = firstArray.CompareArrays(secondArray);
 
         // Assert
-        Assert.AreEqual(0, result);
+        Assert.Equal(0, result);
     }
 
-    [Test]
+    [Fact]
     public void CompareArrays_FirstArrayNull_ReturnsZero()
     {
         // Arrange
-        object?[] firstArray = null;
+        object?[]? firstArray = null;
         object?[] secondArray = { 1, 2, 3 };
 
         // Act
         var result = firstArray.CompareArrays(secondArray);
 
         // Assert
-        Assert.AreEqual(1, result);
+        Assert.Equal(1, result);
     }
 
-    [Test]
+    [Fact]
     public void ConvertToRightDbType_NullValue_ReturnsNull()
     {
         // Arrange
@@ -88,10 +89,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertToRightDbType(typeName);
 
         // Assert
-        Assert.IsNull(result);
+        Assert.Null(result);
     }
 
-    [Test]
+    [Fact]
     public void ConvertToRightDbType_ValidValue_ReturnsConvertedValue()
     {
         // Arrange
@@ -102,10 +103,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertToRightDbType(typeName);
 
         // Assert
-        Assert.AreEqual(123, result);
+        Assert.Equal(123, result);
     }
 
-    [Test]
+    [Fact]
     public void ConvertToRightDbType_InvalidType_ReturnsNull()
     {
         // Arrange
@@ -116,10 +117,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertToRightDbType(typeName);
 
         // Assert
-        Assert.IsNotNull(result);
+        Assert.True(null != result);
     }
 
-    [Test]
+    [Fact]
     public void ConvertToRightType_NullValue_ReturnsNull()
     {
         // Arrange
@@ -130,10 +131,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertToRightType(type);
 
         // Assert
-        Assert.IsNull(result);
+        Assert.Null(result);
     }
 
-    [Test]
+    [Fact]
     public void ConvertToRightType_ValidValue_ReturnsConvertedValue()
     {
         // Arrange
@@ -144,10 +145,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertToRightType(type);
 
         // Assert
-        Assert.AreEqual(456, result);
+        Assert.Equal(456, result);
     }
 
-    [Test]
+    [Fact]
     public void DescribeAsString_NullValue_ReturnsNullString()
     {
         // Arrange
@@ -157,10 +158,10 @@ public class DbConvertExtensionTests
         var result = value.DescribeAsString();
 
         // Assert
-        Assert.AreEqual("[NULL]", result);
+        Assert.Equal("[NULL]", result);
     }
 
-    [Test]
+    [Fact]
     public void DescribeAsString_ArrayValue_ReturnsArrayDescription()
     {
         // Arrange
@@ -170,10 +171,10 @@ public class DbConvertExtensionTests
         var result = value.DescribeAsString();
 
         // Assert
-        Assert.AreEqual("[Array - Dimensions:1]{0}:1, {1}:2, {2}:3", result);
+        Assert.Equal("[Array - Dimensions:1]{0}:1, {1}:2, {2}:3", result);
     }
 
-    [Test]
+    [Fact]
     public void IncrementIndexes_NonNullArray_ReturnsIncrementedIndexes()
     {
         // Arrange
@@ -184,10 +185,10 @@ public class DbConvertExtensionTests
         var result = arrayToExamine.IncrementIndexes(ref arrayPositions);
 
         // Assert
-        Assert.AreEqual(new[] { 0, 1 }, result);
+        Assert.Equal(new[] { 0, 1 }, result);
     }
 
-    [Test]
+    [Fact]
     public void CompareArrays_NullFirstArray_ReturnsComparisonResult()
     {
         // Arrange
@@ -198,10 +199,10 @@ public class DbConvertExtensionTests
         var result = firstArray.CompareArrays(secondArray);
 
         // Assert
-        Assert.AreEqual(1, result); // Adjust the expected result based on your specific logic
+        Assert.Equal(1, result); // Adjust the expected result based on your specific logic
     }
 
-    [Test]
+    [Fact]
     public void CompareArrays_NullSecondArray_ReturnsComparisonResult()
     {
         // Arrange
@@ -212,10 +213,10 @@ public class DbConvertExtensionTests
         var result = firstArray.CompareArrays(secondArray);
 
         // Assert
-        Assert.AreEqual(-1, result); // Adjust the expected result based on your specific logic
+        Assert.Equal(-1, result); // Adjust the expected result based on your specific logic
     }
 
-    [Test]
+    [Fact]
     public void ConvertTo_NullValue_ReturnsDefault()
     {
         // Arrange
@@ -225,10 +226,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertTo<int?>();
 
         // Assert
-        Assert.IsNull(result);
+        Assert.Null(result);
     }
 
-    [Test]
+    [Fact]
     public void ConvertTo_EnumValueAsString_ReturnsEnumValue()
     {
         // Arrange
@@ -239,10 +240,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertTo<YourEnum>();
 
         // Assert
-        Assert.AreEqual(YourEnum.EnumValue, result);
+        Assert.Equal(YourEnum.EnumValue, result);
     }
 
-    [Test]
+    [Fact]
     public void ConvertTo_EnumValueAsInt_ReturnsEnumValue()
     {
         // Arrange
@@ -253,10 +254,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertTo<YourEnum>();
 
         // Assert
-        Assert.AreEqual(YourEnum.EnumValue, result);
+        Assert.Equal(YourEnum.EnumValue, result);
     }
 
-    [Test]
+    [Fact]
     public void EnumTryParse_ValidInput_ReturnsTrueAndParsedValue()
     {
         // Arrange
@@ -267,11 +268,11 @@ public class DbConvertExtensionTests
         var result = DbConvertExtension.EnumTryParse<YourEnum>(input, out var parsedEnum);
 
         // Assert
-        Assert.IsTrue(result);
-        Assert.AreEqual(YourEnum.EnumValue, parsedEnum);
+        Assert.True(result);
+        Assert.Equal(YourEnum.EnumValue, parsedEnum);
     }
 
-    [Test]
+    [Fact]
     public void EnumTryParse_InvalidInput_ReturnsFalseAndDefault()
     {
         // Arrange
@@ -282,8 +283,8 @@ public class DbConvertExtensionTests
         var result = DbConvertExtension.EnumTryParse<YourEnum>(input, out var parsedEnum);
 
         // Assert
-        Assert.IsFalse(result);
-        Assert.AreEqual(default(YourEnum), parsedEnum);
+        Assert.False(result);
+        Assert.Equal(default(YourEnum), parsedEnum);
     }
 
     public void ConvertToRightType_InvalidType_ReturnsNull()
@@ -296,10 +297,10 @@ public class DbConvertExtensionTests
         var result = value.ConvertToRightType(type);
 
         // Assert
-        Assert.IsNull(result);
+        Assert.Null(result);
     }
 
-    [Test]
+    [Fact]
     public void DescribeAsString_ArrayValue_ReturnsDescription()
     {
         // Arrange
@@ -309,10 +310,10 @@ public class DbConvertExtensionTests
         var result = value.DescribeAsString();
 
         // Assert
-        Assert.AreEqual("[Array - Dimensions:1]{0}:1, {1}:2, {2}:3", result);
+        Assert.Equal("[Array - Dimensions:1]{0}:1, {1}:2, {2}:3", result);
     }
 
-    [Test]
+    [Fact]
     public void DescribeAsString_NullValue_ReturnsNullDescription()
     {
         // Arrange
@@ -322,10 +323,10 @@ public class DbConvertExtensionTests
         var result = value.DescribeAsString();
 
         // Assert
-        Assert.AreEqual("[NULL]", result);
+        Assert.Equal("[NULL]", result);
     }
 
-    [Test]
+    [Fact]
     public void DumpIndexes_ValidIndexes_ReturnsDumpedIndexes()
     {
         // Arrange
@@ -335,10 +336,10 @@ public class DbConvertExtensionTests
         var result = indexes.DumpIndexes();
 
         // Assert
-        Assert.AreEqual("{1, 2, 3}", result);
+        Assert.Equal("{1, 2, 3}", result);
     }
 
-    [Test]
+    [Fact]
     public void IncrementIndexes_ValidIndexes_ReturnsIncrementedIndexes()
     {
         // Arrange
@@ -349,20 +350,20 @@ public class DbConvertExtensionTests
         var result = arrayToExamine.IncrementIndexes(ref indexes);
 
         // Assert
-        Assert.AreEqual(new[] { 1, 0 }, result);
+        Assert.Equal(new[] { 1, 0 }, result);
     }
 
-    [Test]
+    [Fact]
     public void IncrementIndexes_NullArrayToExamine_ReturnsNull()
     {
         // Arrange
-        Array arrayToExamine = Array.CreateInstance(typeof(int), 0);
-        int[] indexes = null;
+        Array arrayToExamine = new int[0];
+        int[]? indexes = null;
 
         // Act
         var result = arrayToExamine.IncrementIndexes(ref indexes);
 
         // Assert
-        Assert.IsNull(result);
+        Assert.Null(result);
     }
 }

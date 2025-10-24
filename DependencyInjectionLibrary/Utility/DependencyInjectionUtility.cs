@@ -5,7 +5,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 #if NETSTANDARD
 using System.Text;
-using DependencyInjectionLibrary;
 #endif
 
 namespace DependencyInjectionLibrary;
@@ -31,7 +30,7 @@ public class DependencyInjectionUtility
         _builder = new DependencyInjectionConfigurationBuilder();
         var builder = _builder.AddInMemoryCollection(JsonConfigurationParser.Parse(json));
 #if !NET35 && !NET40 && !NET45  && !NET461 
-        builder = _builder.AddJsonStream(new MemoryStreamDisposedAtCollection(System.Text.Encoding.ASCII.GetBytes(json)));
+        builder = _builder.AddJsonStream(new MemoryStreamDisposedAtCollection(Encoding.ASCII.GetBytes(json)));
 #endif
 #if NET40
         builder = _builder.AddJsonFile(GetJsonPath(variable));

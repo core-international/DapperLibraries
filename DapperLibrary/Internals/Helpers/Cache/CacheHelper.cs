@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Runtime.Caching;
 
 namespace DapperLibrary.Cache;
@@ -61,6 +62,21 @@ internal class CacheHelper : ICacheUtility
         }
 
         return false;
+    }
+
+    public bool RemoveValueFromCacheContaining(params string[] keys)
+    {
+        ObjectCache cache = Default;
+        var returnValue = false;
+        var allKeys = cache.Select(kvp => kvp.Key).ToList();
+        foreach (var currentKey in allKeys)
+        {
+            if (keys.All(k => currentKey.Contains(k)))
+            {
+                returnValue |= RemoveValueFromCache(currentKey);
+            }
+        }
+        return returnValue;
     }
 
     public void Clear()

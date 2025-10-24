@@ -1,14 +1,15 @@
+using DapperLibrary.Cache;
+using DapperLibrary.Progress;
+using DapperLibrary.Statements;
+using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
-using DapperLibrary.Cache;
 using DapperLibrary.Data.Manipulation;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Progress;
-using DapperLibrary.Statements;
-using Microsoft.Extensions.Logging;
 using static System.String;
 
 namespace DapperLibrary.Data.Context;
@@ -66,30 +67,42 @@ public static partial class CreateTableExtension
     {
         if (addDateSuffix)
         {
-            table.TableName += DateTime.Now.ToString("yyyyMMdd_hhmmss");
+            if (table != null)
+            {
+                table.TableName += DateTime.Now.ToString("yyyyMMdd_hhmmss");
+            }
         }
 
-        var dataTable = table.CloneWithName();
-        var list = table.PrimaryKey.Select(p => p.ColumnName).ToList();
-        dataTable.PrimaryKey = dataTable.Columns.Cast<DataColumn>().Where(c => list.Contains(c.ColumnName)).ToArray();
-        dataTable.LoadTableAsInsert(table.ToDataReader());
-
-        await dapperContext.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable, 
-            primaryKeySize, emptyTable, where, values, logger, progressNotifier);
-        if (rowPreProcessor != null)
+        if (table != null)
         {
-            logger?.LogInformation($"Generating new UUIDs for table {dataTable.TableName}.");
+            var dataTable = table.CloneWithName();
+            var list = table.PrimaryKey.Select(p => p.ColumnName).ToList()?? new List<string>();
+            if (dataTable != null)
+            {
+                dataTable.PrimaryKey =
+                    dataTable.Columns.Cast<DataColumn>().Where(c => list.Contains(c.ColumnName)).ToArray();
+                dataTable.LoadTableAsInsert(table.ToDataReader());
 
-            await rowPreProcessor.PreProcessBeforeSaveAsync(dataTable, dapperContext, connectionStringName, logger,
-                progressNotifier);
+                await dapperContext.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
+                    primaryKeySize, emptyTable, where, values, logger, progressNotifier);
+                if (rowPreProcessor != null)
+                {
+                    logger?.LogInformation($"Generating new UUIDs for table {dataTable.TableName}.");
+
+                    await rowPreProcessor.PreProcessBeforeSaveAsync(dataTable, dapperContext, connectionStringName, logger,
+                        progressNotifier);
+                }
+
+                var saveDataTable = await SaveChangesInDataTable.SaveChangesInDataTableAsync(dapperContext,
+                    connectionStringName, conflictOption,
+                    logger,
+                    progressNotifier, dataTable);
+
+                return saveDataTable;
+            }
         }
 
-        var saveDataTable = await SaveChangesInDataTable.SaveChangesInDataTableAsync(dapperContext,
-            connectionStringName, conflictOption,
-            logger,
-            progressNotifier, dataTable);
-
-        return saveDataTable;
+        return 0;
     }
 
     public static async Task<int?> CreateOrEmptyTableWithConnectionAsync(this IDapperContext context,
@@ -102,13 +115,14 @@ public static partial class CreateTableExtension
         await DbConnectionUtility.OpenConnectionAsync(dbConnection, context.Runner);
         var dbCommand = dbConnection.CreateCommand();
         dbCommand.Transaction = context.Transaction;
-        if (!await dbConnection.TableExistsAsync(dataTable.TableName, context.Runner))
+        if (!await dbConnection.TableExistsAsync(dataTable?.TableName??Empty, context.Runner))
         {
             return await dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, context.DatabaseModel, context.PauseExecution, context.Runner, logger);
         }
-        else if (emptyTable)
+
+        if (emptyTable)
         {
-            return await dbCommand.EmptyDataTableAsync(context.DatabaseModel, context.ParameterModel, dataTable.TableName, where, context.PauseExecution, context.Runner, values);
+            return await dbCommand.EmptyDataTableAsync(context.DatabaseModel, context.ParameterModel, dataTable?.TableName??string.Empty, where, context.PauseExecution, context.Runner, values);
         }
 
         return null;
@@ -162,7 +176,7 @@ public static partial class CreateTableExtension
         return runAsync.Result;
     }
 
-    public static string? DropTableIfExistsWithConnection(this IDapperContext context, string connectionStringToRead,
+    public static string DropTableIfExistsWithConnection(this IDapperContext context, string connectionStringToRead,
         string tableName, ILogger? logger = null)
     {
         var runAsync = context.Runner.ExecuteAsync(() => context.DropTableIfExistsWithConnectionAsync(connectionStringToRead, tableName, logger));
@@ -183,7 +197,7 @@ public static partial class CreateTableExtension
     public static async Task<string> DropTableIfExistsWithConnectionAsync(this IDapperContext context,
         string dapperContextConnectionStringToRead, DataTable? dataTable, ILogger? logger = null)
     {
-        return await DropTableIfExistsWithConnectionAsync(context, dapperContextConnectionStringToRead, dataTable.TableName, logger);
+        return await DropTableIfExistsWithConnectionAsync(context, dapperContextConnectionStringToRead, dataTable?.TableName??string.Empty, logger);
     }
 
     public static async Task<bool> TableExistsWithConnectionAsync(this IDapperContext context,
@@ -201,7 +215,12 @@ public static partial class CreateTableExtension
             {
                 var commandText = $"drop table {context.EncloseInIdentifiers(tableName)}";
                 await context.SetDataAsync(commandText);
-                CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{tableName}");
+                if (tableName != null)
+                {
+                    CacheUtility.Instance.RemoveValueFromCacheContaining(tableName, context.ConnectionString.Current.ConnectionString);
+                    CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{tableName}");
+                }
+
                 CacheUtility.Instance.RemoveValueFromCache("Tables");
                 return commandText;
             }

@@ -1,11 +1,11 @@
-﻿using System;
-using System.Data;
-using System.Data.Common;
-#if NETFRAMEWORK
+﻿#if NETFRAMEWORK
 using System.Data.SqlClient;
 #else
 using Microsoft.Data.SqlClient;
 #endif
+using System;
+using System.Data;
+using System.Data.Common;
 using Xunit;
 
 namespace DapperLibrary.SqlServer.Test;

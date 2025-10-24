@@ -42,11 +42,10 @@
         </AssemblyAttribute>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Logging" Condition="'$(TargetFramework)'=='net5.0' or '$(TargetFramework)'=='net6.0'" Version="$(MicrosoftExtensionsLoggingVersion)" />
         <PackageReference Include="Microsoft.Extensions.Logging" Condition="'$(TargetFramework)'=='net461'" Version="2.2.0" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Condition="'$(TargetFramework)'=='net7.0'" Version="7.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Condition="'$(TargetFramework)'=='net8.0'" Version="8.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" Condition="'$(TargetFramework)'=='net5.0' or '$(TargetFramework)'=='net6.0' or '$(TargetFramework)'=='net7.0' or '$(TargetFramework)'=='net8.0'" />
         <PackageReference Include="Microsoft.Win32.Registry" Condition="'$(TargetFramework)'=='net5.0' or '$(TargetFramework)'=='net6.0' or '$(TargetFramework)'=='net7.0' or '$(TargetFramework)'=='net8.0'" Version="5.0.0.0" />
+        <PackageReference Include="Net4x.Configuration.Library" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Extensions.Logging.Library" Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.StandardTypesWrappers" Version="$(WrapperGeneratorVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />

@@ -1,17 +1,15 @@
-#if NETSTANDARD
-using Microsoft.Data.SqlClient;
-using System.Data;
-#elif NET461
+#if NET461
 extern alias ms;
-
-using SqlDbType =ms::System.Data.SqlDbType;
+using SqlDbType=ms::System.Data.SqlDbType;
 #else
-using System.Data;
+using SqlDbType=System.Data.SqlDbType;
 #endif
 using System;
 using System.Data.Odbc;
 using System.Data.OleDb;
+using System.Drawing;
 using System.Globalization;
+using DapperLibrary.Data.Mapping;
 using DapperLibrary.DbContexts;
 
 namespace DapperLibrary.Data.Helpers;
@@ -31,13 +29,13 @@ internal class DatabaseTypesHelper
         {
             switch (_database.Factory.ProviderType.Namespace)
             {
-                case Mapping.StandardProviders.Odbc:
+                case StandardProviders.Odbc:
                     return "1000";
 
-                case Mapping.StandardProviders.OleDb:
+                case StandardProviders.OleDb:
                     return "1000";
 
-                case Mapping.StandardProviders.SqlClient:
+                case StandardProviders.SqlClient:
                     return "MAX";
 
             }
@@ -52,13 +50,13 @@ internal class DatabaseTypesHelper
         {
             switch (_database.Factory.ProviderType.Namespace)
             {
-                case Mapping.StandardProviders.Odbc:
+                case StandardProviders.Odbc:
                     return $"{FixedStringType}({32})";
 
-                case Mapping.StandardProviders.OleDb:
+                case StandardProviders.OleDb:
                     return $"{FixedStringType}({32})";
 
-                case Mapping.StandardProviders.SqlClient:
+                case StandardProviders.SqlClient:
                     return SqlDbType.UniqueIdentifier.ToString();
             }
 
@@ -70,7 +68,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardBoolType(out var boolType, _database))
+            if (StandardProviders.StandardBoolType(out var boolType, _database))
             {
                 return boolType;
             }
@@ -83,7 +81,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardDateTime(out var dateType, _database))
+            if (StandardProviders.StandardDateTime(out var dateType, _database))
             {
                 return dateType;
             }
@@ -96,7 +94,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardDateTimeOffset(out var dateType, _database))
+            if (StandardProviders.StandardDateTimeOffset(out var dateType, _database))
             {
                 return dateType;
             }
@@ -109,7 +107,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardDecimal(out var decimalType, _database))
+            if (StandardProviders.StandardDecimal(out var decimalType, _database))
             {
                 return decimalType;
             }
@@ -122,7 +120,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardDouble(out var doubleType, _database))
+            if (StandardProviders.StandardDouble(out var doubleType, _database))
             {
                 return doubleType;
             }
@@ -135,7 +133,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardChar(out var fixedStringType, _database))
+            if (StandardProviders.StandardChar(out var fixedStringType, _database))
             {
                 return fixedStringType;
             }
@@ -148,7 +146,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardInteger(out var intType, _database))
+            if (StandardProviders.StandardInteger(out var intType, _database))
             {
                 return intType;
             }
@@ -161,7 +159,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardBigInt(out var longType, _database))
+            if (StandardProviders.StandardBigInt(out var longType, _database))
             {
                 return longType;
             }
@@ -176,13 +174,13 @@ internal class DatabaseTypesHelper
         {
             switch (_database.Factory.ProviderType.Namespace)
             {
-                case Mapping.StandardProviders.Odbc:
+                case StandardProviders.Odbc:
                     return OdbcType.SmallInt;
 
-                case Mapping.StandardProviders.OleDb:
+                case StandardProviders.OleDb:
                     return OleDbType.SmallInt;
 
-                case Mapping.StandardProviders.SqlClient:
+                case StandardProviders.SqlClient:
                     return SqlDbType.SmallInt;
             }
 
@@ -194,7 +192,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardSingle(out var singleType, _database))
+            if (StandardProviders.StandardSingle(out var singleType, _database))
             {
                 return singleType;
             }
@@ -207,7 +205,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardVarChar(out var stringType, _database))
+            if (StandardProviders.StandardVarChar(out var stringType, _database))
             {
                 return stringType;
             }
@@ -220,7 +218,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardTinyInt(out var tinyIntType, _database))
+            if (StandardProviders.StandardTinyInt(out var tinyIntType, _database))
             {
                 return tinyIntType;
             }
@@ -233,7 +231,7 @@ internal class DatabaseTypesHelper
     {
         get
         {
-            if (Mapping.StandardProviders.StandardBinary(out var variantType, _database))
+            if (StandardProviders.StandardBinary(out var variantType, _database))
             {
                 return variantType;
             }
@@ -244,7 +242,7 @@ internal class DatabaseTypesHelper
 
     public Enum? CastValueToCorrectDatabaseType(int value)
     {
-        if (Mapping.StandardProviders.StandardCastValueToCorrectDatabaseType(value, out var @enum, _database))
+        if (StandardProviders.StandardCastValueToCorrectDatabaseType(value, out var @enum, _database))
         {
             return @enum;
         }
@@ -322,7 +320,7 @@ internal class DatabaseTypesHelper
             {
                 returnValue = databaseTypes.StringType;
             }
-            else if (valueType.FullName == typeof(System.Drawing.Color).FullName)
+            else if (valueType.FullName == typeof(Color).FullName)
             {
                 returnValue = databaseTypes.StringType;
             }

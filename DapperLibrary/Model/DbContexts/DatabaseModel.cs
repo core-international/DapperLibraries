@@ -1,14 +1,15 @@
 using System;
+using DapperLibrary.Model;
 
 namespace DapperLibrary.DbContexts;
 
-public class DatabaseModel
+public class DatabaseModel : IDatabaseModel
 {
     public string DumpedCommand { get; set; } = string.Empty;
 
-    internal event EventHandler<CommandDumpArgs>? CommandDumped;
+    public event EventHandler<CommandDumpArgs>? CommandDumped;
 
-    internal void AppendDumpedCommand(string value)
+    public void AppendDumpedCommand(string value)
     {
         CommandDumped?.Invoke(this, new CommandDumpArgs(value));
         if (!string.IsNullOrEmpty(DumpedCommand) && !string.IsNullOrEmpty(value))
@@ -19,7 +20,7 @@ public class DatabaseModel
         DumpedCommand += value;
     }
 
-    internal bool DumpCommand { get; set; }
+    public bool DumpCommand { get; set; }
 
     public string BeginDelimiter { get; set; } = "[";
 
@@ -28,6 +29,8 @@ public class DatabaseModel
     public string EndOfStatement { get; set; } = "GO";
 
     public string ParameterPrefix { get; set; } = "@";
+
+    public string ParameterName { get; set; } = "Par";
 
     public bool AddIndex { get; set; } = true;
 
@@ -63,7 +66,7 @@ public class DatabaseModel
     
     public bool ConvertNamesToUpperCase { get; set; }
     
-    public string IdentityInitializer { get; set; }
+    public string? IdentityInitializer { get; set; }
 
     public string GuidType { get; set; } = "uniqueidentifier";
     public Enum? BoolType { get; set; }

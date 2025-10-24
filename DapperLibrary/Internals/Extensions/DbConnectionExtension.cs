@@ -1,13 +1,14 @@
-using DapperLibrary.Cache;
-using DapperLibrary.Data.Manipulation;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Statements;
-using DapperLibrary.Tasks;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
+using DapperLibrary.Cache;
+using DapperLibrary.Data.Manipulation;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Model;
+using DapperLibrary.Statements;
+using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
 
@@ -38,7 +39,7 @@ internal static class DbConnectionExtension
     }
 
     public static async Task<DbCommand> CreateTableIfNotExistsAsync(this DbConnection connection,
-        DataTable loadedEntityTable, string tableName, int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, IRunner? dapperTask, DbTransaction? transaction = null,
+        DataTable loadedEntityTable, string tableName, int primaryKeySize, IDatabaseModel databaseModel, bool pauseExecute, IRunner? dapperTask, DbTransaction? transaction = null,
         ILogger? logger = null)
     {
         var dbCommand = connection.CreateCommand();
@@ -62,7 +63,18 @@ internal static class DbConnectionExtension
 #endif
                 );
             }
-            CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
+
+            var name = dataTable.TableName;
+            if (name != null)
+            {
+                CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{name}");
+                var connectionString = dbCommand.Connection?.ConnectionString;
+                if (connectionString != null)
+                {
+                    CacheUtility.Instance.RemoveValueFromCacheContaining(name, connectionString);
+                }
+            }
+
             CacheUtility.Instance.RemoveValueFromCache("Tables");
             if (isClosed)
             {

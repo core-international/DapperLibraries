@@ -1,11 +1,8 @@
 #if NET461 || NET40 || NET45
 extern alias ms;
-using ConnectionStringSettingsAlias = ms::System.Configuration.ConnectionStringSettings;
+using ConnectionStringSettings = ms::System.Configuration.ConnectionStringSettings;
 #else
-using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
-#endif
-#if NET35 || NET40 || NET45
-using DapperLibrary.Configuration;
+using ConnectionStringSettings = System.Configuration.ConnectionStringSettings;
 #endif
 using System.Data.SQLite;
 using DapperLibrary.DbContexts;
@@ -15,7 +12,7 @@ namespace DapperLibrary.InMemory.DbContexts;
 
 public class InMemoryDapperContext: SQLiteDapperContext
 {
-    private static readonly ConnectionStringSettingsAlias _connectionStringSettings = new("ConnectionString",
+    private static readonly ConnectionStringSettings _connectionStringSettings = new("ConnectionString",
         "Data Source=InMemory;Mode=Memory;Cache=Shared", typeof(SQLiteParameter).Namespace);
 
     public new static ContextCreator Use()

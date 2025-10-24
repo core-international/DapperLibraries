@@ -1,14 +1,14 @@
+using DapperLibrary.Cache;
+using DapperLibrary.Data.Manipulation;
+using DapperLibrary.DbContexts;
+using DapperLibrary.Model;
+using DapperLibrary.Properties;
+using DapperLibrary.Tasks;
 using System;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Windows.Input;
-using DapperLibrary.Cache;
-using DapperLibrary.Data.Manipulation;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Properties;
-using DapperLibrary.Tasks;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace DapperLibrary;
@@ -60,7 +60,7 @@ internal static class DbCommandExtension
     }
 
     public static async Task<int?> CreateDataTableAsync(this DbCommand dbCommand, DataTable? dataTable,
-        int primaryKeySize, DatabaseModel databaseModel, bool pauseExecute, IRunner? dapperTask, ILogger? logger = null)
+        int primaryKeySize, IDatabaseModel databaseModel, bool pauseExecute, IRunner? dapperTask, ILogger? logger = null)
     {
         var createTableSql = databaseModel.GetCreateTableSql(dataTable, primaryKeySize, 14, 2, logger);
         var connection = dbCommand.Connection;
@@ -77,7 +77,13 @@ internal static class DbCommandExtension
             dapperTask
 #endif
         );
-        CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{dataTable.TableName}");
+        var tableName = dataTable?.TableName;
+        if (tableName != null)
+        {
+            CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{tableName}");
+            CacheUtility.Instance.RemoveValueFromCacheContaining(tableName, dbCommand.Connection.ConnectionString);
+        }
+
         CacheUtility.Instance.RemoveValueFromCache("Tables");
         if (notOpen)
         {
@@ -96,7 +102,7 @@ internal static class DbCommandExtension
         return runAsync.Result;
     }
 
-    public static async Task<int?> EmptyDataTableAsync(this DbCommand dbCommand, DatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute, IRunner? dapperTask,
+    public static async Task<int?> EmptyDataTableAsync(this DbCommand dbCommand, IDatabaseModel databaseModel, ParameterModel parameterModel, string tableName, string where, bool pauseExecute, IRunner? dapperTask,
         params object?[] values)
     {
         if (string.IsNullOrEmpty(where))
@@ -105,7 +111,7 @@ internal static class DbCommandExtension
         }
 
         dbCommand.CommandText = $"delete from {databaseModel.EncloseInIdentifiers(tableName)} where {where}";
-        dbCommand.PrepareCommandParameters(parameterModel, dbCommand.CommandText, values);
+        dbCommand.PrepareCommandParameters(databaseModel, parameterModel, dbCommand.CommandText, values);
         try
         {
             if (databaseModel.DumpCommand)
@@ -120,6 +126,10 @@ internal static class DbCommandExtension
                     dapperTask
 #endif
                 );
+                if (values != null)
+                {
+                    databaseModel.SetOutputParameterValues(values!, dbCommand);
+                }
             }
         }
         catch (Exception e)
@@ -161,9 +171,9 @@ internal static class DbCommandExtension
     }
 #endif
 
-    public static string PrepareCommandParameters(this DbCommand dbCommand, ParameterModel parameterModel, string? commandText, object?[] values)
+    public static string PrepareCommandParameters(this DbCommand dbCommand, IDatabaseModel databaseModel, ParameterModel parameterModel, string? commandText, object?[] values)
     {
-        return parameterModel.PrepareCommandParameters.Invoke(dbCommand, commandText??string.Empty, values!);
+        return parameterModel.PrepareCommandParameters.Invoke(databaseModel, dbCommand, commandText ?? string.Empty, values);
     }
 
     public static string DumpCommand(this DbCommand? dbCommand)
@@ -207,7 +217,7 @@ internal static class DbCommandExtension
             {
                 commandText = string.Format(Resources.DbCommandExtension_DumpCommand_Error, commandText);
             }
-            return commandText;
+            return commandText ?? string.Empty;
         }
 
         return string.Empty;

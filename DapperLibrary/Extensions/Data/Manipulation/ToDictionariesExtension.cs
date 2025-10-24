@@ -21,7 +21,7 @@ public static class ToDictionariesExtension
         reader.Close();
     }
 
-    public static IEnumerable<Map<string, object?>> ToDictionaries(this DataTable? table)
+    public static IEnumerable<Map<string, object?>> ToDictionaries(this DataTable table)
     {
         foreach (DataRow tableRow in table.Rows)
         {

@@ -1,6 +1,4 @@
-#if !NET35 && !NET40
-using Microsoft.Extensions.Configuration;
-#endif
+using System.Configuration;
 using System.Data;
 using System.Data.Common;
 using DapperLibrary.Data;
@@ -8,7 +6,9 @@ using DapperLibrary.DbContexts;
 using DapperLibrary.Test.Helpers;
 using NSubstitute;
 using Xunit;
-using System.Configuration;
+#if !NET35 && !NET40
+using Microsoft.Extensions.Configuration;
+#endif
 
 namespace DapperLibrary.Test.DbContexts;
 #if NET45 || NET461
@@ -17,8 +17,7 @@ using ConfigurationManagerAlias = ms::System.Configuration.ConfigurationManager;
 using ConnectionModelAlias = ms::System.Configuration.ConnectionStringSettings;
 
 #else
-using ConnectionModelAlias = System.Configuration.ConnectionStringSettings;
-using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
+using ConnectionModelAlias = ConnectionStringSettings;
 #endif
 
 public class DapperContextTests
@@ -150,11 +149,7 @@ public class DapperContextTests
         // Assert
         Assert.NotNull(context);
 #if !NET461 && !NET45
-        Assert.Equal(model
-            .ConnectionString
-            , context._model
-                .ConnectionString
-            );
+        Assert.Equal(model.ConnectionString, context.ConnectionStringModel?.ConnectionString);
         Assert.Equal(model.ConnectionString, context.GetConnectionString());
 #endif
     }

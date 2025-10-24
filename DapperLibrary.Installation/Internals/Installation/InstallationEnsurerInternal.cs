@@ -1,5 +1,7 @@
-using System.Diagnostics;
 using Microsoft.Win32;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using ConfigurationLibrary.Arguments;
 
 namespace DapperLibrary.Installation;
 
@@ -13,8 +15,15 @@ internal class InstallationEnsurerInternal : IInstallationEnsurer
         _logger = logger;
     }
 
-    public virtual void EnsureIsInstalled(IFileDownloader fileDownloader, string urlOrPath, params string[] keywords)
+    public virtual bool EnsureIsInstalled(IFileDownloader fileDownloader, string urlOrPath, params string[] keywords)
     {
+#if NET5_0_OR_GREATER
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && ArgumentGetter.Instance.BooleanFromArguments["UseDocker"])
+        {
+            DockerInstaller.EnsureDockerInstalled();
+            return false;
+        }
+#endif
         var installedApps = GetInstalledApps().Select(ia => ia ?? string.Empty).ToList();
         var ensureLocalDb = installedApps.Any(ia => keywords.All(ia.Contains));
 
@@ -53,6 +62,8 @@ internal class InstallationEnsurerInternal : IInstallationEnsurer
                 _logger?.Log(DiagnosticLevel.Error, e, $"Error in {nameof(EnsureIsInstalled)}", null);
             }
         }
+
+        return true;
     }
 
     public virtual List<string?> GetInstalledApps()

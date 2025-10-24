@@ -1,4 +1,5 @@
 using System;
+using System.Data;
 using System.Data.Common;
 using System.Threading.Tasks;
 using DapperLibrary.Statements;
@@ -10,23 +11,37 @@ public partial class DapperContext
     public virtual DbDataReader? GetDataReaderWithConnection(string connectionStringName, string? commandText,
         params object?[] values)
     {
+        return GetDataReaderWithConnection(connectionStringName, commandText, CommandType.Text, values);
+    }
+
+    public virtual Task<DbDataReader?> GetDataReaderWithConnectionAsync(string connectionStringName,
+        string? commandText,
+        params object?[] values)
+    {
+        return GetDataReaderWithConnectionAsync(connectionStringName, commandText, CommandType.Text, values);
+    }
+
+    public virtual DbDataReader? GetDataReaderWithConnection(string connectionStringName, string? commandText, CommandType commandType,
+        params object?[] values)
+    {
         var runAsync = Runner.ExecuteAsync(() => GetDataReaderWithConnectionAsync(connectionStringName,
-            commandText, values));
+            commandText, commandType, values));
 
         WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
         return runAsync.Result;
     }
 
-    public virtual async Task<DbDataReader?> GetDataReaderWithConnectionAsync(string connectionStringName, string? commandText,
+    public virtual async Task<DbDataReader?> GetDataReaderWithConnectionAsync(string connectionStringName, string? commandText, CommandType commandType,
         params object?[] values)
     {
         try
         {
             var dbConnection = CreateConnection(connectionStringName);
             var dbCommand = dbConnection.CreateCommand();
+            dbCommand.CommandType = commandType;
             dbCommand.Transaction = Transaction;
             await DbConnectionUtility.OpenConnectionAsync(dbConnection, Runner);
-            dbCommand.PrepareCommandParameters(ParameterModel, commandText, values);
+            dbCommand.PrepareCommandParameters(DatabaseModel, ParameterModel, commandText, values);
             if (DumpCommand)
             {
                 DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
@@ -40,6 +55,10 @@ public partial class DapperContext
                     , Runner
 #endif
                     );
+                if (values != null)
+                {
+                    this.SetOutputParameterValues(values!, dbCommand);
+                }
             }
 
             if (dataReader != null)

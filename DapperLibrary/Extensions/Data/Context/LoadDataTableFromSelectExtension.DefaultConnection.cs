@@ -6,7 +6,7 @@ namespace DapperLibrary.Data.Context;
 
 public static partial class LoadDataTableFromSelectExtension
 {
-    public static DataTable LoadDataTableFromSelect(this IDapperContext context, string? select,
+    public static DataTable? LoadDataTableFromSelect(this IDapperContext context, string? select,
         params object?[] values)
     {
         return context.LoadDataTableFromSelectWithConnection(context.ConnectionStringToRead, select, values);

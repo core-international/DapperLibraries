@@ -61,26 +61,32 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
 
         var dataTable = table.CloneWithName();
         var list = table.PrimaryKey.Select(p => p.ColumnName).ToList();
-        dataTable.PrimaryKey = dataTable.Columns.Cast<DataColumn>().Where(c => list.Contains(c.ColumnName)).ToArray();
-        dataTable.LoadTableAsInsert(table.ToDataReader());
-
-        var sql = await dapperContext.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
-            primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver, logger, progressNotifier);
-        if (rowPreProcessor != null)
+        if (dataTable != null)
         {
-            if (logger != null)
+            dataTable.PrimaryKey =
+                dataTable.Columns.Cast<DataColumn>().Where(c => list.Contains(c.ColumnName)).ToArray();
+            dataTable.LoadTableAsInsert(table.ToDataReader());
+
+            var sql = await dapperContext.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
+                primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver, logger, progressNotifier);
+            if (rowPreProcessor != null)
             {
-                logger.LogInformation($"Generating new UUIDs for table {dataTable.TableName}.");
+                if (logger != null)
+                {
+                    logger.LogInformation($"Generating new UUIDs for table {dataTable.TableName}.");
+                }
+
+                await rowPreProcessor.PreProcessBeforeSaveAsync(dataTable, dapperContext, connectionStringName, logger,
+                    progressNotifier);
             }
 
-            await rowPreProcessor.PreProcessBeforeSaveAsync(dataTable, dapperContext, connectionStringName, logger,
-                progressNotifier);
+            var saveDataTable = await SaveChangesInDataTable.SaveChangesInDataTableAsync(dapperContext,
+                connectionStringName, conflictOption, logger, progressNotifier, dataTable);
+
+            return (saveDataTable, sql);
         }
 
-        var saveDataTable = await SaveChangesInDataTable.SaveChangesInDataTableAsync(dapperContext,
-            connectionStringName, conflictOption, logger, progressNotifier, dataTable);
-
-        return (saveDataTable, sql);
+        return (0, string.Empty);
     }
 
 }
