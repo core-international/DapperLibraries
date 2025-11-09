@@ -5,7 +5,8 @@ namespace SerilogLibrary.Logging;
 
 public class LoggerFilterRule
 {
-    public LoggerFilterRule(string? providerName, string? categoryName, LogLevel? logLevel, Func<string, string, LogLevel, bool>? filter)
+    public LoggerFilterRule(string? providerName, string? categoryName, LogLevel? logLevel, 
+        Func<string, string, LogLevel, bool>? filter)
     {
         ProviderName = providerName;
         CategoryName = categoryName;
@@ -23,6 +24,7 @@ public class LoggerFilterRule
 
     public override string ToString()
     {
-        return $"{nameof(ProviderName)}: '{ProviderName}', {nameof(CategoryName)}: '{CategoryName}', {nameof(LogLevel)}: '{LogLevel}', {nameof(Filter)}: '{Filter}'";
+        return $"{nameof(ProviderName)}: '{ProviderName}', {nameof(CategoryName)}: '{CategoryName}', {
+            nameof(LogLevel)}: '{LogLevel}', {nameof(Filter)}: '{Filter}'";
     }
 }

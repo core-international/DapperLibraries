@@ -3,6 +3,8 @@
     <Import Condition="Exists('$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" Project="$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" />
     <PropertyGroup>
         <TargetFrameworks>net35;net40;net45;net461;netstandard2.0;netstandard2.1</TargetFrameworks>
+        <NoWarn>$(NoWarn);MSB3267</NoWarn>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <IncludeSymbols>true</IncludeSymbols>
         <Nullable>enable</Nullable>
@@ -31,17 +33,39 @@
         <ProjectReference Include="..\DependencyInjectionLibrary\DependencyInjectionLibrary.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Condition="'$(TargetFramework)'=='net461' or '$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1'" Version="6.0.0" />
-        <PackageReference Include="Net4x.Extensions.Configuration.Library" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.Serilog" Condition="'$(TargetFramework)'=='net461' or '$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1'" Version="$(DapperLibrariesVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.Serilog.Extensions.Logging" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45' or '$(TargetFramework)'=='net461' or '$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1'" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45' or '$(TargetFramework)'=='net461' or '$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Condition="'$(TargetFramework)' == 'net461'" Version="6.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="6.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="6.0.0" />
+        <PackageReference Include="Net4x.Extensions.Configuration.Library" Condition="'$(TargetFramework)' == 'net35'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Extensions.Configuration.Library" Condition="'$(TargetFramework)' == 'net40'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Extensions.Configuration.Library" Condition="'$(TargetFramework)' == 'net45'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
-        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1' or '$(TargetFramework)'=='net461'" Version="9.0.0" />
+        <PackageReference Include="Net4x.Serilog" Condition="'$(TargetFramework)' == 'net461'" Version="$(DapperLibrariesVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(DapperLibrariesVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(DapperLibrariesVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Extensions.Logging" Condition="'$(TargetFramework)' == 'net35'" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Extensions.Logging" Condition="'$(TargetFramework)' == 'net40'" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Extensions.Logging" Condition="'$(TargetFramework)' == 'net45'" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Extensions.Logging" Condition="'$(TargetFramework)' == 'net461'" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Extensions.Logging" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Extensions.Logging" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SerilogExtensionsLoggingVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'net35'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'net40'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'net45'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'net461'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemTextJsonVersion)" />
+        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemTextJsonVersion)" />
+        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'net461'" Version="$(SystemTextJsonVersion)" />
     </ItemGroup>
     <ItemGroup>
-        <Reference Include="System.Configuration" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" PrivateAssets="all" />
-        <Reference Include="System.Linq" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+        <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net35'" PrivateAssets="all" />
+        <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net40'" PrivateAssets="all" />
+        <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net45'" PrivateAssets="all" />
+        <Reference Include="System.Linq" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Linq" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Linq" Condition="'$(TargetFramework)' == 'net45'" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>

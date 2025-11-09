@@ -19,17 +19,14 @@ public class DataTableWrapper : WrapperBase
         InitDataTable(dataTable);
     }
 
-    public override DataTable? DataTable { get; protected set; }
+    public override DataTable? DataTable { get; protected internal set; }
 
     public override string? TableName
     {
         get => DataTable?.TableName;
-        protected set
+        protected internal set
         {
-            if (DataTable != null)
-            {
-                DataTable.TableName = value;
-            }
+            DataTable?.TableName = value;
         }
     }
 

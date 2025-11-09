@@ -18,10 +18,12 @@ namespace DapperLibrary.StatementBuilder
         internal string ArrangeInsertForCountersInternal(string tableName, bool onOff)
         {
             string insertSql;
-            if (_context.Factory.ProviderType.Namespace != null && _context.Factory.ProviderType.Namespace.EndsWith($".{StandardProviders.SqlClient}"))
+            if (((DapperContext)_context).Factory.ProviderTypeNamespace != null && 
+                ((DapperContext)_context).Factory.ProviderTypeNamespace.EndsWith($".{StandardProviders.SqlClient}"))
             {
-                insertSql = "; IF (SELECT IDENT_CURRENT('" + tableName +
-                            "') )> 0 BEGIN SET IDENTITY_INSERT " + tableName + " " + (onOff ? "ON" : "OFF") + " END; ";
+                var off = onOff ? "ON" : "OFF";
+                insertSql =
+                    $"; IF (SELECT IDENT_CURRENT('{tableName}') )> 0 BEGIN SET IDENTITY_INSERT {tableName} {off} END; ";
             }
             else
             {
@@ -45,17 +47,16 @@ namespace DapperLibrary.StatementBuilder
             var beginDelimiter = _context.DatabaseModel.BeginDelimiter;
             var endDelimiter = _context.DatabaseModel.EndDelimiter;
             var initialOffset = 0;
-            return "DELETE FROM " + beginDelimiter + tableToDeleteFromTableName +
-                   endDelimiter + " WHERE " +
-                   new WhereBuilderInternal(_context)
-                       .MakePrimaryKeysWhere(columnsUsedInWhere, ref initialOffset);
+            return
+                $"DELETE FROM {beginDelimiter}{tableToDeleteFromTableName}{endDelimiter} WHERE {new WhereBuilderInternal(_context).MakePrimaryKeysWhere(columnsUsedInWhere, ref initialOffset)}";
         }
 
-        internal string CreateDeleteStatementInternal(string tableName, string[] columnsUsedInWhere, ref int offset)
+        internal string CreateDeleteStatementInternal(string tableName, string[] columnsUsedInWhere, 
+            ref int offset)
         {
             var beginDelimiter = _context.DatabaseModel.BeginDelimiter;
             var endDelimiter = _context.DatabaseModel.EndDelimiter;
-            var deleteSql = "DELETE FROM " + beginDelimiter + tableName + endDelimiter;
+            var deleteSql = $"DELETE FROM {beginDelimiter}{tableName}{endDelimiter}";
             string returnVal;
             if (columnsUsedInWhere != null && columnsUsedInWhere.Length <= 0)
             {
@@ -63,9 +64,8 @@ namespace DapperLibrary.StatementBuilder
             }
             else
             {
-                returnVal = deleteSql + " WHERE " +
-                            new WhereBuilderInternal(_context)
-                                .MakePrimaryKeysWhere(columnsUsedInWhere, ref offset);
+                returnVal =
+                    $"{deleteSql} WHERE {new WhereBuilderInternal(_context).MakePrimaryKeysWhere(columnsUsedInWhere, ref offset)}";
             }
 
             return returnVal;
@@ -77,7 +77,8 @@ namespace DapperLibrary.StatementBuilder
             WritableTuple<string, object>[] sourceDataRowColumnNames, int ignoreCounters, string where)
         {
             var sourceDataRowTableColumnsCount = sourceDataRowColumnNames.Length;
-            columnValues = GetColumnValues(columnValues, sourceDataRowColumnNames, sourceDataRowTableColumnsCount);
+            columnValues = GetColumnValues(columnValues, sourceDataRowColumnNames, 
+                sourceDataRowTableColumnsCount);
             var insertSql =
                 BeginInsertStatement(tableName, ignoreCounters >= 0, out var beginDelimiter, out var endDelimiter);
 
@@ -86,8 +87,8 @@ namespace DapperLibrary.StatementBuilder
                 sourceDataRowTableColumnsCount, insertSql, beginDelimiter, endDelimiter);
             insertSql = AddOtherFieldValues(otherFieldValues, insertSql, beginDelimiter, endDelimiter);
 
-            insertSql = AddValues(otherFieldValues, ignoreCounters >= 0, sourceDataRowTableColumnsCount, insertSql,
-                ref offset, where);
+            insertSql = AddValues(otherFieldValues, ignoreCounters >= 0, 
+                sourceDataRowTableColumnsCount, insertSql, ref offset, where);
 
             if (ignoreCounters >= 0)
             {
@@ -98,8 +99,7 @@ namespace DapperLibrary.StatementBuilder
         }
 
         internal string CreateInsertStatementInternal(DbDataReader sourceDataReader, string tableName,
-            ref string[] columnNames,
-            WritableTuple<string, object>[] otherFieldValues, string where)
+            ref string[] columnNames, WritableTuple<string, object>[] otherFieldValues, string where)
         {
             string insertSql;
             if (columnNames == null)
@@ -119,11 +119,11 @@ namespace DapperLibrary.StatementBuilder
                 endDelimiter = string.Empty;
             }
 
-            if (_context.Factory.ProviderType.Namespace != null && _context.Factory.ProviderType.Namespace.EndsWith($".{StandardProviders.SqlClient}"))
+            if (((DapperContext)_context).Factory.ProviderTypeNamespace != null && 
+                ((DapperContext)_context).Factory.ProviderTypeNamespace.EndsWith($".{StandardProviders.SqlClient}"))
             {
-                insertSql = "IF (SELECT IDENT_CURRENT('" + tableName + "') )> 0 BEGIN SET IDENTITY_INSERT " +
-                            tableName +
-                            " ON END; ";
+                insertSql =
+                    $"IF (SELECT IDENT_CURRENT('{tableName}') )> 0 BEGIN SET IDENTITY_INSERT {tableName} ON END; ";
             }
             else
             {
@@ -131,18 +131,18 @@ namespace DapperLibrary.StatementBuilder
             }
 
             var tmp = insertSql;
-            insertSql = tmp + "INSERT INTO " + beginDelimiter + tableName + endDelimiter + "(";
+            insertSql = $"{tmp}INSERT INTO {beginDelimiter}{tableName}{endDelimiter}(";
             for (var i = 0; i < sourceDataReader.FieldCount; i++)
             {
                 insertSql = insertSql + _context.DatabaseModel.BeginDelimiter + sourceDataReader.GetName(i) +
                             _context.DatabaseModel.EndDelimiter;
                 if (i != sourceDataReader.FieldCount - 1 || otherFieldValues.Length > 0)
                 {
-                    insertSql = insertSql + ", ";
+                    insertSql = $"{insertSql}, ";
                 }
                 else
                 {
-                    insertSql = insertSql + ") SELECT ";
+                    insertSql = $"{insertSql}) SELECT ";
                 }
             }
 
@@ -152,37 +152,37 @@ namespace DapperLibrary.StatementBuilder
                             _context.DatabaseModel.EndDelimiter;
                 if (i != otherFieldValues.Length - 1)
                 {
-                    insertSql = insertSql + ", ";
+                    insertSql = $"{insertSql}, ";
                 }
                 else
                 {
-                    insertSql = insertSql + ") SELECT ";
+                    insertSql = $"{insertSql}) SELECT ";
                 }
             }
 
             for (var ii = 0; ii < columnNames.Length; ii++)
             {
-                insertSql = insertSql + columnNames[ii];
+                insertSql += columnNames[ii];
                 if (ii != columnNames.Length - 1 || otherFieldValues.Length > 0)
                 {
-                    insertSql = insertSql + ", ";
+                    insertSql = $"{insertSql}, ";
                 }
                 else
                 {
-                    insertSql = insertSql + $" {where}";
+                    insertSql = $"{insertSql} {where}";
                 }
             }
 
             for (var ii = 0; ii < otherFieldValues.Length; ii++)
             {
-                insertSql = insertSql + otherFieldValues[ii].Item2;
+                insertSql = $"{insertSql}{otherFieldValues[ii].Item2}";
                 if (ii != otherFieldValues.Length - 1)
                 {
-                    insertSql = insertSql + ", ";
+                    insertSql = $"{insertSql}, ";
                 }
                 else
                 {
-                    insertSql = insertSql + $" {where}";
+                    insertSql = $"{insertSql} {where}";
                 }
             }
 
@@ -204,18 +204,18 @@ namespace DapperLibrary.StatementBuilder
                 for (var i = 0; i < columnsInSelectList.Length; i++)
                 {
                     var tmp = selectList;
-                    selectList = string.Concat(tmp, beginDelimiter,
-                        columnsInSelectList[i], endDelimiter, " ");
+                    selectList = $"{tmp}{beginDelimiter}{columnsInSelectList[i]}{endDelimiter} ";
                     if (i != columnsInSelectList.Length - 1)
                     {
-                        selectList = selectList + ", ";
+                        selectList = $"{selectList}, ";
                     }
                 }
             }
 
             var b = tableName.Contains(".");
-            var selectSql = "SELECT " + selectList + " FROM " + (b ? string.Empty : beginDelimiter) + tableName +
-                            (b ? string.Empty : endDelimiter);
+            var delimiter = b ? string.Empty : beginDelimiter;
+            var selectSql =
+                $"SELECT {selectList} FROM {delimiter}{tableName}{(b ? string.Empty : endDelimiter)}";
             string returnVal;
             if (columnsUsedInWhere == null || columnsUsedInWhere.Length <= 0)
             {
@@ -223,10 +223,10 @@ namespace DapperLibrary.StatementBuilder
             }
             else
             {
-                returnVal = selectSql + " WHERE " +
-                            new WhereBuilderInternal(_context).MakePrimaryKeysWhere(columnsUsedInWhere,
-                                operators,
-                                ref initialOffset);
+                var where = new WhereBuilderInternal(_context).MakePrimaryKeysWhere(columnsUsedInWhere, 
+                    operators, ref initialOffset);
+                returnVal =
+                    $"{selectSql} WHERE {where}";
             }
 
             return returnVal;
@@ -237,27 +237,28 @@ namespace DapperLibrary.StatementBuilder
         {
             var beginDelimiter = _context.DatabaseModel.BeginDelimiter;
             var endDelimiter = _context.DatabaseModel.EndDelimiter;
-            var updateSql = "UPDATE " + beginDelimiter + tableName + endDelimiter + " SET ";
+            var updateSql = $"UPDATE {beginDelimiter}{tableName}{endDelimiter} SET ";
             for (var i = 0; i < sourceDataRowTableColumnNames.Length; i++)
             {
                 object tmp = updateSql;
-                updateSql = string.Concat(tmp, beginDelimiter, sourceDataRowTableColumnNames[i], endDelimiter,
-                    $" = {{{i + offset}}}");
+                var columnName = sourceDataRowTableColumnNames[i];
+                updateSql = $"{tmp}{beginDelimiter}{columnName}{endDelimiter} = {{{i + offset}}}";
                 if (i != sourceDataRowTableColumnNames.Length - 1)
                 {
-                    updateSql = updateSql + ", ";
+                    updateSql = $"{updateSql}, ";
                 }
                 else
                 {
-                    updateSql = updateSql + " WHERE ";
+                    updateSql = $"{updateSql} WHERE ";
                 }
             }
 
             offset += sourceDataRowTableColumnNames.Length;
 
             var initialOffset = offset;
-            var returnVal = updateSql + new WhereBuilderInternal(_context).MakePrimaryKeysWhere(primaryKeys,
-                ref initialOffset);
+            var returnVal = updateSql + 
+                            new WhereBuilderInternal(_context).MakePrimaryKeysWhere(primaryKeys,
+                                ref initialOffset);
             offset += sourceDataRowTableColumnNames.Length;
             return returnVal;
         }
@@ -277,25 +278,28 @@ namespace DapperLibrary.StatementBuilder
                 endDelimiter = string.Empty;
             }
 
-            var updateSql = "UPDATE " + beginDelimiter + tableName + endDelimiter + " SET ";
+            var updateSql = $"UPDATE {beginDelimiter}{tableName}{endDelimiter} SET ";
             for (var i = 0; i < sourceDataReader.FieldCount; i++)
             {
                 var tmp = updateSql;
-                updateSql = tmp + _context.DatabaseModel.BeginDelimiter + sourceDataReader.GetName(i) +
-                            _context.DatabaseModel.EndDelimiter + " = " +
-                            parameters[i].ParameterName;
+                var name = sourceDataReader.GetName(i);
+                var delimiter = _context.DatabaseModel.BeginDelimiter;
+                var parameterName = parameters[i].ParameterName;
+                updateSql =
+                    $"{tmp}{delimiter}{name}{_context.DatabaseModel.EndDelimiter} = {parameterName}";
                 if (i != sourceDataReader.FieldCount - 1)
                 {
-                    updateSql = updateSql + ", ";
+                    updateSql = $"{updateSql}, ";
                 }
                 else
                 {
-                    updateSql = updateSql + " WHERE ";
+                    updateSql = $"{updateSql} WHERE ";
                 }
             }
 
             var returnVal = updateSql +
-                            new WhereBuilderInternal(_context).MakePrimaryKeysWhere(columnsUsedInWhere, ParameterNamesUtility.GetParameterNamesFromParameters(
+                            new WhereBuilderInternal(_context).MakePrimaryKeysWhere(columnsUsedInWhere,
+                                ParameterNamesUtility.GetParameterNamesFromParameters(
                                         parameters, sourceDataReader.FieldCount));
             return returnVal;
         }
@@ -318,13 +322,13 @@ namespace DapperLibrary.StatementBuilder
                     if (i != ignoreCounters ||
                         otherFieldValues.Length != 0 && i == sourceDataRowTableColumnsCount - 1)
                     {
-                        insertSql = insertSql +
-                                    (i != ignoreCounters || i != sourceDataRowTableColumnsCount - 1 ? ", " : string.Empty);
+                        insertSql += i != ignoreCounters || i != sourceDataRowTableColumnsCount - 1 ? ", " : 
+                            string.Empty;
                         if (otherFieldValues.Length == 0 && i == sourceDataRowTableColumnsCount - 1)
                         {
                             if (otherFieldValues.Length == 0)
                             {
-                                insertSql = insertSql + ") SELECT ";
+                                insertSql = $"{insertSql}) SELECT ";
                                 break;
                             }
                         }
@@ -337,7 +341,7 @@ namespace DapperLibrary.StatementBuilder
                                 (i != sourceDataRowTableColumnsCount - 1 ? ", " : string.Empty);
                     if (i == sourceDataRowTableColumnsCount - 1 && otherFieldValues.Length == 0)
                     {
-                        insertSql = insertSql + ") SELECT ";
+                        insertSql = $"{insertSql}) SELECT ";
                         break;
                     }
                 }
@@ -347,8 +351,7 @@ namespace DapperLibrary.StatementBuilder
         }
 
         private string AddOtherFieldValues(WritableTuple<string, object>[] otherFieldValues, string insertSql,
-            string beginDelimiter,
-            string endDelimiter)
+            string beginDelimiter, string endDelimiter)
         {
             for (var i = 0; i < otherFieldValues.Length; i++)
             {
@@ -360,7 +363,7 @@ namespace DapperLibrary.StatementBuilder
                 }
                 else
                 {
-                    insertSql = insertSql + ") SELECT ";
+                    insertSql = $"{insertSql}) SELECT ";
                 }
             }
 
@@ -368,27 +371,27 @@ namespace DapperLibrary.StatementBuilder
         }
 
         private string AddValues(WritableTuple<string, object>[] otherFieldValues, bool ignoreCounters,
-            int sourceDataRowTableColumnsCount,
-            string insertSql, ref int offset, string where)
+            int sourceDataRowTableColumnsCount, string insertSql, ref int offset, string where)
         {
             var count = sourceDataRowTableColumnsCount + (ignoreCounters ? -1 : 0);
             for (var i = 0; i < count; i++)
             {
-                insertSql = string.Concat((object) insertSql, $"{{{i + offset}}}");
-                insertSql = insertSql + (i < sourceDataRowTableColumnsCount - 1 ? ", " : string.Empty);
+                insertSql = $"{(object)insertSql}{{{i + offset}}}";
+                insertSql += i < sourceDataRowTableColumnsCount - 1 ? ", " : string.Empty;
             }
 
             offset += count;
 
             if (otherFieldValues.Length == 0)
             {
-                insertSql = insertSql + $" {where}";
+                insertSql = $"{insertSql} {where}";
             }
 
             for (var ii = 0; ii < otherFieldValues.Length; ii++)
             {
+                var n = offset + ii + sourceDataRowTableColumnsCount + (ignoreCounters ? -1 : 0);
                 insertSql =
-                    $"{insertSql} {{{offset + ii + sourceDataRowTableColumnsCount + (ignoreCounters ? -1 : 0)}}}";
+                    $"{insertSql} {{{n}}}";
                 if (ii != otherFieldValues.Length - 1)
                 {
                     insertSql += $" {where}";
@@ -418,7 +421,7 @@ namespace DapperLibrary.StatementBuilder
                 tmp = string.Empty;
             }
 
-            return tmp + "INSERT INTO " + beginDelimiter + tableName + endDelimiter + "(";
+            return $"{tmp}INSERT INTO {beginDelimiter}{tableName}{endDelimiter}(";
         }
 
         private WritableTuple<string, object>[] GetColumnValues(WritableTuple<string, object>[] columnValues,
@@ -433,7 +436,8 @@ namespace DapperLibrary.StatementBuilder
                     tableContainingNamesColumnNames[i] = sourceDataRowColumnNames[i];
                 }
 
-                columnValues = ColumnNamesExtractor.Instance.ExtractDefaultColumnNames(tableContainingNamesColumnNames);
+                columnValues = ColumnNamesExtractor.Instance.ExtractDefaultColumnNames(
+                    tableContainingNamesColumnNames);
             }
 
             return columnValues;

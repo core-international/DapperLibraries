@@ -20,7 +20,8 @@ public class PivotInternal : IPivot
     {
         try
         {
-            var pivotDataTable = InitializePivotDataTable(sourceDatatable, columnsWithDataToPivot, columnsAsPivotPrimaryKey, out var primaryKeys);
+            var pivotDataTable = InitializePivotDataTable(sourceDatatable, columnsWithDataToPivot, 
+                columnsAsPivotPrimaryKey, out var primaryKeys);
 
             if (sourceDatatable != null)
             {
@@ -120,11 +121,9 @@ public class PivotInternal : IPivot
                 if (columnsWithDataToPivot.Contains(dataColumn.ColumnName))
                 {
                     primaryKeys.Add(pivotDatatable.Columns.Add(dataColumn.ColumnName, dataColumn.DataType));
-                    var column = primaryKeys.FirstOrDefault(c => c.ColumnName == dataColumn.ColumnName);
-                    if (column != null)
-                    {
-                        column.AllowDBNull = false;
-                    }
+                    var column = primaryKeys.FirstOrDefault(c => c.ColumnName == 
+                                                                 dataColumn.ColumnName);
+                    column?.AllowDBNull = false;
                 }
             }
         }
@@ -143,7 +142,8 @@ public class PivotInternal : IPivot
             {
                 newRow[primaryKey.ColumnName] =
                     dataRow[primaryKey.ColumnName] == null || dataRow[primaryKey.ColumnName] == DBNull.Value
-                        ? pivotDatatable.Columns[primaryKey.ColumnName].DataType == typeof(string) ? string.Empty :
+                        ? pivotDatatable.Columns[primaryKey.ColumnName].DataType == 
+                          typeof(string) ? string.Empty :
                             pivotDatatable.Columns[primaryKey.ColumnName].DataType.GetDefaultValue()
                         : dataRow[primaryKey.ColumnName];
             }
@@ -177,15 +177,16 @@ public class PivotInternal : IPivot
     {
         return columnsWithValues != null && (
             (GetValues(columnsWithValues)?.Any(c => columnName == c) ?? false) ||
-            ContainsKey(columnsWithValues, "*") && columnsWithValues["*"].Any(c => columnName == c)
+            ContainsKey(columnsWithValues, "*") && columnsWithValues["*"].Any(c => 
+                columnName == c)
         );
     }
 
     private void SetNonPrimaryKeyFieldValues(DataRow dataRow,
         DataRow newRow, Dictionary<string, string[]>? columnsWithValues)
     {
-        DataTable sourceDatatable = dataRow.Table;
-        DataTable pivotDatatable = newRow.Table;
+        var sourceDatatable = dataRow.Table;
+        var pivotDatatable = newRow.Table;
         if (columnsWithValues != null)
         {
             for (var index = 0; index < dataRow.ItemArray.Length; index++)
@@ -215,7 +216,8 @@ public class PivotInternal : IPivot
         }
         else
         {
-            newRow[pivotDatatable.Columns.Count-1] = DbConvert.Instance.ToInt32(newRow[pivotDatatable.Columns.Count - 1]) + 1;
+            newRow[pivotDatatable.Columns.Count-1] = DbConvert.Instance.ToInt32(
+                newRow[pivotDatatable.Columns.Count - 1]) + 1;
         }
     }
 }

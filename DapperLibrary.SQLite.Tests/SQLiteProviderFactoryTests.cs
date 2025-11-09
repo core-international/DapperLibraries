@@ -2,7 +2,6 @@
 using System.Data.Common;
 using System.Data.SQLite;
 using DapperLibrary.SQLite.DbContexts;
-using NSubstitute;
 using Xunit;
 
 namespace DapperLibrary.SQLite.Tests;
@@ -19,21 +18,21 @@ public class SQLiteProviderFactoryTests
         Assert.Equal("\"", factory.DatabaseModel.BeginDelimiter);
         Assert.Equal("\"", factory.DatabaseModel.EndDelimiter);
         Assert.Equal("65535", factory.DatabaseModel.Max);
-        Assert.Equal(";", factory.DatabaseModel.EndOfStatement);
+        Assert.Equal(";", factory.DatabaseModel.EndOfBatch);
         Assert.Equal("$", factory.DatabaseModel.ParameterPrefix);
-        Assert.Equal(SQLiteDbType.VarChar, factory.DatabaseModel.FixedStringType);
-        Assert.Equal(SQLiteDbType.VarChar, factory.DatabaseModel.StringType);
-        Assert.Equal(SQLiteDbType.Bit, factory.DatabaseModel.BoolType);
-        Assert.Equal(SQLiteDbType.Byte, factory.DatabaseModel.TinyIntType);
-        Assert.Equal(SQLiteDbType.Int16, factory.DatabaseModel.ShortType);
-        Assert.Equal("INTEGER", factory.DatabaseModel.IntType);
-        Assert.Equal(SQLiteDbType.Int64, factory.DatabaseModel.LongType);
-        Assert.Equal("REAL", factory.DatabaseModel.DecimalType);
-        Assert.Equal("REAL", factory.DatabaseModel.SingleType);
-        Assert.Equal("REAL", factory.DatabaseModel.DoubleType);
-        Assert.Equal(SQLiteDbType.DateTime, factory.DatabaseModel.DateType);
-        Assert.Equal(SQLiteDbType.Binary, factory.DatabaseModel.VariantType);
-        Assert.Equal("TEXT", factory.DatabaseModel.GuidType);
+        Assert.Equal(SQLiteDbType.VarChar, factory.DatabaseModel.EnumTypes.Char);
+        Assert.Equal(SQLiteDbType.VarChar, factory.DatabaseModel.EnumTypes.VarChar);
+        Assert.Equal(SQLiteDbType.Bit, factory.DatabaseModel.EnumTypes.Bool);
+        Assert.Equal(SQLiteDbType.Byte, factory.DatabaseModel.EnumTypes.Byte);
+        Assert.Equal(SQLiteDbType.Int16, factory.DatabaseModel.EnumTypes.Int16);
+        Assert.Equal("INTEGER", factory.DatabaseModel.Types.Int32);
+        Assert.Equal(SQLiteDbType.Int64, factory.DatabaseModel.EnumTypes.Int64);
+        Assert.Equal("REAL", factory.DatabaseModel.Types.Decimal);
+        Assert.Equal("REAL", factory.DatabaseModel.Types.Single);
+        Assert.Equal("REAL", factory.DatabaseModel.Types.Double);
+        Assert.Equal(SQLiteDbType.DateTime, factory.DatabaseModel.EnumTypes.DateTime);
+        Assert.Equal(SQLiteDbType.Blob, factory.DatabaseModel.EnumTypes.Variant);
+        Assert.Equal("TEXT", factory.DatabaseModel.Types.Guid);
         Assert.False(factory.AddPrefixInParameterName);
         Assert.Equal(factory.ParameterModel.PrepareCommandParameters, factory.PrepareCommandParameters);
     }
@@ -68,7 +67,7 @@ public class SQLiteProviderFactoryTests
         var factory = new SQLiteProviderFactory();
 
         var eventArgs = new RowUpdatedEventArgs(new DataTable().NewRow(), null, StatementType.Select, new DataTableMapping());
-        bool _invoked = false;
+        var _invoked = false;
         factory.RowUpdated += (_, _) => { _invoked = true; };
 
         // Act
@@ -84,7 +83,7 @@ public class SQLiteProviderFactoryTests
         // Arrange
         var factory = new SQLiteProviderFactory();
         var eventArgs = new RowUpdatingEventArgs(new DataTable().NewRow(), null, StatementType.Select, new DataTableMapping());
-        bool _invoked=false;
+        var _invoked=false;
         factory.RowUpdating += (_, _) => { _invoked = true;};
 
         // Act

@@ -4,7 +4,7 @@ using System.Data;
 using System.Data.Common;
 using System.Linq;
 using DapperLibrary.Data;
-using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Model;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Providers;
@@ -12,18 +12,21 @@ namespace DapperLibrary.Providers;
 public abstract class ProviderFactoryBase : IProviderFactory
 {
     internal readonly List<EventHandler<RowUpdatedEventArgs>> _delegates = new();
-    internal readonly List<EventHandler<RowUpdatingEventArgs>> _updateingDelegates = new();
+    internal readonly List<EventHandler<RowUpdatingEventArgs>> _updatingDelegates = new();
 
     public DbProviderFactory ClientFactory { get; protected set; }
 
-    public ParameterModel ParameterModel { get; } = new();
+    public IParameterModel ParameterModel { get; } = new ParameterModel();
 
-    public IDatabaseModel DatabaseModel { get; set; } = new DatabaseModel();
-    
+    public IDatabaseModel DatabaseModel { get; set; }
+
+    public abstract Func<IDatabaseModel> CreateDatabaseModel { get; }
+
     public Func<string, string?, string>? CreateTableAsSelect { get; set; }
 
     protected ProviderFactoryBase(DbProviderFactory clientFactory)
     {
+        DatabaseModel = CreateDatabaseModel.Invoke();
         ClientFactory = clientFactory;
     }
 
@@ -39,7 +42,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
 
     public bool AddPrefixInParameterName { get; set; } = true;
 
-    public Type ProviderType => ClientFactory.GetType();
+    public string ProviderTypeNamespace => ClientFactory.GetType().Namespace ?? throw new ArgumentNullException();
 
     public DbCommandBuilder? CreateCommandBuilder()
     {
@@ -78,7 +81,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
             RealRowUpdating += value;
             if (value != null)
             {
-                _updateingDelegates.Add(value);
+                _updatingDelegates.Add(value);
             }
         }
         remove
@@ -86,7 +89,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
             RealRowUpdating -= value;
             if (value != null)
             {
-                _updateingDelegates.Remove(value);
+                _updatingDelegates.Remove(value);
             }
         }
     }
@@ -101,20 +104,21 @@ public abstract class ProviderFactoryBase : IProviderFactory
         }
 
         _delegates.Clear();
-        foreach (var eh in _updateingDelegates)
+        foreach (var eh in _updatingDelegates)
         {
             RealRowUpdating -= eh;
         }
 
-        _updateingDelegates.Clear();
+        _updatingDelegates.Clear();
     }
 
-    public virtual string PrepareCommandParameters(IDatabaseModel databaseModel, IDbCommand dbCommand, string commandText, object?[] values)
+    public virtual string PrepareCommandParameters(IDatabaseModel databaseModel, IDbCommand dbCommand,
+        string commandText, object?[]? values)
     {
         dbCommand.CommandText = commandText;
-        for (var index = 0; index < values.Length; index++)
+        for (var index = 0; index < (values?.Length ?? 0); index++)
         {
-            var value = values[index];
+            var value = values![index];
             var dbDataParameter = dbCommand.CreateParameter();
             var s = ParameterModel.AddIndex ? ParameterModel.ParameterName + index : string.Empty;
             dbDataParameter.ParameterName = $"{ParameterModel.ParameterPrefix}{s}";

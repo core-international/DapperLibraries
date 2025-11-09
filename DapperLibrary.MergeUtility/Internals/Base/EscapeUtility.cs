@@ -22,15 +22,17 @@ internal static class EscapeUtility
         return false;
     }
 
-    public static string? ReplaceParameterInCommandText(string? commandText, string? parameter, string? targetName,
-        bool searchAll)
+    public static string? ReplaceParameterInCommandText(string? commandText, string? parameter, 
+        string? targetName, bool searchAll)
     {
-        var parameterIndex = ParameterHandler.GetParameterIndex(commandText, parameter);
+        var parameterIndex = ParameterIndex.GetFromCommandText(commandText, parameter);
         while (parameterIndex >= 0)
         {
             commandText =
-                $"{(commandText??string.Empty).Substring(0, parameterIndex)}{targetName}{commandText?.Substring(parameterIndex + parameter?.Length??0)}";
-            parameterIndex = ParameterHandler.GetParameterIndex(commandText, parameter);
+                $"{(commandText??string.Empty).Substring(0, 
+                    parameterIndex)}{targetName}{commandText?.Substring(parameterIndex + 
+                                                                                parameter?.Length??0)}";
+            parameterIndex = ParameterIndex.GetFromCommandText(commandText, parameter);
             if (!searchAll)
             {
                 break;

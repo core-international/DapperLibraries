@@ -6,7 +6,7 @@ public interface IPosition
 {
     int Position { get; }
 
-    bool Bof();
+    bool Bof { get; }
 
     int Count();
 
@@ -14,7 +14,7 @@ public interface IPosition
 
     int Delete(int position);
 
-    bool Eof();
+    bool Eof { get; }
 
     int GetAllowOverBy();
 

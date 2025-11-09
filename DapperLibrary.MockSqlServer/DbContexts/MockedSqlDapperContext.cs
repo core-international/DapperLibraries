@@ -1,75 +1,70 @@
-using ConfigurationLibrary.Arguments;
-using DapperLibrary.DbContexts;
-using DapperLibrary.SqlServer.DbContexts;
+#if NET6_0_OR_GREATER
+using System;
 using System.Diagnostics;
+using DapperLibrary.Installation;
+#endif
+using DapperLibrary.Creation;
+using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.SqlServer.DbContexts;
+using DapperLibrary.Use;
+using ILogger = System.Diagnostics.ILogger;
 
 namespace DapperLibrary.MockSqlServer.DbContexts;
 
 public class MockedSqlDapperContext : MockedSqlDapperContext<SqlDapperContext>
 {
-    protected MockedSqlDapperContext()
+    protected internal MockedSqlDapperContext()
     {
     }
 
-    protected static MockedSqlDapperContext<SqlDapperContext> SqlDapperContext { get; } = new();
+    public static IUseDockerDapperContext UseDapperContext { get; } = new MockedSqlUseDapperContext();
 
     public new static bool ReuseDb
     {
-        get => SqlDapperContext.ReuseDb;
-        set => SqlDapperContext.ReuseDb = value;
+        get => ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.ReuseDb;
+        set => ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.ReuseDb = value;
     }
 
     public new static string? ReusedFileName
     {
-        get => SqlDapperContext.ReusedFileName;
-        set => SqlDapperContext.ReusedFileName = value;
+        get => ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.ReusedFileName;
+        set => ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.ReusedFileName = value;
     }
 
     public new static bool UseMaster
     {
-        get => SqlDapperContext.UseMaster;
-        set => SqlDapperContext.UseMaster = value;
+        get => ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.UseMaster;
+        set => ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.UseMaster = value;
     }
 
-    public new static IDapperContext GetInstance(ILogger? logger)
+    public new static IDapperContext? GetInstance(ILogger? logger)
     {
-        return SqlDapperContext.GetInstance(logger);
+        return ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.GetInstance(logger);
     }
 
-    public new static IDapperContext GetInstance(ILogger? logger, string? path)
+    public new static IDapperContext? GetInstance(ILogger? logger, string? path)
     {
-        return SqlDapperContext.GetInstance(logger, path);
+        return ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.GetInstance(logger, path);
     }
 
-    public new static IDapperContext GetInstance()
+    public new static IDapperContext? GetInstance()
     {
-        return SqlDapperContext.GetInstance();
+        return ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.GetInstance();
     }
 
-    public new static IDapperContext GetInstance(string? path)
+    public new static IDapperContext? GetInstance(string? path)
     {
-        return SqlDapperContext.GetInstance(path);
+        return ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.GetInstance(path);
     }
 
-#if NET5_0_OR_GREATER
-    public static IDapperContext UseTestContainerMsSql(string? databaseToRestorePath = null)
+    public new static IContextCreator Use()
     {
-        var booleanFromArgument = ArgumentGetter.Instance.BooleanFromArguments["UseDocker"];
-        ArgumentGetter.Instance.BooleanFromArguments["UseDocker"] = true;
-        DatabaseToRestorePath = databaseToRestorePath ?? string.Empty;
-        var dapperContext = GetInstance();
-        ArgumentGetter.Instance.BooleanFromArguments["UseDocker"] = booleanFromArgument;
-        return dapperContext;
-    }
-#endif
-
-    public new static ContextCreator Use()
-    {
-        return SqlDapperContext.Use();
+        return ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.Use();
     }
 
-    public new static ContextCreator UseOnce()
+    public new static IContextCreator UseOnce()
     {
-        return SqlDapperContext.UseOnce();
+        return ((MockedSqlUseDapperContext)UseDapperContext).SqlDapperContext.UseOnce();
     }
 }

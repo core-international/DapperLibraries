@@ -13,57 +13,60 @@ internal static class StringUtility
 
     public static string NewLine = Environment.NewLine;
 
-    public static bool Contains(this string? str, IEnumerable<string>? values, StringComparison comparisonType = UseCase)
+    extension(string? str)
     {
-        foreach (var entry in values ?? new string[0])
+        public bool Contains(IEnumerable<string>? values, StringComparison comparisonType = UseCase)
         {
-            if (Regex.IsMatch(str ?? string.Empty, Regex.Escape(entry), ToRegEx(comparisonType)))
+            foreach (var entry in values ?? new string[0])
             {
-                return true;
+                if (Regex.IsMatch(str ?? string.Empty, Regex.Escape(entry), ToRegEx(comparisonType)))
+                {
+                    return true;
+                }
             }
+
+            return false;
         }
 
-        return false;
-    }
+        public string Ellipses(int length, int tail)
+        {
+            string result;
 
-    public static string Ellipses(this string? str, int length, int tail)
-    {
-        string result;
+            if ((str ?? string.Empty).Length <= length)
+            {
+                result = str ?? string.Empty;
+            }
+            else if (length < 4)
+            {
+                result = "...";
+            }
+            else if (tail == 0)
+            {
+                result = str.Left(length - 3) + "...";
+            }
+            else if (tail < length - 3)
+            {
+                result = str.Left(length - (tail + 3)) + "..." + str.Right(tail);
+            }
+            else
+            {
+                result = "..." + str.Right(length - 3);
+            }
 
-        if ((str ?? string.Empty).Length <= length)
-        {
-            result = str ?? string.Empty;
-        }
-        else if (length < 4)
-        {
-            result = "...";
-        }
-        else if (tail == 0)
-        {
-            result = str.Left(length - 3) + "...";
-        }
-        else if (tail < length - 3)
-        {
-            result = str.Left(length - (tail + 3)) + "..." + str.Right(tail);
-        }
-        else
-        {
-            result = "..." + str.Right(length - 3);
-        }
-
-        return result;
-    }
-
-    public static bool GreaterThan(this string? str, string? value, StringComparison comparisonType = UseCase)
-    {
-        if (str != null & value != null)
-        {
-            return comparisonType == UseCase
-                ? string.Compare(str, value, StringComparison.Ordinal) > 0
-                : string.Compare(str!.ToLower(), value!.ToLower(), StringComparison.Ordinal) > 0;
+            return result;
         }
 
-        return false;
+        public bool GreaterThan(string? value, StringComparison comparisonType = UseCase)
+        {
+            if (str != null & value != null)
+            {
+                return comparisonType == UseCase
+                    ? string.Compare(str, value, StringComparison.Ordinal) > 0
+                    : string.Compare(str!.ToLower(), value!.ToLower(), StringComparison.Ordinal) > 0;
+            }
+
+            return false;
+        }
     }
 
     public static bool GreaterThan(this StringBuilder sb, string value)
@@ -71,73 +74,77 @@ internal static class StringUtility
         return sb.ToString().GreaterThan(value);
     }
 
-    public static bool In(this string? str, IEnumerable<string> values, StringComparison comparisonType = UseCase)
+    extension(string? str)
     {
-        foreach (var entry in values)
+        public bool In(IEnumerable<string> values, 
+            StringComparison comparisonType = UseCase)
         {
-            if (entry.Equals(str, comparisonType))
+            foreach (var entry in values)
             {
-                return true;
+                if (entry.Equals(str, comparisonType))
+                {
+                    return true;
+                }
             }
+
+            return false;
         }
 
-        return false;
-    }
-
-    public static bool In(this string? str, string value)
-    {
-        return value.IndexOf(str??string.Empty, StringComparison.Ordinal) != -1;
-    }
-
-    public static string? Left(this string? str, int length)
-    {
-        if ((str?.Length ?? 0) == 0 || length == 0)
+        public bool In(string value)
         {
-            return string.Empty;
+            return value.IndexOf(str??string.Empty, StringComparison.Ordinal) != -1;
         }
 
-        if (length < 0 & (str?.Length??0) + length >= 0)
+        public string? Left(int length)
         {
-            return str?.Substring(0, str.Length + length);
+            if ((str?.Length ?? 0) == 0 || length == 0)
+            {
+                return string.Empty;
+            }
+
+            if (length < 0 & (str?.Length??0) + length >= 0)
+            {
+                return str?.Substring(0, str.Length + length);
+            }
+
+            if (length > 0)
+            {
+                return str?.Substring(0, length <= str.Length ? length : str.Length);
+            }
+
+            return str;
         }
 
-        if (length > 0)
+        public string? Mid(int startIndex, int endIndex)
         {
-            return str?.Substring(0, length <= str.Length ? length : str.Length);
+            str = str ?? string.Empty;
+            if (startIndex < 0)
+            {
+                startIndex += str.Length;
+            }
+
+            if (endIndex < 0)
+            {
+                endIndex = str.Length + endIndex;
+            }
+
+            if (endIndex > str.Length)
+            {
+                endIndex = str.Length;
+            }
+
+            if (startIndex == endIndex | startIndex == str.Length)
+            {
+                return string.Empty;
+            }
+
+            if (startIndex > endIndex | startIndex > str.Length)
+            {
+                return null;
+            }
+
+            return str.Substring(startIndex, endIndex - startIndex);
         }
-
-        return str;
-    }
-
-    public static string? Mid(this string? str, int startIndex, int endIndex)
-    {
-        str = str ?? string.Empty;
-        if (startIndex < 0)
-        {
-            startIndex += str.Length;
-        }
-
-        if (endIndex < 0)
-        {
-            endIndex = str.Length + endIndex;
-        }
-
-        if (endIndex > str.Length)
-        {
-            endIndex = str.Length;
-        }
-
-        if (startIndex == endIndex | startIndex == str.Length)
-        {
-            return string.Empty;
-        }
-
-        if (startIndex > endIndex | startIndex > str.Length)
-        {
-            return null;
-        }
-
-        return str.Substring(startIndex, endIndex - startIndex);
     }
 
     public static string Repeat(this string str, int length)
@@ -152,36 +159,39 @@ internal static class StringUtility
         return result;
     }
 
-    public static string Replace(this string? str, string oldValue, string newValue,
-        StringComparison comparisonType = UseCase)
+    extension(string? str)
     {
-        if (oldValue.In(new[] { "\\" }))
+        public string Replace(string oldValue, string newValue,
+            StringComparison comparisonType = UseCase)
         {
-            return (str ?? string.Empty).Replace(oldValue, newValue);
+            if (oldValue.In(new[] { "\\" }))
+            {
+                return (str ?? string.Empty).Replace(oldValue, newValue);
+            }
+
+            var result = Regex.Replace(str ?? string.Empty, Regex.Escape(oldValue), newValue, ToRegEx(comparisonType));
+            return result;
         }
 
-        var result = Regex.Replace(str ?? string.Empty, Regex.Escape(oldValue), newValue, ToRegEx(comparisonType));
-        return result;
-    }
-
-    public static string Right(this string? str, int length)
-    {
-        if ((str?.Length ?? 0) == 0)
+        public string Right(int length)
         {
-            return string.Empty;
-        }
+            if ((str?.Length ?? 0) == 0)
+            {
+                return string.Empty;
+            }
 
-        if (length < 0 & (str?.Length??0) + length >= 0)
-        {
-            return str?.Substring(Math.Abs(length))??string.Empty;
-        }
+            if (length < 0 & (str?.Length??0) + length >= 0)
+            {
+                return str?.Substring(Math.Abs(length))??string.Empty;
+            }
 
-        if (length > 0)
-        {
-            return str?.Substring(str.Length - (length <= str.Length ? length : str.Length))??string.Empty;
-        }
+            if (length >= 0)
+            {
+                return str?.Substring(str.Length - (length <= str.Length ? length : str.Length))??string.Empty;
+            }
 
-        return str??string.Empty;
+            return str??string.Empty;
+        }
     }
 
     public static RegexOptions ToRegEx(StringComparison option)

@@ -1,6 +1,7 @@
-using DapperLibrary.Test.Helpers;
+using DapperLibrary.Tests.Helpers;
 using Xunit;
-
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
+#pragma warning disable CS8620 // Argument cannot be used for parameter due to differences in nullability.
 namespace DapperLibrary.Pivot.Tests;
 
 [Collection("Non-Parallel Collection")]
@@ -18,7 +19,7 @@ public class PivotTests
         
         // Assert
         Assert.True(pivot!.Rows.Count > 0);
-        Assert.True(pivot.Rows.Count < dataTable!.Rows.Count);
+        Assert.True(pivot.Rows.Count < dataTable.Rows.Count);
     }
 
     [Fact]
@@ -33,6 +34,6 @@ public class PivotTests
         
         // Assert
         Assert.True(pivot!.Rows.Count > 0);
-        Assert.True(pivot.Rows.Count < dataTable!.Rows.Count);
+        Assert.True(pivot.Rows.Count < dataTable.Rows.Count);
     }
 }

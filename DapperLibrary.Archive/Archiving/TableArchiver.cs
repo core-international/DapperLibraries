@@ -1,18 +1,15 @@
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Progress;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
 
-namespace DapperLibrary.Archive.Archiving;
+namespace DapperLibrary.Extensions.Archive.Archiving;
 
 public class TableArchiver : ITableArchiver
 {
-    public async Task ArchiveOldTableAsync(DapperContext dapperContext, string connectionStringName, string tableName,
-        ArchiveSetting archiveSetting, int primaryKeySize,
-        ILogger? logger, IProgressNotifier? progressNotifier, params string[] columnsToAdd)
+    public async Task ArchiveOldTableAsync(ICustomConnection customConnection,
+        string tableName, ArchiveSetting archiveSetting, int primaryKeySize, int chunkSize,
+        params string[] columnsToAdd)
     {
         if (!archiveSetting.IsArchiveEnabled)
         {
@@ -26,27 +23,24 @@ public class TableArchiver : ITableArchiver
         }
 
         var loadTable =
-            await dapperContext.LoadDataTableFromNameWithConnectionAsync(connectionStringName, tableName, true);
-        await CreateArchiveTableIfNotExists(dapperContext, connectionStringName, tableName, archiveSetting,
-            primaryKeySize,
-            logger, columnsToAdd);
+            await customConnection.LoadDataTableFromNameAsync(tableName, true);
+        await CreateArchiveTableIfNotExists(customConnection, tableName, archiveSetting,
+            primaryKeySize, columnsToAdd);
         if (loadTable.Table != null)
         {
             loadTable.Table.TableName = $"{archiveSetting.PrefixArchived}{loadTable.Table.TableName}";
             archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable.Table);
             EnrichPrimaryKeyWithModifiedDate(loadTable.Table, columnsToAdd);
-            await dapperContext.DeleteRowsByPrimaryKeysWithConnectionAsync(connectionStringName, loadTable.Table,
-                progressNotifier);
-            await dapperContext.SaveDataTableWithConnectionAsync(connectionStringName, loadTable.Table, logger,
-                progressNotifier,
-                false, ConflictOption.OverwriteChanges);
+            await customConnection.DeleteRowsByPrimaryKeysAsync(
+                loadTable.Table, chunkSize);
+            await customConnection.Context.ConnectionOperations.SaveDataTableAsync(customConnection.ConnectionStringName, 
+                loadTable.Table, false, ConflictOption.OverwriteChanges);
         }
     }
 
-    public async Task CreateArchiveTableIfNotExists(DapperContext dapperContext, string connectionStringName,
-        string tableName,
-        ArchiveSetting archiveSetting, int primaryKeySize,
-        ILogger? logger, params string[] columnsToAdd)
+    public async Task CreateArchiveTableIfNotExists(ICustomConnection customConnection,
+        string tableName, ArchiveSetting archiveSetting, int primaryKeySize,
+        params string[] columnsToAdd)
     {
         if (tableName.StartsWith(archiveSetting.PrefixToArchive) ||
             tableName.StartsWith(archiveSetting.PrefixArchived))
@@ -55,15 +49,14 @@ public class TableArchiver : ITableArchiver
         }
 
         var loadTable =
-            await dapperContext.LoadDataTableFromNameWithConnectionAsync(connectionStringName, tableName, false, "0=1");
+            await customConnection.LoadDataTableFromNameAsync(tableName, false, "0=1");
         archiveSetting.PrimaryKeysForTableType.SetPrimaryKeysForTableType(loadTable.Table);
         if (loadTable.Table != null)
         {
             EnrichPrimaryKeyWithModifiedDate(loadTable.Table, columnsToAdd);
             loadTable.Table.TableName = $"{archiveSetting.PrefixArchived}{loadTable.Table.TableName}";
-            await dapperContext.CreateTableIfNotExistsWithConnectionAsync(connectionStringName, loadTable.Table,
-                primaryKeySize,
-                logger);
+            await customConnection.CreateTableIfNotExistsAsync(loadTable.Table,
+                primaryKeySize);
         }
     }
 

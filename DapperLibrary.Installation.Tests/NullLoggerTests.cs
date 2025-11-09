@@ -23,7 +23,7 @@ namespace DapperLibrary.Installation.Tests
         public void Log_ShouldNotThrowException()
         {
             // Arrange
-            var logger = NullLogger.Instance;
+            var loggerLogger.Instance;
 
             // Act & Assert
             var exception = Record.Exception(() => 
@@ -37,7 +37,7 @@ namespace DapperLibrary.Installation.Tests
         public void IsEnabled_ShouldReturnTrue()
         {
             // Arrange
-            var logger = NullLogger.Instance;
+            var loggerLogger.Instance;
 
             // Act
             var result = logger.IsEnabled(LogLevel.Information);
@@ -50,7 +50,7 @@ namespace DapperLibrary.Installation.Tests
         public void BeginScope_ShouldReturnItself()
         {
             // Arrange
-            var logger = NullLogger.Instance;
+            var loggerLogger.Instance;
             var state = "Test scope";
 
             // Act
@@ -64,7 +64,7 @@ namespace DapperLibrary.Installation.Tests
         public void Dispose_ShouldNotThrowException()
         {
             // Arrange
-            var logger = NullLogger.Instance;
+            var loggerLogger.Instance;
 
             // Act & Assert
             var exception = Record.Exception(() => logger.Dispose());

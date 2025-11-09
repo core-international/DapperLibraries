@@ -10,5 +10,5 @@ namespace DapperLibrary.Interfaces.MergeUtility;
 
 internal interface IMergeHelperCreator
 {
-    IMergeHelper CreateMergeHelper(DapperContext database, DataTable? dataTable);
+    IMergeHelper CreateMergeHelper(IDapperContext database, DataTable? dataTable);
 }

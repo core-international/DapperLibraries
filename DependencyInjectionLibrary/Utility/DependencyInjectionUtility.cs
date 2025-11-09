@@ -77,6 +77,6 @@ public class DependencyInjectionUtility
             addClassesToDependencyInjection.Invoke(services, _builder, _config);
         }
 
-        services.AddSingleton<IConfiguration>(_config!);
+        services.AddSingleton<IConfiguration>(_config);
     }
 }

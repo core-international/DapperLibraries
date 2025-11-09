@@ -11,9 +11,8 @@ namespace DapperLibrary.StatementBuilder
             return CreateInsertStatement(sourceDataReader, tableName, null, where, otherFieldValues);
         }
 
-        public string CreateInsertStatement(DbDataReader sourceDataReader, string tableName, string[] columnNames,
-            string where,
-            params WritableTuple<string, object>[] otherFieldValues)
+        public string CreateInsertStatement(DbDataReader sourceDataReader, string tableName, 
+            string[] columnNames, string where, params WritableTuple<string, object>[] otherFieldValues)
         {
             var insertSql = new CreateStatementHelperInternal(context).CreateInsertStatementInternal(
                 sourceDataReader, tableName,

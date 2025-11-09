@@ -7,10 +7,15 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Model;
+using DapperLibrary.Factory;
+#if NET6_0_OR_GREATER
+using DapperLibrary.Logging;
+#endif
 using DapperLibrary.MockSqlServer.DbContexts;
-using DapperLibrary.MockSqlServer.Interfaces.SqlServer;
+using DapperLibrary.MockSqlServer.Interfaces;
+using ILogger = System.Diagnostics.ILogger;
 
 namespace DapperLibrary.MockSqlServer.SqlServer;
 
@@ -19,42 +24,68 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
 {
     private readonly ILogger? _logger;
     private ILocalDb? _dbInternal;
+    private bool isDisposed;
 
-    public static LocalDbInternal<TSqlDapperContext> Instance { get; } = new LocalDbInternal<TSqlDapperContext>();
+    public static LocalDbInternal<TSqlDapperContext> Instance { get; } = new(
+#if NET6_0_OR_GREATER
+            new DapperLogger(((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger())
+#else
+            null
+#endif
+        );
 
-    public LocalDbInternal(ILogger? logger = null)
+    public LocalDbInternal(ILogger? logger)
     {
         _logger = logger;
         AttachExistingDb = true;
     }
 
-    public bool CreateDatabase(string? dbPathName)
+    ~LocalDbInternal()
     {
-        return CreateDatabase(Path.GetFileNameWithoutExtension(dbPathName)!, dbPathName);
+        if (!isDisposed)
+        {
+            Disposed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
-    public bool CreateDatabase(string dbName, string? dbFileName)
+    public event EventHandler? Disposed;
+
+    public bool CreateDatabase(string? dbFileName, bool useDocker)
+    {
+        return CreateDatabase(Path.GetFileNameWithoutExtension(dbFileName)!, dbFileName, useDocker);
+    }
+
+    public bool CreateDatabase(string dbName, string? dbFileName, bool useDocker)
     {
         try
         {
-            var (dataBase, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb();
-            if (dataBase != null)
+            var (context, DbFileName) = 
+                new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb(useDocker);
+            if (context != null)
             {
-                dataBase.DbPathName = DbFileName;
-                using (dataBase)
+                context.Disposed += (s, e) =>
+                {
+                    Disposed?.Invoke(this, EventArgs.Empty);
+                    isDisposed = true;
+                };
+                ((DapperContext)context).DbPathName = DbFileName;
+                using (context)
                 {
                     if (File.Exists(dbFileName))
                     {
                         if (AttachExistingDb)
                         {
-                            dataBase.SetData(
-                                $@"if(select count(1) from sys.sysdatabases where name='{dbName}')=0 CREATE DATABASE {dataBase.EncloseInIdentifiers(dbName)} ON ( FILENAME = N'{dbFileName}' ) FOR ATTACH");
+                            context.Operations.SetData(
+                                $@"if(select count(1) from sys.sysdatabases where name='{dbName
+                                    }')=0 CREATE DATABASE {context.DatabaseModel.EncloseInIdentifiers(dbName)
+                                    } ON ( FILENAME = N'{dbFileName}' ) FOR ATTACH");
                             return true;
                         }
 
-                        if (!MockedSqlDapperContext.ReuseDb || dbFileName != MockedSqlDapperContext.ReusedFileName)
+                        if (!MockedSqlDapperContext.ReuseDb || 
+                            dbFileName != MockedSqlDapperContext.ReusedFileName)
                         {
-                            DropDatabase(dbName, dbFileName);
+                            DropDatabase(dbName, dbFileName, useDocker);
 
                             MockedSqlDapperContext.ReusedFileName = null;
                         }
@@ -64,12 +95,14 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
                     {
                         if (!File.Exists(dbFileName))
                         {
-                            dataBase.SetData(
-                                $"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
+                            context.Operations.SetData(
+                                $"if(select count(1) from master.sys.sysdatabases where name='{
+                                        dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
                         }
 
-                        dataBase.SetData(
-                            $"if(select count(1) from sys.sysdatabases where name='{dbName}')>0 DROP DATABASE IF EXISTS {dataBase.EncloseInIdentifiers(dbName)}");
+                        context.Operations.SetData(
+                            $"if(select count(1) from sys.sysdatabases where name='{
+                                dbName}')>0 DROP DATABASE IF EXISTS {context.DatabaseModel.EncloseInIdentifiers(dbName)}");
                     }
                     catch (Exception e)
                     {
@@ -77,8 +110,9 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
                             Application.Instance.ProductName);
                         try
                         {
-                            dataBase.SetData(
-                                $"if(select count(1) from master.sys.sysdatabases where name='{dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
+                            context.Operations.SetData(
+                                $"if(select count(1) from master.sys.sysdatabases where name='{
+                                    dbName}')>0 EXEC master.dbo.sp_detach_db @dbname = N'{dbName}'");
                         }
                         catch (Exception exception)
                         {
@@ -98,8 +132,9 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
                         File.Delete(changeExtension);
                     }
 
-                    dataBase.SetData(string.Format("CREATE DATABASE {0} ON (NAME = N'{2}', FILENAME = '{1}')",
-                        dataBase.EncloseInIdentifiers(dbName),
+                    context.Operations.SetData(string.Format(
+                        "CREATE DATABASE {0} ON (NAME = N'{2}', FILENAME = '{1}')",
+                        context.DatabaseModel.EncloseInIdentifiers(dbName),
                         dbFileName, dbName));
                 }
             }
@@ -118,25 +153,27 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
         }
     }
 
-    public void DropDatabase(string dbName)
+    public void DropDatabase(string dbName, bool useDocker)
     {
-        DropDatabase(dbName, null);
+        DropDatabase(dbName, null, useDocker);
     }
 
-    private void DropDatabase(string dbName, string? dbFileName)
+    private void DropDatabase(string dbName, string? dbFileName, bool useDocker)
     {
         if (string.IsNullOrEmpty(dbFileName))
         {
-            var (localDb, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb();
-            localDb.DbPathName = DbFileName;
+            var (localDb, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb(useDocker);
+            ((DapperContext?)localDb)?.DbPathName = DbFileName;
             dbFileName = DbFileName;
             if (string.IsNullOrEmpty(dbFileName))
             {
-                dbFileName=localDb.GetScalar<string>("SELECT physical_name AS FilePath FROM sys.master_files WHERE DB_NAME(database_id) = {0}", dbName);
+                dbFileName=localDb?.Operations.GetScalar<string>(
+                    "SELECT physical_name AS FilePath FROM sys.master_files WHERE " +
+                    "DB_NAME(database_id) = {0}", dbName);
             }
-            localDb.Dispose();
+            localDb?.Dispose();
         }
-        if (DetachDatabase(dbName, dbFileName) && dbFileName != null)
+        if (DetachDatabase(dbName, dbFileName, useDocker) && dbFileName != null)
         {
             File.Delete(dbFileName);
             if (File.Exists(Path.ChangeExtension(dbFileName, ".ldf")))
@@ -148,25 +185,27 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
 
     public bool AttachExistingDb { get; set; }
 
-    public bool DetachDatabase(string dbName, string? path)
+    public bool DetachDatabase(string dbName, string? path, bool useDocker)
     {
         try
         {
-            var (localDb, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger).EnsureLocalDb();
+            var (localDb, DbFileName) = new LocalDbEnsurerInternal<TSqlDapperContext>(_logger
+                ).EnsureLocalDb(useDocker);
             if (localDb != null)
             {
-                localDb.DbPathName = DbFileName;
+                ((DapperContext)localDb).DbPathName = DbFileName;
                 using (localDb)
                 {
                     try
                     {
-                        localDb.SetData(
-                            $"alter database {localDb.EncloseInIdentifiers(dbName)} set single_user with rollback immediate");
-                        localDb.SetData($"exec sp_detach_db '{dbName}'");
+                        localDb.Operations.SetData(
+                            $"alter database {localDb.DatabaseModel.EncloseInIdentifiers(dbName)
+                                } set single_user with rollback immediate");
+                        localDb.Operations.SetData($"exec sp_detach_db '{dbName}'");
                     }
                     catch (Exception e)
                     {
-                        _logger?.Log(DiagnosticLevel.Error, null, "Error detaching database", null);
+                        _logger?.Log(DiagnosticLevel.Error, e, "Error detaching database", null);
                     }
 
                     if (path == null || !File.Exists(path))
@@ -196,7 +235,7 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
         }
     }
 
-    public SqlConnection? GetLocalDb(string dbName, string dbFolder, bool deleteIfExists = false)
+    public SqlConnection? GetLocalDb(string dbName, string dbFolder, bool useDocker, bool deleteIfExists = false)
     {
         try
         {
@@ -216,16 +255,17 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
                 }
 
                 File.Delete(dbFileName);
-                CreateDatabase(dbName, dbFileName);
+                CreateDatabase(dbName, dbFileName, useDocker);
             }
             else if (!File.Exists(dbFileName))
             {
-                CreateDatabase(dbName, dbFileName);
+                CreateDatabase(dbName, dbFileName, useDocker);
             }
 
             var connectionString =
                 string.Format(
-                    @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDBFileName={1};Initial Catalog={0};Integrated Security=True;",
+                    "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDBFileName={1};"+
+                    "Initial Catalog={0};Integrated Security=True;",
                     dbName, dbFileName);
             var connection = new SqlConnection(connectionString);
             connection.Open();
@@ -238,12 +278,12 @@ internal class LocalDbInternal<TSqlDapperContext> : ILocalDb
         }
     }
 
-    public static ILocalDb GetInstance(ILogger? logger = null)
+    public static ILocalDb GetInstance(ILogger? logger)
     {
         return Instance.GetInstanceNonStatic(logger);
     }
 
-    public virtual ILocalDb GetInstanceNonStatic(ILogger? logger = null)
+    public virtual ILocalDb GetInstanceNonStatic(ILogger? logger)
     {
         return Instance._dbInternal ??= new LocalDbInternal<TSqlDapperContext>(logger);
     }

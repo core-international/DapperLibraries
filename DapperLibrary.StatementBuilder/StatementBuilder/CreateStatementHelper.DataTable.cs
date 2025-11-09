@@ -30,8 +30,8 @@ namespace DapperLibrary.StatementBuilder
             return CreateDeleteStatement(tableToDeleteFrom, null);
         }
 
-        public string CreateInsertStatement(DataRow sourceDataRow, string tableName, int ignoreCounters, ref int offset,
-            string where)
+        public string CreateInsertStatement(DataRow sourceDataRow, string tableName, int ignoreCounters, 
+            ref int offset, string where)
         {
             return CreateInsertStatement(sourceDataRow, tableName, null, ignoreCounters >= 0, ref offset, where);
         }
@@ -52,8 +52,8 @@ namespace DapperLibrary.StatementBuilder
                 }
             }
 
-            return CreateInsertStatement(tableName, ref offset, ref columnNames, sourceDataRowColumnNames,
-                ignoreIndex, where);
+            return CreateInsertStatement(tableName, ref offset, ref columnNames, 
+                sourceDataRowColumnNames, ignoreIndex, where);
         }
 
         public string CreateUpdateStatement(DataRow sourceDataRow, string tableName, string[] primaryKeys,

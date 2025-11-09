@@ -1,47 +1,40 @@
-#if NET35 || NET40 || NET45 || NET461
-extern alias ms;
-using ConfigurationManager = ms::System.Configuration.ConfigurationManager;
-using ConnectionStringSettings = ms::System.Configuration.ConnectionStringSettings;
-#else
-using ConfigurationManager = System.Configuration.ConfigurationManager;
-using ConnectionStringSettings = System.Configuration.ConnectionStringSettings;
-#endif
 using System;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
-#if NET45 || NETSTANDARD || NET461
-using Microsoft.Extensions.Configuration;
-#endif
-#if NET35 || NET40 || NET45
 using DapperLibrary.Configuration;
-#endif
+using DapperLibrary.Creation;
+using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Factory;
+using Mock.Data;
+using Microsoft.Extensions.Configuration;
 
 namespace DapperLibrary.Mock.DbContexts;
 
 public class MockedDapperContext : DapperContext
 {
-    public MockedDapperContext() : this(ConfigurationManager.ConnectionStrings[DefaultConnectionStringToRead])
+    public MockedDapperContext() : this(((IDapperConfigurationManager)new DapperConfigurationManager(typeof(IMockCommand).Namespace)).ConnectionStrings[DapperContextFactory.Instance.DefaultConnectionStringToRead])
     {
     }
 
-    public MockedDapperContext(ConnectionStringSettings alias) : base(new MockProviderFactory(), alias)
+    public MockedDapperContext(DapperConnectionStringSettings? alias) : base(new MockProviderFactory(), alias, new DapperConfigurationManager(typeof(IMockCommand).Namespace))
     {
     }
 
-    public MockedDapperContext(IConfiguration? configuration = null) : base(new MockProviderFactory(), configuration)
+    public MockedDapperContext(IConfiguration? configuration = null) : 
+        base(new MockProviderFactory(), configuration, new DapperConfigurationManager(typeof(IMockCommand).Namespace))
     {
     }
 
-    public static ContextCreator Use()
+    public static IContextCreator Use()
     {
-        return Use(EnsureContextCreator());
+        return Use(((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator());
     }
 
-    public static ContextCreator Use(ContextCreator contextCreator)
+    public static IContextCreator Use(IContextCreator contextCreator)
     {
+        DapperContextDefaults.GetInstance(contextCreator.GetLogger).ProviderName = typeof(MockFactory).Namespace;
         contextCreator.CreateContext = connection =>
         {
-            var dapperContext = EnsureConnection(connection, "Mock") == null
+            var dapperContext = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connection, typeof(MockFactory).Namespace) == null
                 ? null
                 : new MockedDapperContext(connection!);
             contextCreator.ContextCreated += (_, e) =>
@@ -49,7 +42,8 @@ public class MockedDapperContext : DapperContext
                 if (e.Value != null)
                 {
                     e.Value.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
-                    e.Value.DatabaseModel.FormatDatetimeAsString = dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+                    e.Value.DatabaseModel.FormatDatetimeAsString = dateTime => 
+                        $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
                 }
             };
             contextCreator.RaiseContextCreated(dapperContext);
@@ -58,27 +52,28 @@ public class MockedDapperContext : DapperContext
         return contextCreator;
     }
 
-    public static ContextCreator Use(string connectionString, string providerName)
+    public static IContextCreator Use(string connectionString, string providerName)
     {
-        var contextCreator = EnsureContextCreator(connectionString, providerName, connectionStringSettings => new MockedDapperContext(connectionStringSettings));
+        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(connectionString, providerName, 
+            connectionStringSettings => new MockedDapperContext(connectionStringSettings));
         return Use(contextCreator);
     }
 
-    public static ContextCreator UseOnce()
+    public static IContextCreator UseOnce()
     {
         var contextCreator = Use();
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(ContextCreator contextCreator)
+    public static IContextCreator UseOnce(IContextCreator contextCreator)
     {
         contextCreator = Use(contextCreator);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(string connectionString, string providerName)
+    public static IContextCreator UseOnce(string connectionString, string providerName)
     {
         var contextCreator = Use(connectionString, providerName);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
@@ -89,7 +84,7 @@ public class MockedDapperContext : DapperContext
     {
         if (e.Value != null)
         {
-            e.Value.Disposed += new DisposedHelper((ContextCreator)sender).Value_Disposed;
+            e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
     }
 }

@@ -5,7 +5,6 @@ using DataTable = ms::System.Data.DataTable;
 using DataTable = System.Data.DataTable;
 #endif
 using System.Collections.Generic;
-using DapperLibrary.BaseTypes;
 using DapperLibrary.Data.Wrappers;
 using DapperLibrary.DbContexts;
 

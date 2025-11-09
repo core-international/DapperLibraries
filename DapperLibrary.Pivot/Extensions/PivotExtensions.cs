@@ -5,15 +5,19 @@ namespace DapperLibrary;
 
 public static class PivotExtensions
 {
-    public static DataTable? Pivot(this DataTable? sourceDatatable,
-        params string[] columnsAsPivotPrimaryKey)
+    extension(DataTable? dataTable)
     {
-        return DapperLibrary.Pivot.CreateInstance().Pivot(sourceDatatable, null, columnsAsPivotPrimaryKey);
-    }
+        public DataTable? Pivot(params string[] columnsAsPivotPrimaryKey)
+        {
+            return DapperLibrary.Pivot.CreateInstance().Pivot(dataTable, null, 
+                columnsAsPivotPrimaryKey);
+        }
 
-    public static DataTable? Pivot(this DataTable? dataTable, string[] columnsWithDataToPivot, params string[] columnsAsPivotPrimaryKey)
-    {
-        return DapperLibrary.Pivot.CreateInstance()
-            .Pivot(dataTable, new Dictionary<string, string[]> { { "*", columnsWithDataToPivot } }, columnsAsPivotPrimaryKey);
+        public DataTable? Pivot(string[] columnsWithDataToPivot, params string[] columnsAsPivotPrimaryKey)
+        {
+            return DapperLibrary.Pivot.CreateInstance()
+                .Pivot(dataTable, new Dictionary<string, string[]> { { "*", 
+                    columnsWithDataToPivot } }, columnsAsPivotPrimaryKey);
+        }
     }
 }

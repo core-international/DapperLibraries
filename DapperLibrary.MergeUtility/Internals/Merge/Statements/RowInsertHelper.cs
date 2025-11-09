@@ -9,7 +9,6 @@ using DataRow = System.Data.DataRow;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions;
 using DapperLibrary.Merge.Statements.Base;
@@ -40,23 +39,26 @@ internal class RowInsertHelper : RowHelperBase
         out KeyValuePair<string, object>[]? columnValues, out object?[]? parameterValues)
     {
         DbParameter[]? parameters;
+        var context = ((DapperContext)MergeHelper.Database);
         if (commandText == null)
         {
             commandText = MergeCommandBuilder.MakeInsertStatementFromDataRow(rowWithNewValues,
-                MergeHelper.TableName, ref offset, out parameters, counterIndex, otherFieldValues, Where);
+                MergeHelper.TableName, ref offset, out parameters, counterIndex, 
+                otherFieldValues, Where);
             columnValues = parameters.CreateColumnValues();
         }
         else
         {
-            parameters = new ParameterBuilder(MergeHelper.Database).MakeInsertParameters(counterIndex,
+            parameters = new ParameterBuilder(context).MakeInsertParameters(counterIndex,
                 rowWithNewValues, out columnValues, otherFieldValues);
             offset += parameters.Length;
         }
 
 
-        var fieldNames = MergeHelper.Database.GetColumnNames(MergeHelper.TableName).ToArray();
-        var fieldTypes = MergeHelper.Database.GetColumnTypes(MergeHelper.TableName);
-        var keys = MergeHelper.Database.GetPrimaryKeyColumnNames(MergeHelper.TableName).ToArray();
+        var dapperSchema = context.DapperSchema;
+        var fieldNames = dapperSchema.GetColumnNames(MergeHelper.TableName).ToArray();
+        var fieldTypes = dapperSchema.GetColumnTypes(MergeHelper.TableName);
+        var keys = dapperSchema.GetPrimaryKeyColumnNames(MergeHelper.TableName).ToArray();
         if (primaryKeys == null)
         {
             primaryKeys = keys;

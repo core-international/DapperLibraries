@@ -1,6 +1,6 @@
 using System.Data.Common;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Model;
 
 namespace DapperLibrary.DataAccess
 {
@@ -26,7 +26,8 @@ namespace DapperLibrary.DataAccess
         public string MakePrimaryKeysWhere(string[] primaryKeys, DbParameter[] parameters, int initialOffset,
             bool useParameterName)
         {
-            return MakePrimaryKeysWhere(primaryKeys, null, parameters, initialOffset, useParameterName);
+            return MakePrimaryKeysWhere(primaryKeys, null, parameters, initialOffset, 
+                useParameterName);
         }
 
         public string MakePrimaryKeysWhere(string[] primaryKeys, Operators[] operators, ref int initialOffset)
@@ -37,34 +38,23 @@ namespace DapperLibrary.DataAccess
                 object tmp = whereSql;
                 if (operators == null || operators[i] == Operators.Equal)
                 {
-                    whereSql = string.Concat(tmp, "(",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " = {",
-                        i + initialOffset, "} OR (",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " IS NULL AND {", i + initialOffset, "} IS NULL) )");
+                    whereSql =
+                        $"{tmp}({context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter} = {{{i + initialOffset}}} OR ({context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter} IS NULL AND {{{i + initialOffset}}} IS NULL) )";
                 }
                 else if (operators[i] == Operators.NotEqual)
                 {
-                    whereSql = string.Concat(tmp, "(",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " != {",
-                        i + initialOffset, "} OR (",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " IS NULL AND {", i + initialOffset, "} IS NOT NULL) OR (",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " IS NOT NULL AND {", i + initialOffset, "} IS NULL))");
+                    whereSql =
+                        $"{tmp}({context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter} != {{{i + initialOffset}}} OR ({context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter} IS NULL AND {{{i + initialOffset}}} IS NOT NULL) OR ({context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter} IS NOT NULL AND {{{i + initialOffset}}} IS NULL))";
                 }
                 else
                 {
-                    whereSql = string.Concat(tmp, "(",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " " + OperatorUtility.ToString(operators[i]) + " {", i + initialOffset, "})");
+                    whereSql =
+                        $"{tmp}({context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter}{$" {OperatorUtility.ToString(operators[i])} {{"}{i + initialOffset}}})";
                 }
 
                 if (i != primaryKeys.Length - 1)
                 {
-                    whereSql = whereSql + " AND ";
+                    whereSql = $"{whereSql} AND ";
                 }
             }
 
@@ -85,10 +75,12 @@ namespace DapperLibrary.DataAccess
                     whereSql = string.Concat(new object[]
                     {
                         tmp, "(",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " = " + parameterNames[i] + " OR (",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " IS NULL AND " + parameterNames[i] + " IS NULL) )"
+                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + 
+                        context.DatabaseModel.EndDelimiter,
+                        $" = {parameterNames[i]} OR (",
+                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + 
+                        context.DatabaseModel.EndDelimiter,
+                        $" IS NULL AND {parameterNames[i]} IS NULL) )"
                     });
                 }
                 else if (operators[i] == Operators.NotEqual)
@@ -96,12 +88,15 @@ namespace DapperLibrary.DataAccess
                     whereSql = string.Concat(new object[]
                     {
                         tmp, "(",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " != " + parameterNames[i] + " OR (",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " IS NULL AND " + parameterNames[i] + " IS NOT NULL) OR (",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " IS NOT NULL AND " + parameterNames[i] + " IS NULL))"
+                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + 
+                        context.DatabaseModel.EndDelimiter,
+                        $" != {parameterNames[i]} OR (",
+                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + 
+                        context.DatabaseModel.EndDelimiter,
+                        $" IS NULL AND {parameterNames[i]} IS NOT NULL) OR (",
+                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + 
+                        context.DatabaseModel.EndDelimiter,
+                        $" IS NOT NULL AND {parameterNames[i]} IS NULL))"
                     });
                 }
                 else
@@ -109,15 +104,15 @@ namespace DapperLibrary.DataAccess
                     whereSql = string.Concat(new object[]
                     {
                         tmp, "(",
-                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter,
-                        " " + OperatorUtility.ToString(operators[i]) + parameterNames[i] +
-                        ")"
+                        context.DatabaseModel.BeginDelimiter + primaryKeys[i] + 
+                        context.DatabaseModel.EndDelimiter,
+                        $" {OperatorUtility.ToString(operators[i])}{parameterNames[i]})"
                     });
                 }
 
                 if (i != primaryKeys.Length - 1)
                 {
-                    whereSql = whereSql + " AND ";
+                    whereSql = $"{whereSql} AND ";
                 }
             }
 
@@ -130,14 +125,16 @@ namespace DapperLibrary.DataAccess
             var whereSql = string.Empty;
             for (var i = 0; i < primaryKeys.Length; i++)
             {
+                var encloseInIdentifiers = context.DatabaseModel.EncloseInIdentifiers(primaryKeys[i]);
+                var parameterName = GetParameterName(parameters, initialOffset, i, useParameterName);
                 if (operators == null || operators[i] == Operators.Equal)
                 {
                     whereSql = string.Concat(new object[]
                     {
                         whereSql,
-                        $"({context.EncloseInIdentifiers(primaryKeys[i])} = {GetParameterName(parameters, initialOffset, i, useParameterName)} OR (",
-                        context.EncloseInIdentifiers(primaryKeys[i]),
-                        $" IS NULL AND {GetParameterName(parameters, initialOffset, i, useParameterName)} IS NULL))"
+                        $"({encloseInIdentifiers} = {parameterName} OR (",
+                        encloseInIdentifiers,
+                        $" IS NULL AND {parameterName} IS NULL))"
                     });
                 }
                 else if (operators[i] == Operators.NotEqual)
@@ -145,25 +142,26 @@ namespace DapperLibrary.DataAccess
                     whereSql = string.Concat(new object[]
                     {
                         whereSql,
-                        $"({context.EncloseInIdentifiers(primaryKeys[i])} != {GetParameterName(parameters, initialOffset, i, useParameterName)} OR (",
-                        context.EncloseInIdentifiers(primaryKeys[i]),
-                        $" IS NULL AND {GetParameterName(parameters, initialOffset, i, useParameterName)} IS NOT NULL) OR (",
-                        context.EncloseInIdentifiers(primaryKeys[i]),
-                        $" IS NOT NULL AND {GetParameterName(parameters, initialOffset, i, useParameterName)} IS NULL))"
+                        $"({encloseInIdentifiers} != {parameterName} OR (",
+                        encloseInIdentifiers,
+                        $" IS NULL AND {parameterName} IS NOT NULL) OR (",
+                        encloseInIdentifiers,
+                        $" IS NOT NULL AND {parameterName} IS NULL))"
                     });
                 }
                 else
                 {
+                    var primaryKey = context.DatabaseModel.BeginDelimiter + primaryKeys[i] + 
+                                     context.DatabaseModel.EndDelimiter;
                     whereSql = string.Concat(new object[]
                     {
-                        whereSql, $"({context.DatabaseModel.BeginDelimiter + primaryKeys[i] + context.DatabaseModel.EndDelimiter} " +
-                                  $"{OperatorUtility.ToString(operators[i])} {GetParameterName(parameters, initialOffset, i, useParameterName)})"
+                        whereSql, $"({primaryKey} {OperatorUtility.ToString(operators[i])} {parameterName})"
                     });
                 }
 
                 if (i != primaryKeys.Length - 1)
                 {
-                    whereSql = whereSql + " AND ";
+                    whereSql += " AND ";
                 }
             }
 
@@ -177,7 +175,8 @@ namespace DapperLibrary.DataAccess
 
         public string MakePrimaryKeysWhere(string[] primaryKeys, DbParameter[] parameters, int initialOffset)
         {
-            return MakePrimaryKeysWhere(primaryKeys, null, parameters, initialOffset, true);
+            return MakePrimaryKeysWhere(primaryKeys, null, parameters, initialOffset, 
+                true);
         }
 
         public string MakePrimaryKeysWhere(string[] primaryKeys, Operators[] operators,
@@ -195,7 +194,7 @@ namespace DapperLibrary.DataAccess
                 return parameters[i + initialOffset].ParameterName;
             }
 
-            int index = i + initialOffset;
+            var index = i + initialOffset;
             return $"{{{index}}}";
         }
     }

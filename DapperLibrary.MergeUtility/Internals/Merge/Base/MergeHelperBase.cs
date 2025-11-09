@@ -8,22 +8,22 @@ using DataTable = System.Data.DataTable;
 #endif
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
-using CoreLibrary.Logging;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Model;
 using DapperLibrary.Extensions;
+using DapperLibrary.Factory;
 using DapperLibrary.Interfaces.Data;
 using DapperLibrary.Interfaces.MergeUtility;
 using DapperLibrary.Model;
+using Microsoft.Extensions.Logging;
 
 namespace DapperLibrary.Merge.Base;
 
 internal abstract class MergeHelperBase<TItem> : MergeHelperEventBase<TItem>, IMergeHelperBase
 {
-    private readonly StringBuilder _stringBuilder = new StringBuilder();
-
     internal MergeHelperBase(IDapperContext database, IToSelectUtility toSelectUtility,
         ITableNameWrapper tableNameWrapper)
     {
@@ -69,9 +69,9 @@ internal abstract class MergeHelperBase<TItem> : MergeHelperEventBase<TItem>, IM
 
     public bool UseParameters { get; set; }
 
-    public List<object> Values { get; } = new List<object>();
+    public List<object> Values { get; } = new();
 
-    public StringBuilder Builder => _stringBuilder;
+    public StringBuilder Builder { get; } = new();
 
     public abstract int Merge(params KeyValuePair<string, object>[] otherFieldValues);
 
@@ -83,7 +83,7 @@ internal abstract class MergeHelperBase<TItem> : MergeHelperEventBase<TItem>, IM
     {
         if (Builder.Length > 0)
         {
-            Builder.Append($"{Database.DatabaseModel.EndOfStatement}\n");
+            Builder.Append($"{Database.DatabaseModel.EndOfBatch}\n");
         }
 
         Builder.Append(sqlPart);
@@ -95,17 +95,21 @@ internal abstract class MergeHelperBase<TItem> : MergeHelperEventBase<TItem>, IM
 
     public int DeleteNonExistingRows()
     {
-        ITableMetadata[]? schemaFromSelect = { new TableMetaData(Database.GetColumnNames(TableName).ToArray(), Database.GetPrimaryKeyColumnNames(TableName).ToArray()) };
+        var dapperContext = ((DapperContext)Database);
+        var dapperSchema = dapperContext.DapperSchema;
+        ITableMetadata[]? schemaFromSelect = { new TableMetaData(
+            dapperSchema.GetColumnNames(TableName).ToArray(), 
+            dapperSchema.GetPrimaryKeyColumnNames(TableName).ToArray()) };
         var tableName = TableNameWrapper.TableName;
         var where = string.IsNullOrEmpty(ValidUntil)
             ? string.Empty
-            : $"WHERE {Database.EncloseInIdentifiers(ValidUntil)} IS NULL OR {Database.EncloseInIdentifiers(ValidUntil)}>={Database.MergeValueAsString(DateTime.Now.RoundToSeconds())}";
+            : $"WHERE {dapperContext.DatabaseModel.EncloseInIdentifiers(ValidUntil)} IS NULL OR {dapperContext.DatabaseModel.EncloseInIdentifiers(
+                ValidUntil)}>={dapperContext.MergeValueAsString(DateTime.Now.RoundToSeconds())}";
         var toSelectUtility = ToSelectUtility;
         var dataTable = DataTable;
         var useParameters = UseParameters;
-        object[]? values;
-        var tableToSelect = DataTableToSelectHelper.TableToSelect(Database, ref schemaFromSelect, toSelectUtility,
-            dataTable, tableName, useParameters, out values);
+        var (tableToSelect, values) = dapperContext.TableToSelect(ref schemaFromSelect, 
+            toSelectUtility, dataTable, tableName, useParameters);
         string? name = null;
         if (UseCreateTableFromSelect)
         {
@@ -113,40 +117,41 @@ internal abstract class MergeHelperBase<TItem> : MergeHelperEventBase<TItem>, IM
 
             if (ExecuteSqlImmediately)
             {
-                Database.DropTableIfExists(name);
+                dapperContext.DropTableIfExists(name);
                 if (values != null)
                 {
-                    Database.CreateTableAsSelect(name, ref tableToSelect, values);
+                    dapperContext.CreateTableAsSelect(name, ref tableToSelect, values);
                 }
             }
             else
             {
-                Database.DatabaseModel.DumpedCommand = string.Empty;
-                Database.PauseExecution = true;
-                AddStatement(Database.DropTableIfExists(name));
+                dapperContext.DatabaseModel.DumpedCommand = string.Empty;
+                dapperContext.PauseExecution = true;
+                AddStatement(dapperContext.DropTableIfExists(name));
                 if (values != null)
                 {
-                    Database.CreateTableAsSelect(name, ref tableToSelect, values);
+                    dapperContext.CreateTableAsSelect(name, ref tableToSelect, values);
                 }
 
                 AddStatement(tableToSelect);
-                Database.DatabaseModel.DumpedCommand = string.Empty;
-                Database.PauseExecution = false;
+                dapperContext.DatabaseModel.DumpedCommand = string.Empty;
+                dapperContext.PauseExecution = false;
             }
         }
 
-        string select = Database.DataTableToSelect(schemaFromSelect?.FirstOrDefault(),
-            Database.EncloseInIdentifiers(tableName), tableName,
-            where, (UseCreateTableFromSelect ? $"SELECT * FROM {name}" : tableToSelect)??string.Empty);
+        var select = dapperContext.DataTableToSelect(schemaFromSelect?.FirstOrDefault(),
+            dapperContext.DatabaseModel.EncloseInIdentifiers(tableName), tableName,
+            where, (UseCreateTableFromSelect ? $"SELECT * FROM {name}" : tableToSelect) ??
+                   string.Empty);
         var commandText = string.Format(DeleteFirstPart, select);
         var initialOffset = Offset;
-        var prepareCommandText = Database.PrepareCommandText(commandText, initialOffset, UseParameters);
+        var prepareCommandText = dapperContext.PrepareCommandText(commandText, initialOffset, UseParameters);
         if (values != null)
         {
             AddStatementAndLog(prepareCommandText, values);
             if (ExecuteSqlImmediately && DeleteNotExisting)
             {
-                RowsDeleted = Database.SetData(prepareCommandText, values);
+                RowsDeleted = dapperContext.Operations.SetData(prepareCommandText, values);
                 DeleteMergeTable();
                 return RowsDeleted;
             }
@@ -188,10 +193,11 @@ internal abstract class MergeHelperBase<TItem> : MergeHelperEventBase<TItem>, IM
     private void AddStatementAndLog(string? commandText, params object?[] values)
     {
         AddStatement(commandText, values);
-        var logger = LoggerFactory.Instance.GetLogger();
-        if (logger.MinimumLoggingLevel >= LoggingLevel.Debug)
+        var logger = ((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger();
+        if (logger?.IsEnabled(LogLevel.Debug) ?? false)
         {
-            logger.Debug(Database.FormatSql(commandText, values));
+            (logger as System.Diagnostics.ILogger ?? new Logging.DapperLogger(((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger())).Log(DiagnosticLevel.Debug,
+                null, Database.FormatSql(commandText, values), null);
         }
     }
 

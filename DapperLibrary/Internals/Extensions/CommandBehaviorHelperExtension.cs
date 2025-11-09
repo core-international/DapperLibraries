@@ -2,54 +2,92 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Linq;
-using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
+using DapperLibrary.Factory;
 
 namespace DapperLibrary;
 
 internal static class CommandBehaviorHelperExtension
 {
-    public static void CloseConnectionOnDispose(this CommandBehaviorHandler commandBehaviorHelper)
+    extension(Behavior behavior)
     {
-        commandBehaviorHelper.CommandBehavior = CommandBehavior.Default;
-    }
-
-    public static void CloseConnectionOnReaderClose(this CommandBehaviorHandler commandBehaviorHelper)
-    {
-        commandBehaviorHelper.CommandBehavior = CommandBehavior.CloseConnection;
-    }
-
-    public static List<Tuple> FindConnectionsByConnectionString(this CommandBehaviorHandler commandBehaviorHelper,
-        string connectionStringName)
-    {
-        var firstOrDefault = commandBehaviorHelper.Connections.ContainsKey(connectionStringName)
-            ? commandBehaviorHelper.Connections.FirstOrDefault(c => c.Key == connectionStringName).Value
-            : null;
-        if (firstOrDefault == null)
+        public void CloseConnectionOnDispose()
         {
-            firstOrDefault = new List<Tuple>();
-            commandBehaviorHelper.Connections.Add(connectionStringName, firstOrDefault);
+            behavior.CommandBehavior = CommandBehavior.Default;
         }
 
-        return firstOrDefault;
-    }
-
-    public static DbConnection? GetConnectionsInConnectionBehaviorContainer(this CommandBehaviorHandler commandBehaviorHelper, string connectionStringName,
-        out List<Tuple> connectionsByConnectionString)
-    {
-        connectionsByConnectionString = commandBehaviorHelper.FindConnectionsByConnectionString(connectionStringName);
-        var connectionWithoutDataReader =
-            connectionsByConnectionString.FirstOrDefault(c => c.Item2 == null || c.Item2.IsClosed);
-        DbConnection? connection = null;
-        if (connectionWithoutDataReader != null)
+        public void CloseConnectionOnReaderClose()
         {
-            lock (commandBehaviorHelper.Connections)
+            behavior.CommandBehavior = CommandBehavior.CloseConnection;
+        }
+
+        public List<ConnectionWithDataReader> FindConnectionsByConnectionString(string connectionStringName, string connectionString)
+        {
+            var firstOrDefault = behavior.Connections.ContainsKey(connectionStringName)
+                ? behavior.Connections.FirstOrDefault(c =>
+                    c.Key == connectionStringName && c.Value.All(v => v.ConnectionString == connectionString)).Value
+                : null;
+            if (firstOrDefault == null)
             {
-                connectionsByConnectionString.Remove(connectionWithoutDataReader);
-                connectionsByConnectionString.Add(new Tuple(connectionWithoutDataReader.Item1, null));
+                firstOrDefault = behavior.Connections.ContainsKey(connectionStringName)
+                    ? behavior.Connections.FirstOrDefault(c =>
+                        c.Key == connectionStringName).Value
+                    : null;
+                if (firstOrDefault != null)
+                {
+                    foreach (var connectionWithDataReader in firstOrDefault)
+                    {
+                        connectionWithDataReader.Connection.Close();
+                    }
+                    firstOrDefault.Clear();
+                }
+                else
+                {
+                    firstOrDefault = new List<ConnectionWithDataReader>();
+                    if (string.IsNullOrEmpty(connectionStringName))
+                    {
+                        connectionStringName = DapperContextFactory.Instance.DefaultConnectionStringToRead;
+                    }
+                    if (firstOrDefault.Count > 0)
+                    {
+                        if (behavior.Connections.ContainsKey(connectionStringName))
+                        {
+                            behavior.Connections[connectionStringName].AddRange(firstOrDefault);
+                        }
+                        else
+                        {
+                            behavior.Connections.Add(connectionStringName, firstOrDefault);
+                        }
+                    }
+                    else if (!behavior.Connections.ContainsKey(connectionStringName))
+                    {
+                        behavior.Connections.Add(connectionStringName, firstOrDefault);
+                    }
+                }
             }
-            connection = connectionWithoutDataReader.Item1;
+
+            return firstOrDefault;
         }
 
-        return connection;
+        public DbConnection? GetConnectionsInConnectionBehaviorContainer(string connectionStringName,
+            string connectionString,
+            out List<ConnectionWithDataReader> connectionsByConnectionString)
+        {
+            connectionsByConnectionString = behavior.FindConnectionsByConnectionString(
+                connectionStringName, connectionString);
+            var connectionWithoutDataReader =
+                connectionsByConnectionString.FirstOrDefault(c => c.DataReader == null || c.DataReader.IsClosed);
+            DbConnection? connection = null;
+            if (connectionWithoutDataReader != null)
+            {
+                lock (behavior.Connections)
+                {
+                    connectionsByConnectionString.Remove(connectionWithoutDataReader);
+                    connectionsByConnectionString.Add(new ConnectionWithDataReader(connectionWithoutDataReader.Connection, connectionString, null));
+                }
+                connection = connectionWithoutDataReader.Connection;
+            }
+
+            return connection;
+        }
     }
 }

@@ -24,10 +24,10 @@ public class DataReaderWrapper : WrapperBase
     public override DataTable? DataTable
     {
         get => _dataTable;
-        protected set => _dataTable = value;
+        protected internal set => _dataTable = value;
     }
 
-    public override string? TableName { get; protected set; }
+    public override string? TableName { get; protected internal set; }
 
     public static implicit operator DataTable?(DataReaderWrapper dataReaderWrapper)
     {

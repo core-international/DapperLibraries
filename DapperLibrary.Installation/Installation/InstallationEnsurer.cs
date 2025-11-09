@@ -6,7 +6,7 @@ public class InstallationEnsurer
 {
     private static IInstallationEnsurer? _instance;
 
-    public static IInstallationEnsurer GetInstance(ILogger? logger = null)
+    public static IInstallationEnsurer GetInstance(ILogger? logger)
     {
         return _instance ??= new InstallationEnsurerInternal(logger);
     }

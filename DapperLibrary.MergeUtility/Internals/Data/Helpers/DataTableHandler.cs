@@ -15,20 +15,26 @@ using CoreLibrary.Collections;
 
 namespace DapperLibrary.Data.Helpers;
 
-internal static class DataTableHandler
+internal class DataTableHandler
 {
-    public static IEnumerable<DataRow> GetDataRows(DataTable? dataTable)
+    public IInstanceDictionary<string, string[]>? InstanceDictionary
+    {
+        get;
+        set;
+    }
+
+    public IEnumerable<DataRow> GetDataRows(DataTable? dataTable)
     {
         return dataTable?.Rows.Cast<DataRow>() ?? new DataRow[0];
     }
 
-    public static IEnumerable<IInstanceDictionary<string, object>?> GetDataRowValues(DataTable dataTable,
+    public IEnumerable<IInstanceDictionary<string, object>?> GetDataRowValues(DataTable dataTable,
         StringComparer stringComparer)
     {
         return GetDataRows(dataTable).Select(r => GetDataRowValues(r, stringComparer));
     }
 
-    public static IInstanceDictionary<string, object>? GetDataRowValues(DataRow? dataRow,
+    public IInstanceDictionary<string, object>? GetDataRowValues(DataRow? dataRow,
         StringComparer stringComparer)
     {
         if (dataRow == null)
@@ -37,15 +43,16 @@ internal static class DataTableHandler
         }
 
         var instanceDictionary =
-            DataRowExtensionInstanceDictionaryHelper.Instance.GetDataRowExtensionInstanceDictionary;
+            InstanceDictionary;
         if (instanceDictionary == null)
         {
             instanceDictionary = InstanceDictionary<string, string[]>.CreateDictionary();
-            DataRowExtensionInstanceDictionaryHelper.Instance.GetDataRowExtensionInstanceDictionary =
+            InstanceDictionary =
                 instanceDictionary;
         }
 
-        var @in = string.Join(", ", dataRow.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName)
+        var @in = string.Join(", ", dataRow.Table.Columns.Cast<DataColumn>().Select(c => 
+                c.ColumnName)
 #if NET35
                 .ToArray()
 #endif
@@ -69,7 +76,7 @@ internal static class DataTableHandler
         return dictionary;
     }
 
-    public static IInstanceDictionary<string, object>?[] GetDataRowValuesAsDictionaryArray(DataTable dataTable)
+    public IInstanceDictionary<string, object>?[] GetDataRowValuesAsDictionaryArray(DataTable dataTable)
     {
         return GetDataRowValues(dataTable, StringComparer.InvariantCultureIgnoreCase).ToArray();
     }

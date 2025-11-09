@@ -1,0 +1,23 @@
+﻿using DapperLibrary.Docker.Containers;
+using Xunit;
+
+namespace DapperLibrary.Docker.Tests;
+
+public class MySqlDockerContainersTests
+{
+    [Fact]
+    public async Task WhenGetDapperContextUsingDockerContainerIsUsed_QuerySucceeds()
+    {
+        if (!await DockerRun.Instance.IsRunningAsync())
+        {
+            return;
+        }
+        var (context, container) = MySqlDockerContainers.Instance.GetDapperContextUsingDockerContainer();
+        using (context)
+        {
+            var dateTime = context.Operations.GetScalar<DateTime>("SELECT {0}", DateTime.Now);
+            await container.DisposeAsync();
+            Assert.True(dateTime > default(DateTime));
+        }
+    }
+}

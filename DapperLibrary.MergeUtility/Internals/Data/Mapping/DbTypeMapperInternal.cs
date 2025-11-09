@@ -15,11 +15,13 @@ namespace DapperLibrary.Data.Mapping;
 
 internal class DbTypeMapperInternal : IDbTypeMapper
 {
-    private readonly List<DbTypeMapEntry> _dbTypeList = new List<DbTypeMapEntry>();
+    private readonly List<DbTypeMapEntry> _dbTypeList = new();
 
     internal DbTypeMapperInternal()
     {
         var entry = new DbTypeMapEntry(typeof(bool), DbType.Boolean, SqlDbType.Bit);
+        _dbTypeList.Add(entry);
+        entry = new DbTypeMapEntry(typeof(char), DbType.AnsiString, SqlDbType.VarChar);
         _dbTypeList.Add(entry);
         entry = new DbTypeMapEntry(typeof(byte), DbType.Byte, SqlDbType.TinyInt);
         _dbTypeList.Add(entry);
@@ -102,7 +104,7 @@ internal class DbTypeMapperInternal : IDbTypeMapper
     private DbTypeMapEntry? Find(DbType dbType, bool throwExceptionIfNotFound)
     {
         object? obj2 = null;
-        foreach (DbTypeMapEntry entry in _dbTypeList)
+        foreach (var entry in _dbTypeList)
         {
             if (entry.DbType == dbType)
             {
@@ -122,7 +124,7 @@ internal class DbTypeMapperInternal : IDbTypeMapper
     private DbTypeMapEntry? Find(SqlDbType sqlDbType, bool throwExceptionIfNotFound)
     {
         object? obj2 = null;
-        foreach (DbTypeMapEntry entry in _dbTypeList)
+        foreach (var entry in _dbTypeList)
         {
             if (entry.SqlDbType == sqlDbType)
             {
@@ -146,21 +148,21 @@ internal class DbTypeMapperInternal : IDbTypeMapper
             type = typeof(int);
         }
 
-        object? obj2 = null;
-        foreach (DbTypeMapEntry entry in _dbTypeList)
+        object? value = null;
+        foreach (var entry in _dbTypeList)
         {
             if (entry.Type == type)
             {
-                obj2 = entry;
+                value = entry;
                 break;
             }
         }
 
-        if (throwExceptionIfNotFound && obj2 == null)
+        if (throwExceptionIfNotFound && value == null)
         {
             throw new ApplicationException("Referenced an unsupported Type");
         }
 
-        return (DbTypeMapEntry?)obj2;
+        return (DbTypeMapEntry?)value;
     }
 }

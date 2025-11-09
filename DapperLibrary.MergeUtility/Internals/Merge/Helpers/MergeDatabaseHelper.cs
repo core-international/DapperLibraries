@@ -13,8 +13,8 @@ using DataTable = System.Data.DataTable;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Model;
 using DapperLibrary.Extensions;
 using DapperLibrary.Model;
 
@@ -34,18 +34,18 @@ internal static class MergeDatabaseHelper
         return columnName;
     }
 
-    public static string GetFirstSqlPart(DapperContext dataBase, string columnName)
+    public static string GetFirstSqlPart(this IDapperContext dataBase, string columnName)
     {
         columnName = GetDefaultValidUntil(columnName);
         return
             GetFirstSqlPart(dataBase, new[] { columnName });
     }
 
-    public static string GetFirstSqlPart(DapperContext dataBase, string[] columnNames)
+    public static string GetFirstSqlPart(this IDapperContext dataBase, string[] columnNames)
     {
         var s = string.Join(", ",
             columnNames.Select(c =>
-                $"{dataBase.EncloseInIdentifiers(c)}={dataBase.MergeValueAsString(DateTime.Now.RoundToSeconds())}")
+                $"{dataBase.DatabaseModel.EncloseInIdentifiers(c)}={dataBase.MergeValueAsString(DateTime.Now.RoundToSeconds())}")
 #if NET35
                     .ToArray()
 #endif
@@ -54,22 +54,23 @@ internal static class MergeDatabaseHelper
             $"UPDATE {{0}} SET {s}";
     }
 
-    public static void GetPrimaryKeyParameters(DapperContext database, int rowIndex, string[] primaryKeys,
-        KeyValuePair<string, object>[] otherFieldValues, DataTable sourceDataTableRows, out DbParameter?[] parameters)
+    public static void GetPrimaryKeyParameters(this IDapperContext context, int rowIndex, string[] primaryKeys,
+        KeyValuePair<string, object>[] otherFieldValues, DataTable sourceDataTableRows, 
+        out DbParameter?[] parameters)
     {
-        GetPrimaryKeyParameters(database, rowIndex, primaryKeys, otherFieldValues,
+        GetPrimaryKeyParameters(context, rowIndex, primaryKeys, otherFieldValues,
             CollectionWrapper<DataRow>.Create(sourceDataTableRows.Rows), out parameters);
     }
 
-    public static void GetPrimaryKeyParameters(DapperContext database, int rowIndex, string[] primaryKeys,
+    public static void GetPrimaryKeyParameters(this IDapperContext context, int rowIndex, string[] primaryKeys,
         KeyValuePair<string, object>[] otherFieldValues,
         DataRowCollection? sourceDataTableRows, out DbParameter?[] parameters)
     {
-        GetPrimaryKeyParameters(database, rowIndex, primaryKeys, otherFieldValues,
+        GetPrimaryKeyParameters(context, rowIndex, primaryKeys, otherFieldValues,
             CollectionWrapper<DataRow>.Create(sourceDataTableRows), out parameters);
     }
 
-    public static void GetPrimaryKeyParameters(DapperContext database, int rowIndex,
+    public static void GetPrimaryKeyParameters(this IDapperContext context, int rowIndex,
         string[] primaryKeys,
         KeyValuePair<string, object>[] otherFieldValues,
         CollectionWrapper<DataRow>? sourceDataTableRows, out DbParameter?[] parameters)
@@ -84,7 +85,7 @@ internal static class MergeDatabaseHelper
                 if (t.Key == primaryKeys[index])
                 {
                     parameters[i] =
-                        database.ParameterUtility.GetParameter(primaryKeys[index], default, t.Value);
+                        ((DapperContext)context).ParameterUtility.GetParameter(primaryKeys[index], default, t.Value);
                     found = true;
                     break;
                 }
@@ -93,7 +94,7 @@ internal static class MergeDatabaseHelper
             if (!found)
             {
                 parameters[i] =
-                    database.ParameterUtility.GetParameter(
+                    ((DapperContext)context).ParameterUtility.GetParameter(
                         primaryKeys[index], default,
                         sourceDataTableRows?[rowIndex][primaryKeys[index]]);
                 index++;
@@ -101,10 +102,11 @@ internal static class MergeDatabaseHelper
         }
     }
 
-    public static void GetPrimaryKeyParameters(DapperContext database, int rowIndex, string[] primaryKeys,
-        KeyValuePair<string, object>[] otherFieldValues, DataRow[] sourceDataTableRows, out DbParameter?[] parameters)
+    public static void GetPrimaryKeyParameters(this IDapperContext context, int rowIndex, string[] primaryKeys,
+        KeyValuePair<string, object>[] otherFieldValues, DataRow[] sourceDataTableRows, 
+        out DbParameter?[] parameters)
     {
-        GetPrimaryKeyParameters(database, rowIndex, primaryKeys, otherFieldValues,
+        GetPrimaryKeyParameters(context, rowIndex, primaryKeys, otherFieldValues,
             CollectionWrapper<DataRow>.Create(sourceDataTableRows), out parameters);
     }
 

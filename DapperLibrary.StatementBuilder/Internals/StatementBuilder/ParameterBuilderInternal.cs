@@ -28,7 +28,7 @@ namespace DapperLibrary.StatementBuilder
                     if (columnValues[i].Item1.ToLower() == columnsUsedInWhere[j].ToLower())
                     {
                         parameters[i] =
-                            _context.ParameterUtility.GetParameter(
+                            ((DapperContext)_context).ParameterUtility.GetParameter(
                                 columnValues[i].Item1,
                                 columnValues[i].Item2);
                         parameters[i].SourceVersion = DataRowVersion.Original;
@@ -55,7 +55,7 @@ namespace DapperLibrary.StatementBuilder
             for (var i = 0; i < parameters.Length; i++)
             {
                 parameters[i] =
-                    _context.ParameterUtility.GetParameter(
+                    ((DapperContext)_context).ParameterUtility.GetParameter(
                         columnsUsedInWhere[i], 
                         sourceDataReader[columnsUsedInWhere[i]]);
                 parameters[i].SourceVersion = DataRowVersion.Original;
@@ -88,7 +88,8 @@ namespace DapperLibrary.StatementBuilder
             for (var i = 0; i < sourceDataRow.Table.Columns.Count; i++)
             {
                 columnValues[i] =
-                    new KeyValuePair<string, object>(sourceDataRow.Table.Columns[i].ColumnName, sourceDataRow[i]);
+                    new KeyValuePair<string, object>(sourceDataRow.Table.Columns[i].ColumnName, 
+                        sourceDataRow[i]);
             }
 
             return columnValues;
@@ -108,7 +109,7 @@ namespace DapperLibrary.StatementBuilder
             var parameters = new DbParameter[columnsCount + length -
                                              (ignoreCounters >= 0 && ignoreCounters != int.MaxValue ? 1 : 0)];
             var ii = 0;
-            var parameterUtility = _context.ParameterUtility;
+            var parameterUtility = ((DapperContext)_context).ParameterUtility;
             for (var i = 0; i < columnsCount; i++)
             {
                 if (i == ignoreCounters)
@@ -145,7 +146,7 @@ namespace DapperLibrary.StatementBuilder
                 if (parameters[i].Value != null && parameters[i].Value.GetType() == typeof(SelectDefinition))
                 {
                     parameters[i].Value =
-                        _context.GetScalar<object>(
+                        _context.Operations.GetScalar<object>(
                             ((SelectDefinition) parameters[i].Value).SqlSelect);
                     parameters[i].SourceVersion = DataRowVersion.Proposed;
                 }
@@ -167,7 +168,7 @@ namespace DapperLibrary.StatementBuilder
             var length = otherFieldValues.Length;
             var parameters = new DbParameter[columnsCount + length - (ignoreCounters >= 0 ? 1 : 0)];
             var ii = 0;
-            var parameterUtility = _context.ParameterUtility;
+            var parameterUtility = ((DapperContext)_context).ParameterUtility;
             for (var i = 0; i < columnsCount; i++)
             {
                 if (i == ignoreCounters)
@@ -204,7 +205,7 @@ namespace DapperLibrary.StatementBuilder
                 if (parameters[i].Value != null && parameters[i].Value.GetType() == typeof(SelectDefinition))
                 {
                     parameters[i].Value =
-                        _context.GetScalar<object>(
+                        _context.Operations.GetScalar<object>(
                             ((SelectDefinition) parameters[i].Value).SqlSelect);
                 }
             }
@@ -216,7 +217,7 @@ namespace DapperLibrary.StatementBuilder
             WritableTuple<string, object>[] otherFieldValues)
         {
             var parameters = new DbParameter[sourceDataReader.FieldCount + otherFieldValues.Length];
-            var parameterUtility = _context.ParameterUtility;
+            var parameterUtility = ((DapperContext)_context).ParameterUtility;
             for (var i = 0; i < sourceDataReader.FieldCount; i++)
             {
                 parameters[i] =
@@ -242,7 +243,7 @@ namespace DapperLibrary.StatementBuilder
                 if (parameters[i].Value != null && parameters[i].Value.GetType() == typeof(SelectDefinition))
                 {
                     parameters[i].Value =
-                        _context.GetScalar<object>(
+                        _context.Operations.GetScalar<object>(
                             ((SelectDefinition) parameters[i].Value).SqlSelect);
                     parameters[i].SourceVersion = DataRowVersion.Proposed;
                 }
@@ -256,7 +257,8 @@ namespace DapperLibrary.StatementBuilder
         {
             columnValues = MakeInsertWritableTuples(sourceDataRow);
 
-            var returnVal = MakeInsertParametersInternal(ignoreCounters, columnValues, otherFieldValues);
+            var returnVal = MakeInsertParametersInternal(ignoreCounters, columnValues, 
+                otherFieldValues);
             return returnVal;
         }
 
@@ -265,7 +267,8 @@ namespace DapperLibrary.StatementBuilder
         {
             columnValues = MakeInsertKeyValuePairs(sourceDataRow);
 
-            var returnVal = MakeInsertParametersInternal(ignoreCounters, columnValues, otherFieldValues);
+            var returnVal = MakeInsertParametersInternal(ignoreCounters, columnValues, 
+                otherFieldValues);
             return returnVal;
         }
 
@@ -276,18 +279,18 @@ namespace DapperLibrary.StatementBuilder
             for (var i = 0; i < sourceDataRow.Table.Columns.Count; i++)
             {
                 columnValues[i] =
-                    new WritableTuple<string, object>(sourceDataRow.Table.Columns[i].ColumnName, sourceDataRow[i]);
+                    new WritableTuple<string, object>(sourceDataRow.Table.Columns[i].ColumnName, 
+                        sourceDataRow[i]);
             }
 
             return columnValues;
         }
 
         internal DbParameter[] MakeUpdateParametersInternal(string[] columnsUsedInWhere, object[] newValues,
-            string[] columnNames,
-            Dictionary<string, object> originalValues)
+            string[] columnNames, Dictionary<string, object> originalValues)
         {
             var parameters = new DbParameter[newValues.Length + columnsUsedInWhere.Length];
-            var parameterUtility = _context.ParameterUtility;
+            var parameterUtility = ((DapperContext)_context).ParameterUtility;
             for (var i = 0; i < newValues.Length; i++)
             {
                 parameters[i] =
@@ -311,8 +314,7 @@ namespace DapperLibrary.StatementBuilder
         }
 
         internal DbParameter[] MakeUpdateParametersInternal(WritableTuple<string, object>[] rowWithNewValues,
-            WritableTuple<string, object>[] rowWithOriginalValues,
-            string[] columnsUsedInWhere)
+            WritableTuple<string, object>[] rowWithOriginalValues, string[] columnsUsedInWhere)
         {
             var newValuesColumnsCount = rowWithNewValues.Length;
             var newValues = new object[newValuesColumnsCount];
@@ -338,8 +340,8 @@ namespace DapperLibrary.StatementBuilder
                 originalValues.Add(key, rowWithOriginalValues[ind]);
             }
 
-            var returnVal = MakeUpdateParametersInternal(columnsUsedInWhere, newValues, columnNames,
-                originalValues);
+            var returnVal = MakeUpdateParametersInternal(columnsUsedInWhere, newValues, 
+                columnNames, originalValues);
             return returnVal;
         }
 
@@ -348,7 +350,7 @@ namespace DapperLibrary.StatementBuilder
         {
             var values = new object[sourceDataReader.FieldCount];
             var parameters = new DbParameter[sourceDataReader.FieldCount + columnsUsedInWhere.Length];
-            var parameterUtility = _context.ParameterUtility;
+            var parameterUtility = ((DapperContext)_context).ParameterUtility;
             for (var i = 0; i < sourceDataReader.FieldCount; i++)
             {
                 values[i] = sourceDataReader[i];
@@ -374,8 +376,7 @@ namespace DapperLibrary.StatementBuilder
         }
 
         internal DbParameter[] MakeUpdateParametersInternal(DataRow rowWithNewValues,
-            DataRow rowWithOriginalValues,
-            string[] columnsUsedInWhere)
+            DataRow rowWithOriginalValues, string[] columnsUsedInWhere)
         {
             var newValuesColumnsCount = rowWithNewValues.Table.Columns.Count;
             var newValues = new object[newValuesColumnsCount];
@@ -393,8 +394,8 @@ namespace DapperLibrary.StatementBuilder
                 originalValues.Add(key, rowWithOriginalValues[key]);
             }
 
-            var returnVal = MakeUpdateParametersInternal(columnsUsedInWhere, newValues, columnNames,
-                originalValues);
+            var returnVal = MakeUpdateParametersInternal(columnsUsedInWhere, newValues, 
+                columnNames, originalValues);
             return returnVal;
         }
     }

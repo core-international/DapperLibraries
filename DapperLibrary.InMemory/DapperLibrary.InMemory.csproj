@@ -4,6 +4,7 @@
     <PropertyGroup>
         <TargetFrameworks>net35;net40;net45;net461;netstandard2.0;netstandard2.1;</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <IncludeSymbols>true</IncludeSymbols>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
@@ -23,17 +24,27 @@
         <DisableImplicitFrameworkReferences Condition="'$(TargetFramework)'!='netstandard2.0' and '$(TargetFramework)'!='netstandard2.1'">true</DisableImplicitFrameworkReferences>
     </PropertyGroup>
     <ItemGroup>
-        <Reference Include="System" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Configuration" Aliases="ms" Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45' or '$(TargetFramework)'=='net461'" PrivateAssets="all" />
-        <Reference Include="System.Core" Condition="'$(TargetFramework)'=='net461' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Data" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Data" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Linq" Condition="'$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Xml" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+        <Reference Include="System" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Configuration" Aliases="ms" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Configuration" Aliases="ms" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Configuration" Aliases="ms" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net461'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)' == 'net461'" />
+        <Reference Include="System.Data" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Data" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Data" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Linq" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net45'" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
-        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1'" Version="$(SystemConfigurationConfigurationManagerVersion)" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemConfigurationConfigurationManager9Version)" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemConfigurationConfigurationManager9Version)" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\DapperLibrary.SQLite\DapperLibrary.SQLite.csproj" />

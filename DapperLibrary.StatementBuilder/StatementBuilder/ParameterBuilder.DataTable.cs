@@ -27,8 +27,8 @@ namespace DapperLibrary.StatementBuilder
             out WritableTuple<string, object>[] columnValues,
             params WritableTuple<string, object>[] otherFieldValues)
         {
-            var returnVal = ParameterBuilderInternal.MakeInsertParametersInternal(ignoreCounters, sourceDataRow,
-                otherFieldValues, out columnValues);
+            var returnVal = ParameterBuilderInternal.MakeInsertParametersInternal(ignoreCounters, 
+                sourceDataRow, otherFieldValues, out columnValues);
             return returnVal;
         }
 
@@ -36,8 +36,8 @@ namespace DapperLibrary.StatementBuilder
             out KeyValuePair<string, object>[] columnValues,
             params KeyValuePair<string, object>[] otherFieldValues)
         {
-            var returnVal = ParameterBuilderInternal.MakeInsertParametersInternal(ignoreCounters, sourceDataRow,
-                otherFieldValues, out columnValues);
+            var returnVal = ParameterBuilderInternal.MakeInsertParametersInternal(ignoreCounters, 
+                sourceDataRow, otherFieldValues, out columnValues);
             return returnVal;
         }
 
@@ -45,8 +45,7 @@ namespace DapperLibrary.StatementBuilder
             DataRow rowWithOriginalValues, string[] columnsUsedInWhere)
         {
             var returnVal = ParameterBuilderInternal.MakeUpdateParametersInternal(rowWithNewValues,
-                rowWithOriginalValues,
-                columnsUsedInWhere);
+                rowWithOriginalValues, columnsUsedInWhere);
             return returnVal;
         }
     }

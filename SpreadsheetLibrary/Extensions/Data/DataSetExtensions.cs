@@ -9,37 +9,35 @@ namespace SpreadsheetLibrary.Data;
 
 public static class DataSetExtensions
 {
-    public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, string filePath, ILogger? logger = null)
-    {
-        try
-        {
-            if (File.Exists(filePath))
-            {
+	public static void ToCsv(this CultureInfo cultureInfo, DataTable dataTable, string filePath, ILogger? logger = null)
+	{
+		try
+		{
+			if (File.Exists(filePath))
+			{
                 File.Delete(filePath);
-            }
+			}
 
             File.WriteAllText(filePath, dataTable.ToCsv(cultureInfo));
-        }
-        catch (Exception e)
-        {
-            logger?.LogError(e, e.Message);
-        }
-    }
+		}
+		catch (Exception e)
+		{
+			logger?.LogError(e, e.Message);
+		}
+	}
 
-    public static void ToExcel(this DataSet dataSet, string fileName, bool isXlsx = false, ILogger? logger = null)
-    {
-        var worksheet = dataSet.ToExcel(isXlsx);
-        NpoiHelper.SaveWorkbookToFile(worksheet!, fileName, logger);
-    }
+	extension(DataSet dataSet)
+	{
+		public void ToExcel(string fileName, bool isXlsx, ILogger? logger = null)
+		{
+			var worksheet = dataSet.ToExcel(isXlsx);
+			NpoiHelper.SaveWorkbookToFile(worksheet!, fileName, logger);
+		}
 
-    public static byte[]? ToExcelBypeArray(this DataSet dataSet, bool isXlsx = false, ILogger? logger = null)
-    {
-        var worksheet = dataSet.ToExcel(isXlsx);
-        return NpoiHelper.SaveWorkbookToFile(worksheet!, logger);
-    }
-
-    public static void ToExcel(this DataTable table, string fileName, bool isXlsx = false, ILogger? logger = null)
-    {
-        table.ToExcel(fileName, table.TableName, isXlsx, logger);
-    }
+		public byte[]? ToExcelBypeArray(bool isXlsx = false, ILogger? logger = null)
+		{
+			var worksheet = dataSet.ToExcel(isXlsx);
+			return NpoiHelper.SaveWorkbookToFile(worksheet!, logger);
+		}
+	}
 }

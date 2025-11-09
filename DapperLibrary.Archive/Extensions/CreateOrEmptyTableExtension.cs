@@ -1,76 +1,91 @@
 using System;
 using System.Data;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Wait;
+using DapperLibrary.Data.Statements;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Progress;
-using DapperLibrary.Statements;
-using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive;
+namespace DapperLibrary.Extensions.Archive;
 
 public static partial class CreateOrEmptyTableExtension
 {
-    public static string CreateOrEmptyTableWithConnection(this DapperContext context, string connectionStringName,
-        DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null,
-        IProgressNotifier? progressNotifier = null)
+    public static string? CreateOrEmptyTable(this ICustomConnection customConnection,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
+        ITableArchiver? tableArchiver, int chunkSize)
     {
-        return context.CreateOrEmptyTableWithConnection(connectionStringName, dataTable,
+        return CreateOrEmptyTable(customConnection, dataTable,
             primaryKeySize, emptyTable, string.Empty,
 #if NETFRAMEWORK
             new object[0],
 #else
-            System.Array.Empty<object>(),
+            Array.Empty<object>(),
 #endif
-            archiveSetting, tableArchiver, logger, progressNotifier);
+            archiveSetting, tableArchiver, chunkSize);
     }
 
-    public static string CreateOrEmptyTableWithConnection(this DapperContext context, string connectionStringName,
-        DataTable? dataTable, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
-        ILogger? logger = null, IProgressNotifier? progressNotifier = null)
+    public static string? CreateOrEmptyTable(this ICustomConnection customConnection,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, string where, object[] values,
+        ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, int chunkSize,
+        IProgressNotifier? progressNotifier = null)
     {
-        var runAsync = context.Runner.ExecuteAsync(() => context.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
-            primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver, logger, progressNotifier));
+        var runAsync = customConnection.Context.Runner.ExecuteAsync(() => customConnection.CreateOrEmptyTableAsync(
+            dataTable, primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver, chunkSize, 
+            progressNotifier));
 
         WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
         return runAsync.Result;
     }
 
-    public static async Task<string> CreateOrEmptyTableWithConnectionAsync(this DapperContext context, string connectionStringName,
-        DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null,
-        IProgressNotifier? progressNotifier = null)
+    public static async Task<string> CreateOrEmptyTableAsync(this ICustomConnection customConnection,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
+        ITableArchiver? tableArchiver, int chunkSize)
     {
-        return await context.CreateOrEmptyTableWithConnectionAsync(connectionStringName, dataTable,
+#pragma warning disable CS8603
+        return await customConnection.CreateOrEmptyTableAsync(dataTable,
             primaryKeySize, emptyTable, string.Empty,
 #if NET35 || NET40 || NET45
             new object[0],
 #else
-            System.Array.Empty<object>(),
+            Array.Empty<object>(),
 #endif
-            archiveSetting, tableArchiver, logger, progressNotifier);
+            archiveSetting, tableArchiver, chunkSize);
+#pragma warning restore CS8603
     }
 
-    public static async Task<string> CreateOrEmptyTableWithConnectionAsync(this DapperContext context, string connectionStringName,
-        DataTable? dataTable, int primaryKeySize, bool emptyTable, string where, object[] values, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
-        ILogger? logger = null, IProgressNotifier? progressNotifier = null)
+    public static async Task<string> CreateOrEmptyTableAsync(this ICustomConnection customConnection,
+        DataTable? dataTable, int primaryKeySize, bool emptyTable, string where, object[] values,
+        ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, int chunkSize,
+        IProgressNotifier? progressNotifier = null)
     {
-        var dbConnection = context.CreateConnection(connectionStringName);
-        await DbConnectionUtility.OpenConnectionAsync(dbConnection, context.Runner);
+        var dbConnection = customConnection.Context.CreateConnection(customConnection.ConnectionStringName);
+        await dbConnection.OpenConnectionAsync(customConnection.Context.Runner);
         var dbCommand = dbConnection.CreateCommand();
-        dbCommand.Transaction = context.Transaction;
-        if (!await ExistsUtility.TableExistsAsync(dbConnection, dataTable?.TableName??string.Empty, context.Runner))
+        if (customConnection.Context.CommandTimeout != null)
         {
-            return await ExistsUtility.CreateDataTableAsync(dbCommand, dataTable, primaryKeySize, context.DatabaseModel, logger, context.PauseExecution, context.Runner);
+            dbCommand.CommandTimeout = customConnection.Context.CommandTimeout.Value;
+        }
+        dbCommand.Transaction = customConnection.Context.Transaction;
+        if (!await dbConnection.TableExistsAsync(dataTable?.TableName??string.Empty, customConnection.Context.Runner))
+        {
+#pragma warning disable CS8603
+            return await dbCommand.CreateDataTableAsync(dataTable, primaryKeySize, customConnection.Context.DatabaseModel, customConnection.Context.DatabaseModel.Logger, 
+                customConnection.Context.PauseExecution, customConnection.Context.Runner);
+#pragma warning restore CS8603
         }
 
         if (emptyTable)
         {
             if (tableArchiver != null)
             {
-                await tableArchiver.ArchiveOldTableAsync(context, connectionStringName, dataTable?.TableName??String.Empty,
-                    archiveSetting, primaryKeySize, logger, progressNotifier);
+                await tableArchiver.ArchiveOldTableAsync(customConnection, dataTable?.TableName??String.Empty,
+                    archiveSetting, primaryKeySize, chunkSize);
             }
 
-            return await ExistsUtility.EmptyDataTableAsync(dbCommand, context.DatabaseModel, context.ParameterModel, dataTable?.TableName??string.Empty, where, values, context.PauseExecution, null);
+#pragma warning disable CS8603
+            return await dbCommand.EmptyDataTableAsync(customConnection.Context.DatabaseModel, customConnection.Context.ParameterModel, 
+                dataTable?.TableName??string.Empty, where, values, customConnection.Context.PauseExecution, null);
+#pragma warning restore CS8603
         }
 
         return string.Empty;

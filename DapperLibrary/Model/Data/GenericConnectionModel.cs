@@ -1,10 +1,5 @@
 
-#if NET35 || NET40 || NET45 || NET461
-extern alias ms;
-using ConnectionStringSettings = ms::System.Configuration.ConnectionStringSettings;
-#else
-using ConnectionStringSettings = System.Configuration.ConnectionStringSettings;
-#endif
+using DapperLibrary.Configuration;
 
 namespace DapperLibrary.Data;
 
@@ -15,12 +10,12 @@ public class GenericConnectionModel
 
     }
 
-    public static GenericConnectionModel Instance { get; } = new GenericConnectionModel();
+    public static GenericConnectionModel Instance { get; } = new();
 
-    public ConnectionStringSettings CreateInstance() => new ConnectionStringSettings();
+    public DapperConnectionStringSettings CreateInstance() => new("ConnectionString",string.Empty);
 
-    public ConnectionStringSettings CreateInstance(string name, string connectionString, string providerName) => new ConnectionStringSettings(name, connectionString, providerName);
+    public DapperConnectionStringSettings CreateInstance(string name, string connectionString, string providerName) => new(name, connectionString, providerName);
 
-    public ConnectionStringSettings CreateInstance(string name, string connectionString) => new ConnectionStringSettings(name, connectionString);
+    public DapperConnectionStringSettings CreateInstance(string name, string connectionString) => new(name, connectionString);
 
 }

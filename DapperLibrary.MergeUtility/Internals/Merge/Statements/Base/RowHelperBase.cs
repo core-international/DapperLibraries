@@ -13,26 +13,27 @@ using DataTable = System.Data.DataTable;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CoreLibrary.Logging;
-using DapperLibrary.Data.Context;
 using DapperLibrary.Data.Helpers;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions;
 using DapperLibrary.Model;
 using DapperLibrary.StatementBuilder;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
+using System.Diagnostics;
+using DapperLibrary.Factory;
 
 namespace DapperLibrary.Merge.Statements.Base;
 
 internal abstract class RowHelperBase
 {
-    protected ILogger Logger;
+    protected ILogger? Logger;
 
     protected MergeHelperInternal MergeHelper;
 
     protected RowHelperBase(MergeHelperInternal mergeHelper)
     {
         MergeHelper = mergeHelper;
-        Logger = LoggerFactory.Instance.GetLogger();
+        Logger = ((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger();
         MergeCommandBuilder = new MergeCommandBuilder(MergeHelper.Database);
     }
 
@@ -44,8 +45,7 @@ internal abstract class RowHelperBase
         int rowIndex,
         ProcessDataRowBeforeSave? processRowBeforeSave, KeyValuePair<string, object>[]? otherFieldValues,
         ref string[]? primaryKeys, ref string[]? columnsUsedInWhere, ref int offset, ref string? commandText,
-        DmlCommandType commandType,
-        out KeyValuePair<string, object>[]? columnValues)
+        DmlCommandType commandType, out KeyValuePair<string, object>[]? columnValues)
     {
         var isSaved = 0;
         var b = commandText == null;
@@ -54,10 +54,10 @@ internal abstract class RowHelperBase
             offset = MergeHelper.Values.Count;
         }
 
-        var parameters = InitializeCommandText(MergeHelper.Database, rowWithNewValues, rowWithOriginalValues,
-            columnsUsedInWhere, otherFieldValues, MergeHelper.Database.GetIdentityColumnIndex(MergeHelper.TableName),
-            ref offset, ref commandText, ref primaryKeys,
-            out columnValues, out _);
+        var parameters = InitializeCommandText(MergeHelper.Database, rowWithNewValues, 
+            rowWithOriginalValues, columnsUsedInWhere, otherFieldValues, 
+            ((DapperContext)MergeHelper.Database).DapperSchema.GetIdentityColumnIndex(MergeHelper.TableName), ref offset, 
+            ref commandText, ref primaryKeys, out columnValues, out _);
 
         string? oldText = null;
         if (!b)
@@ -65,8 +65,8 @@ internal abstract class RowHelperBase
             oldText = commandText;
         }
 
-        if (!InvokeProcessRowBeforeSave(rowWithNewValues, rowIndex, primaryKeys, ref offset, processRowBeforeSave,
-                commandType, parameters))
+        if (!InvokeProcessRowBeforeSave(rowWithNewValues, rowIndex, primaryKeys, ref offset, 
+                processRowBeforeSave, commandType, parameters))
         {
             if (MergeHelper.ExecuteSqlImmediately)
             {
@@ -74,7 +74,7 @@ internal abstract class RowHelperBase
                 var parameterValues =
                     MergeHelper.Database.ArrangeParameters(parameters, MergeHelper.TableName,
                         out columnsUsedInWhere);
-                var text = commandText??string.Empty;
+                var text = commandText ?? string.Empty;
                 if (MergeHelper.UseParameters && b)
                 {
                     text = ParameterReplacerHelper.ReplaceToNoOffsetParameters(text, MergeHelper.Values.Count);
@@ -82,22 +82,25 @@ internal abstract class RowHelperBase
 
                 if (!MergeHelper.UseParameters)
                 {
-                    var arrangeParameters = MergeHelper.Database.ArrangeParameters(parameters, MergeHelper.TableName, out _)??new object[0];
-                    text = string.Format(text??String.Empty, arrangeParameters.Select(p => GetParameterValeAsString(p, MergeHelper.Database)).ToArray());
+                    var arrangeParameters = MergeHelper.Database.ArrangeParameters(parameters, 
+                        MergeHelper.TableName, out _) ?? new object[0];
+                    text = string.Format(text ?? String.Empty, arrangeParameters.Select(p => 
+                        GetParameterValeAsString(p ?? string.Empty, MergeHelper.Database)).ToArray());
                     parameterValues = new object[0];
                 }
-                isSaved = MergeHelper.Database.SetData(text, parameterValues?? new object[0]);
+                isSaved = MergeHelper.Database.Operations.SetData(text, parameterValues ?? new object[0]);
                 if (MergeHelper.UseParameters && !b)
                 {
                     var array = GetArray(parameters);
-                    text = string.Format(commandText?? string.Empty, array);
+                    text = string.Format(commandText ?? string.Empty, array);
                     MergeHelper.AddStatement(text, MergeHelper.UseParameters ? parameters : null);
                 }
                 else
                 {
                     var updateSql = MergeHelper.UseParameters
                         ? text
-                        : string.Format(text??String.Empty, MergeHelper.Database.ToParameterValues(parameters));
+                        : string.Format(text ?? String.Empty, 
+                            MergeHelper.Database.ToParameterValues(parameters));
                     MergeHelper.AddStatement(updateSql, MergeHelper.UseParameters ? parameters : null);
                 }
 
@@ -126,13 +129,13 @@ internal abstract class RowHelperBase
                     ? text
                     : string.Format(text,
                         MergeHelper.Database.ArrangeParameters(
-                            parameters, MergeHelper.TableName, out _)??new object[0]);
+                            parameters, MergeHelper.TableName, out _) ?? new object[0]);
                 MergeHelper.AddStatement(sql, MergeHelper.UseParameters ? parameters : null);
                 if (MergeHelper.UseParameters && b)
                 {
                     commandText =
                         ParameterReplacerHelper.ReplaceToNoOffsetParameters(text,
-                            MergeHelper.Values.Count - parameters?.Length??0);
+                            MergeHelper.Values.Count - parameters?.Length ?? 0);
                 }
                 else if (oldText != null)
                 {
@@ -140,12 +143,18 @@ internal abstract class RowHelperBase
                 }
 
                 isSaved = 1;
-                if (Logger.MinimumLoggingLevel >= LoggingLevel.Debug)
+                var logger = ((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger();
+                if (logger?.IsEnabled(Microsoft.Extensions.Logging.LogLevel.Debug) ?? false)
                 {
-                    var formatSql = MergeHelper.Database.FormatSql(commandText,
-                        MergeHelper.Database.ArrangeParameters(parameters, MergeHelper.TableName,
-                            out _));
-                    Logger.Debug(formatSql);
+                    (Logger as System.Diagnostics.ILogger ?? new Logging.DapperLogger(
+                        ((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger())).Log(DiagnosticLevel.Debug,
+                        null, 
+                        MergeHelper.Database.FormatSql(commandText,
+                                                              MergeHelper.Database.ArrangeParameters(
+                                                                  parameters, 
+                                                                  MergeHelper.TableName,
+                                                                  out _)), 
+                                                              null);
                 }
             }
         }
@@ -158,7 +167,7 @@ internal abstract class RowHelperBase
         return p is string ? $"'{p}'" : p is DateTime ? database.FormatDatetimeAsString((DateTime)p) : p;
     }
 
-    public virtual bool ToUpdate(CollectionWrapperByName<DataColumn>? sourceDataTableColumns,
+    public virtual bool ToUpdate(CollectionByName<DataColumn>? sourceDataTableColumns,
         DataTable? originalTableRow,
         CollectionWrapper<DataRow>? sourceDataTableRows, int index, Dictionary<string, bool>? allowDbNulls)
     {
@@ -166,9 +175,10 @@ internal abstract class RowHelperBase
     }
 
     protected abstract DbParameter[]? InitializeCommandText(IDapperContext database, DataRow rowWithNewValues,
-        DataRow? rowWithOriginalValues, string[]? columnsUsedInWhere, KeyValuePair<string, object>[]? otherFieldValues,
-        int counterIndex, ref int offset, ref string? commandText, ref string[]? primaryKeys,
-        out KeyValuePair<string, object>[]? columnValues, out object?[]? parameterValues);
+        DataRow? rowWithOriginalValues, string[]? columnsUsedInWhere, KeyValuePair<string, object>[]? 
+            otherFieldValues, int counterIndex, ref int offset, ref string? commandText, 
+        ref string[]? primaryKeys, out KeyValuePair<string, object>[]? columnValues, 
+        out object?[]? parameterValues);
 
     protected bool InvokeProcessRowBeforeSave(DataRow rowWithNewValues, int rowIndex, string[]? primaryKeys,
         ref int offset,
@@ -179,7 +189,7 @@ internal abstract class RowHelperBase
         {
             cancel = processRowBeforeSave(rowWithNewValues, parameters, MergeHelper.TableName, commandType,
                 rowIndex, primaryKeys);
-            offset += parameters?.Length??0;
+            offset += parameters?.Length ?? 0;
         }
 
         return cancel;
@@ -194,6 +204,6 @@ internal abstract class RowHelperBase
             i++;
             return (object)$"{{{value}}}";
         }).ToArray();
-        return array??new object[0];
+        return array ?? new object[0];
     }
 }

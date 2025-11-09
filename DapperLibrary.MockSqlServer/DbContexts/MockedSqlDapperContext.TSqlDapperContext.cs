@@ -1,40 +1,32 @@
-#if NET35 || NET40 || NET45 || NET461
-extern alias ms;
-using ConnectionStringSettings = ms::System.Configuration.ConnectionStringSettings;
-#else
-using ConnectionStringSettings = System.Configuration.ConnectionStringSettings;
-#endif
 using System;
-using System.Diagnostics;
 using System.IO;
-using System.Threading.Tasks;
-using CoreLibrary.Logging;
+using DapperLibrary.Logging;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
+using DapperLibrary.DbContexts.Creation;
 using DapperLibrary.MockSqlServer.SqlServer;
-#if NET5_0_OR_GREATER
-using DapperLibrary.MockSqlServer.Docker;
-using DapperLibrary.MockSqlServer.SqlServer;
+using System.Threading.Tasks;
+using DapperLibrary.Creation;
+using DapperLibrary.Factory;
+#if NET6_0_OR_GREATER
+using DapperLibrary.Docker.Containers;
+using DotNet.Testcontainers.Containers;
 #endif
-using DapperLibrary.SqlServer;
 using DapperLibrary.SqlServer.DbContexts;
 using ILogger = System.Diagnostics.ILogger;
 
 namespace DapperLibrary.MockSqlServer.DbContexts;
 
 public class MockedSqlDapperContext<TSqlDapperContext>
-#if NET5_0_OR_GREATER
+#if NET6_0_OR_GREATER
     : IDisposable, IAsyncDisposable
 #endif
     where TSqlDapperContext : SqlDapperContext, new()
 {
-    private bool reuseDb = true;
-
     public string? ReusedFileName { get; internal set; }
 
     public bool ReuseDb
     {
-        get => reuseDb;
+        get;
         set
         {
             IDapperContext? dapperContext = null;
@@ -43,109 +35,73 @@ public class MockedSqlDapperContext<TSqlDapperContext>
                 dapperContext = GetInstance();
             }
 
-            reuseDb = value;
+            field = value;
             if (dapperContext != null)
             {
                 dapperContext.Dispose();
 
-#if NET5_0_OR_GREATER
+#if NET6_0_OR_GREATER
                 // Here, If I'm using Testcontainers.MsSql, please release the docker container
-                if (testcontainer != null)
+                if (msSqlTestContainer != null)
                 {
-                    testcontainer.StopAsync().GetAwaiter().GetResult();
-                    testcontainer.DisposeAsync().AsTask().GetAwaiter().GetResult();
-                    testcontainer = null;
+                    msSqlTestContainer.StopAsync().GetAwaiter().GetResult();
+                    msSqlTestContainer.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                    msSqlTestContainer = null;
                 }
 #endif
                 ReusedFileName = null;
             }
         }
-    }
+    } = true;
 
     public bool UseMaster { get; set; } = true;
 
-    public IDapperContext GetInstance(ILogger? logger)
+    public bool UseDocker { get; set; }
+
+#if NET6_0_OR_GREATER
+    private IDatabaseContainer? msSqlTestContainer;
+#endif
+
+    public IDapperContext? GetInstance(ILogger? logger)
     {
-        var (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>(logger).EnsureLocalDb();
+        var (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>(logger).EnsureLocalDb(UseDocker);
+#if NET6_0_OR_GREATER
         if (context == null)
         {
-            context = GetDapperContextUsingTestcontainersMsSql();
+            (context, msSqlTestContainer) = MsSqlDockerContainers.Instance.UseDockerContainer(msSqlTestContainer);
         }
+#endif
         if (!string.IsNullOrEmpty(DbPathName))
         {
-            context.DbPathName = DbPathName;
+            ((DapperContext?)context)?.DbPathName = DbPathName;
         }
-        context.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
-        context.DatabaseModel.FormatDatetimeAsString =
+        context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
+        context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
         return context;
     }
 
-    public IDapperContext GetInstance(ILogger? logger, string? path)
+    public IDapperContext? GetInstance(ILogger? logger, string? path)
     {
-        var (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>(logger).EnsureLocalDb(path);
+        var (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>(logger).EnsureLocalDb(path, UseDocker);
+#if NET6_0_OR_GREATER
         if (context == null)
         {
-            context = GetDapperContextUsingTestcontainersMsSql();
+            (context, msSqlTestContainer) = MsSqlDockerContainers.Instance.UseDockerContainer(msSqlTestContainer);
         }
+#endif
 
         if (!string.IsNullOrEmpty(DbPathName))
         {
-            context.DbPathName = DbPathName;
+            ((DapperContext?)context)?.DbPathName = DbPathName;
         }
-        context.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
-        context.DatabaseModel.FormatDatetimeAsString =
+        context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
+        context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
         return context;
     }
 
-    private IDapperContext GetDapperContextUsingTestcontainersMsSql()
-    {
-#if NET5_0_OR_GREATER
-        // Here, If I'm using Testcontainers.MsSql, please release the docker container
-        if (testcontainer != null)
-        {
-            testcontainer.StopAsync().GetAwaiter().GetResult();
-            testcontainer.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            testcontainer = null;
-        }
-
-        // Using Testcontainers.MsSql
-        var containerBuilder = new Testcontainers.MsSql.MsSqlBuilder()
-            .WithPassword(SqlServerPassword)
-            .WithImage(SqlServerDockerImage)
-            .Build();
-
-        containerBuilder.StartAsync().GetAwaiter().GetResult();
-        testcontainer = containerBuilder;
-
-        string connectionString = containerBuilder.GetConnectionString();
-
-        var context = new SqlDapperContext(
-            new ConnectionStringSettings(
-                "Testcontainers.MsSql",
-                connectionString,
-                new SqlProviderFactory().ClientFactory.GetType().Namespace));
-        if (!string.IsNullOrEmpty(DatabaseToRestorePath))
-        {
-            var runAsync = context.Runner.ExecuteAsync(() => testcontainer.RestoreDatabaseFromBackupAsync(context, DatabaseToRestorePath));
-            WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
-        }
-        return context;
-#else
-        return null;
-#endif
-    }
-
-#if NET5_0_OR_GREATER
-    private Testcontainers.MsSql.MsSqlContainer? testcontainer;
-    public static string DatabaseToRestorePath { get; set; } = string.Empty;
-    public static string SqlServerPassword { get; set; } = "yourStrong(!)Password";
-    public static string SqlServerDockerImage { get; set; } = "mcr.microsoft.com/mssql/server:2022-latest";
-
-#endif
-
-    public IDapperContext GetInstance()
+    public IDapperContext? GetInstance()
     {
         IDapperContext? context;
         string? DbPathName;
@@ -156,67 +112,77 @@ public class MockedSqlDapperContext<TSqlDapperContext>
                 ReusedFileName = GetTempFileNameWithExtension(".mdb");
             }
 
-            (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>().EnsureLocalDb(ReusedFileName);
+            (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>(
+                    new DapperLogger(((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger())
+                ).EnsureLocalDb(ReusedFileName, UseDocker);
         }
         else
         {
-            (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>().EnsureLocalDb(null);
+            (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>(
+                    new DapperLogger(((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger())
+                ).EnsureLocalDb(null, UseDocker);
         }
+#if NET6_0_OR_GREATER
         if (context == null)
         {
-            context = GetDapperContextUsingTestcontainersMsSql();
+            (context, msSqlTestContainer) = MsSqlDockerContainers.Instance.UseDockerContainer(msSqlTestContainer);
         }
+#endif
         if (!string.IsNullOrEmpty(DbPathName))
         {
-            context.DbPathName = DbPathName;
+            ((DapperContext?)context)?.DbPathName = DbPathName;
         }
-        context.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
-        context.DatabaseModel.FormatDatetimeAsString =
+        context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
+        context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
         return context;
     }
 
-    public IDapperContext GetInstance(string? path)
+    public IDapperContext? GetInstance(string? path)
     {
-        var (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>().EnsureLocalDb(path);
+        var (context, DbPathName) = new LocalDbEnsurerInternal<TSqlDapperContext>(
+                new DapperLogger(((DapperContextFactoryInternal)DapperContextFactory.Instance).GetDefaultLogger())
+            ).EnsureLocalDb(path, UseDocker);
+#if NET6_0_OR_GREATER
         if (context == null)
         {
-            context = GetDapperContextUsingTestcontainersMsSql();
+            (context, msSqlTestContainer) = MsSqlDockerContainers.Instance.UseDockerContainer(msSqlTestContainer);
         }
+#endif
         if (!string.IsNullOrEmpty(DbPathName))
         {
-            context.DbPathName = DbPathName;
+            ((DapperContext?)context)?.DbPathName = DbPathName;
         }
-        context.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
-        context.DatabaseModel.FormatDatetimeAsString =
+        context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
+        context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
         return context;
     }
 
-    public ContextCreator Use()
+    public IContextCreator Use()
     {
-        DapperContext.ContextCreator = new ContextCreator(DapperContext.ContextCreator);
-        DapperContext.ContextCreator.CreateContext = _ =>
+        ((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator = new ContextCreator(((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator);
+        ((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator!.CreateContext = _ =>
         {
             var dapperContext = GetInstance();
-            DapperContext.ContextCreator.RaiseContextCreated(dapperContext);
+            ((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator!.RaiseContextCreated(dapperContext);
             return dapperContext;
         };
-        return DapperContext.ContextCreator;
+        return ((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator!;
     }
 
-    public ContextCreator UseOnce()
+    public IContextCreator UseOnce()
     {
         var contextCreator = Use();
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    private void ContextCreator_ContextCreated(object sender, ValueEventArgs<IDapperContext> e)
+    private void ContextCreator_ContextCreated(object? sender, ValueEventArgs<IDapperContext> e)
     {
         if (e.Value != null)
         {
-            e.Value.Disposed += new DisposedHelper((ContextCreator)sender).Value_Disposed;
+            e.Value.Disposed += new DisposedHandler((ContextCreator?)sender).Value_Disposed;
         }
     }
 
@@ -231,15 +197,15 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         return tempFileNameWithExtension;
     }
 
-#if NET5_0_OR_GREATER
+#if NET6_0_OR_GREATER
     public async ValueTask DisposeAsync()
     {
         // Here, If I'm using Testcontainers.MsSql, please release the docker container
-        if (testcontainer != null)
+        if (msSqlTestContainer != null)
         {
-            await testcontainer.StopAsync();
-            await testcontainer.DisposeAsync();
-            testcontainer = null;
+            await msSqlTestContainer.StopAsync();
+            await msSqlTestContainer.DisposeAsync();
+            msSqlTestContainer = null;
         }
     }
 

@@ -17,15 +17,16 @@ namespace DapperLibrary.Merge.Processing;
 
 internal class DeleteProcessor : ProcessorBase<RowDeleteHelper>
 {
-    public DeleteProcessor(MergeHelperInternal mergeHelper) : base(mergeHelper, m => new RowDeleteHelper(m))
+    public DeleteProcessor(MergeHelperInternal mergeHelper) : base(mergeHelper, m => 
+        new RowDeleteHelper(m))
     {
     }
 
     public override string Operation =>
         nameof(DmlCommandType.Delete);
 
-    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, DataTable? originalTableRow,
-        int rowIndex, bool toUpdate)
+    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, 
+        DataTable? originalTableRow, int rowIndex, bool toUpdate)
     {
         if (originalTableRow != null)
         {
@@ -43,7 +44,8 @@ internal class DeleteProcessor : ProcessorBase<RowDeleteHelper>
                             {
                                 OriginalRow = instanceDictionary,
                                 nRowToDelete = otherInstanceDictionary,
-                                Differences = InstanceDictionaryExtender.GetDetailedDifferences(instanceDictionary, otherInstanceDictionary),
+                                Differences = instanceDictionary.GetDetailedDifferences(
+                                    otherInstanceDictionary),
                                 ToUpdate = toUpdate
                             }.FormatAsJson();
                             return format;

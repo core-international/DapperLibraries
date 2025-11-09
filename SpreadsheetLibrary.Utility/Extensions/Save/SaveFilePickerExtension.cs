@@ -14,7 +14,7 @@ public static class SaveFilePickerExtension
         List<DataTable> dataTables, List<string> list)
     {
         var saveFile = string.Empty;
-        bool isOK = true;
+        var isOK = true;
         var any = dataTables.Any(t => t.Rows.Count > 0);
         foreach (var dataTable in dataTables)
         {

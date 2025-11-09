@@ -7,7 +7,8 @@ internal static class CleanNumberHandler
 {
     public static string CleanNumber(string number)
     {
-        Regex digitsOnly = new Regex($@"[^[0-9{Thread.CurrentThread.CurrentCulture.NumberFormat.NumberDecimalSeparator}]+");
+        var decimalSeparator = Thread.CurrentThread.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        var digitsOnly = new Regex($@"[^[0-9{decimalSeparator}]+");
         return digitsOnly.Replace(number, string.Empty);
     }
 

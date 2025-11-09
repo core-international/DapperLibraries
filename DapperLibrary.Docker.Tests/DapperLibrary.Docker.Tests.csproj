@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<langversion>latest</langversion>
+		<NoWarn>$(NoWarn);NU5100;NU1603;CS0436;CS0438</NoWarn>
+		<IsPackable>false</IsPackable>
+		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+		<IsTestProject>true</IsTestProject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+		<PackageReference Include="Net4x.XunitTests" Version="1.2.0" />
+		<PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\DapperLibrary.Docker\DapperLibrary.Docker.csproj" />
+		<ProjectReference Include="..\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
+		<ProjectReference Include="..\DapperLibrary.MySql\DapperLibrary.MySql.csproj" />
+	</ItemGroup>
+
+</Project>

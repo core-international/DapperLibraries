@@ -18,15 +18,16 @@ namespace DapperLibrary.Merge.Processing;
 
 internal class UpdateProcessor : ProcessorBase<RowUpdateHelper>
 {
-    public UpdateProcessor(MergeHelperInternal mergeHelper) : base(mergeHelper, m => new RowUpdateHelper(m))
+    public UpdateProcessor(MergeHelperInternal mergeHelper) : base(mergeHelper, m => 
+        new RowUpdateHelper(m))
     {
     }
 
     public override string Operation =>
         nameof(DmlCommandType.Update);
 
-    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, DataTable? originalTableRow,
-        int rowIndex, bool toUpdate)
+    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, 
+        DataTable? originalTableRow, int rowIndex, bool toUpdate)
     {
         if (originalTableRow != null)
         {
@@ -43,7 +44,7 @@ internal class UpdateProcessor : ProcessorBase<RowUpdateHelper>
                         {
                             OriginalRow = instanceDictionary,
                             RowToMerge = otherInstanceDictionary,
-                            Differences = InstanceDictionaryExtender.GetDetailedDifferences(instanceDictionary, otherInstanceDictionary),
+                            Differences = instanceDictionary.GetDetailedDifferences(otherInstanceDictionary),
                             ToUpdate = toUpdate
                         }.FormatAsJson();
                         return format;

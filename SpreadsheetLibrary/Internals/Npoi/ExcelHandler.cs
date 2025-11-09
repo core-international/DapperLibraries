@@ -29,7 +29,7 @@ internal static class ExcelHandler
         if (!string.IsNullOrEmpty(fileName))
         {
             var extension = Path.GetExtension(fileName);
-            isXlsx = extension.ToLower() == $".{ExcelReaderFormat.Xlsx.ToString().ToLower()}";
+            isXlsx = extension.ToLower() == $".{nameof(ExcelReaderFormat.Xlsx).ToLower()}";
         }
 
         return isXlsx;

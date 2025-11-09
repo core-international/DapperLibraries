@@ -17,19 +17,21 @@ namespace DapperLibrary.Merge.Processing;
 
 internal class InsertProcessor : ProcessorBase<RowInsertHelper>
 {
-    public InsertProcessor(MergeHelperInternal mergeHelper) : base(mergeHelper, m => new RowInsertHelper(m))
+    public InsertProcessor(MergeHelperInternal mergeHelper) : base(mergeHelper, m => 
+        new RowInsertHelper(m))
     {
     }
 
     public override string Operation =>
         nameof(DmlCommandType.Insert);
 
-    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, DataTable? originalTableRow,
-        int rowIndex, bool toUpdate)
+    protected override string GetFormat(CollectionWrapper<DataRow>? sourceDataTableRows, 
+        DataTable? originalTableRow, int rowIndex, bool toUpdate)
     {
         if (sourceDataTableRows != null)
         {
-            var formatAsJson = new { RowToInsert = sourceDataTableRows[rowIndex].ToInstanceDictionary() }.FormatAsJson();
+            var formatAsJson = new { RowToInsert = sourceDataTableRows[rowIndex].
+                ToInstanceDictionary() }.FormatAsJson();
             return formatAsJson;
         }
         return String.Empty;

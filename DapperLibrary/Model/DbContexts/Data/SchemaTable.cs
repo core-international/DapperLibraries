@@ -4,10 +4,10 @@ namespace DapperLibrary.DbContexts.Data;
 
 public class SchemaTable
 {
-    internal SchemaTable(string columnName, int columnOrdinal, int columnSize, int numericPrecision, int numericScale,
-        Type? dataType, string providerType, bool isLong, bool allowDbNull, bool isReadOnly, bool isRowVersion,
-        bool isUnique, bool isKey, bool isAutoIncrement, string baseSchemaName, string baseCatalogName,
-        string baseTableName, string baseColumnName)
+    internal SchemaTable(string columnName, int columnOrdinal, int columnSize, int numericPrecision, 
+        int numericScale, Type? dataType, string providerType, bool isLong, bool allowDbNull, 
+        bool isReadOnly, bool isRowVersion, bool isUnique, bool isKey, bool isAutoIncrement, 
+        string baseSchemaName, string baseCatalogName, string baseTableName, string baseColumnName)
     {
         ColumnName = columnName;
         ColumnOrdinal = columnOrdinal;

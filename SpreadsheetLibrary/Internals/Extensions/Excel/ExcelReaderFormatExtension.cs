@@ -8,6 +8,8 @@ using SpreadsheetLibrary.Excel;
 
 namespace SpreadsheetLibrary.Extensions.Excel;
 
+extern alias bt;
+
 internal static class ExcelReaderFormatExtension
 {
     public static void ToDataSet(ExcelReaderFormat excelReaderFormat, ILogger? logger,
@@ -31,7 +33,7 @@ internal static class ExcelReaderFormatExtension
         {
             var memoryStream = new MemoryStream();
 #if NET35
-            xlsStream.CopyTo(memoryStream, 0x100000);
+            bt::System.Net35StreamExtension.CopyTo(xlsStream,memoryStream, 0x100000);
 #else
             xlsStream.CopyTo(memoryStream);
 #endif

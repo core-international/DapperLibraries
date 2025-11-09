@@ -4,9 +4,12 @@
         <PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
         <TargetFrameworks>net48;net8.0</TargetFrameworks>
+	    <NoWarn>$(NoWarn);MSB3277;NU1608</NoWarn>
         <LangVersion>latest</LangVersion>
         <IsPackable>false</IsPackable>
-        <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+	    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+	    <IsPublishable>false</IsPublishable>
+	    <IsTestProject>true</IsTestProject>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
@@ -18,10 +21,12 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
         <PackageReference Include="Net4x.CoreLibrary.Logging" Version="$(CoreLibraryVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.XunitTests" Version="$(Net4xMsTestsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.XUnitBridge" Version="1.0.0" />
+        <PackageReference Include="NSubstitute" Version="5.3.0" />
+        <PackageReference Include="System.Text.Json" Version="$(SystemTextJsonVersion)" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\DapperLibrary.Archive\DapperLibrary.Archive.csproj" />
+        <ProjectReference Include="..\DapperLibrary.Archive\DapperLibrary.Extensions.Archive.csproj" />
         <ProjectReference Include="..\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" Condition="'$(TargetFramework)'!='net35'" />
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
         <ProjectReference Include="..\SpreadsheetLibrary.Utility\SpreadsheetLibrary.Utility.csproj" />

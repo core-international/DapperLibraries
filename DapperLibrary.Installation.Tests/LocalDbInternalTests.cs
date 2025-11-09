@@ -12,17 +12,17 @@ namespace DapperLibrary.Installation.Tests;
 
 public class LocalDbInternalTests
 {
-    private readonly ILogger _loggerMock;
-    private readonly LocalDbInternal<TestDapperContext> _localDbInternal;
+    private readonly IDapperContext _dapperContextMock = null!;
     private readonly ILocalDbEnsurer _localDbEnsurerMock;
-    private readonly IDapperContext _dapperContextMock;
+    private readonly LocalDbInternal<TestDapperContext> _localDbInternal;
+    private readonly ILogger _loggerMock;
 
     public LocalDbInternalTests()
     {
         _loggerMock = Substitute.For<ILogger>();
         _localDbInternal = Substitute.ForPartsOf<LocalDbInternal<TestDapperContext>>(_loggerMock);
         _localDbEnsurerMock = Substitute.For<ILocalDbEnsurer>();
-        _dapperContextMock = MockedSqlDapperContext.GetInstance();
+        _dapperContextMock = MockedSqlDapperContext.GetInstance()!;
 
         // Inject the dependencies using NSubstitute
         _localDbInternal.GetInstanceNonStatic(_loggerMock).Returns(_localDbInternal);
@@ -33,16 +33,26 @@ public class LocalDbInternalTests
     {
         // Arrange
         var dbName = $"TestDb{Guid.NewGuid()}";
-        var dbFileName = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!,$"{dbName}.mdf");
+        var dbFileName = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!, $"{dbName}.mdf");
         if (File.Exists(dbFileName))
         {
             File.Delete(dbFileName);
         }
-        _localDbEnsurerMock.EnsureLocalDb().Returns((_dapperContextMock, dbFileName));
+
+        _localDbEnsurerMock.EnsureLocalDb(false).Returns((_dapperContextMock, dbFileName));
 
         // Act
-        var result = _localDbInternal.CreateDatabase(dbName, dbFileName);
-        _localDbInternal.DropDatabase(dbName);
+        var result = _localDbInternal.CreateDatabase(dbName, dbFileName, false);
+        _localDbInternal.DropDatabase(dbName, false);
+        if (File.Exists(dbFileName))
+        {
+            File.Delete(dbFileName);
+        }
+
+        if (File.Exists(Path.ChangeExtension(dbFileName, ".ldf")))
+        {
+            File.Delete(Path.ChangeExtension(dbFileName, ".ldf"));
+        }
 
         // Assert
         Assert.True(result);
@@ -59,13 +69,23 @@ public class LocalDbInternalTests
         {
             File.Delete(dbFileName);
         }
-        _localDbEnsurerMock.EnsureLocalDb().Returns((_dapperContextMock, dbFileName));
+
+        _localDbEnsurerMock.EnsureLocalDb(false).Returns((_dapperContextMock, dbFileName));
 
         // Act
-        var result = _localDbInternal.CreateDatabase(dbName, dbFileName);
-        _dapperContextMock.DbPathName = dbFileName;
-        _localDbInternal.DropDatabase(dbName);
-        _dapperContextMock.Dispose();
+        var result = _localDbInternal.CreateDatabase(dbName, dbFileName, false);
+        ((DapperContext?)_dapperContextMock)?.DbPathName = dbFileName;
+        _localDbInternal.DropDatabase(dbName, false);
+        if (File.Exists(dbFileName))
+        {
+            File.Delete(dbFileName);
+        }
+
+        if (File.Exists(Path.ChangeExtension(dbFileName, ".ldf")))
+        {
+            File.Delete(Path.ChangeExtension(dbFileName, ".ldf"));
+        }
+        _dapperContextMock?.Dispose();
 
         // Assert
         Assert.True(result);
@@ -82,13 +102,25 @@ public class LocalDbInternalTests
         {
             File.Delete(dbFileName);
         }
-        _localDbEnsurerMock.EnsureLocalDb().Returns((_dapperContextMock, dbFileName));
+
+        _localDbEnsurerMock.EnsureLocalDb(false).Returns((_dapperContextMock, dbFileName));
 
         // Act
-        var result = _localDbInternal.DetachDatabase(dbName, dbFileName);
+        var result = _localDbInternal.DetachDatabase(dbName, dbFileName, false);
 
         // Assert
         Assert.True(result);
+    }
+
+    [Fact]
+    public void GetInstance_ShouldReturnSameInstance_WhenCalledMultipleTimes()
+    {
+        // Act
+        var instance1 = LocalDbInternal<TestDapperContext>.GetInstance(_loggerMock);
+        var instance2 = LocalDbInternal<TestDapperContext>.GetInstance(_loggerMock);
+
+        // Assert
+        Assert.Same(instance1, instance2);
     }
 
     [Fact]
@@ -96,7 +128,7 @@ public class LocalDbInternalTests
     {
         // Arrange
         var dbName = $"TestDb{Guid.NewGuid()}";
-        var dbFolder = "C:\\Temp";
+        var dbFolder = Environment.GetEnvironmentVariable("TEMP")!;
         var dbFileName = Path.Combine(dbFolder, dbName + ".mdf");
 
         if (!Directory.Exists(dbFolder))
@@ -110,10 +142,15 @@ public class LocalDbInternalTests
         }
 
         // Act
-        using var connection = _localDbInternal.GetLocalDb(dbName, dbFolder);
+        using var connection = _localDbInternal.GetLocalDb(dbName, dbFolder, false);
+        connection!.Disposed += (s, e) =>
+        {
+            File.Delete(dbFileName);
+            File.Delete(Path.ChangeExtension(dbFileName, ".ldf"));
+        };
         var connectionState = connection!.State;
-        var command =connection.CreateCommand();
-        command.CommandText ="use master; drop database [" + dbName + "]";
+        var command = connection.CreateCommand();
+        command.CommandText = "use master; drop database [" + dbName + "]";
         command.ExecuteNonQuery();
 
         // Assert
@@ -126,30 +163,28 @@ public class LocalDbInternalTests
     {
         // Arrange
         var dbName = $"TestDb{Guid.NewGuid()}";
-        var dbFolder = "C:\\Temp";
+        var dbFolder = Environment.GetEnvironmentVariable("TEMP")!;
         Directory.CreateDirectory(dbFolder);
         var dbFileName = Path.Combine(dbFolder, dbName + ".mdf");
         File.Create(dbFileName).Dispose();
 
         // Act
-        using var connection = _localDbInternal.GetLocalDb(dbName, dbFolder, deleteIfExists: true);
+        using var connection = _localDbInternal.GetLocalDb(dbName, dbFolder, false, true);
+        connection!.Disposed += (s, e) =>
+        {
+            TaskEx.Run(async () =>
+            {
+                await TimeSpan.FromMilliseconds(500).DelayAsync();
+                File.Delete(dbFileName);
+                File.Delete(Path.ChangeExtension(dbFileName, ".ldf"));
+            });
+        };
         var connectionState = connection!.State;
-        _localDbInternal.DropDatabase(dbName);
+        _localDbInternal.DropDatabase(dbName, false);
 
         // Assert
         Assert.NotNull(connection);
         Assert.Equal(ConnectionState.Open, connectionState);
-        _localDbInternal.Received().CreateDatabase(dbName, dbFileName);
-    }
-
-    [Fact]
-    public void GetInstance_ShouldReturnSameInstance_WhenCalledMultipleTimes()
-    {
-        // Act
-        var instance1 = LocalDbInternal<TestDapperContext>.GetInstance(_loggerMock);
-        var instance2 = LocalDbInternal<TestDapperContext>.GetInstance(_loggerMock);
-
-        // Assert
-        Assert.Same(instance1, instance2);
+        _localDbInternal.Received().CreateDatabase(dbName, dbFileName, false);
     }
 }

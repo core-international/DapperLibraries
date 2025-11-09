@@ -9,8 +9,8 @@ namespace DapperLibrary.StatementBuilder
     {
         private readonly IDapperContext context;
 
-        public string MakeDeleteStatementFromValues(WritableTuple<string, object>[] columnValues, string tableName,
-            string sourceTableName, string[] columnsUsedInWhere,
+        public string MakeDeleteStatementFromValues(WritableTuple<string, object>[] columnValues, 
+            string tableName, string sourceTableName, string[] columnsUsedInWhere,
             out DbParameter[] parameters, ref int offset)
         {
             parameters =
@@ -19,8 +19,8 @@ namespace DapperLibrary.StatementBuilder
         }
 
         public string MakeInsertStatementFromValues(ref WritableTuple<string, object>[] columnValues,
-            WritableTuple<string, object>[] otherFieldValues, string tableName, int ignoreCounters, ref int offset,
-            out DbParameter[] parameters, string where)
+            WritableTuple<string, object>[] otherFieldValues, string tableName, int ignoreCounters, 
+            ref int offset, out DbParameter[] parameters, string where)
         {
             parameters =
                 new ParameterBuilder(context).MakeInsertParameters(ignoreCounters, columnValues,
@@ -31,17 +31,16 @@ namespace DapperLibrary.StatementBuilder
             return makeInsertStatementFromValues;
         }
 
-        public string MakeUpdateStatementFromValues(string[] columnsUsedInWhere,
-            object[] newValues, string[] primaryKeys,
-            string[] columnNames,
-            Dictionary<string, object> originalValues,
+        public string MakeUpdateStatementFromValues(string[] columnsUsedInWhere, object[] newValues,
+            string[] primaryKeys, string[] columnNames, Dictionary<string, object> originalValues,
             string tableName, string sourceTableName,
             ref int offset,
             out DbParameter[] parameters)
         {
             parameters = new ParameterBuilder(context).MakeUpdateParameters(columnsUsedInWhere,
                 newValues, columnNames, originalValues);
-            return CreateStatementHelper.CreateUpdateStatement(tableName, primaryKeys, columnsUsedInWhere, ref offset);
+            return CreateStatementHelper.CreateUpdateStatement(tableName, primaryKeys, 
+                columnsUsedInWhere, ref offset);
         }
     }
 }

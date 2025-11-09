@@ -1,12 +1,7 @@
 using System.Data.Common;
 using DapperLibrary.Configuration;
 using DapperLibrary.DbContexts;
-#if NETSTANDARD2_1 || NET45 || NET461
 using Microsoft.Extensions.Configuration;
-#endif
-
-#if NET35 || NET40 || NET45
-#endif
 
 namespace DapperLibrary.Generic.DbContexts;
 
@@ -16,12 +11,14 @@ public class GenericDapperContext<TFactory, TRowUpdatedEventArgs> : DapperContex
 {
 #if NET35 || NET40
 
-    public GenericDapperContext(TFactory factory, DatabaseModel model) : base(new GenericProviderFactory<TFactory, TRowUpdatedEventArgs>(factory, model))
+    public GenericDapperContext(TFactory factory, DatabaseModel model) : 
+        base(new GenericProviderFactory<TFactory, TRowUpdatedEventArgs>(factory, model), new DapperConfigurationManager(null))
     {
     }
 #endif
 
-    public GenericDapperContext(IConfiguration configuration, TFactory factory, DatabaseModel model) : base(new GenericProviderFactory<TFactory, TRowUpdatedEventArgs>(factory, model), configuration)
+    public GenericDapperContext(IConfiguration configuration, TFactory factory, DatabaseModel model) : 
+        base(new GenericProviderFactory<TFactory, TRowUpdatedEventArgs>(factory, model), configuration, new DapperConfigurationManager(null))
     {
     }
 }

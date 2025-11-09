@@ -7,8 +7,8 @@ namespace DapperLibrary.StatementBuilder
     {
         public DbParameter[] MakeDeleteParameters(DbDataReader sourceDataReader, string[] columnsUsedInWhere)
         {
-            var parameters = ParameterBuilderInternal.MakeDeleteParametersInternal(sourceDataReader,
-                columnsUsedInWhere);
+            var parameters = ParameterBuilderInternal.MakeDeleteParametersInternal(
+                sourceDataReader, columnsUsedInWhere);
             return parameters;
         }
 
@@ -22,8 +22,8 @@ namespace DapperLibrary.StatementBuilder
 
         public DbParameter[] MakeUpdateParameters(DbDataReader sourceDataReader, string[] columnsUsedInWhere)
         {
-            var parameters = ParameterBuilderInternal.MakeUpdateParametersInternal(sourceDataReader,
-                columnsUsedInWhere);
+            var parameters = ParameterBuilderInternal.MakeUpdateParametersInternal(
+                sourceDataReader, columnsUsedInWhere);
             return parameters;
         }
     }

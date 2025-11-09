@@ -10,7 +10,6 @@ using System;
 using System.IO;
 using System.Xml;
 using CoreLibrary.Collections;
-using CoreLibrary.Threads.Utility;
 using CoreLibrary.Utility.Conversion;
 
 namespace DapperLibrary.Merge.Dump;
@@ -26,22 +25,23 @@ internal class DumperInternal
 
     internal XmlDocument? DumpDocument
     {
-        get => (XmlDocument?)ThreadProperty.Instance.GlobalData["dumpDocument"]!;
-        set => ThreadProperty.Instance.GlobalData["dumpDocument"] = value;
+        get;
+        set;
     }
 
-    public static DumperInternal Instance { get; } = new DumperInternal();
+    public static DumperInternal Instance { get; } = new();
 
     internal XmlElement? RootElement
     {
-        get => (XmlElement?)ThreadProperty.Instance.GlobalData["rootElement"];
-        set => ThreadProperty.Instance.GlobalData["rootElement"] = value;
+        get;
+        set;
     }
 
     internal string? CleanName(string? tableName)
     {
         tableName =
-            tableName?.Replace("[", string.Empty).Replace("]", string.Empty).Replace("\"", string.Empty).Replace("'", string.Empty).Replace("\"", string.Empty).Replace
+            tableName?.Replace("[", string.Empty).Replace("]", string.Empty).Replace("\"", 
+                string.Empty).Replace("'", string.Empty).Replace("\"", string.Empty).Replace
                 ("/", string.Empty).Replace(" ", "_");
         return tableName;
     }
@@ -98,18 +98,15 @@ internal class DumperInternal
                         var parts = str.Split('\n');
                         for (var i = 0; i < parts.Length; i++)
                         {
-                            var cs00003 = i + 1;
-                            var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + cs00003);
+                            var n = i + 1;
+                            var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + n);
                             at.Value = parts[i];
                             el.Attributes.Append(at);
                         }
                     }
                 }
 
-                if (RootElement != null)
-                {
-                    RootElement.AppendChild(el);
-                }
+                RootElement?.AppendChild(el);
 
                 for (var i = 0; i < dataReader.FieldCount; i++)
                 {
@@ -131,10 +128,12 @@ internal class DumperInternal
     {
         if (dataRow != null)
         {
-            WritableTuple<string?, object>[] values = new WritableTuple<string?, object>[dataRow.Table.Columns.Count];
+            var values = new WritableTuple<string?, object>[
+                dataRow.Table.Columns.Count];
             for (var i = 0; i < dataRow.Table.Columns.Count; i++)
             {
-                dataRow[i] = new WritableTuple<string, object>(dataRow.Table.Columns[i].ColumnName, dataRow[i]);
+                dataRow[i] = new WritableTuple<string, object>(dataRow.Table.Columns[i].ColumnName, 
+                    dataRow[i]);
             }
 
             tableName = LogDataTableValuesInternal(values, tableName, description);
@@ -158,8 +157,8 @@ internal class DumperInternal
                     var strs = str.Split('\n');
                     for (var i = 0; i < strs.Length; i++)
                     {
-                        var tmp = i + 1;
-                        var at = GetXmlDumpDocument().CreateAttribute("ErrorDescription" + tmp);
+                        var n = i + 1;
+                        var at = GetXmlDumpDocument().CreateAttribute("ErrorDescription" + n);
                         at.Value = strs[i];
                         el.Attributes.Append(at);
                     }
@@ -176,18 +175,15 @@ internal class DumperInternal
                         var parts = str.Split('\n');
                         for (var i = 0; i < parts.Length; i++)
                         {
-                            var cs00003 = i + 1;
-                            var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + cs00003);
+                            var n = i + 1;
+                            var at = GetXmlDumpDocument().CreateAttribute("ErrorTrace" + n);
                             at.Value = parts[i];
                             el.Attributes.Append(at);
                         }
                     }
                 }
 
-                if (RootElement != null)
-                {
-                    RootElement.AppendChild(el);
-                }
+                RootElement?.AppendChild(el);
 
                 foreach (var t in values)
                 {
@@ -214,10 +210,7 @@ internal class DumperInternal
             var time = GetXmlDumpDocument().CreateAttribute("time");
             time.Value = DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss");
             el.Attributes.Append(time);
-            if (RootElement != null)
-            {
-                RootElement.AppendChild(el);
-            }
+            RootElement?.AppendChild(el);
         }
     }
 

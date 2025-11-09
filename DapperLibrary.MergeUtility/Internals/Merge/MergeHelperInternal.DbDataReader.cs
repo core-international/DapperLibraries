@@ -22,6 +22,7 @@ internal partial class MergeHelperInternal
     public DataTable? GetDiffsTable(DbDataReader dataReader, string[] primaryKeys,
         out int modifiedRows)
     {
-        return GetDiffsTable(dataReader.ToDataTable(TableName, true), primaryKeys, out modifiedRows);
+        return GetDiffsTable(dataReader.ToDataTable(TableName, true), primaryKeys, 
+            out modifiedRows);
     }
 }

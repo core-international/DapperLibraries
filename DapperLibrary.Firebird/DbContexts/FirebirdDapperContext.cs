@@ -1,41 +1,46 @@
-﻿using System;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
+﻿using DapperLibrary.DbContexts;
+using FirebirdSql.Data.FirebirdClient;
 using Microsoft.Extensions.Configuration;
-using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
+using System;
+using DapperLibrary.Configuration;
+using DapperLibrary.Creation;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Factory;
 
 namespace DapperLibrary.Firebird.DbContexts;
 
 public class FirebirdDapperContext : DapperContext
 {
+    private static readonly IDapperConfigurationManager dapperConfigurationManager = new DapperConfigurationManager(typeof(FirebirdClientFactory).Namespace);
+
     public FirebirdDapperContext()
-        : this(ConfigurationManagerAlias.ConnectionStrings[DefaultConnectionStringToRead])
+        : this(dapperConfigurationManager.ConnectionStrings[DapperContextFactory.Instance.DefaultConnectionStringToRead])
     {
     }
 
-    public FirebirdDapperContext(ConnectionStringSettingsAlias alias)
-        : base(new FirebirdProviderFactory(), alias)
+    public FirebirdDapperContext(DapperConnectionStringSettings? alias)
+        : base(new FirebirdProviderFactory(), alias, dapperConfigurationManager)
     {
     }
 
     public FirebirdDapperContext(IConfiguration? configuration = null)
-        : base(new FirebirdProviderFactory(), configuration)
+        : base(new FirebirdProviderFactory(), configuration, dapperConfigurationManager)
     {
     }
 
-    public static ContextCreator Use()
+    public static IContextCreator Use()
     {
-        return Use(EnsureContextCreator());
+        return Use(((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator());
     }
 
-    public static ContextCreator Use(ContextCreator contextCreator)
+    public static IContextCreator Use(IContextCreator contextCreator)
     {
+        DapperContextDefaults.GetInstance(contextCreator.GetLogger).ProviderName = typeof(FirebirdClientFactory).Namespace;
         contextCreator.CreateContext = connection =>
         {
-            var dapperContext = EnsureConnection(connection, ".Firebird") == null
+            var dapperContext = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connection, typeof(FirebirdClientFactory).Namespace!) == null
                 ? null
-                : new FirebirdDapperContext(connection!);
+                : new FirebirdDapperContext(connection);
 
             contextCreator.ContextCreated += (_, e) =>
             {
@@ -57,9 +62,9 @@ public class FirebirdDapperContext : DapperContext
         return contextCreator;
     }
 
-    public static ContextCreator Use(string connectionString, string providerName)
+    public static IContextCreator Use(string connectionString, string providerName)
     {
-        var contextCreator = EnsureContextCreator(
+        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(
             connectionString,
             providerName,
             settings => new FirebirdDapperContext(settings)
@@ -67,21 +72,21 @@ public class FirebirdDapperContext : DapperContext
         return Use(contextCreator);
     }
 
-    public static ContextCreator UseOnce()
+    public static IContextCreator UseOnce()
     {
         var contextCreator = Use();
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(ContextCreator contextCreator)
+    public static IContextCreator UseOnce(IContextCreator contextCreator)
     {
         contextCreator = Use(contextCreator);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(string connectionString, string providerName)
+    public static IContextCreator UseOnce(string connectionString, string providerName)
     {
         var contextCreator = Use(connectionString, providerName);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
@@ -92,7 +97,7 @@ public class FirebirdDapperContext : DapperContext
     {
         if (e.Value != null)
         {
-            e.Value.Disposed += new DisposedHelper((ContextCreator)sender).Value_Disposed;
+            e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
     }
 }

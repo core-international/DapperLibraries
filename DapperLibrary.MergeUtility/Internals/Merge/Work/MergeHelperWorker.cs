@@ -44,7 +44,7 @@ internal partial class MergeHelperWorker : MergeHelperEventBase<Tuple<DataRow, i
 
     private string? _selectSql;
 
-    private CollectionWrapperByName<DataColumn>? _sourceDataTableColumns;
+    private CollectionByName<DataColumn>? _sourceDataTableColumns;
 
     private CollectionWrapper<DataRow>? _sourceDataTableRows;
 
@@ -130,7 +130,8 @@ internal partial class MergeHelperWorker : MergeHelperEventBase<Tuple<DataRow, i
 
         var sourceDataTableDeletedRows =
             CollectionWrapper<DataRow>.Create(sourceDataTable?.GetChanges(DataRowState.Deleted)?.Rows);
-        for (var index = 0; sourceDataTableDeletedRows != null && index < sourceDataTableDeletedRows.Count; index++)
+        for (var index = 0; sourceDataTableDeletedRows != null && index < sourceDataTableDeletedRows.Count; 
+             index++)
         {
             processedRows = OnProcesedDelete(primaryKeys, index,
                 processedRows,
@@ -139,7 +140,8 @@ internal partial class MergeHelperWorker : MergeHelperEventBase<Tuple<DataRow, i
 
         if (SourceDataTableRows?.Count != processedRows)
         {
-            var dapperContextException = new DapperContextException($"Saved {processedRows} of {SourceDataTableRows?.Count??0} rows."); 
+            var dapperContextException = new DapperContextException($"Saved {processedRows} of {
+                SourceDataTableRows?.Count??0} rows."); 
             if (_mergeHelper.Database.ThrowExceptions)
             {
                 throw dapperContextException;
@@ -164,23 +166,18 @@ internal partial class MergeHelperWorker : MergeHelperEventBase<Tuple<DataRow, i
         return procesedRows;
     }
 
-    public int OnProcesedInsert(string[]? primaryKeys,
-        DataTable? originalTableRow,
-        int rowIndex, int procesedRows,
-        ProcessDataRowBeforeSave? processDataRowBeforeSave, bool isForced)
+    public int OnProcesedInsert(string[]? primaryKeys, DataTable? originalTableRow,
+        int rowIndex, int procesedRows, ProcessDataRowBeforeSave? processDataRowBeforeSave, bool isForced)
     {
         _insertProcessor?.ProcessRow(processDataRowBeforeSave,
             primaryKeys, SourceDataTableRows, _sourceDataTableColumns, originalTableRow,
             rowIndex, AllowDbNulls, _otherFieldValues, _columnNames, DmlCommandType.Insert, ref _insertSql,
-            ref procesedRows,
-            out _, isForced);
+            ref procesedRows, out _, isForced);
         return procesedRows;
     }
 
-    public int OnProcesedUpdate(string[]? primaryKeys,
-        DataTable? originalTableRow,
-        int rowIndex, int procesedRows,
-        ProcessDataRowBeforeSave? processDataRowBeforeSave, bool isForced)
+    public int OnProcesedUpdate(string[]? primaryKeys, DataTable? originalTableRow,
+        int rowIndex, int procesedRows, ProcessDataRowBeforeSave? processDataRowBeforeSave, bool isForced)
     {
         _updateProcessor?.ProcessRow(processDataRowBeforeSave,
             primaryKeys, SourceDataTableRows, _sourceDataTableColumns, originalTableRow,
@@ -192,12 +189,11 @@ internal partial class MergeHelperWorker : MergeHelperEventBase<Tuple<DataRow, i
 
     public event EventHandler<ProcessRowBeforeSaveEventArgs>? ProcessRowBeforeSave;
 
-    private bool OnProcessRowBeforeSave(DataRow sourceDataReader, DbParameter[]? fieldValues, string? tableName,
-        DmlCommandType commandType, int rowIndex, string[]? primaryKeys)
+    private bool OnProcessRowBeforeSave(DataRow sourceDataReader, DbParameter[]? fieldValues, 
+        string? tableName, DmlCommandType commandType, int rowIndex, string[]? primaryKeys)
     {
         var processRowBeforeSaveEventArgs = new ProcessRowBeforeSaveEventArgs(sourceDataReader, fieldValues,
-            tableName, commandType, rowIndex,
-            primaryKeys);
+            tableName, commandType, rowIndex, primaryKeys);
         ProcessRowBeforeSave?.Invoke(this,
             processRowBeforeSaveEventArgs);
         return processRowBeforeSaveEventArgs.Cancel;

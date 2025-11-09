@@ -24,13 +24,13 @@ using SqlRowUpdatedEventHandler = System.Data.SqlClient.SqlRowUpdatedEventHandle
 using System;
 using System.Data.Odbc;
 using System.Data.OleDb;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Model;
 using DapperLibrary.Model;
 
 namespace DapperLibrary.Data.Mapping;
 
-public static class StandardProviders
+public class StandardProviders
 {
     public const string Odbc = "System.Data.Odbc";
 
@@ -38,49 +38,46 @@ public static class StandardProviders
 
     public const string SqlClient = "System.Data.SqlClient";
 
-    static StandardProviders()
-    {
-        GetOdbcCreateTableAsSelectText = (database, tableName, sqlText) =>
-            $"SELECT * into {database.EncloseInIdentifiers(tableName)} FROM ({sqlText}) A";
-        GetOdbcDropTableIfExistsText = (database, schemaName, tableName) =>
+    internal Func<IDapperContext, string, string, string> GetSqlClientCreateTableAsSelectText { get; set; } =
+        (database, tableName, sqlText) =>
+            $"SELECT * into {database.DatabaseModel.EncloseInIdentifiers(tableName)} FROM ({sqlText}) A";
+
+    internal Func<DapperContext, string, string, string> GetOleDbDropTableIfExistsText { get; set; } = (database, schemaName, tableName) =>
+        $"IF EXISTS (SELECT 1 FROM information_schema.tables where table_name='{tableName}' AND table_schema='{(string.IsNullOrEmpty(schemaName) ? "dbo" : schemaName)}') " +
+        $"DROP TABLE {database.DatabaseModel.EncloseInIdentifiers(schemaName)}.{database.DatabaseModel.EncloseInIdentifiers(tableName)}";
+
+    internal Func<DapperContext, string, string, string> GetOdbcDropTableIfExistsText { get; set; } =
+        (database, schemaName, tableName) =>
             $"IF EXISTS (SELECT 1 FROM information_schema.tables where table_name='{tableName}' AND table_schema='{(string.IsNullOrEmpty(schemaName) ? "dbo" : schemaName)}') " +
-            $"DROP TABLE {database.EncloseInIdentifiers(schemaName)}.{database.EncloseInIdentifiers(tableName)}";
-        GetOleDbDropTableIfExistsText = (database, schemaName, tableName) =>
-            $"IF EXISTS (SELECT 1 FROM information_schema.tables where table_name='{tableName}' AND table_schema='{(string.IsNullOrEmpty(schemaName) ? "dbo" : schemaName)}') " +
-            $"DROP TABLE {database.EncloseInIdentifiers(schemaName)}.{database.EncloseInIdentifiers(tableName)}";
-        GetSqlClientCreateTableAsSelectText = (database, tableName, sqlText) =>
-            $"SELECT * into {database.EncloseInIdentifiers(tableName)} FROM ({sqlText}) A";
-        GetSqlClientDropTableIfExistsText = (database, schemaName, tableName) =>
+            $"DROP TABLE {database.DatabaseModel.EncloseInIdentifiers(schemaName)}.{database.DatabaseModel.EncloseInIdentifiers(
+                tableName)}";
+
+    internal Func<DapperContext, string, string, string> GetSqlClientDropTableIfExistsText { get; set; } =
+        (database, schemaName, tableName) =>
         {
             schemaName = string.IsNullOrEmpty(schemaName) ? "dbo" : schemaName;
             return
                 $"IF EXISTS (SELECT 1 FROM information_schema.tables where table_name='{tableName}' AND table_schema='{schemaName}') " +
-                $"DROP TABLE {database.EncloseInIdentifiers(schemaName)}.{database.EncloseInIdentifiers(tableName)}";
+                $"DROP TABLE {database.DatabaseModel.EncloseInIdentifiers(schemaName)}.{database.DatabaseModel.EncloseInIdentifiers(
+                    tableName)}";
         };
-        GetOleDbCreateTableAsSelectText = (database, tableName, sqlText) =>
-            $"SELECT * into {database.EncloseInIdentifiers(tableName)} FROM ({sqlText}) A";
-    }
 
-    public static Func<IDapperContext, string, string, string> GetSqlClientCreateTableAsSelectText { get; set; }
+    internal Func<IDapperContext, string, string, string> GetOleDbCreateTableAsSelectText { get; set; } =
+        (database, tableName, sqlText) =>
+            $"SELECT * into {database.DatabaseModel.EncloseInIdentifiers(tableName)} FROM ({sqlText}) A";
 
-    public static Func<DapperContext, string, string, string> GetOleDbDropTableIfExistsText { get; set; }
+    internal Func<IDapperContext, string, string, string> GetOdbcCreateTableAsSelectText { get; set; } =
+        (database, tableName, sqlText) =>
+            $"SELECT * into {database.DatabaseModel.EncloseInIdentifiers(tableName)} FROM ({sqlText}) A";
 
-    public static Func<DapperContext, string, string, string> GetOdbcDropTableIfExistsText { get; set; }
-
-    public static Func<DapperContext, string, string, string> GetSqlClientDropTableIfExistsText { get; set; }
-
-    public static Func<IDapperContext, string, string, string> GetOleDbCreateTableAsSelectText { get; set; }
-
-    public static Func<IDapperContext, string, string, string> GetOdbcCreateTableAsSelectText { get; set; }
-
-    public static void AddStandardFactories()
+    public void AddStandardFactories()
     {
         DataAccessProviderFactories.Factories.Add(SqlClient, SqlClientFactory.Instance);
         DataAccessProviderFactories.Factories.Add(OleDb, OleDbFactory.Instance);
         DataAccessProviderFactories.Factories.Add(Odbc, OdbcFactory.Instance);
     }
 
-    public static bool AttachStandardEvents(DbDataAdapter dbDataAdapter, DapperContext dataBaseDataAccess,
+    public bool AttachStandardEvents(DbDataAdapter dbDataAdapter, DapperContext dataBaseDataAccess,
         Action<ValueEventArgs<IDbCommand>> onRowUpdated, Action<ValueEventArgs<Exception>> onFillError)
     {
         var b = false;
@@ -125,7 +122,7 @@ public static class StandardProviders
         return b;
     }
 
-    public static bool GetStandardDataAdapter(DbDataAdapter returnVal, Delegate lowLevelGetterRowUpdated)
+    public bool GetStandardDataAdapter(DbDataAdapter returnVal, Delegate lowLevelGetterRowUpdated)
     {
         if (returnVal is SqlDataAdapter)
         {
@@ -148,9 +145,9 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardBigInt(out Enum? longType, DapperContext dataBaseDataAccess)
+    public bool StandardBigInt(out Enum? longType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -171,13 +168,13 @@ public static class StandardProviders
                 }
         }
 
-        longType = default;
+        longType = null;
         return false;
     }
 
-    public static bool StandardBinary(out Enum? variantType, DapperContext dataBaseDataAccess)
+    public bool StandardBinary(out Enum? variantType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -198,13 +195,13 @@ public static class StandardProviders
                 }
         }
 
-        variantType = default;
+        variantType = null;
         return false;
     }
 
-    public static bool StandardBoolType(out Enum? boolType, DapperContext dataBaseDataAccess)
+    public bool StandardBoolType(out Enum? boolType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -225,14 +222,14 @@ public static class StandardProviders
                 }
         }
 
-        boolType = default;
+        boolType = null;
         return false;
     }
 
-    public static bool StandardCastValueToCorrectDatabaseType(int value, out Enum? @enum,
-        DapperContext dataBaseDataAccess)
+    public bool StandardCastValueToCorrectDatabaseType(int value, out Enum? @enum,
+        IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -253,13 +250,13 @@ public static class StandardProviders
                 }
         }
 
-        @enum = default;
+        @enum = null;
         return false;
     }
 
-    public static bool StandardChar(out Enum? fixedStringType, DapperContext dataBaseDataAccess)
+    public bool StandardChar(out Enum? fixedStringType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -280,11 +277,11 @@ public static class StandardProviders
                 }
         }
 
-        fixedStringType = default;
+        fixedStringType = null;
         return false;
     }
 
-    public static bool StandardDatabaseTypes(string providerName, out Type? type)
+    public bool StandardDatabaseTypes(string providerName, out Type? type)
     {
         if (providerName == Odbc)
         {
@@ -314,9 +311,9 @@ public static class StandardProviders
         return false;
     }
 
-    public static bool StandardDateTime(out Enum? dateType, DapperContext dataBaseDataAccess)
+    public bool StandardDateTime(out Enum? dateType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -337,13 +334,13 @@ public static class StandardProviders
                 }
         }
 
-        dateType = default;
+        dateType = null;
         return false;
     }
 
-    public static bool StandardDecimal(out Enum? decimalType, DapperContext dataBaseDataAccess)
+    public bool StandardDecimal(out Enum? decimalType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -364,13 +361,13 @@ public static class StandardProviders
                 }
         }
 
-        decimalType = default;
+        decimalType = null;
         return false;
     }
 
-    public static bool StandardDouble(out Enum? doubleType, DapperContext dataBaseDataAccess)
+    public bool StandardDouble(out Enum? doubleType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -391,13 +388,13 @@ public static class StandardProviders
                 }
         }
 
-        doubleType = default;
+        doubleType = null;
         return false;
     }
 
-    public static bool StandardInteger(out Enum? intType, DapperContext dataBaseDataAccess)
+    public bool StandardInteger(out Enum? intType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -418,13 +415,13 @@ public static class StandardProviders
                 }
         }
 
-        intType = default;
+        intType = null;
         return false;
     }
 
-    public static bool StandardSingle(out Enum? singleType, DapperContext dataBaseDataAccess)
+    public bool StandardSingle(out Enum? singleType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -445,13 +442,40 @@ public static class StandardProviders
                 }
         }
 
-        singleType = default;
+        singleType = null;
         return false;
     }
 
-    public static bool StandardTinyInt(out Enum? tinyIntType, DapperContext dataBaseDataAccess)
+    public bool StandardSmallInt(out Enum? smallIntType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
+        {
+            case Odbc:
+                {
+                    smallIntType = OdbcType.SmallInt;
+                    return true;
+                }
+
+            case OleDb:
+                {
+                    smallIntType = OleDbType.SmallInt;
+                    return true;
+                }
+
+            case SqlClient:
+                {
+                    smallIntType = SqlDbType.SmallInt;
+                    return true;
+                }
+        }
+
+        smallIntType = null;
+        return false;
+    }
+
+    public bool StandardTinyInt(out Enum? tinyIntType, IDapperContext context)
+    {
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -472,13 +496,13 @@ public static class StandardProviders
                 }
         }
 
-        tinyIntType = default;
+        tinyIntType = null;
         return false;
     }
 
-    public static bool StandardVarChar(out Enum? stringType, DapperContext dataBaseDataAccess)
+    public bool StandardVarChar(out Enum? stringType, IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -499,13 +523,14 @@ public static class StandardProviders
                 }
         }
 
-        stringType = default;
+        stringType = null;
         return false;
     }
 
-    public static bool StandardDateTimeOffset(out string? dateTimeOffsetType, DapperContext dataBaseDataAccess)
+    public bool StandardDateTimeOffset(out string? dateTimeOffsetType,
+        IDapperContext context)
     {
-        switch (dataBaseDataAccess.Factory.ProviderType.Namespace)
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
         {
             case Odbc:
                 {
@@ -526,8 +551,224 @@ public static class StandardProviders
                 }
         }
 
-        dateTimeOffsetType = default;
+        dateTimeOffsetType = null;
         return false;
     }
 
+    public bool StandardByte(out Enum? byteType, IDapperContext context)
+    {
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
+        {
+            case Odbc:
+                {
+                    byteType = OdbcType.TinyInt;
+                    return true;
+                }
+
+            case OleDb:
+                {
+                    byteType = OleDbType.UnsignedTinyInt;
+                    return true;
+                }
+
+            case SqlClient:
+                {
+                    byteType = SqlDbType.TinyInt;
+                    return true;
+                }
+        }
+
+        byteType = null;
+        return false;
+    }
+
+    public bool StandardUInt16(out Enum? uInt16Type, IDapperContext context)
+    {
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
+        {
+            case Odbc:
+                {
+                    uInt16Type = OdbcType.SmallInt;
+                    return true;
+                }
+
+            case OleDb:
+                {
+                    uInt16Type = OleDbType.UnsignedSmallInt;
+                    return true;
+                }
+
+            case SqlClient:
+                {
+                    uInt16Type = SqlDbType.SmallInt;
+                    return true;
+                }
+        }
+
+        uInt16Type = null;
+        return false;
+    }
+
+    public bool StandardUInt32(out Enum? uInt32Type, IDapperContext context)
+    {
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
+        {
+            case Odbc:
+                {
+                    uInt32Type = OdbcType.Int;
+                    return true;
+                }
+
+            case OleDb:
+                {
+                    uInt32Type = OleDbType.UnsignedInt;
+                    return true;
+                }
+
+            case SqlClient:
+                {
+                    uInt32Type = SqlDbType.Int;
+                    return true;
+                }
+        }
+
+        uInt32Type = null;
+        return false;
+    }
+
+    public bool StandardUInt64(out Enum? uInt64Type, IDapperContext context)
+    {
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
+        {
+            case Odbc:
+                {
+                    uInt64Type = OdbcType.BigInt;
+                    return true;
+                }
+
+            case OleDb:
+                {
+                    uInt64Type = OleDbType.UnsignedBigInt;
+                    return true;
+                }
+
+            case SqlClient:
+                {
+                    uInt64Type = SqlDbType.BigInt;
+                    return true;
+                }
+        }
+
+        uInt64Type = null;
+        return false;
+    }
+
+    public bool StandardSByte(out Enum? sByteType, IDapperContext context)
+    {
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
+        {
+            case Odbc:
+                {
+                    sByteType = OdbcType.SmallInt;
+                    return true;
+                }
+
+            case OleDb:
+                {
+                    sByteType = OleDbType.TinyInt;
+                    return true;
+                }
+
+            case SqlClient:
+                {
+                    sByteType = SqlDbType.SmallInt;
+                    return true;
+                }
+        }
+
+        sByteType = null;
+        return false;
+    }
+
+    public bool StandardGuid(out Enum? guidType, IDapperContext context)
+    {
+        switch (((DapperContext)context).Factory.ProviderTypeNamespace)
+        {
+            case Odbc:
+                {
+                    guidType = OdbcType.VarChar;
+                    return true;
+                }
+
+            case OleDb:
+                {
+                    guidType = OleDbType.Guid;
+                    return true;
+                }
+
+            case SqlClient:
+                {
+                    guidType = SqlDbType.UniqueIdentifier;
+                    return true;
+                }
+        }
+
+        guidType = null;
+        return false;
+    }
+
+    public Func<IDapperContext, string, string, string> GetCreateTableAsSelectText(string providerNamespace)
+    {
+        if (providerNamespace == SqlClient)
+        {
+            return GetSqlClientCreateTableAsSelectText;
+        }
+
+        if (providerNamespace == OleDb)
+        {
+            return GetOleDbCreateTableAsSelectText;
+        }
+
+        if (providerNamespace == Odbc)
+        {
+            return GetOdbcCreateTableAsSelectText;
+        }
+
+        // Default: use provider-specific CreateTableAsSelect on the context's factory if available
+        return (db, table, sql) => ((DapperContext)db).Factory.CreateTableAsSelect?.Invoke(table, sql) ?? string.Empty;
+    }
+
+    public string GetCreateTableAsSelectText(IDapperContext database, string tableName, string sqlText)
+    {
+        var providerNamespace = ((DapperContext)database).Factory.ProviderTypeNamespace;
+        var func = GetCreateTableAsSelectText(providerNamespace);
+        return func(database, tableName, sqlText) ?? string.Empty;
+    }
+
+    public Func<DapperContext, string, string, string> GetDropTableIfExistsText(string providerNamespace)
+    {
+        if (providerNamespace == SqlClient)
+        {
+            return GetSqlClientDropTableIfExistsText;
+        }
+
+        if (providerNamespace == OleDb)
+        {
+            return GetOleDbDropTableIfExistsText;
+        }
+
+        if (providerNamespace == Odbc)
+        {
+            return GetOdbcDropTableIfExistsText;
+        }
+
+        return (db, schema, table) => string.Empty;
+    }
+
+    public string GetDropTableIfExistsText(DapperContext database, string schemaName, string tableName)
+    {
+        var providerNamespace = database.Factory.ProviderTypeNamespace;
+        var func = GetDropTableIfExistsText(providerNamespace);
+        return func(database, schemaName, tableName) ?? string.Empty;
+    }
 }

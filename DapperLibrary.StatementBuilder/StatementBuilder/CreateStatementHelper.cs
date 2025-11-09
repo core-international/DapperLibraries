@@ -21,13 +21,15 @@ namespace DapperLibrary.StatementBuilder
 
         public string CreateDeleteStatement(string tableName, ref int offset)
         {
-            return _createStatementHelperInternal.CreateDeleteStatementInternal(tableName, null, ref offset);
+            return _createStatementHelperInternal.CreateDeleteStatementInternal(tableName, 
+                null, ref offset);
         }
 
         public string CreateDeleteStatement(string tableName, string[] columnsUsedInWhere, ref int offset)
         {
             var returnVal =
-                _createStatementHelperInternal.CreateDeleteStatementInternal(tableName, columnsUsedInWhere, ref offset);
+                _createStatementHelperInternal.CreateDeleteStatementInternal(tableName, columnsUsedInWhere, 
+                    ref offset);
             return returnVal;
         }
 
@@ -35,7 +37,8 @@ namespace DapperLibrary.StatementBuilder
             ref WritableTuple<string, object>[] columnValues,
             WritableTuple<string, object>[] sourceDataRowColumnNames, int ignoreCounters, string where)
         {
-            var insertSql = _createStatementHelperInternal.CreateInsertStatementInternal(tableName, ref offset,
+            var insertSql = _createStatementHelperInternal.CreateInsertStatementInternal(tableName, 
+                ref offset,
                 ref columnValues,
                 sourceDataRowColumnNames, ignoreCounters, where);
             return insertSql;
@@ -44,29 +47,30 @@ namespace DapperLibrary.StatementBuilder
         public string CreateSelectStatement(string tableName,
             string[] columnsUsedInWhere, ref int initialOffset)
         {
-            return CreateSelectStatement(tableName, null, columnsUsedInWhere, null, ref initialOffset);
+            return CreateSelectStatement(tableName, null, columnsUsedInWhere, null, 
+                ref initialOffset);
         }
 
         public string CreateSelectStatement(string tableName,
             string[] columnsUsedInWhere, Operators[] operators, ref int initialOffset)
         {
-            return CreateSelectStatement(tableName, null, columnsUsedInWhere, operators, ref initialOffset);
+            return CreateSelectStatement(tableName, null, columnsUsedInWhere, operators,
+                ref initialOffset);
         }
 
         public string CreateSelectStatement(string tableName, string[] columnsInSelectList,
             string[] columnsUsedInWhere, Operators[] operators, ref int initialOffset)
         {
             var returnVal = _createStatementHelperInternal.CreateSelectStatementInternal(tableName,
-                columnsInSelectList,
-                columnsUsedInWhere, operators, ref initialOffset);
+                columnsInSelectList, columnsUsedInWhere, operators, ref initialOffset);
             return returnVal;
         }
 
         public string CreateUpdateStatement(string tableName, string[] primaryKeys,
             string[] sourceDataRowTableColumnNames, ref int offset)
         {
-            var returnVal = _createStatementHelperInternal.CreateUpdateStatementInternal(tableName, primaryKeys,
-                sourceDataRowTableColumnNames, ref offset);
+            var returnVal = _createStatementHelperInternal.CreateUpdateStatementInternal(tableName, 
+                primaryKeys, sourceDataRowTableColumnNames, ref offset);
             return returnVal;
         }
     }

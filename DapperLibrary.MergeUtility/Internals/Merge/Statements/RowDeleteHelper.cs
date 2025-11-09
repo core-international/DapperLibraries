@@ -28,8 +28,9 @@ internal class RowDeleteHelper : RowHelperBase
     }
 
     protected override DbParameter[]? InitializeCommandText(IDapperContext database, DataRow rowWithNewValues,
-        DataRow? rowWithOriginalValues, string[]? columnsUsedInWhere, KeyValuePair<string, object>[]? otherFieldValues,
-        int counterIndex, ref int offset, ref string? commandText, ref string[]? primaryKeys,
+        DataRow? rowWithOriginalValues, string[]? columnsUsedInWhere, 
+        KeyValuePair<string, object>[]? otherFieldValues, int counterIndex, ref int offset, 
+        ref string? commandText, ref string[]? primaryKeys,
         out KeyValuePair<string, object>[]? columnValues, out object?[]? parameterValues)
     {
         DbParameter[]? parameters;

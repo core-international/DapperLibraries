@@ -32,7 +32,7 @@ internal class RowUpdateHelper : RowHelperBase
             new ValueEventArgs<Tuple<DataRow, int>>(new Tuple<DataRow, int>(dataRow, rowIndex)));
     }
 
-    public override bool ToUpdate(CollectionWrapperByName<DataColumn>? sourceDataTableColumns,
+    public override bool ToUpdate(CollectionByName<DataColumn>? sourceDataTableColumns,
         DataTable? originalTableRow,
         CollectionWrapper<DataRow>? sourceDataTableRows, int index, Dictionary<string, bool>? allowDbNulls)
     {
@@ -51,7 +51,8 @@ internal class RowUpdateHelper : RowHelperBase
         {
             var oldOffset = offset;
             commandText = MergeCommandBuilder.MakeUpdateStatementFromDataRow(rowWithNewValues,
-                rowWithOriginalValues, MergeHelper.TableName, columnsUsedInWhere, ref oldOffset, out parameters);
+                rowWithOriginalValues, MergeHelper.TableName, columnsUsedInWhere, ref oldOffset, 
+                out parameters);
         }
         else
         {

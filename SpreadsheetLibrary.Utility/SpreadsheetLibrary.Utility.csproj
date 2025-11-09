@@ -4,6 +4,8 @@
     <PropertyGroup>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
         <TargetFrameworks>net35;net40;net45;net461;netstandard2.0;netstandard2.1</TargetFrameworks>
+        <NoWarn>$(NoWarn);MSB3277;CS1685</NoWarn>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <IncludeSymbols>true</IncludeSymbols>
         <Nullable>enable</Nullable>
@@ -15,18 +17,18 @@
         <PackageId>Net4x.$(AssemblyName)</PackageId>
     </PropertyGroup>
     <ItemGroup>
+        <ProjectReference Include="..\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj" />
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Net4x.AsyncBridge" Version="$(Net4xAsyncBridgeVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
-        <PackageReference Include="Net4x.ValueTuple" Version="$(Net4xValueTupleVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="SharpZipLib" Version="1.4.2" Condition="'$(TargetFramework)' == 'net461'" />
+        <PackageReference Include="SharpZipLib" Version="1.4.2" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+        <PackageReference Include="SharpZipLib" Version="1.4.2" Condition="'$(TargetFramework)' == 'netstandard2.1'" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\SpreadsheetLibrary\SpreadsheetLibrary.Base.csproj" />
-    </ItemGroup>
-    <ItemGroup>
-        <PackageReference Include="SharpZipLib" Condition="'$(TargetFramework)' == 'net461' or '$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'" Version="1.4.2" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>

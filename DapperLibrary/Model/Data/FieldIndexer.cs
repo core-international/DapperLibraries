@@ -2,9 +2,9 @@ namespace DapperLibrary.Data;
 
 public class FieldIndexer
 {
-    private readonly DataTableWithPositioning _parent;
+    private readonly IDataTable _parent;
 
-    public FieldIndexer(DataTableWithPositioning parent)
+    public FieldIndexer(IDataTable parent)
     {
         _parent = parent;
     }

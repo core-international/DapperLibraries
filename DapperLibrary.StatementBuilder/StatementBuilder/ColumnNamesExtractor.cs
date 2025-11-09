@@ -24,7 +24,8 @@ namespace DapperLibrary.StatementBuilder
         public WritableTuple<string, object>[] ExtractDefaultColumnNames(
             WritableTuple<string, object>[] tableContainingNamesColumnNames)
         {
-            var columnsToUseInWhere = new WritableTuple<string, object>[tableContainingNamesColumnNames.Length];
+            var columnsToUseInWhere = new WritableTuple<string, object>[
+                tableContainingNamesColumnNames.Length];
             for (var i = 0; i < tableContainingNamesColumnNames.Length; i++)
             {
                 columnsToUseInWhere[i] = tableContainingNamesColumnNames[i];

@@ -21,7 +21,7 @@ public class InstallationEnsurerInternalTests
         installationEnsurer.GetInstalledApps().Returns(installedApps);
 
         // Act
-        installationEnsurer.EnsureIsInstalled(fileDownloader, "https://example.com/installer.msi", keywords);
+        installationEnsurer.EnsureIsInstalled(fileDownloader, "https://example.com/installer.msi", false, keywords);
 
         // Assert
         fileDownloader.DidNotReceive().DownloadFile(Arg.Any<string>(), Arg.Any<string>());
@@ -41,7 +41,7 @@ public class InstallationEnsurerInternalTests
         installationEnsurer.GetInstalledApps().Returns(installedApps);
 
         // Act
-        installationEnsurer.EnsureIsInstalled(fileDownloader, "https://example.com/installer.msi", keywords);
+        installationEnsurer.EnsureIsInstalled(fileDownloader, "https://example.com/installer.msi", false, keywords);
 
         // Assert
         fileDownloader.Received(1).DownloadFile("https://example.com/installer.msi", Arg.Any<string>());
@@ -64,7 +64,7 @@ public class InstallationEnsurerInternalTests
             .Do(call => throw new Exception("Deletion failed"));
 
         // Act
-        installationEnsurer.EnsureIsInstalled(fileDownloader, "https://example.com/installer.msi", keywords);
+        installationEnsurer.EnsureIsInstalled(fileDownloader, "https://example.com/installer.msi", false, keywords);
 
         // Assert
         logger.Received(1).Log(Arg.Any<DiagnosticLevel>(), Arg.Any<Exception>(), Arg.Is<string>(msg => msg.Contains("Error in EnsureIsInstalled")), Arg.Any<string>());

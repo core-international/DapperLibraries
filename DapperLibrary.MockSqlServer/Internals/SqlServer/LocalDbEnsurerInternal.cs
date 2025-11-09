@@ -1,10 +1,12 @@
+using DapperLibrary.DbContexts;
+using DapperLibrary.Installation;
+using DapperLibrary.MockSqlServer.Interfaces;
+using DapperLibrary.MockSqlServer.Interfaces.SqlServer;
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Installation;
-using DapperLibrary.MockSqlServer.Interfaces.SqlServer;
+using DapperLibrary.Factory;
 using ILogger = System.Diagnostics.ILogger;
 
 namespace DapperLibrary.MockSqlServer.SqlServer;
@@ -12,11 +14,11 @@ namespace DapperLibrary.MockSqlServer.SqlServer;
 internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
     where TSqlDapperContext : IDapperContext, new()
 {
-    public Func<ILocalDb> GetLocalDb { get; set; }
+    public Func<IDetachDatabase> GetLocalDb { get; set; }
     public IInstallationEnsurer installationEnsurer { get; set; }
     public string? DbPathName { get; internal set; }
 
-    public LocalDbEnsurerInternal(ILogger? logger = null)
+    public LocalDbEnsurerInternal(ILogger? logger)
     {
         var loggerInstance = logger ?? LoggerFactoryContainer.Instance.LoggerFactory.GetLogger();
         ConnectionString = "Server=(LocalDB)\\MSSQLLocalDB;Integrated Security=true;";
@@ -24,9 +26,9 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         GetLocalDb = () => LocalDbInternal<TSqlDapperContext>.GetInstance(loggerInstance);
     }
 
-    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb()
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(bool useDocker)
     {
-        return EnsureLocalDb(null);
+        return EnsureLocalDb(null, useDocker);
     }
 
     public string ConnectionString { get; set; }
@@ -38,41 +40,43 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         return ConnectionString;
     }
 
-    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(string? databasePath)
+    public event EventHandler? Disposed;
+
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(string? databasePath, bool useDocker)
     {
         var downloader = FileDownloader;
+        const string path = "https://download.microsoft.com/download/7/c/1/" +
+                            "7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi";
         if (!installationEnsurer.EnsureIsInstalled(downloader,
-                "https://download.microsoft.com/download/7/c/1/7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi",
+                path, useDocker,
                 GetKeywords()))
         {
             return (null, null);
         }
-        string connectionStringSettings;
+        string connectionString;
         if (string.IsNullOrEmpty(databasePath))
         {
-            connectionStringSettings = ConnectionString;
+            connectionString = ConnectionString;
         }
         else
         {
-            connectionStringSettings = SetConnectionString(databasePath);
+            connectionString = SetConnectionString(databasePath);
             DbPathName = databasePath;
-            GetLocalDb().CreateDatabase(DbPathName);
+            ((ILocalDb)GetLocalDb()).CreateDatabase(DbPathName, useDocker);
         }
 
         var dataBase = new TSqlDapperContext();
-        dataBase.PatchConnectionString += (_, e) =>
+        ((DapperContext)(IDapperContext)dataBase).AlternativeConnectionString = connectionString;
+        ((DapperContextFactoryInternal)DapperContextFactory.Instance).AddConnectionStringPatching(connectionString, dataBase, DbPathName, GetLocalDb);
+        if (!string.IsNullOrEmpty(databasePath))
         {
-            e.ConnectionString = connectionStringSettings;
-        };
-        dataBase.Disposed += (_, _) =>
-        {
-            var dbPathName = DbPathName ?? dataBase.DbPathName;
-            if (!string.IsNullOrEmpty(dbPathName))
-            {
-                var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(dbPathName);
-                GetLocalDb().DetachDatabase(fileNameWithoutExtension!, dbPathName);
-            }
-        };
+            dataBase.Disposed += (s, e) =>
+                                    {
+                                        GetLocalDb().DetachDatabase(
+                                            Path.GetFileNameWithoutExtension(DbPathName)!, DbPathName, useDocker);
+                                        Disposed?.Invoke(s, e);
+                                    };
+        }
         return (dataBase, DbPathName);
     }
 
@@ -90,9 +94,11 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         return keywords;
     }
 
-    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(DateTime dateTime, out string? databasePath)
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(DateTime dateTime,
+        bool useDocker,
+        out string? databasePath)
     {
-        return EnsureLocalDb(dateTime, "LocalDb", out databasePath);
+        return EnsureLocalDb(dateTime, "ConnectionString", useDocker, out databasePath);
     }
 
     private string? Resolve(string filename)
@@ -102,8 +108,8 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
             .Split(';')
             .FirstOrDefault(p => File.Exists(Path.Combine(p, filename)));
     }
-    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(DateTime dateTime, string databasePrefix,
-        out string? databasePath)
+    public (IDapperContext? Context, string? DbPathName) EnsureLocalDb(DateTime dateTime,
+        string databasePrefix, bool useDocker, out string? databasePath)
     {
         var resolveExeUsingPath =
             Resolve("sqllocaldb.exe");
@@ -122,17 +128,17 @@ internal class LocalDbEnsurerInternal<TSqlDapperContext> : ILocalDbEnsurer
         var saveDirectory = Environment.GetEnvironmentVariable("TEMP") ?? Environment.CurrentDirectory;
         databasePath = Path.Combine(saveDirectory,
             $"{databasePrefix}_{dateTime:yyyyMMdd_hhmmss}.mdf");
-        if (!GetLocalDb().AttachExistingDb && File.Exists(databasePath))
+        if (!((ILocalDb)GetLocalDb()).AttachExistingDb && File.Exists(databasePath))
         {
             File.Delete(databasePath);
         }
 
         var changeExtension = databasePath.Replace(".mdf", "_log.ldf");
-        if (!GetLocalDb().AttachExistingDb && File.Exists(changeExtension))
+        if (!((ILocalDb)GetLocalDb()).AttachExistingDb && File.Exists(changeExtension))
         {
             File.Delete(changeExtension);
         }
 
-        return EnsureLocalDb(databasePath);
+        return EnsureLocalDb(databasePath, useDocker);
     }
 }

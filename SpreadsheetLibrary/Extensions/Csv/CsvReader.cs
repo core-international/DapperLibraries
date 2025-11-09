@@ -10,16 +10,19 @@ namespace SpreadsheetLibrary.Csv;
 
 public static class CsvHandler
 {
-    public static ICommaHandler GetCommaHandler(this CultureInfo culture)
+    extension(CultureInfo culture)
     {
-        return new CommaHandler(culture);
-    }
+        public ICommaHandler GetCommaHandler()
+        {
+            return new CommaHandler(culture);
+        }
 
-    public static DataTable ToDataTable(this CultureInfo culture, string csvContent)
-    {
-        using var sr = new StringReader(csvContent);
-        var dt = culture.ToDataTable(sr);
-        return dt;
+        public DataTable ToDataTable(string csvContent)
+        {
+            using var sr = new StringReader(csvContent);
+            var dt = culture.ToDataTable(sr);
+            return dt;
+        }
     }
 
     public static DataTable ToDataTable(this CultureInfo? culture, TextReader? reader)

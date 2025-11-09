@@ -8,7 +8,7 @@ using System.Xml;
 
 namespace DapperLibrary.Data;
 
-public interface IDataTable: IDisposable
+public interface IDataTable: IPosition, IDisposable
 {
     string ToString();
     object? GetService(Type service);
@@ -39,12 +39,12 @@ public interface IDataTable: IDisposable
     void BeginInit();
     void EndInit();
     void AcceptChanges();
-    DataTableWithPositioning? Clone();
-    DataTableWithPositioning Copy();
+    IDataTable? Clone();
+    IDataTable Copy();
     void Clear();
     object Compute(string expression, string filter);
-    DataTableWithPositioning? GetChanges();
-    DataTableWithPositioning? GetChanges(DataRowState rowStates);
+    IDataTable? GetChanges();
+    IDataTable? GetChanges(DataRowState rowStates);
     DataRow[] GetErrors();
     void ImportRow(DataRow row);
     DataRow NewRow();

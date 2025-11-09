@@ -1,56 +1,58 @@
 using System;
 using System.Data;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Wait;
 using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Progress;
 using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive;
+namespace DapperLibrary.Extensions.Archive;
 
 public static partial class SaveDataTableExtension
 {
-    public static (int AffectedRows, string? SqlStatement) SaveDataTableWithConnection(this DapperContext context, DataTable table,
-        string connectionStringName, IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable,
-        ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
-        ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
+    extension(ICustomConnection customConnection)
     {
-        var runAsync = context.Runner.ExecuteAsync(() => context.SaveDataTableWithConnectionAsync(table, connectionStringName,
-            rowPreProcessor,
-            primaryKeySize, emptyTable, archiveSetting, tableArchiver, logger, progressNotifier, addDateSuffix));
-
-        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
-        return runAsync.Result;
-    }
-
-    public static async Task<(int AffectedRows, string? SqlStatement)> SaveDataTableWithConnectionAsync(this DapperContext dapperContext, DataTable table, string connectionStringName,
-        IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver,
-        ILogger? logger = null, IProgressNotifier? progressNotifier = null, bool addDateSuffix = false)
-    {
-        var n = 0;
-        (int AffectedRows, string? SqlStatement) saved= default;
-        try
+        public (int AffectedRows, string? SqlStatement) SaveDataTable(DataTable table,
+            IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable,
+            ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, int chunkSize, bool addDateSuffix = false)
         {
-            logger?.LogInformation($"Saving worksheet: '{table.TableName}' ");
-            saved = await dapperContext.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(connectionStringName,
-                table, ConflictOption.OverwriteChanges, primaryKeySize,
-                emptyTable, archiveSetting, tableArchiver, logger, progressNotifier, rowPreProcessor, addDateSuffix);
-            if (saved.AffectedRows >= 0)
-            {
-                n += saved.AffectedRows;
-            }
-        }
-        catch (Exception e)
-        {
-            if (logger != null)
-            {
-                logger.LogError(e, e.Message);
-                return (-1, saved.SqlStatement);
-            }
+            var runAsync = customConnection.Context.Runner.ExecuteAsync(() =>
+                customConnection.SaveDataTableAsync(table, rowPreProcessor,
+                primaryKeySize, emptyTable, archiveSetting, tableArchiver, chunkSize, addDateSuffix));
 
-            throw;
+            WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+            return runAsync.Result;
         }
 
-        return (n, saved.SqlStatement);
+        public async Task<(int AffectedRows, string? SqlStatement)> SaveDataTableAsync(DataTable table,
+            IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable,
+            ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, int chunkSize, bool addDateSuffix = false)
+        {
+            var n = 0;
+            (int AffectedRows, string? SqlStatement) saved = default;
+            try
+            {
+                customConnection.Context.DatabaseModel.Logger?.LogInformation($"Saving worksheet: '{table.TableName}' ");
+                saved = await customConnection.CreateOrEmptyOriginalAndSaveTableAsync(table, 
+                    ConflictOption.OverwriteChanges, primaryKeySize, emptyTable, archiveSetting, tableArchiver, chunkSize, 
+                    rowPreProcessor, addDateSuffix);
+                if (saved.AffectedRows >= 0)
+                {
+                    n += saved.AffectedRows;
+                }
+            }
+            catch (Exception e)
+            {
+                if (customConnection.Context.DatabaseModel.Logger != null)
+                {
+                    customConnection.Context.DatabaseModel.Logger.LogError(e, e.Message);
+                    return (-1, saved.SqlStatement);
+                }
+
+                throw;
+            }
+
+            return (n, saved.SqlStatement);
+        }
     }
 }

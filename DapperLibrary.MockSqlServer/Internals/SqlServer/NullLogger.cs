@@ -6,7 +6,7 @@ namespace DapperLibrary.MockSqlServer.SqlServer;
 
 internal class NullLogger : ILogger, IDisposable
 {
-    public static NullLogger Instance { get; } = new NullLogger();
+    public static NullLogger Instance { get; } = new();
 
     public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
     {

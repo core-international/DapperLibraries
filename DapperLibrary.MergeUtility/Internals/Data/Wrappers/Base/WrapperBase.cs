@@ -10,7 +10,7 @@ namespace DapperLibrary.Data.Wrappers.Base;
 
 public abstract class WrapperBase : ITableNameWrapper
 {
-    public abstract DataTable? DataTable { get; protected set; }
+    public abstract DataTable? DataTable { get; protected internal set; }
 
-    public abstract string? TableName { get; protected set; }
+    public abstract string? TableName { get; protected internal set; }
 }

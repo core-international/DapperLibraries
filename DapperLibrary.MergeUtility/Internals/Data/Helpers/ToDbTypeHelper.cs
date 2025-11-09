@@ -5,7 +5,7 @@ namespace DapperLibrary.Data.Helpers;
 
 internal static class ToDbTypeHelper
 {
-    public static Enum? ToDbType(DapperContext database, Type fieldType, out string? dateTimeOffsetType)
+    public static Enum? ToDbType(this IDapperContext database, Type fieldType, out string? dateTimeOffsetType)
     {
         return new DatabaseTypesHelper(database).DotNetToDbType(fieldType, out _, out dateTimeOffsetType);
     }

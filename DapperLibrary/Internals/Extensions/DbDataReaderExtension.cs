@@ -1,27 +1,29 @@
 using System.Collections.Generic;
-using System.Data.Common;
+using System.Data;
 using System.Linq;
 using DapperLibrary.DbContexts;
-using Tuple = System.Tuple<System.Data.Common.DbConnection, System.Data.Common.DbDataReader?>;
+using DapperLibrary.Factory;
 
 namespace DapperLibrary;
 
 internal static class DbDataReaderExtension
 {
-    public static void CloseDataReader(this DbDataReader? reader)
+    public static void CloseDataReader(this IDataReader? reader)
     {
         reader?.Close();
 
-        List<Tuple> tuples;
-        KeyValuePair<string, List<Tuple>> keyValuePair = default;
-        Tuple? firstOrDefault = default;
-        var dapperContext = DapperContext.Instances.FirstOrDefault(context =>
+        List<ConnectionWithDataReader> tuples;
+        KeyValuePair<string, List<ConnectionWithDataReader>> keyValuePair = default;
+        ConnectionWithDataReader? firstOrDefault = null;
+        var dapperContext = DapperContextFactory.Instance.DapperContexts.FirstOrDefault(context =>
         {
-            keyValuePair = ((IDapperContextInternal)context).CommandBehaviorHelper!.Connections.FirstOrDefault(c =>
-            {
-                firstOrDefault = c.Value.FirstOrDefault(t => t.Item2 == reader);
-                return firstOrDefault != null;
-            });
+            keyValuePair = 
+                ((DapperContext)context).Behavior.Connections.FirstOrDefault(
+                    c =>
+                        {
+                            firstOrDefault = c.Value.FirstOrDefault(t => t.DataReader == reader);
+                            return firstOrDefault != null;
+                        });
             tuples = keyValuePair.Value;
             return tuples != null;
         });
@@ -30,8 +32,9 @@ internal static class DbDataReaderExtension
             return;
         }
 
-        var dapperContextCommandBehaviorContainer = ((IDapperContextInternal)dapperContext).CommandBehaviorHelper;
-        var connection = dapperContextCommandBehaviorContainer!.Connections[keyValuePair.Key];
+        var dapperContextCommandBehaviorContainer = 
+            ((DapperContext)dapperContext).Behavior;
+        var connection = dapperContextCommandBehaviorContainer.Connections[keyValuePair.Key];
         connection.Remove(firstOrDefault!);
     }
 }

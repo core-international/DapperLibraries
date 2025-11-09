@@ -12,8 +12,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DapperLibrary.Base;
-using DapperLibrary.Data.Context;
 using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Model;
 using DapperLibrary.Extensions;
 using DapperLibrary.Interfaces.Data;
 using DapperLibrary.Model;
@@ -32,7 +32,7 @@ internal partial class MergeHelperWorker : ICommandsContainer
         if (string.IsNullOrEmpty(selectSql))
         {
             selectSql =
-                $@"SELECT * FROM {database.EncloseInIdentifiers(tableName)} WHERE 
+                $@"SELECT * FROM {database.DatabaseModel.EncloseInIdentifiers(tableName)} WHERE 
                                     {database.MakePrimaryKeysWhere(primaryKeys, parameters)}";
         }
 
@@ -41,7 +41,7 @@ internal partial class MergeHelperWorker : ICommandsContainer
 
         if (parameterValues != null)
         {
-            return database.GetDataTable(selectSql, parameterValues);
+            return database.Operations.GetDataTable(selectSql, parameterValues);
         }
 
         return null;
@@ -49,7 +49,7 @@ internal partial class MergeHelperWorker : ICommandsContainer
 
     private void InitializeMerge(ref string[]? primaryKeys, out DataTable? sourceDataTable,
         out CollectionWrapper<DataRow>? sourceDataTableRows,
-        out CollectionWrapperByName<DataColumn>? sourceDataTableColumns, out int savedRows,
+        out CollectionByName<DataColumn>? sourceDataTableColumns, out int savedRows,
         out string[]? fieldNames, out Type[]? fieldTypes, out Dictionary<string, bool>? allowDbNulls,
         out string[]? columnNames)
     {
@@ -60,15 +60,17 @@ internal partial class MergeHelperWorker : ICommandsContainer
 
         sourceDataTable = _mergeHelper.TableNameWrapper.DataTable;
         sourceDataTableRows = CollectionWrapper<DataRow>.Create(sourceDataTable?.Rows);
-        sourceDataTableColumns = CollectionWrapperByName<DataColumn>.Create(sourceDataTable?.Columns,
+        sourceDataTableColumns = CollectionByName<DataColumn>.Create(sourceDataTable?.Columns,
             s => (s as DataColumn)?.ColumnName??string.Empty, s => (DataColumn)s);
 
         savedRows = 0;
-        bool[] allowNulls;
-        string[] primaryKeysFields= _mergeHelper.Database.GetPrimaryKeyColumnNames(_mergeHelper.TableName).ToArray();
-        fieldNames = _mergeHelper.Database.GetColumnNames(_mergeHelper.TableName).ToArray();
-        fieldTypes = (_mergeHelper.Database).GetColumnTypes(_mergeHelper.TableName).ToArray();
-        allowNulls = (_mergeHelper.Database).GetAllowDbNulls(_mergeHelper.TableName).ToArray();
+        var context = ((DapperContext)_mergeHelper.Database);
+        var dapperSchema = context.DapperSchema;
+        var primaryKeysFields= dapperSchema.GetPrimaryKeyColumnNames(_mergeHelper.TableName
+            ).ToArray();
+        fieldNames = dapperSchema.GetColumnNames(_mergeHelper.TableName).ToArray();
+        fieldTypes = dapperSchema.GetColumnTypes(_mergeHelper.TableName).ToArray();
+        var allowNulls = dapperSchema.GetAllowDbNulls(_mergeHelper.TableName).ToArray();
         primaryKeys ??= primaryKeysFields;
         allowDbNulls = DictionaryHelper.ToDictionary(allowNulls, fieldNames);
         columnNames = sourceDataTableColumns?.EnsureList().Select(c => c.ColumnName).ToArray();

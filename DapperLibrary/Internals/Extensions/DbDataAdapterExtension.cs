@@ -4,24 +4,22 @@ namespace DapperLibrary;
 
 internal static class DbDataAdapterExtension
 {
-    public static DbTransaction AddTransactionsToDataAdapter(this DbConnection connection, DbDataAdapter dbDataAdapter)
+    public static DbTransaction AddTransactionsToDataAdapter(this DbConnection connection, 
+        DbDataAdapter dbDataAdapter)
     {
         var beginTransaction = connection.BeginTransaction();
-        if (dbDataAdapter.InsertCommand != null)
-        {
-            dbDataAdapter.InsertCommand.Transaction = beginTransaction;
-        }
+        return dbDataAdapter.AddTransactionToDataAdapter(beginTransaction);
+    }
 
-        if (dbDataAdapter.UpdateCommand != null)
-        {
-            dbDataAdapter.UpdateCommand.Transaction = beginTransaction;
-        }
+    public static DbTransaction AddTransactionToDataAdapter(this DbDataAdapter dbDataAdapter, 
+        DbTransaction transaction)
+    {
+        dbDataAdapter.InsertCommand?.Transaction = transaction;
 
-        if (dbDataAdapter.DeleteCommand != null)
-        {
-            dbDataAdapter.DeleteCommand.Transaction = beginTransaction;
-        }
+        dbDataAdapter.UpdateCommand?.Transaction = transaction;
 
-        return beginTransaction;
+        dbDataAdapter.DeleteCommand?.Transaction = transaction;
+
+        return transaction;
     }
 }

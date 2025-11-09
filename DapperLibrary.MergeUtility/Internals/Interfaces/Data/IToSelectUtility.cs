@@ -10,41 +10,31 @@ namespace DapperLibrary.Interfaces.Data;
 
 internal interface IToSelectUtility
 {
-    string ToSelect(out object[]? values, params string[] columnNames);
+    (string Statement, object[]? Values) ToSelect(params string[] columnNames);
 
-    string ToSelect(bool selectIdentity, bool useIdentityInitializer,
-        out object[]? values, params string[] columnNames);
+    (string Statement, object[]? Values) ToSelect(bool selectIdentity, bool useIdentityInitializer, params string[] columnNames);
 
-    string ToSelect(params string[] columnNames);
+    (string Statement, object[]? Values) ToSelect(IDapperContext database, params string[] columnNames);
 
-    string ToSelect(bool selectIdentity, bool useIdentityInitializer, params string[] columnNames);
+    (string Statement, object[]? Values) ToSelect(IDapperContext database, bool selectIdentity, bool useIdentityInitializer, params string[] columnNames);
 
-    string ToSelect(IDapperContext database, params string[] columnNames);
-
-    string ToSelect(IDapperContext database, bool selectIdentity, bool useIdentityInitializer, params string[] columnNames);
-
-    string ToSelect(IDapperContext? database, out object[]? values,
-        params string[] columnNames);
-
-    string ToSelect(IDapperContext? database, out object[]? values,
+    (string Statement, object[]? Values) ToSelect(IDapperContext? database, 
         bool selectIdentity, bool useIdentityInitializer, bool useValues, params string[] columnNames);
 
-    string? ToSelectAdding(string beforeStart, string beforeEnd,
+    (string Statement, Common_DbParameter[] dbParameters) ToSelectAdding(string beforeStart, string beforeEnd,
         params string[] columnNames);
 
-    string? ToSelectAdding(bool selectIdentity,
+    (string Statement, Common_DbParameter[] dbParameters) ToSelectAdding(bool selectIdentity,
         bool useIdentityInitializer, string beforeStart, string beforeEnd, params string[] columnNames);
 
-    string ToSelectWithParameters(out Common_DbParameter[] dbParameters,
+    (string Statement, Common_DbParameter[] dbParameters) ToSelectWithParameters(params string[] columnNames);
+
+    (string Statement, Common_DbParameter[] dbParameters) ToSelectWithParameters(bool selectIdentity, bool useIdentityInitializer,  params string[] columnNames);
+
+    (string Statement, Common_DbParameter[] dbParameters) ToSelectWithParameters(IDapperContext database,
         params string[] columnNames);
 
-    string ToSelectWithParameters(bool selectIdentity,
-        bool useIdentityInitializer, out Common_DbParameter[] dbParameters, params string[] columnNames);
-
-    string ToSelectWithParameters(IDapperContext database,
-        out Common_DbParameter[] dbParameters, params string[] columnNames);
-
-    string ToSelectWithParameters(IDapperContext database,
-        bool selectIdentity, bool useIdentityInitializer, out Common_DbParameter[] dbParameters,
+    (string Statement, Common_DbParameter[] dbParameters) ToSelectWithParameters(IDapperContext database,
+        bool selectIdentity, bool useIdentityInitializer, 
         params string[] columnNames);
 }

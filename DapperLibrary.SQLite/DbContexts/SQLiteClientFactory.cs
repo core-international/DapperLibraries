@@ -5,7 +5,7 @@ namespace DapperLibrary.SQLite.DbContexts;
 
 public class SQLiteClientFactory : DbProviderFactory
 {
-    public static readonly SQLiteClientFactory Instance = new SQLiteClientFactory();
+    public static readonly SQLiteClientFactory Instance = new();
 
     private SQLiteClientFactory()
     {

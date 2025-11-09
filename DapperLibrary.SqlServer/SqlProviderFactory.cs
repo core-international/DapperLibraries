@@ -1,7 +1,8 @@
 using System;
-using System.Data;
 using System.Data.Common;
+using DapperLibrary.Model;
 using DapperLibrary.Providers;
+using DapperLibrary.SqlServer.DbContexts;
 #if NET35 || NET40 || NET45 || NET461
 using System.Data.SqlClient;
 #else
@@ -14,31 +15,12 @@ public class SqlProviderFactory : ProviderFactoryBase
 {
     public SqlProviderFactory() : base(SqlClientFactory.Instance)
     {
-        DatabaseModel.BeginDelimiter = "[";
-        DatabaseModel.EndDelimiter = "]";
-
-        DatabaseModel.Max = "MAX";
-
-        DatabaseModel.VarBinary = $"{SqlDbType.VarBinary}({{0}})";
-        DatabaseModel.TinyInt = SqlDbType.TinyInt.ToString();
-        DatabaseModel.DecimalType = SqlDbType.Decimal.ToString();
-        DatabaseModel.DoubleType = SqlDbType.Float.ToString();
-        DatabaseModel.SingleType = SqlDbType.Real.ToString();
-        DatabaseModel.UniqueIdentifier = SqlDbType.UniqueIdentifier.ToString();
-        DatabaseModel.VarCharType = $"{SqlDbType.NVarChar}({{0}})";
-        DatabaseModel.CharType = $"{SqlDbType.NChar}({{0}})";
-        DatabaseModel.TextType  = $"{SqlDbType.NVarChar}(MAX)";
-        DatabaseModel.DateTimeType = SqlDbType.DateTime.ToString();
-        DatabaseModel.BigIntType = SqlDbType.BigInt.ToString();
-        DatabaseModel.IntType = SqlDbType.Int.ToString();
-        DatabaseModel.SmallIntType = SqlDbType.SmallInt.ToString();
-        DatabaseModel.BitType = SqlDbType.Bit.ToString();
-
-        ParameterModel.ParameterPrefix = "@";
         ParameterModel.AddIndex = true;
 
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
+
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; }= () => new SqlDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

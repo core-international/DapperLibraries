@@ -1,6 +1,5 @@
 using System.Data;
 using System.Globalization;
-using DapperLibrary.Data.Compare;
 using SpreadsheetLibrary.Csv;
 using SpreadsheetLibrary.Data;
 using Xunit;

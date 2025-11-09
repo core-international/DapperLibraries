@@ -24,13 +24,16 @@ internal class ServiceProviderContainerInternal : IServiceProviderContainer
             switch (dependencyInjectionItem.LifeCycle)
             {
                 case LifeCycle.Scoped:
-                    services.AddScoped(dependencyInjectionItem.BaseType, dependencyInjectionItem.ConcreteType);
+                    services.AddScoped(dependencyInjectionItem.BaseType, 
+                        dependencyInjectionItem.ConcreteType);
                     break;
                 case LifeCycle.Transient:
-                    services.AddTransient(dependencyInjectionItem.BaseType, dependencyInjectionItem.ConcreteType);
+                    services.AddTransient(dependencyInjectionItem.BaseType, 
+                        dependencyInjectionItem.ConcreteType);
                     break;
                 case LifeCycle.Singleton:
-                    services.AddSingleton(dependencyInjectionItem.BaseType, dependencyInjectionItem.ConcreteType);
+                    services.AddSingleton(dependencyInjectionItem.BaseType, 
+                        dependencyInjectionItem.ConcreteType);
                     break;
             }
         }

@@ -1,47 +1,47 @@
-#if NET35 || NET40 || NET45 || NET461
-extern alias ms;
-using ConfigurationManagerAlias = ms::System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = ms::System.Configuration.ConnectionStringSettings;
-#else
-using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
-#endif
-#if NET45 || NETSTANDARD || NET461
 using Microsoft.Extensions.Configuration;
-#endif
-#if NET35 || NET40 || NET45
-using DapperLibrary.Configuration;
-#endif
 using System;
+using DapperLibrary.Configuration;
+using DapperLibrary.Creation;
+#if NET35 || NET40 || NET45
+using System.Data.SqlClient;
+#else
+using Microsoft.Data.SqlClient;
+#endif
 using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Factory;
 
 namespace DapperLibrary.SqlServer.DbContexts;
 
 public class SqlDapperContext : DapperContext
 {
-    public SqlDapperContext() : this(ConfigurationManagerAlias.ConnectionStrings[DefaultConnectionStringToRead])
+    private static readonly DapperConfigurationManager dapperConfigurationManager = new DapperConfigurationManager(typeof(SqlCommand).Namespace);
+
+    public SqlDapperContext() :
+        this(((IDapperConfigurationManager)dapperConfigurationManager).ConnectionStrings[DapperContextFactory.Instance.DefaultConnectionStringToRead])
     {
     }
 
-    public SqlDapperContext(ConnectionStringSettingsAlias alias) : base(new SqlProviderFactory(), alias)
+    public SqlDapperContext(DapperConnectionStringSettings? alias) : base(new SqlProviderFactory(), alias == null ? null : new DapperConnectionStringSettings(DapperContextFactory.Instance.DefaultConnectionStringToRead, alias.ConnectionString, alias.ProviderName), dapperConfigurationManager)
     {
     }
 
-    public SqlDapperContext(IConfiguration? configuration = null) : base(new SqlProviderFactory(), configuration)
+    public SqlDapperContext(IConfiguration? configuration = null) :
+        base(new SqlProviderFactory(), configuration, dapperConfigurationManager)
     {
     }
 
-    public static ContextCreator Use()
+    public static IContextCreator Use()
     {
-        return Use(EnsureContextCreator());
+        return Use(((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator());
     }
 
-    public static ContextCreator Use(ContextCreator contextCreator)
+    public static IContextCreator Use(IContextCreator contextCreator)
     {
+        DapperContextDefaults.GetInstance(contextCreator.GetLogger).ProviderName = typeof(SqlClientFactory).Namespace;
         contextCreator.CreateContext = connection =>
         {
-            var dapperContext = EnsureConnection(connection, ".SqlClient") == null
+            var dapperContext = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connection, typeof(SqlClientFactory).Namespace!) == null
                 ? null
                 : new SqlDapperContext(connection!);
             contextCreator.ContextCreated += (_, e) =>
@@ -49,7 +49,8 @@ public class SqlDapperContext : DapperContext
                 if (e.Value != null)
                 {
                     e.Value.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
-                    e.Value.DatabaseModel.FormatDatetimeAsString = dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+                    e.Value.DatabaseModel.FormatDatetimeAsString = dateTime =>
+                        $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
                 }
             };
             contextCreator.RaiseContextCreated(dapperContext);
@@ -58,27 +59,28 @@ public class SqlDapperContext : DapperContext
         return contextCreator;
     }
 
-    public static ContextCreator Use(string connectionString, string providerName)
+    public static IContextCreator Use(string connectionString, string providerName)
     {
-        var contextCreator = EnsureContextCreator(connectionString, providerName, connectionStringSettings => new SqlDapperContext(connectionStringSettings));
+        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(connectionString, providerName,
+            connectionStringSettings => new SqlDapperContext(connectionStringSettings));
         return Use(contextCreator);
     }
 
-    public static ContextCreator UseOnce()
+    public static IContextCreator UseOnce()
     {
         var contextCreator = Use();
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(ContextCreator contextCreator)
+    public static IContextCreator UseOnce(IContextCreator contextCreator)
     {
         contextCreator = Use(contextCreator);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(string connectionString, string providerName)
+    public static IContextCreator UseOnce(string connectionString, string providerName)
     {
         var contextCreator = Use(connectionString, providerName);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
@@ -89,7 +91,7 @@ public class SqlDapperContext : DapperContext
     {
         if (e.Value != null)
         {
-            e.Value.Disposed += new DisposedHelper((ContextCreator)sender).Value_Disposed;
+            e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
     }
 }

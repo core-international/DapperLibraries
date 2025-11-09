@@ -1,36 +1,36 @@
 using System.Data;
 using System.Threading.Tasks;
+using System.Threading.Tasks.Wait;
 using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Progress;
-using Microsoft.Extensions.Logging;
 
-namespace DapperLibrary.Archive;
+namespace DapperLibrary.Extensions.Archive;
 
 public static partial class CreateTableExtension
 {
-    public static string CreateOrEmptyDatabaseTableWithConnection(this DapperContext dapperContext, string connectionStringName,
-        DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, ILogger? logger = null,
-        IProgressNotifier? progressNotifier = null)
+    extension(ICustomConnection customConnection)
     {
-        return dapperContext.CreateOrEmptyTableWithConnection(connectionStringName, dataTable,
-            primaryKeySize, emptyTable, archiveSetting, tableArchiver,
-            logger, progressNotifier);
+        public string? CreateOrEmptyDatabaseTable(string connectionStringName,
+            DataTable? dataTable, int primaryKeySize, bool emptyTable, ArchiveSetting archiveSetting,
+            ITableArchiver? tableArchiver, int chunkSize)
+        {
+            return CreateOrEmptyTableExtension.CreateOrEmptyTable(customConnection, dataTable,
+                primaryKeySize, emptyTable, archiveSetting, tableArchiver, chunkSize);
+        }
+
+        public (int AffectedRows, string SqlStatement) CreateOrEmptyOriginalAndSaveDataTable(
+            DataTable table, ConflictOption conflictOption, int primaryKeySize,
+            bool emptyTable, ArchiveSetting archiveSetting,
+            ITableArchiver? tableArchiver, int chunkSize,
+            IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
+        {
+            var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() =>
+                customConnection.CreateOrEmptyOriginalAndSaveTableAsync(table,
+                    conflictOption, primaryKeySize, emptyTable, archiveSetting, tableArchiver, chunkSize,
+                    rowPreProcessor, addDateSuffix));
+
+            WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
+            return runAsync.Result;
+        }
     }
-
-    public static (int AffectedRows, string SqlStatement) CreateOrEmptyOriginalAndSaveDataTableWithConnection(this DapperContext context,
-        string connectionStringName, DataTable table,
-        ConflictOption conflictOption, int primaryKeySize,
-        bool emptyTable, ArchiveSetting archiveSetting,
-        ITableArchiver? tableArchiver, ILogger? logger = null, IProgressNotifier? progressNotifier = null,
-        IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
-    {
-        var runAsync = context.Runner.ExecuteAsync(() => context.CreateOrEmptyOriginalAndSaveTableWithConnectionAsync(connectionStringName, table,
-            conflictOption, primaryKeySize, emptyTable, archiveSetting, tableArchiver, logger,
-            progressNotifier, rowPreProcessor, addDateSuffix));
-
-        WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
-        return runAsync.Result;
-    }
-
 }

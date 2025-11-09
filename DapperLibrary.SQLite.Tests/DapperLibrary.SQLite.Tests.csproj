@@ -2,8 +2,11 @@
 	<PropertyGroup>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
-		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+		<IsPublishable>false</IsPublishable>
+		<IsTestProject>true</IsTestProject>
 		<TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
@@ -13,6 +16,7 @@
 		<SignAssembly>True</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
 		<DelaySign>False</DelaySign>
+		<NoWarn>$(NoWarn);xUnit1025;NU1603;MSB3277;NU1608</NoWarn>
 	</PropertyGroup>
 	<ItemGroup>
 		<AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
@@ -33,6 +37,7 @@
 		<PackageReference Include="System.Data.SQLite" Version="1.0.118" Condition="'$(TargetFramework)'=='net461'" />
 		<PackageReference Include="System.Data.SQLite" Version="1.0.118" Condition="'$(TargetFramework)'=='net45'" />
 		<PackageReference Include="System.Data.SQLite" Version="1.0.118" Condition="'$(TargetFramework)'=='net48'" />
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>

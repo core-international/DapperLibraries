@@ -1,0 +1,31 @@
+using System.Data;
+using System.Data.Common;
+using DapperLibrary.Progress;
+
+namespace DapperLibrary;
+
+internal class SavingHandler
+{
+    private readonly int _numberOfChanges;
+    private readonly IProgressNotifier? _progressNotifier;
+    private int _currentProgress;
+
+    public SavingHandler(int numberOfChanges, IProgressNotifier? progressNotifier)
+    {
+        _numberOfChanges = numberOfChanges;
+        _progressNotifier = progressNotifier;
+    }
+
+    public DataRow? Row { get; set; }
+
+    public void Factory_RowUpdated(object sender, RowUpdatedEventArgs e)
+    {
+        _currentProgress++;
+        _progressNotifier?.SetProgress(_currentProgress, _numberOfChanges);
+    }
+
+    public void Factory_RowUpdating(object? sender, RowUpdatingEventArgs e)
+    {
+        Row = e.Row;
+    }
+}

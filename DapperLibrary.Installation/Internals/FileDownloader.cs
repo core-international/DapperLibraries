@@ -14,7 +14,7 @@ public class FileDownloader : IFileDownloader
         _webClient = webClient;
     }
 
-    public static FileDownloader Instance { get; } = new FileDownloader();
+    public static FileDownloader Instance { get; } = new();
 
     public void DownloadFile(string urlOrPath, string fileName)
     {

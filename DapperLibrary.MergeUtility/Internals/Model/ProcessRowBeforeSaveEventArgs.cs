@@ -22,8 +22,8 @@ internal class ProcessRowBeforeSaveEventArgs : CancelEventArgs
         PrimaryKeys = e.PrimaryKeys;
     }
 
-    public ProcessRowBeforeSaveEventArgs(DataRow rowWithNewValues, DbParameter[]? fieldValues, string? tableName,
-        DmlCommandType commandType, int rowIndex, string[]? primaryKeys)
+    public ProcessRowBeforeSaveEventArgs(DataRow rowWithNewValues, DbParameter[]? fieldValues, 
+        string? tableName, DmlCommandType commandType, int rowIndex, string[]? primaryKeys)
     {
         RowWithNewValues = rowWithNewValues;
         FieldValues = fieldValues;

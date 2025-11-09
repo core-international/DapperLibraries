@@ -26,11 +26,11 @@ internal class ContentHelper : IContentHelper
 
     public bool IsXlsm()
     {
-        return _info.FullName.ToLower().EndsWith($".{ExcelReaderFormat.Xlsm.ToString().ToLower()}");
+        return _info.FullName.ToLower().EndsWith($".{nameof(ExcelReaderFormat.Xlsm).ToLower()}");
     }
 
     public bool IsXlsx()
     {
-        return _info.FullName.ToLower().EndsWith($".{ExcelReaderFormat.Xlsx.ToString().ToLower()}");
+        return _info.FullName.ToLower().EndsWith($".{nameof(ExcelReaderFormat.Xlsx).ToLower()}");
     }
 }

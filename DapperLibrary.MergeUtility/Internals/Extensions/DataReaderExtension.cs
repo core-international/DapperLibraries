@@ -12,21 +12,23 @@ namespace DapperLibrary.Extensions;
 
 public static class DataReaderExtension
 {
-    public static Data_DataTable ToDataTable(this DbDataReader dataReader)
+    extension(DbDataReader dataReader)
     {
-        return dataReader.ToDataTable(true);
-    }
+        public Data_DataTable ToDataTable()
+        {
+            return dataReader.ToDataTable(true);
+        }
 
-    public static Data_DataTable ToDataTable(this DbDataReader dataReader, bool closeDataReader)
-    {
-        return dataReader.ToDataTable(null, closeDataReader);
-    }
+        public Data_DataTable ToDataTable(bool closeDataReader)
+        {
+            return dataReader.ToDataTable(null, closeDataReader);
+        }
 
-    public static Data_DataTable ToDataTable(this DbDataReader dataReader, string? tableName, bool closeDataReader)
-    {
-        var dataTable = DataReaderHelper.ToDataTable(dataReader, closeDataReader);
-        dataTable.TableName = tableName;
-        return dataTable;
+        public Data_DataTable ToDataTable(string? tableName, bool closeDataReader)
+        {
+            var dataTable = DataReaderHelper.ToDataTable(dataReader, closeDataReader);
+            dataTable.TableName = tableName;
+            return dataTable;
+        }
     }
-
 }

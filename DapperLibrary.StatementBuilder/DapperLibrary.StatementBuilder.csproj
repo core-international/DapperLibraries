@@ -2,8 +2,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Condition="Exists('$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" Project="$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" />
     <PropertyGroup>
-        <TargetFrameworks>net35;net40;net45;net461;netstandard2.0</TargetFrameworks>
+        <TargetFrameworks>net35;net40;net45;net461;netstandard2.0;netstandard2.1</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <RootNamespace>DapperLibrary</RootNamespace>
         <SignAssembly>true</SignAssembly>
         <AssemblyOriginatorKeyFile>..\SignKey.snk</AssemblyOriginatorKeyFile>
@@ -18,19 +19,33 @@
         <IncludeSymbols>true</IncludeSymbols>
     </PropertyGroup>
     <ItemGroup>
-        <Reference Include="System" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Configuration" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Configuration" Aliases="ms" Condition="'$(TargetFramework)'=='net461'" PrivateAssets="all" />
-        <Reference Include="System.Core" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net461' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Data" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Linq" Condition="'$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Xml" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
-        <Reference Include="System.Xml.Linq" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net461' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />
+        <Reference Include="System" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Configuration" Aliases="ms" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net461'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Core" Condition="'$(TargetFramework)' == 'net461'" />
+        <Reference Include="System.Data" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Data" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Data" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Linq" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Xml.Linq" Condition="'$(TargetFramework)' == 'net35'" />
+        <Reference Include="System.Xml.Linq" Condition="'$(TargetFramework)' == 'net40'" />
+        <Reference Include="System.Xml.Linq" Condition="'$(TargetFramework)' == 'net45'" />
+        <Reference Include="System.Xml.Linq" Condition="'$(TargetFramework)' == 'net461'" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Data.SqlClient" Condition="'$(TargetFramework)'=='netstandard2.0'" Version="5.2.1" />
+        <PackageReference Include="Microsoft.Data.SqlClient" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="5.2.1" />
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
-        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)'=='netstandard2.0'" Version="$(SystemConfigurationConfigurationManagerVersion)" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemConfigurationConfigurationManager9Version)" />
     </ItemGroup>
     <ItemGroup>
         <Content Include="Net4x.$(MSBuildProjectName).props" Condition="Exists('Net4x.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />

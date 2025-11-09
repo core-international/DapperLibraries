@@ -11,11 +11,13 @@ public class JsonConfigurationParser
 {
     private JsonConfigurationParser() { }
 
-    private readonly IDictionary<string, string> _data = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    private readonly Stack<string> _context = new Stack<string>();
+    private readonly IDictionary<string, string> _data = 
+        new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    private readonly Stack<string> _context = new();
     private string? _currentPath;
 
-    public static IDictionary<string, string> Parse(string json) => new JsonConfigurationParser().ParseJson(json);
+    public static IDictionary<string, string> Parse(string json) => 
+        new JsonConfigurationParser().ParseJson(json);
 
     private IDictionary<string, string> ParseJson(string json)
     {
@@ -42,7 +44,8 @@ public class JsonConfigurationParser
                 }
 
                 EnterContext(property.Name);
-                VisitProperty(property, string.IsNullOrEmpty(prefix) ? property.Name : $"{prefix}:{property.Name}");
+                VisitProperty(property, string.IsNullOrEmpty(prefix) ? property.Name : 
+                    $"{prefix}:{property.Name}");
                 ExitContext();
             }
         }
@@ -84,7 +87,7 @@ public class JsonConfigurationParser
     {
         if (array != null)
         {
-            for (int index = 0; index < array.Count; index++)
+            for (var index = 0; index < array.Count; index++)
             {
                 EnterContext(index.ToString());
                 VisitToken(array[index], prefix);

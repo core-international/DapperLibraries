@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Condition="Exists('$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" Project="$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" />
     <PropertyGroup>
-        <TargetFrameworks>net40;net45;net461;net5.0;net6.0;net7.0;net8.0</TargetFrameworks>
+        <TargetFrameworks>net40;net45;net461;net6.0;net8.0;net10.0</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <IncludeSymbols>true</IncludeSymbols>
         <RootNamespace>DapperLibrary</RootNamespace>
@@ -28,6 +28,8 @@
         <IsPublishable>False</IsPublishable>
         <IsPackable>true</IsPackable>
         <Nullable>enable</Nullable>
+        <NoWarn>$(NoWarn);CA1416;SYSLIB0014;NU1603;NU1510</NoWarn>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     </PropertyGroup>
     <ItemGroup>
         <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
@@ -42,21 +44,31 @@
         </AssemblyAttribute>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Logging" Condition="'$(TargetFramework)'=='net461'" Version="2.2.0" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" Condition="'$(TargetFramework)'=='net5.0' or '$(TargetFramework)'=='net6.0' or '$(TargetFramework)'=='net7.0' or '$(TargetFramework)'=='net8.0'" />
-        <PackageReference Include="Microsoft.Win32.Registry" Condition="'$(TargetFramework)'=='net5.0' or '$(TargetFramework)'=='net6.0' or '$(TargetFramework)'=='net7.0' or '$(TargetFramework)'=='net8.0'" Version="5.0.0.0" />
-        <PackageReference Include="Net4x.Configuration.Library" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.Extensions.Logging.Library" Condition="'$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.StandardTypesWrappers" Version="$(WrapperGeneratorVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Microsoft.Win32.Registry" Condition="'$(TargetFramework)' == 'net10.0'" Version="5.0.0.0" />
+        <PackageReference Include="Microsoft.Win32.Registry" Condition="'$(TargetFramework)' == 'net6.0'" Version="5.0.0.0" />
+        <PackageReference Include="Microsoft.Win32.Registry" Condition="'$(TargetFramework)' == 'net8.0'" Version="5.0.0.0" />
+        <PackageReference Include="Net4x.Extensions.Logging.Library" Condition="'$(TargetFramework)' == 'net40'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.Extensions.Logging.Library" Condition="'$(TargetFramework)' == 'net45'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
-        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1' or '$(TargetFramework)'=='net461'" Version="$(SystemConfigurationConfigurationManagerVersion)" />
-        <PackageReference Include="System.Data.Common" Condition="'$(TargetFramework)'=='netstandard2.0' or '$(TargetFramework)'=='netstandard2.1' or '$(TargetFramework)'=='net461'" Version="$(SystemDataCommonVersion)" />
+        <PackageReference Include="Net4x.StandardTypesWrappers" Version="$(WrapperGeneratorVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'net461'" Version="$(SystemConfigurationConfigurationManager9Version)" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemConfigurationConfigurationManager9Version)" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemConfigurationConfigurationManager9Version)" />
+        <PackageReference Include="System.Data.Common" Condition="'$(TargetFramework)' == 'net461'" Version="$(SystemDataCommonVersion)" />
+        <PackageReference Include="System.Data.Common" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemDataCommonVersion)" />
+        <PackageReference Include="System.Data.Common" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemDataCommonVersion)" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
         <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\DapperLibrary.Docker\DapperLibrary.Docker.csproj" Condition="'$(TargetFramework)' == 'net461'" />
+        <ProjectReference Include="..\DapperLibrary.Docker\DapperLibrary.Docker.csproj" Condition="'$(TargetFramework)' == 'net6.0'" />
+        <ProjectReference Include="..\DapperLibrary.Docker\DapperLibrary.Docker.csproj" Condition="'$(TargetFramework)' == 'net8.0'" />
+        <ProjectReference Include="..\DapperLibrary.Docker\DapperLibrary.Docker.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
     </ItemGroup>
     <Import Condition="Exists('$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" Project="$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" />
 </Project>

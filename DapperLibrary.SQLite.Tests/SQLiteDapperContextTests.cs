@@ -1,14 +1,12 @@
-﻿#if NET461 || NET40 || NET45 || NET461
-extern alias ms;
-using ConnectionStringSettingsAlias = ms::System.Configuration.ConnectionStringSettings;
-#else
-using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
-#endif
+﻿using DapperLibrary.Configuration;
 using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Factory;
 using DapperLibrary.SQLite.DbContexts;
 using Microsoft.Extensions.Configuration;
 using NSubstitute;
 using Xunit;
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
 
 namespace DapperLibrary.SQLite.Tests;
 
@@ -39,7 +37,7 @@ public class SQLiteDapperContextTests
 
         // Assert
         Assert.NotNull(result.CreateContext);
-        contextCreator.Received().CreateContext(Arg.Any<ConnectionStringSettingsAlias>());
+        contextCreator.Received().CreateContext(Arg.Any<DapperConnectionStringSettings>());
     }
 
     [Fact]
@@ -88,7 +86,7 @@ public class SQLiteDapperContextTests
     public void Constructor_WithConnectionStringSettings_ShouldInitialize()
     {
         // Arrange
-        var connectionStringSettings = new ConnectionStringSettingsAlias("TestConnection", "Data Source=test.db", "System.Data.SQLite");
+        var connectionStringSettings = new DapperConnectionStringSettings("TestConnection", "Data Source=test.db", "System.Data.SQLite");
 
         // Act
         var context = new SQLiteDapperContext(connectionStringSettings);
@@ -123,7 +121,7 @@ public class SQLiteDapperContextTests
         var result = SQLiteDapperContext.Use(contextCreator);
 
         // Assert
-        var dapperContext = result.CreateContext?.Invoke(null);
+        var dapperContext = result.CreateContext?.Invoke(null!);
         Assert.Null(dapperContext);
     }
 
@@ -132,10 +130,10 @@ public class SQLiteDapperContextTests
     public void EnsureConnection_WithMismatchedProviderName_ShouldReturnNull()
     {
         // Arrange
-        var connectionStringSettings = new ConnectionStringSettingsAlias("TestConnection", "Data Source=test.db", "System.Data.SqlClient");
+        var connectionStringSettings = new DapperConnectionStringSettings("TestConnection", "Data Source=test.db", "System.Data.SqlClient");
 
         // Act
-        var result = DapperContext.EnsureConnection(connectionStringSettings, ".SQLite");
+        var result = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connectionStringSettings, ".SQLite");
 
         // Assert
         Assert.Null(result);
@@ -145,10 +143,10 @@ public class SQLiteDapperContextTests
     public void EnsureConnection_WithMatchedProviderName_ShouldReturnConnectionStringSettings()
     {
         // Arrange
-        var connectionStringSettings = new ConnectionStringSettingsAlias("TestConnection", "Data Source=test.db", "System.Data.SQLite");
+        var connectionStringSettings = new DapperConnectionStringSettings("TestConnection", "Data Source=test.db", "System.Data.SQLite");
 
         // Act
-        var result = DapperContext.EnsureConnection(connectionStringSettings, ".SQLite");
+        var result = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connectionStringSettings, ".SQLite");
 
         // Assert
         Assert.NotNull(result);
@@ -164,14 +162,14 @@ public class SQLiteDapperContextTests
         var providerName = "System.Data.SQLite";
 
         // Act
-        var result = DapperContext.EnsureContextCreator(connectionString, providerName, settings => new SQLiteDapperContext(settings));
+        var result = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(connectionString, providerName, settings => new SQLiteDapperContext(settings));
 
         // Assert
         Assert.NotNull(result);
         Assert.IsType<ContextCreator>(result);
     }
 
-    // Test for Dispose event in DisposedHelper class
+    // Test for Dispose event in DisposedHandler class
     [Fact]
     public void DisposedHelper_ShouldDisposeContextCreator()
     {

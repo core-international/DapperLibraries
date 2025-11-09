@@ -1,0 +1,102 @@
+using System;
+using DapperLibrary.Configuration;
+using DapperLibrary.Creation;
+using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Factory;
+using Microsoft.Extensions.Configuration;
+using Npgsql;
+
+namespace DapperLibrary.Postgres.DbContexts;
+
+public class PostgresDapperContext : DapperContext
+{
+    private static readonly IDapperConfigurationManager dapperConfigurationManager = new DapperConfigurationManager(typeof(NpgsqlCommand).Namespace);
+
+    public PostgresDapperContext()
+        : this(dapperConfigurationManager.ConnectionStrings[DapperContextFactory.Instance.DefaultConnectionStringToRead])
+    {
+    }
+
+    public PostgresDapperContext(DapperConnectionStringSettings? alias)
+        : base(new NpgsqlProviderFactory(), alias, dapperConfigurationManager)
+    {
+    }
+
+    public PostgresDapperContext(IConfiguration? configuration = null)
+        : base(new NpgsqlProviderFactory(), configuration, dapperConfigurationManager)
+    {
+    }
+
+    public static IContextCreator Use()
+    {
+        return Use(((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator());
+    }
+
+    public static IContextCreator Use(IContextCreator contextCreator)
+    {
+        DapperContextDefaults.GetInstance(contextCreator.GetLogger).ProviderName = typeof(NpgsqlFactory).Namespace;
+        contextCreator.CreateContext = connection =>
+        {
+            var dapperContext = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connection, typeof(NpgsqlFactory).Namespace) == null
+                ? null
+                : new PostgresDapperContext(connection!);
+
+            contextCreator.ContextCreated += (_, e) =>
+            {
+                if (e.Value != null)
+                {
+                    // PostgreSQL uses SERIAL / IDENTITY / GENERATED ALWAYS AS IDENTITY
+                    e.Value.DatabaseModel.IdentityInitializer = "GENERATED ALWAYS AS IDENTITY";
+
+                    // PostgreSQL date literal format (ISO 8601, single quotes)
+                    e.Value.DatabaseModel.FormatDatetimeAsString =
+                        dateTime => $"TIMESTAMP '{dateTime:yyyy-MM-dd HH:mm:ss.fff}'";
+                }
+            };
+
+            contextCreator.RaiseContextCreated(dapperContext);
+            return dapperContext;
+        };
+        return contextCreator;
+    }
+
+    public static IContextCreator Use(string connectionString, string providerName)
+    {
+        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(
+            connectionString,
+            providerName,
+            connectionStringSettings => new PostgresDapperContext(connectionStringSettings)
+        );
+        return Use(contextCreator);
+    }
+
+    public static IContextCreator UseOnce()
+    {
+        var contextCreator = Use();
+        contextCreator.ContextCreated += ContextCreator_ContextCreated;
+        return contextCreator;
+    }
+
+    public static IContextCreator UseOnce(IContextCreator contextCreator)
+    {
+        contextCreator = Use(contextCreator);
+        contextCreator.ContextCreated += ContextCreator_ContextCreated;
+        return contextCreator;
+    }
+
+    public static IContextCreator UseOnce(string connectionString, string providerName)
+    {
+        var contextCreator = Use(connectionString, providerName);
+        contextCreator.ContextCreated += ContextCreator_ContextCreated;
+        return Use(contextCreator);
+    }
+
+    private static void ContextCreator_ContextCreated(object sender, ValueEventArgs<IDapperContext> e)
+    {
+        if (e.Value != null)
+        {
+            e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
+        }
+    }
+}

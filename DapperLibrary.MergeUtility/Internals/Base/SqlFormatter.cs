@@ -124,7 +124,7 @@ public class SqlFormatter
             stmtIndex -= previousToken.Length;
             previousToken = string.Empty;
 
-            if ((token.Right(5)).Equals("(case", StringUtility.IgnoreCase))
+            if (token.Right(5).Equals("(case", StringUtility.IgnoreCase))
             {
                 token = token.Left(-4);
             }

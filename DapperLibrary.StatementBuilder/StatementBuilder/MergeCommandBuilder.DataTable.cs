@@ -24,8 +24,8 @@ namespace DapperLibrary.StatementBuilder
         {
             parameters = new ParameterBuilder(context).MakeInsertParameters(ignoreCounters, sourceDataRow,
                 out _, otherFieldValues);
-            return CreateStatementHelper.CreateInsertStatement(sourceDataRow, tableName, ignoreCounters, ref offset,
-                where);
+            return CreateStatementHelper.CreateInsertStatement(sourceDataRow, tableName, ignoreCounters, 
+                ref offset, where);
         }
 
         public string MakeInsertStatementFromDataRow(DataRow sourceDataRow, string tableName,
@@ -34,19 +34,17 @@ namespace DapperLibrary.StatementBuilder
         {
             parameters = new ParameterBuilder(context).MakeInsertParameters(ignoreCounters, sourceDataRow,
                 out _, otherFieldValues);
-            return CreateStatementHelper.CreateInsertStatement(sourceDataRow, tableName, ignoreCounters, ref offset,
-                where);
+            return CreateStatementHelper.CreateInsertStatement(sourceDataRow, tableName, ignoreCounters, 
+                ref offset, where);
         }
 
         public string MakeUpdateStatementFromDataRow(DataRow rowWithNewValues, DataRow rowWithOriginalValues,
-            string tableName,
-            string[] columnsUsedInWhere, ref int offset, out DbParameter[] parameters)
+            string tableName, string[] columnsUsedInWhere, ref int offset, out DbParameter[] parameters)
         {
             parameters = new ParameterBuilder(context).MakeUpdateParameters(rowWithNewValues,
-                rowWithOriginalValues,
-                columnsUsedInWhere);
-            return CreateStatementHelper.CreateUpdateStatement(rowWithNewValues, tableName, columnsUsedInWhere,
-                ref offset);
+                rowWithOriginalValues, columnsUsedInWhere);
+            return CreateStatementHelper.CreateUpdateStatement(rowWithNewValues, tableName, 
+                columnsUsedInWhere, ref offset);
         }
     }
 }

@@ -9,23 +9,26 @@ namespace DapperLibrary;
 
 public static class DataTableHelper
 {
-    public static DataTable CreateDataTableFromRow(this DataRow dataRow)
+    extension(DataRow dataRow)
     {
-        var dataTable = dataRow.Table.Clone();
-        var sourceRow = DoClone(dataRow, dataTable);
-        dataTable.Rows.Add(sourceRow);
-        return dataTable;
+        public DataTable CreateDataTableFromRow()
+        {
+            var dataTable = dataRow.Table.Clone();
+            var sourceRow = DoClone(dataRow, dataTable);
+            dataTable.Rows.Add(sourceRow);
+            return dataTable;
+        }
+
+        public DataRow DoClone(DataTable? dataTable)
+        {
+            var newRow = (dataTable ?? dataRow.Table).NewRow();
+            newRow.ItemArray = dataRow.ItemArray.Clone() as object[] ?? new object[0];
+            return newRow;
+        }
     }
 
-    public static DataRow DoClone(this DataRow dataRow, DataTable? dataTable)
-    {
-        var newRow = (dataTable ?? dataRow.Table).NewRow();
-        newRow.ItemArray = dataRow.ItemArray.Clone() as object[] ?? new object[0];
-        return newRow;
-    }
-
-    public static IEnumerable<DataRow>? FindRowsByTablePrimaryKeyValues(this DataTable? dataTable, DataRow? dataRowWithValues,
-        DataColumn[]? primaryKeyColumns)
+    public static IEnumerable<DataRow>? FindRowsByTablePrimaryKeyValues(this DataTable? dataTable, 
+        DataRow? dataRowWithValues, DataColumn[]? primaryKeyColumns)
     {
         if ((primaryKeyColumns?.Length ?? 0) == 0)
         {
@@ -48,8 +51,8 @@ public static class DataTableHelper
                         ? string.Empty
                         : dataRowWithValues[columnName];
                     var valueToCompare = r[columnName] == DBNull.Value ? string.Empty : r[columnName];
-                    if (DbConvertUtility.Instance.Compare(dataTable.Columns[columnName].DataType, false,
-                            dataRowWithValue, valueToCompare) != 0)
+                    if (DbConvertUtility.Instance.Compare(dataTable.Columns[columnName].DataType, 
+                            false, dataRowWithValue, valueToCompare) != 0)
                     {
                         return false;
                     }

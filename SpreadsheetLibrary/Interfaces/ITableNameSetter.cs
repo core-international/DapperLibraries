@@ -4,5 +4,5 @@ namespace SpreadsheetLibrary;
 
 public interface ITableNameSetter
 {
-    void SetTableNames(bool isCsv, DataSet dataSet);
+    void SetTableNames(bool isCsv, DataSet? dataSet);
 }

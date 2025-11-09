@@ -1,41 +1,35 @@
-#if NET461 || NET40 || NET45 || NET461
-extern alias ms;
-using ConnectionStringSettings = ms::System.Configuration.ConnectionStringSettings;
-using ConfigurationManager = ms::System.Configuration.ConfigurationManager;
-#else
-using ConnectionStringSettings = System.Configuration.ConnectionStringSettings;
-using ConfigurationManager = System.Configuration.ConfigurationManager;
-#endif
-#if NET45 || NET461 || NETSTANDARD
 using Microsoft.Extensions.Configuration;
-#endif
-#if NET35 || NET40 || NET45
-using DapperLibrary.Configuration;
-#endif
 using System;
 using System.Data.SQLite;
+using DapperLibrary.Configuration;
+using DapperLibrary.Creation;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Factory;
 
 namespace DapperLibrary.SQLite.DbContexts;
 
 
 public class SQLiteDapperContext : DapperContext
 {
-    private static ConnectionStringSettings _connectionStringSettings = new("ConnectionString",
-        "Data Source=InMemory;Mode=Memory;Cache=Shared", typeof(SQLiteParameter).Namespace);
+    private static DapperConnectionStringSettings _connectionStringSettings = new("ConnectionString",
+        "Data Source=InMemory;Mode=Memory;Cache=Shared", 
+        typeof(SQLiteParameter).Namespace);
 
-    public static ContextCreator Use()
+    private static readonly DapperConfigurationManager dapperConfigurationManager = new DapperConfigurationManager(typeof(SQLiteConnection).Namespace);
+
+    public static IContextCreator Use()
     {
-        var contextCreator = EnsureContextCreator();
+        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator();
         return Use(contextCreator);
     }
 
-    public static ContextCreator Use(ContextCreator contextCreator)
+    public static IContextCreator Use(IContextCreator contextCreator)
     {
+        DapperContextDefaults.GetInstance(contextCreator.GetLogger).ProviderName = typeof(SQLiteConnection).Namespace;
         contextCreator.CreateContext = connection =>
         {
-            var dapperContext = EnsureConnection(connection, ".SQLite") == null
+            var dapperContext = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connection, typeof(SQLiteConnection).Namespace!) == null
                 ? null
                 : new SQLiteDapperContext(connection!);
             contextCreator.RaiseContextCreated(dapperContext);
@@ -44,13 +38,14 @@ public class SQLiteDapperContext : DapperContext
         return contextCreator;
     }
 
-    public static ContextCreator Use(string connectionString, string providerName)
+    public static IContextCreator Use(string connectionString, string providerName)
     {
-        var contextCreator = EnsureContextCreator(connectionString, providerName, connectionStringSettings => new SQLiteDapperContext(connectionStringSettings));
+        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(connectionString, providerName, 
+            connectionStringSettings => new SQLiteDapperContext(connectionStringSettings));
         return Use(contextCreator);
     }
 
-    public static ContextCreator UseOnce()
+    public static IContextCreator UseOnce()
     {
         var contextCreator = Use();
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
@@ -61,19 +56,20 @@ public class SQLiteDapperContext : DapperContext
     {
         if (e.Value != null)
         {
-            e.Value.Disposed += new DisposedHelper((ContextCreator)sender).Value_Disposed;
+            ((DapperContext)e.Value).Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
     }
 
-    public SQLiteDapperContext() : this(ConfigurationManager.ConnectionStrings[DefaultConnectionStringToRead])
+    public SQLiteDapperContext() : this(((IDapperConfigurationManager)dapperConfigurationManager).ConnectionStrings[DapperContextFactory.Instance.DefaultConnectionStringToRead])
     {
     }
 
-    public SQLiteDapperContext(ConnectionStringSettings alias) : base(new SQLiteProviderFactory(), alias)
+    public SQLiteDapperContext(DapperConnectionStringSettings? alias) : base(new SQLiteProviderFactory(), alias, dapperConfigurationManager)
     {
     }
 
-    public SQLiteDapperContext(IConfiguration? configuration = null) : base(new SQLiteProviderFactory(), configuration)
+    public SQLiteDapperContext(IConfiguration? configuration = null) : 
+        base(new SQLiteProviderFactory(), configuration, dapperConfigurationManager)
     {
     }
 

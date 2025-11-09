@@ -149,14 +149,14 @@ internal class ExcelReaderInternal : IExcelReader
     private DataTable ToDataTable(ISheet sheet, ExcelReaderOptions options)
     {
 #if NET40 || NET35 || NET45 || NET461 || NETSTANDARD
-        if (sheet == null) throw new ArgumentNullException("bytes");
+        if (sheet == null) throw new ArgumentNullException("sheet");
 #else
         ArgumentNullException.ThrowIfNull(sheet);
 #endif
 
         if (sheet.LastRowNum < options.HeaderRowIndex)
         {
-            throw new ArgumentOutOfRangeException(nameof(options), "HeaderRowIndex is not valid.");
+            throw new ArgumentOutOfRangeException(nameof(options), @"HeaderRowIndex is not valid.");
         }
 
         var formulaEvaluator = NpoiHelper.GetFormulaEvaluator(sheet.Workbook);
@@ -178,7 +178,7 @@ internal class ExcelReaderInternal : IExcelReader
             {
                 if (dataTable.Columns.Count == 0)
                 {
-                    throw new ArgumentException("HeaderRowIndex is not valid.", nameof(options));
+                    throw new ArgumentException(@"HeaderRowIndex is not valid.", nameof(options));
                 }
 
                 LoadRow(formulaEvaluator, dataTable, row, options);

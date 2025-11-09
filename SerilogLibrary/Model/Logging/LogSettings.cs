@@ -7,8 +7,6 @@ namespace SerilogLibrary.Logging;
 
 public class LogSettings
 {
-    private string _path = null!;
-
     public LogEventLevel LogLevel { get; set; }
 
     public RollingInterval RollingInterval { get; set; }
@@ -17,14 +15,14 @@ public class LogSettings
 
     public string Path
     {
-        get => _path;
+        get;
         set
         {
             var path = Environment.ExpandEnvironmentVariables(value);
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
-            _path = path;
+            field = path;
         }
-    }
+    } = null!;
 
     public TimeSpan FlushInterval { get; set; }
 }

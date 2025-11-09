@@ -17,8 +17,7 @@ namespace DapperLibrary.StatementBuilder
         }
 
         public DbParameter[] MakeInsertParameters(int ignoreCounters,
-            WritableTuple<string, object>[] columnValues,
-            WritableTuple<string, object>[] otherFieldValues)
+            WritableTuple<string, object>[] columnValues, WritableTuple<string, object>[] otherFieldValues)
         {
             var parameters = _parameterBuilderInternal.MakeInsertParametersInternal(ignoreCounters, columnValues,
                 otherFieldValues);
@@ -26,22 +25,18 @@ namespace DapperLibrary.StatementBuilder
         }
 
         public DbParameter[] MakeUpdateParameters(WritableTuple<string, object>[] rowWithNewValues,
-            WritableTuple<string, object>[] rowWithOriginalValues,
-            string[] columnsUsedInWhere)
+            WritableTuple<string, object>[] rowWithOriginalValues, string[] columnsUsedInWhere)
         {
             var returnVal = _parameterBuilderInternal.MakeUpdateParametersInternal(rowWithNewValues,
-                rowWithOriginalValues,
-                columnsUsedInWhere);
+                rowWithOriginalValues, columnsUsedInWhere);
             return returnVal;
         }
 
         public DbParameter[] MakeUpdateParameters(string[] columnsUsedInWhere,
-            object[] newValues,
-            string[] columnNames, Dictionary<string, object> originalValues)
+            object[] newValues, string[] columnNames, Dictionary<string, object> originalValues)
         {
-            var parameters = _parameterBuilderInternal.MakeUpdateParametersInternal(columnsUsedInWhere,
-                newValues, columnNames,
-                originalValues);
+            var parameters = _parameterBuilderInternal.MakeUpdateParametersInternal(
+                columnsUsedInWhere, newValues, columnNames, originalValues);
             return parameters;
         }
     }

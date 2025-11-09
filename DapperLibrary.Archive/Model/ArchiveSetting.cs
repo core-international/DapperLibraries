@@ -1,6 +1,6 @@
 using DapperLibrary.Data;
 
-namespace DapperLibrary.Archive;
+namespace DapperLibrary.Extensions.Archive;
 
 public class ArchiveSetting
 {

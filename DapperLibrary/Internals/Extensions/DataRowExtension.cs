@@ -3,7 +3,7 @@ using System.Data;
 
 namespace DapperLibrary;
 
-internal static class DataRowExtension
+internal static class DataRowUtilityExtension
 {
     public static string ToString(this DataRow? dataRow, string columnName)
     {
@@ -15,13 +15,16 @@ internal static class DataRowExtension
         return string.Empty;
     }
 
-    public static bool IsNullOrEmpty(this DataRow dataRow, string columnName)
+    extension(DataRow dataRow)
     {
-        return dataRow[columnName].IsNullOrEmpty();
-    }
+        public bool IsNullOrEmpty(string columnName)
+        {
+            return dataRow[columnName].IsNullOrEmpty();
+        }
 
-    public static bool StartsWith(this DataRow dataRow, string columnName, string stringToSearch)
-    {
-        return dataRow[columnName].ToString().StartsWith(stringToSearch);
+        public bool StartsWith(string columnName, string stringToSearch)
+        {
+            return dataRow[columnName].ToString().StartsWith(stringToSearch);
+        }
     }
 }

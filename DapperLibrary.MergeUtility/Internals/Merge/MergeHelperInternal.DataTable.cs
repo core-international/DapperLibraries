@@ -11,8 +11,6 @@ using DataTable = System.Data.DataTable;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DapperLibrary.Data.Context;
-using DapperLibrary.Data.ToSelectUtility;
 using DapperLibrary.Data.Wrappers;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Extensions;
@@ -28,7 +26,7 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
     private MergeHelperWorker? _dataTableMergeHelperWorker;
 
     public MergeHelperInternal(IDapperContext database, DataTable? dataTable) : base(database,
-        DataTableToSelectUtility.GetInstance(dataTable), new DataTableWrapper(dataTable))
+        dataTable.GetToSelectUtility(), new DataTableWrapper(dataTable))
     {
         if (_dataTableMergeHelperWorker != null)
         {
@@ -53,12 +51,13 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
     {
         var dataTableFromSelect = Database.SelectRowByColumnNames(TableName,
             (e.PrimaryKeys??new string[0]).ToDictionary(p => p, p => GetValue(e, p)),
-            e.RowWithNewValues.Table.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray());
+            e.RowWithNewValues.Table.Columns.Cast<DataColumn>().Select(c => 
+                c.ColumnName).ToArray());
         if (_dataTableMergeHelperWorker != null)
         {
             var onProcesedDelete =
-                _dataTableMergeHelperWorker.OnProcesedDelete(e.PrimaryKeys, e.RowIndex, 0, null, true,
-                    dataTableFromSelect);
+                _dataTableMergeHelperWorker.OnProcesedDelete(e.PrimaryKeys, e.RowIndex, 0, 
+                    null, true, dataTableFromSelect);
             return onProcesedDelete;
         }
 
@@ -101,10 +100,7 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
         get => _dataTableMergeHelperWorker?.DeleteSql;
         set
         {
-            if (_dataTableMergeHelperWorker != null)
-            {
-                _dataTableMergeHelperWorker.DeleteSql = value;
-            }
+            _dataTableMergeHelperWorker?.DeleteSql = value;
         }
     }
 
@@ -113,10 +109,7 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
         get => _dataTableMergeHelperWorker?.SelectSql;
         set
         {
-            if (_dataTableMergeHelperWorker != null)
-            {
-                _dataTableMergeHelperWorker.SelectSql = value;
-            }
+            _dataTableMergeHelperWorker?.SelectSql = value;
         }
     }
 
@@ -125,10 +118,7 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
         get => _dataTableMergeHelperWorker?.UpdateSql;
         set
         {
-            if (_dataTableMergeHelperWorker != null)
-            {
-                _dataTableMergeHelperWorker.UpdateSql = value;
-            }
+            _dataTableMergeHelperWorker?.UpdateSql = value;
         }
     }
 
@@ -137,10 +127,7 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
         get => _dataTableMergeHelperWorker?.InsertSql;
         set
         {
-            if (_dataTableMergeHelperWorker != null)
-            {
-                _dataTableMergeHelperWorker.InsertSql = value;
-            }
+            _dataTableMergeHelperWorker?.InsertSql = value;
         }
     }
 
@@ -156,7 +143,8 @@ internal partial class MergeHelperInternal : MergeHelperBase<Tuple<DataRow, int>
 
     public int Merge()
     {
-        return new MergeHelperInternal(Database, DataTable).Merge(Database.GetPrimaryKeyColumnNames(DataTable?.TableName).ToArray());
+        return new MergeHelperInternal(Database, DataTable).Merge(
+            ((DapperContext)Database).DapperSchema.GetPrimaryKeyColumnNames(DataTable?.TableName).ToArray());
     }
 
     public int MergeDataTable(params string[]? primaryKeys)

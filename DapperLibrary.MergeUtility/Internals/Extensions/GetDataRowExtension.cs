@@ -12,14 +12,16 @@ namespace DapperLibrary.Extensions;
 
 internal static class GetDataRowExtension
 {
-    public static IInstanceDictionary<string, object>? GetDataRowValues(this DataRow dataRow)
+    extension(DataRow dataRow)
     {
-        return dataRow.GetDataRowValues(StringComparer.InvariantCultureIgnoreCase);
-    }
+        public IInstanceDictionary<string, object>? GetDataRowValues()
+        {
+            return dataRow.GetDataRowValues(StringComparer.InvariantCultureIgnoreCase);
+        }
 
-    public static IInstanceDictionary<string, object>? GetDataRowValues(this DataRow dataRow,
-        StringComparer stringComparer)
-    {
-        return DataTableHandler.GetDataRowValues(dataRow, stringComparer);
+        public IInstanceDictionary<string, object>? GetDataRowValues(StringComparer stringComparer)
+        {
+            return new DataTableHandler().GetDataRowValues(dataRow, stringComparer);
+        }
     }
 }

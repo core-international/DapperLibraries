@@ -34,10 +34,7 @@ internal class DiffsHelperInternal
             if (oldTable != null)
             {
                 oldTable.TableName = "OldTable";
-                if (actualTable.DataSet != null)
-                {
-                    actualTable.DataSet.Tables.Remove(actualTable);
-                }
+                actualTable.DataSet?.Tables.Remove(actualTable);
 
                 if (oldTable.DataSet != null)
                 {
@@ -58,12 +55,14 @@ internal class DiffsHelperInternal
                         out var actualTablePrimaryKeyColumns,
                         out var oldTablePrimaryKeyColumns);
                     var updatedRows = LoadUpdatedRows(mergedTable, dataSetContainingMerge, r);
-                    var r2 = new DataRelation("CatchDeleted", oldTablePrimaryKeyColumns, actualTablePrimaryKeyColumns,
+                    var r2 = new DataRelation("CatchDeleted", oldTablePrimaryKeyColumns, 
+                        actualTablePrimaryKeyColumns,
                         false);
                     dataSetContainingMerge.Relations.Add(r2);
                     var deletedRows = updatedRows;
                     deletedRows = LoadDeletedRows(oldTable, mergedTable, updatedRows, r2, deletedRows);
-                    var r3 = new DataRelation("CatchInserted", actualTablePrimaryKeyColumns, oldTablePrimaryKeyColumns,
+                    var r3 = new DataRelation("CatchInserted", actualTablePrimaryKeyColumns, 
+                        oldTablePrimaryKeyColumns,
                         false);
                     dataSetContainingMerge.Relations.Add(r3);
                     var insertedRows = deletedRows;
@@ -89,9 +88,7 @@ internal class DiffsHelperInternal
     }
 
     private void InitializeColumnsForFirstRelationship(DataTable? actualTable, DataTable? oldTable,
-        DataSet ds,
-        out DataColumn[] actualtablecolumns,
-        out DataColumn[] oldtablecolumns)
+        DataSet ds, out DataColumn[] actualtablecolumns, out DataColumn[] oldtablecolumns)
     {
         actualtablecolumns = new DataColumn[ds.Tables[0].Columns.Count];
         for (var i = 0; i < actualtablecolumns.Length; i++)
@@ -113,8 +110,7 @@ internal class DiffsHelperInternal
     }
 
     private void InitializeColumsForRelationship(DataTable? actualTable, DataTable? oldTable,
-        string[] primaryKeys,
-        out DataColumn[] actualTablePrimaryKeyColumns,
+        string[] primaryKeys, out DataColumn[] actualTablePrimaryKeyColumns,
         out DataColumn[] oldTablePrimaryKeyColumns)
     {
         actualTablePrimaryKeyColumns = new DataColumn[primaryKeys.Length];
@@ -136,8 +132,8 @@ internal class DiffsHelperInternal
         }
     }
 
-    private int LoadDeletedRows(DataTable? oldTable, DataTable? mergedTable, int updatedRows, DataRelation r2,
-        int deletedRows)
+    private int LoadDeletedRows(DataTable? oldTable, DataTable? mergedTable, int updatedRows, 
+        DataRelation r2, int deletedRows)
     {
         mergedTable?.BeginLoadData();
         for (var i = 0; i < oldTable?.Rows.Count; i++)

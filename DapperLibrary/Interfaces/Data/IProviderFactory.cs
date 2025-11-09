@@ -1,11 +1,13 @@
+using DapperLibrary.Model;
 using System;
 using System.Data.Common;
-using DapperLibrary.Model;
 
 namespace DapperLibrary.Data;
 
 public interface IProviderFactory
 {
+    Func<IDatabaseModel> CreateDatabaseModel { get; }
+
     DbCommandBuilder? CreateCommandBuilder();
 
     DbConnection? CreateConnection();
@@ -18,7 +20,7 @@ public interface IProviderFactory
 
     DbProviderFactory ClientFactory { get; }
 
-    public Type ProviderType { get; }
+    public string ProviderTypeNamespace { get; }
 
     IDatabaseModel DatabaseModel { get; set; }
 

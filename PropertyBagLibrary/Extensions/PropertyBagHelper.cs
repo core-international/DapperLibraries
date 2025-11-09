@@ -8,44 +8,51 @@ namespace PropertyBagLibrary;
 
 public static class PropertyBagHelper
 {
-    public static bool EnrichConsolidatedTableWithValuesFromLoadedTable(this DataTable consolidatedTable, DataRow consolidatedTableRow,
-        DateTime dateTime, DataRow? loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
+    extension(DataTable consolidatedTable)
     {
-        var modified = false;
-        foreach (DataColumn? column in consolidatedTable.Columns)
+        public bool EnrichConsolidatedTableWithValuesFromLoadedTable(DataRow consolidatedTableRow,
+            DateTime dateTime, DataRow? loadedEntityTableRow, string propertyBagColumnName, 
+            string modifiedDateName)
         {
-            modified |= consolidatedTableRow.EnrichConsolidatedTableColumnWithValuesFromLoadedTable(dateTime, column,
-                loadedEntityTableRow, propertyBagColumnName, modifiedDateName);
-        }
-
-        return modified;
-    }
-
-    public static bool EnrichPropertyBagWithNonAvailableProperties(this DataTable consolidatedTable, DataRow consolidatedTableRow,
-        DateTime dateTime, DataRow loadedEntityTableRow, string propertyBagColumnName, string modifiedDateName)
-    {
-        var modified = false;
-        var strings = consolidatedTable.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList();
-        var propertyBags = consolidatedTableRow.GetDictionariesFromPropertyBags(
-            consolidatedTable.Columns[propertyBagColumnName]);
-        foreach (var column in loadedEntityTableRow.Table.Columns.Cast<DataColumn>()
-                     .Where(c => !strings.Contains(c.ColumnName)))
-        {
-            if (!(propertyBags?.ContainsKey(column.ColumnName) ?? false))
+            var modified = false;
+            foreach (DataColumn? column in consolidatedTable.Columns)
             {
-                propertyBags!.Add(column.ColumnName, loadedEntityTableRow[column.ColumnName]);
-                modified = true;
+                modified |= consolidatedTableRow.EnrichConsolidatedTableColumnWithValuesFromLoadedTable(
+                    dateTime, column, loadedEntityTableRow, propertyBagColumnName, modifiedDateName);
             }
+
+            return modified;
         }
 
-        if (modified)
+        public bool EnrichPropertyBagWithNonAvailableProperties(DataRow consolidatedTableRow,
+            DateTime dateTime, DataRow loadedEntityTableRow, string propertyBagColumnName, 
+            string modifiedDateName)
         {
-            consolidatedTableRow[modifiedDateName] = dateTime;
-            consolidatedTableRow.SavePatchedDictionaryToPropertyBag(consolidatedTable.Columns[propertyBagColumnName],
-                propertyBags!);
-        }
+            var modified = false;
+            var strings = consolidatedTable.Columns.Cast<DataColumn>().Select(c => 
+                c.ColumnName).ToList();
+            var propertyBags = consolidatedTableRow.GetDictionariesFromPropertyBags(
+                consolidatedTable.Columns[propertyBagColumnName]);
+            foreach (var column in loadedEntityTableRow.Table.Columns.Cast<DataColumn>()
+                         .Where(c => !strings.Contains(c.ColumnName)))
+            {
+                if (!(propertyBags?.ContainsKey(column.ColumnName) ?? false))
+                {
+                    propertyBags!.Add(column.ColumnName, loadedEntityTableRow[column.ColumnName]);
+                    modified = true;
+                }
+            }
 
-        return modified;
+            if (modified)
+            {
+                consolidatedTableRow[modifiedDateName] = dateTime;
+                consolidatedTableRow.SavePatchedDictionaryToPropertyBag(
+                    consolidatedTable.Columns[propertyBagColumnName],
+                    propertyBags!);
+            }
+
+            return modified;
+        }
     }
 
     public static Dictionary<string, object?>? GetDictionariesFromPropertyBags(this DataRow tableRow,

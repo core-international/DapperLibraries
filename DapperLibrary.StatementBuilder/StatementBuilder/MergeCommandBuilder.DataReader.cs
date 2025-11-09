@@ -41,8 +41,8 @@ namespace DapperLibrary.StatementBuilder
         {
             parameters =
                 new ParameterBuilder(context).MakeUpdateParameters(sourceDataReader, columnsUsedInWhere);
-            return CreateStatementHelper.CreateUpdateStatement(sourceDataReader, tableName, columnsUsedInWhere,
-                parameters);
+            return CreateStatementHelper.CreateUpdateStatement(sourceDataReader, tableName, 
+                columnsUsedInWhere, parameters);
         }
     }
 }

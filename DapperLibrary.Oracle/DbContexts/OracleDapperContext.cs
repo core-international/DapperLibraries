@@ -1,39 +1,44 @@
 ﻿using System;
+using DapperLibrary.Configuration;
+using DapperLibrary.Creation;
 using DapperLibrary.DbContexts;
-using DapperLibrary.Helpers;
+using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Factory;
 using Microsoft.Extensions.Configuration;
-using ConfigurationManagerAlias = System.Configuration.ConfigurationManager;
-using ConnectionStringSettingsAlias = System.Configuration.ConnectionStringSettings;
+using Oracle.ManagedDataAccess.Client;
 
 namespace DapperLibrary.Oracle.DbContexts;
 
 public class OracleDapperContext : DapperContext
 {
+    private static readonly IDapperConfigurationManager dapperConfigurationManager = new DapperConfigurationManager(typeof(OracleCommand).Namespace!);
+
     public OracleDapperContext()
-        : this(ConfigurationManagerAlias.ConnectionStrings[DefaultConnectionStringToRead])
+        : this(dapperConfigurationManager.ConnectionStrings[DapperContextFactory.Instance.DefaultConnectionStringToRead])
     {
     }
 
-    public OracleDapperContext(ConnectionStringSettingsAlias alias)
-        : base(new OracleProviderFactory(), alias)
+    public OracleDapperContext(DapperConnectionStringSettings? alias)
+        : base(new OracleProviderFactory(), alias, dapperConfigurationManager)
     {
     }
 
     public OracleDapperContext(IConfiguration? configuration = null)
-        : base(new OracleProviderFactory(), configuration)
+        : base(new OracleProviderFactory(), configuration, dapperConfigurationManager)
     {
     }
 
-    public static ContextCreator Use()
+    public static IContextCreator Use()
     {
-        return Use(EnsureContextCreator());
+        return Use(((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator());
     }
 
-    public static ContextCreator Use(ContextCreator contextCreator)
+    public static IContextCreator Use(IContextCreator contextCreator)
     {
+        DapperContextDefaults.GetInstance(contextCreator.GetLogger).ProviderName = typeof(OracleClientFactory).Namespace;
         contextCreator.CreateContext = connection =>
         {
-            var dapperContext = EnsureConnection(connection, ".Oracle") == null
+            var dapperContext = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connection, typeof(OracleClientFactory).Namespace!) == null
                 ? null
                 : new OracleDapperContext(connection!);
 
@@ -57,9 +62,9 @@ public class OracleDapperContext : DapperContext
         return contextCreator;
     }
 
-    public static ContextCreator Use(string connectionString, string providerName)
+    public static IContextCreator Use(string connectionString, string providerName)
     {
-        var contextCreator = EnsureContextCreator(
+        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(
             connectionString,
             providerName,
             settings => new OracleDapperContext(settings)
@@ -67,21 +72,21 @@ public class OracleDapperContext : DapperContext
         return Use(contextCreator);
     }
 
-    public static ContextCreator UseOnce()
+    public static IContextCreator UseOnce()
     {
         var contextCreator = Use();
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(ContextCreator contextCreator)
+    public static IContextCreator UseOnce(IContextCreator contextCreator)
     {
         contextCreator = Use(contextCreator);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
         return contextCreator;
     }
 
-    public static ContextCreator UseOnce(string connectionString, string providerName)
+    public static IContextCreator UseOnce(string connectionString, string providerName)
     {
         var contextCreator = Use(connectionString, providerName);
         contextCreator.ContextCreated += ContextCreator_ContextCreated;
@@ -92,7 +97,7 @@ public class OracleDapperContext : DapperContext
     {
         if (e.Value != null)
         {
-            e.Value.Disposed += new DisposedHelper((ContextCreator)sender).Value_Disposed;
+            e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
     }
 }

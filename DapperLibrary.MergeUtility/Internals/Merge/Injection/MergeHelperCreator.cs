@@ -11,7 +11,7 @@ namespace DapperLibrary.Merge.Injection;
 
 internal class MergeHelperCreator : IMergeHelperCreator
 {
-    public IMergeHelper CreateMergeHelper(DapperContext database, DataTable? dataTable)
+    public IMergeHelper CreateMergeHelper(IDapperContext database, DataTable? dataTable)
     {
         return new MergeHelperInternal(database, dataTable);
     }

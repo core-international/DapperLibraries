@@ -1,5 +1,4 @@
 using NPOI.HSSF.UserModel;
-using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using SpreadsheetLibrary.Npoi;
 using Xunit;
@@ -12,7 +11,7 @@ public class ExcelHandlerTests
     public void CreateNewWorkbook_Should_Create_XSSFWorkbook_When_IsXlsx_Is_True()
     {
         // Act
-        IWorkbook workbook = ExcelHandler.CreateNewWorkbook(isXlsx: true);
+        var workbook = ExcelHandler.CreateNewWorkbook(true);
 
         // Assert
         Assert.True(workbook is XSSFWorkbook);
@@ -22,7 +21,7 @@ public class ExcelHandlerTests
     public void CreateNewWorkbook_Should_Create_HSSFWorkbook_When_IsXlsx_Is_False()
     {
         // Act
-        IWorkbook workbook = ExcelHandler.CreateNewWorkbook(isXlsx: false);
+        var workbook = ExcelHandler.CreateNewWorkbook();
 
         // Assert
         Assert.True(workbook is HSSFWorkbook);
@@ -37,7 +36,7 @@ public class ExcelHandlerTests
     public void IsXlsx_Should_Return_Correct_Result(string fileName, bool expectedIsXlsx)
     {
         // Act
-        bool result = ExcelHandler.IsXlsx(fileName);
+        var result = ExcelHandler.IsXlsx(fileName);
 
         // Assert
         Assert.Equal(expectedIsXlsx, result);

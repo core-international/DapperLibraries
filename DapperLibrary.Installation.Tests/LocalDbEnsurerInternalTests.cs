@@ -1,8 +1,10 @@
-﻿using DapperLibrary.Installation.Tests.Internals;
-using DapperLibrary.MockSqlServer.Interfaces.SqlServer;
+﻿using CoreLibrary.Logging;
+using DapperLibrary.Installation.Tests.Internals;
+using DapperLibrary.MockSqlServer.Interfaces;
 using DapperLibrary.MockSqlServer.SqlServer;
 using NSubstitute;
 using Xunit;
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
 
 namespace DapperLibrary.Installation.Tests;
 
@@ -19,7 +21,7 @@ public class LocalDbEnsurerInternalTests
         _installationEnsurerMock = Substitute.For<IInstallationEnsurer>();
         _fileDownloaderMock = Substitute.For<IFileDownloader>();
 
-        _localDbEnsurer = new LocalDbEnsurerInternal<TestDapperContext>
+        _localDbEnsurer = new LocalDbEnsurerInternal<TestDapperContext>(Substitute.For<ILogger>())
         {
             GetLocalDb = () => _localDbMock,
             installationEnsurer = _installationEnsurerMock,
@@ -31,18 +33,22 @@ public class LocalDbEnsurerInternalTests
     public void EnsureLocalDb_ShouldUseProvidedDatabasePath()
     {
         // Arrange
-        var databasePath = $"C:\\temp\\testdb{Guid.NewGuid()}.mdf";
+        var databasePath = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!, $"TestDb{Guid.NewGuid()}.mdf");
         _installationEnsurerMock.EnsureIsInstalled(Arg.Any<IFileDownloader>(),
-            Arg.Any<string>(), Arg.Any<string[]>()).Returns(true);
-
+            Arg.Any<string>(), Arg.Any<bool>(), Arg.Any<string[]>()).Returns(true);
+        _localDbEnsurer.Disposed += (s, e) =>
+        {
+            File.Delete(databasePath);
+            File.Delete(Path.ChangeExtension(databasePath, ".ldf"));
+        };
 
         // Act
-        var result = _localDbEnsurer.EnsureLocalDb(databasePath);
+        var result = _localDbEnsurer.EnsureLocalDb(databasePath, false);
 
         // Assert
         Assert.NotNull(result.Context);
         Assert.Equal(databasePath, result.DbPathName);
-        _localDbMock.Received(1).CreateDatabase(databasePath);
+        _localDbMock.Received(1).CreateDatabase(databasePath, false);
     }
 
     [Fact]
@@ -52,12 +58,12 @@ public class LocalDbEnsurerInternalTests
         var databasePath = "C:\\temp\\testdb.mdf";
 
         // Act
-        _localDbEnsurer.EnsureLocalDb(databasePath);
+        _localDbEnsurer.EnsureLocalDb(databasePath, false);
 
         // Assert
         _installationEnsurerMock.Received(1).EnsureIsInstalled(
             _fileDownloaderMock,
-            "https://download.microsoft.com/download/7/c/1/7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi",
+            "https://download.microsoft.com/download/7/c/1/7c14e92e-bdcb-4f89-b7cf-93543e7112d1/SqlLocalDB.msi", Arg.Any<bool>(),
             Arg.Any<string[]>());
     }
 
@@ -65,19 +71,23 @@ public class LocalDbEnsurerInternalTests
     public void EnsureLocalDb_ShouldDetachDatabaseOnContextDisposed()
     {
         // Arrange
-        var dbName = $"testdb{Guid.NewGuid()}";
-        var databasePath = $"C:\\temp\\{dbName}.mdf";
+        var dbName = $"TestDb{Guid.NewGuid()}";
+        var databasePath = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!, $"{dbName}.mdf");
         _localDbEnsurer.GetLocalDb = () => _localDbMock;
         _installationEnsurerMock.EnsureIsInstalled(Arg.Any<IFileDownloader>(),
-            Arg.Any<string>(), Arg.Any<string[]>()).Returns(true);
-
-        var db = _localDbEnsurer.EnsureLocalDb(databasePath);
+            Arg.Any<string>(), Arg.Any<bool>(), Arg.Any<string[]>()).Returns(true);
+        _localDbEnsurer.Disposed += (s, e) =>
+        {
+            File.Delete(databasePath);
+            File.Delete(Path.ChangeExtension(databasePath, ".ldf"));
+        };
+        var db = _localDbEnsurer.EnsureLocalDb(databasePath, false);
 
         // Act
         db.Context.Dispose();
 
         // Assert
-        _localDbMock.Received(1).DetachDatabase(dbName, databasePath);
+        _localDbMock.Received(1).DetachDatabase(dbName, databasePath, false);
     }
 
     [Fact]
@@ -86,15 +96,15 @@ public class LocalDbEnsurerInternalTests
         // Arrange
         string? databasePath = null;
         _installationEnsurerMock.EnsureIsInstalled(Arg.Any<IFileDownloader>(),
-            Arg.Any<string>(), Arg.Any<string[]>()).Returns(true);
+            Arg.Any<string>(), Arg.Any<bool>(), Arg.Any<string[]>()).Returns(true);
 
 
         // Act
-        var result = _localDbEnsurer.EnsureLocalDb(databasePath);
+        var result = _localDbEnsurer.EnsureLocalDb(databasePath, false);
 
         // Assert
         Assert.NotNull(result.Context);
         Assert.Null(result.DbPathName);
-        _localDbMock.DidNotReceive().CreateDatabase(Arg.Any<string>());
+        _localDbMock.DidNotReceive().CreateDatabase(Arg.Any<string>(), Arg.Any<bool>());
     }
 }

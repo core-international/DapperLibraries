@@ -1,8 +1,9 @@
+using DapperLibrary.DbContexts;
+using DapperLibrary.Generic.DbContexts;
+using DapperLibrary.Model;
+using DapperLibrary.Providers;
 using System;
 using System.Data.Common;
-using System.Reflection;
-using DapperLibrary.DbContexts;
-using DapperLibrary.Providers;
 
 namespace DapperLibrary.Generic;
 
@@ -13,24 +14,26 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
 
     public GenericProviderFactory(TFactory factory, DatabaseModel model) : base(factory)
     {
-        DatabaseModel.BeginDelimiter = model.BeginDelimiter;
-        DatabaseModel.EndDelimiter = model.EndDelimiter;
+        var databaseModel = (GenericDatabaseModel)DatabaseModel;
+        databaseModel.BeginDelimiter = model.BeginDelimiter;
+        databaseModel.EndDelimiter = model.EndDelimiter;
 
-        DatabaseModel.Max = model.Max;
+        databaseModel.Max = model.Max;
 
-        DatabaseModel.VarBinary = model.VarBinary;
-        DatabaseModel.TinyInt = model.TinyInt;
-        DatabaseModel.DecimalType = model.DecimalType;
-        DatabaseModel.DoubleType = model.DoubleType;
-        DatabaseModel.SingleType = model.SingleType;
-        DatabaseModel.UniqueIdentifier = model.UniqueIdentifier;
-        DatabaseModel.CharType = model.CharType;
-        DatabaseModel.VarCharType = model.VarCharType;
-        DatabaseModel.DateTimeType = model.DateTimeType;
-        DatabaseModel.BigIntType = model.BigIntType;
-        DatabaseModel.IntType = model.IntType;
-        DatabaseModel.SmallIntType = model.SmallIntType;
-        DatabaseModel.BitType = model.BitType;
+        var databaseModelTypes = (GenericDatabaseModelTypes)databaseModel.Types;
+        databaseModelTypes.VarBinary = model.Types.VarBinary;
+        databaseModelTypes.Int16 = model.Types.Int16;
+        databaseModelTypes.Decimal = model.Types.Decimal;
+        databaseModelTypes.Double = model.Types.Double;
+        databaseModelTypes.Single = model.Types.Single;
+        databaseModelTypes.Guid = model.Types.Guid;
+        databaseModelTypes.Char = model.Types.Char;
+        databaseModelTypes.VarChar = model.Types.VarChar;
+        databaseModelTypes.DateTime = model.Types.DateTime;
+        databaseModelTypes.Int64 = model.Types.Int64;
+        databaseModelTypes.Int32 = model.Types.Int32;
+        databaseModelTypes.Int16 = model.Types.Int16;
+        databaseModelTypes.Bool = model.Types.Bool;
 
         ParameterModel.ParameterPrefix = model.ParameterPrefix;
         ParameterModel.AddIndex = model.AddIndex;
@@ -38,16 +41,18 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new GenericDatabaseModel();
+
     public override DbDataAdapter CreateDataAdapter()
     {
         var dbDataAdapter = base.CreateDataAdapter();
-        EventInfo? eventInfo = dbDataAdapter.GetType().GetEvent("RowUpdated");
+        var eventInfo = dbDataAdapter.GetType().GetEvent("RowUpdated");
 
         if (eventInfo != null)
         {
             var methodInfo = GetType().GetMethod("OnRowUpdated");
             {
-                Delegate handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
+                var handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
                 eventInfo.AddEventHandler(dbDataAdapter, handler);
             }
         }
@@ -57,7 +62,7 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
         {
             var methodInfo = GetType().GetMethod("OnRowUpdating");
             {
-                Delegate handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
+                var handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, this, methodInfo!);
                 eventInfo.AddEventHandler(dbDataAdapter, handler);
             }
         }

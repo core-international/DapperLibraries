@@ -11,7 +11,6 @@ using DataTableReader = System.Data.DataTableReader;
 using System.Collections.Generic;
 using System.Linq;
 using DapperLibrary.Data.Wrappers.Base;
-
 namespace DapperLibrary.Data.Wrappers;
 
 public class KeyValuePairsWrapper : WrapperBase
@@ -26,10 +25,10 @@ public class KeyValuePairsWrapper : WrapperBase
     public override DataTable? DataTable
     {
         get => _dataTable;
-        protected set => _dataTable = value;
+        protected internal set => _dataTable = value;
     }
 
-    public override string? TableName { get; protected set; }
+    public override string? TableName { get; protected internal set; }
 
     public static implicit operator DataTable?(KeyValuePairsWrapper writableTuplesWrapper)
     {
@@ -38,11 +37,12 @@ public class KeyValuePairsWrapper : WrapperBase
 
     public static implicit operator DbDataReader(KeyValuePairsWrapper writableTuplesWrapper)
     {
-        return new DataTableReader(writableTuplesWrapper.DataTable??new DataTable());
+        return new DataTableReader(writableTuplesWrapper.DataTable ?? new DataTable());
     }
 
     private void InitDataTable(KeyValuePair<string, object>[][] writableTuples, string? tableName)
     {
+
         TableName = tableName;
         _dataTable = new DataTable(TableName);
         var firstOrDefault = writableTuples.FirstOrDefault();
@@ -51,6 +51,7 @@ public class KeyValuePairsWrapper : WrapperBase
             foreach (var writableTuple in firstOrDefault)
             {
                 _dataTable.Columns.Add(writableTuple.Key);
+                _dataTable.Columns[writableTuple.Key].DataType = writableTuple.Value.GetType();
             }
         }
 

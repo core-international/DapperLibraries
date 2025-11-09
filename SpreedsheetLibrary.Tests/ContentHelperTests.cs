@@ -15,7 +15,7 @@ public class ContentHelperTests
         var contentHelper = new ContentHelper(fileInfoMock);
 
         // Act
-        long length = contentHelper.GetLength();
+        var length = contentHelper.GetLength();
 
         // Assert
         Assert.True(length>0);
@@ -31,7 +31,7 @@ public class ContentHelperTests
         var contentHelper = new ContentHelper(fileInfoMock);
 
         // Act
-        bool result = contentHelper.IsXlsm();
+        var result = contentHelper.IsXlsm();
 
         // Assert
         Assert.Equal(expectedResult, result);
@@ -47,7 +47,7 @@ public class ContentHelperTests
         var contentHelper = new ContentHelper(fileInfoMock);
 
         // Act
-        bool result = contentHelper.IsXlsx();
+        var result = contentHelper.IsXlsx();
 
         // Assert
         Assert.Equal(expectedResult, result);
