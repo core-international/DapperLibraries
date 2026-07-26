@@ -3,8 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using DapperLibrary.Model;
 using Microsoft.Extensions.Logging;
@@ -337,21 +339,41 @@ internal static class DatabaseModelExtension
 
         public string EncloseInIdentifiers(string? name)
         {
-            if (name != null && !name.StartsWith(databaseModel.BeginDelimiter))
-            {
-                name = $"{databaseModel.BeginDelimiter}{name}";
-            }
-
-            if (name != null && !name.EndsWith(databaseModel.EndDelimiter))
-            {
-                name = $"{name}{databaseModel.EndDelimiter}";
-            }
-
             if (string.IsNullOrEmpty(name))
             {
-                throw new ArgumentException(nameof(name));
+                throw new ArgumentException(@"An identifier name is required.", nameof(name));
             }
-            return name ?? string.Empty;
+
+            var beginDelimiter = databaseModel.BeginDelimiter ?? string.Empty;
+            var endDelimiter = databaseModel.EndDelimiter ?? string.Empty;
+
+            if (beginDelimiter.Length == 0 || endDelimiter.Length == 0)
+            {
+                // No provider ships without delimiters, but a hand-rolled IDatabaseModel can.
+                // Without delimiters the name cannot be quoted, so only accept names that
+                // cannot break out of the statement they are interpolated into.
+                if (!SafeUndelimitedIdentifier.IsMatch(name!))
+                {
+                    throw new ArgumentException(
+                        @"The database model defines no identifier delimiters, so only simple identifiers are accepted.",
+                        nameof(name));
+                }
+
+                return name!;
+            }
+
+            // An already correctly delimited name (including multi-part names such as
+            // [dbo].[Orders]) is passed through unchanged.
+            if (IsFullyDelimited(name!, beginDelimiter, endDelimiter))
+            {
+                return name!;
+            }
+
+            // Anything else is treated as a single raw identifier. The closing delimiter is
+            // doubled so that a name such as "Orders] ; DROP TABLE Audit --" stays one
+            // identifier instead of terminating the quoted name and injecting a statement.
+            var escaped = name!.Replace(endDelimiter, endDelimiter + endDelimiter);
+            return $"{beginDelimiter}{escaped}{endDelimiter}";
         }
 
         public string MakeSafe(string? inputValue, int maxColumnLength,
@@ -368,5 +390,47 @@ internal static class DatabaseModelExtension
         {
             return value.TrimStart(databaseModel.BeginDelimiter).TrimEnd(databaseModel.EndDelimiter);
         }
+    }
+
+    private static readonly Regex SafeUndelimitedIdentifier = new(@"^[\p{L}_][\p{L}\p{Nd}_$#@]*$");
+
+    private static readonly Dictionary<string, Regex> FullyDelimitedPatterns = new();
+
+    /// <summary>
+    /// True when <paramref name="name" /> is already a well formed delimited identifier, i.e. one
+    /// or more dot separated parts that are each wrapped in the provider delimiters and contain no
+    /// unescaped closing delimiter. <c>[dbo].[Orders]</c> qualifies; <c>[Orders]; DROP TABLE x--</c>
+    /// does not, and is therefore re-escaped by the caller.
+    /// </summary>
+    private static bool IsFullyDelimited(string name, string beginDelimiter, string endDelimiter)
+    {
+        // Every shipped provider uses a single character delimiter ([ ], " ", ` `). For anything
+        // longer the character class below cannot be built safely, so fall back to escaping the
+        // name unconditionally - the safe direction.
+        if (endDelimiter.Length != 1)
+        {
+            return false;
+        }
+
+        var cacheKey = $"{beginDelimiter} {endDelimiter}";
+        Regex? regex;
+        lock (FullyDelimitedPatterns)
+        {
+            if (!FullyDelimitedPatterns.TryGetValue(cacheKey, out regex))
+            {
+                var begin = Regex.Escape(beginDelimiter);
+                var end = Regex.Escape(endDelimiter);
+                // A part is: begin, any run of characters that does not contain the closing
+                // delimiter, end. Doubled closing delimiters are accepted as escaped content.
+                // Regex.Escape does not escape ']', so a naive "[^]]" would be a malformed class.
+                // Spelling the delimiter as a \uXXXX escape keeps the class valid for every one.
+                var endCodePoint = @"\u" + ((int)endDelimiter[0]).ToString("x4", CultureInfo.InvariantCulture);
+                var part = $"{begin}(?:[^{endCodePoint}]|{end}{end})*{end}";
+                regex = new Regex($"^{part}(?:\\.{part})*$");
+                FullyDelimitedPatterns[cacheKey] = regex;
+            }
+        }
+
+        return regex.IsMatch(name);
     }
 }

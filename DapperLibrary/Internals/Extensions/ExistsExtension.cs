@@ -89,7 +89,7 @@ internal static class ExistsExtension
     {
         if (connection == null)
         {
-            throw new ArgumentException(nameof(connection));
+            throw new ArgumentNullException(nameof(connection));
         }
 
         var isClosed = connection.State == ConnectionState.Closed;

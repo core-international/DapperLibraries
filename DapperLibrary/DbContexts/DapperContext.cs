@@ -95,18 +95,32 @@ public partial class DapperContext : IDapperContext
         }
     }
 
-    public ISchema Schema => new DatabaseSchema(this);
+    public ISchema Schema
+    {
+        // Cached like every other facade on this type. The documented usage
+        // (context.Schema.ColumnNames["Orders"]) previously allocated a DatabaseSchema and its
+        // helper graph on each access, which is per-iteration garbage inside a loop over tables.
+        get
+        {
+            field ??= new DatabaseSchema(this);
+            return field;
+        }
+    }
 
     public ICustomConnection this[string connectionStringToRead]
     {
         get
         {
-            if (!_customConnections.ContainsKey(connectionStringToRead))
+            lock (_customConnections)
             {
-                _customConnections.Add(connectionStringToRead, new CustomConnection(connectionStringToRead, this));
-            }
+                if (!_customConnections.TryGetValue(connectionStringToRead, out var customConnection))
+                {
+                    customConnection = new CustomConnection(connectionStringToRead, this);
+                    _customConnections.Add(connectionStringToRead, customConnection);
+                }
 
-            return _customConnections[connectionStringToRead];
+                return customConnection;
+            }
         }
     }
 
@@ -174,15 +188,48 @@ public partial class DapperContext : IDapperContext
         }
     }
 
+    private bool _disposed;
+
     public void Dispose()
     {
-        Behavior?.Dispose();
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <param name="disposing">
+    /// False when called from the finalizer. In that case the object graph is being torn down, so
+    /// only the connections are released: taking the lock on the shared registry could stall the
+    /// single finalizer thread, and raising <see cref="Disposed" /> could resurrect this instance
+    /// or run arbitrary subscriber code on the finalizer thread.
+    /// </param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+
+        try
+        {
+            Behavior?.Dispose();
+        }
+        catch when (!disposing)
+        {
+            // An exception escaping a finalizer terminates the process.
+        }
+
+        if (!disposing)
+        {
+            return;
+        }
+
         lock (DapperContextFactory.Instance.DapperContexts)
         {
             DapperContextFactory.Instance.DapperContexts.Remove(this);
         }
 
-        GC.SuppressFinalize(this);
         Disposed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -300,11 +347,21 @@ public partial class DapperContext : IDapperContext
         var modelConnectionString = ConnectionStringSettings == null
             ? _configuration?.GetConnectionString(connectionStringName)
             : ConnectionStringSettings.ConnectionString;
+
+        // Resolution order, most specific first. The process-wide DefaultConnectionString used to
+        // take precedence over the settings this context was constructed with, so one component
+        // setting the global silently redirected every other context in the process - including
+        // writes to a different database than the caller asked for. It is now only a fallback.
         var connectionString =
-            (string.IsNullOrEmpty(((DapperContextFactoryInternal)DapperContextFactory.Instance).DefaultConnectionString)
+            !string.IsNullOrEmpty(modelConnectionString)
                 ? modelConnectionString
-                : ((DapperContextFactoryInternal)DapperContextFactory.Instance).DefaultConnectionString) ??
-            AlternativeConnectionString;
+                : ((DapperContextFactoryInternal)DapperContextFactory.Instance).DefaultConnectionString;
+
+        if (string.IsNullOrEmpty(connectionString))
+        {
+            connectionString = AlternativeConnectionString;
+        }
+
         var connectionStringEventArgs = new ConnectionStringEventArgs(connectionString ?? string.Empty);
         ((DapperContextFactoryInternal)DapperContextFactory.Instance).InvokeConnectionStringPatching(
             connectionStringEventArgs);
@@ -331,6 +388,6 @@ public partial class DapperContext : IDapperContext
 
     ~DapperContext()
     {
-        Dispose();
+        Dispose(false);
     }
 }

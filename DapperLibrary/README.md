@@ -71,13 +71,13 @@ Notes and best practices
 DapperLibrary exposes a typed, convenient schema inspection surface through `IDapperContext.Schema` (and the concrete `DapperContext.Schema` property). The `ISchema` surface aggregates small helper types that make reading table metadata easy and concise.
 
 - Schema helper properties available on `ISchema` (examples):
-  - `ColumnNames` — indexer `ColumnNames[tableName]` returns an array of column names for the table.
-  - `IdentityColumnIndex` — indexer `IdentityColumnIndex[tableName]` returns the ordinal of the identity/autoincrement column.
-  - `IdentityColumn` — indexer `IdentityColumn[tableName]` returns the identity column name (if any).
-  - `PrimaryKeyColumnNames` — indexer `PrimaryKeyColumnNames[tableName]` returns the primary key column names.
-  - `SchemaTableTypes` — indexer `SchemaTableTypes[tableName]` returns an array of rich `SchemaTable` descriptors.
-  - `UniqueKeyColumnNames` — indexer `UniqueKeyColumnNames[tableName]` returns unique columns.
-  - `AllowDbNull`, `ColumnOrdinal`, `ColumnSize`, `ColumnType`, `NumericPrecision`, `NumericScale`, `ProviderType` — each type exposes indexers with either a `(tableName, columnName)` or `(tableName, index)` overload for convenience.
+  - `ColumnNames` ï¿½ indexer `ColumnNames[tableName]` returns an array of column names for the table.
+  - `IdentityColumnIndex` ï¿½ indexer `IdentityColumnIndex[tableName]` returns the ordinal of the identity/autoincrement column.
+  - `IdentityColumn` ï¿½ indexer `IdentityColumn[tableName]` returns the identity column name (if any).
+  - `PrimaryKeyColumnNames` ï¿½ indexer `PrimaryKeyColumnNames[tableName]` returns the primary key column names.
+  - `SchemaTableTypes` ï¿½ indexer `SchemaTableTypes[tableName]` returns an array of rich `SchemaTable` descriptors.
+  - `UniqueKeyColumnNames` ï¿½ indexer `UniqueKeyColumnNames[tableName]` returns unique columns.
+  - `AllowDbNull`, `ColumnOrdinal`, `ColumnSize`, `ColumnType`, `NumericPrecision`, `NumericScale`, `ProviderType` ï¿½ each type exposes indexers with either a `(tableName, columnName)` or `(tableName, index)` overload for convenience.
 
 Usage examples:
 
@@ -106,12 +106,14 @@ Best practices
 
 - `DapperContext` opens `DbConnection` instances as needed and keeps track of them in an internal `Behavior` container.
 - If a `DbDataReader` is opened on a connection, and you execute another statement on the same `DapperContext`, a new connection will be opened automatically to avoid interfering with the reader.
-- Disposing the `DapperContext` will close all owned connections. If a `DapperContext` is not explicitly disposed, its finalizer will still attempt to close open connections when the GC collects the object.
+- Disposing the `DapperContext` closes **and disposes** every connection it owns, whether or not a `DbDataReader` is still associated with it.
+- **Dispose your contexts.** A finalizer exists as a last-resort net and will close open connections once the GC collects an abandoned context, but collection is non-deterministic: until it happens the connections stay checked out of the ADO.NET pool, and under load that surfaces as `Timeout expired. The timeout period elapsed prior to obtaining a connection from the pool`. Wrap contexts in `using`, or let the DI container own their lifetime.
+- `Dispose` is idempotent; calling it twice is a no-op.
 - You can explicitly close the connection associated with a specific reader using `DapperContext.CloseConnectionAssociatedWithDataReader(DbDataReader reader)`.
 - The property `DapperContext.CloseConnection` controls detailed closing behavior; it maps to underlying `CommandBehavior` and `Behavior.KeepOpen` semantics. The library supports the three typical behaviours:
-  - `AsSoonAsPossible` — connections closed immediately after operations complete
-  - `WhenDataReaderCloses` — keep connection open until the reader is disposed
-  - `AtDispose` — keep connections open until the `DapperContext` is disposed
+  - `AsSoonAsPossible` ï¿½ connections closed immediately after operations complete
+  - `WhenDataReaderCloses` ï¿½ keep connection open until the reader is disposed
+  - `AtDispose` ï¿½ keep connections open until the `DapperContext` is disposed
 
   Inspect the `Behavior` and `CloseConnection` usage in `DapperContext` and related code to see how the container selects, reuses, and disposes connections.
 
@@ -138,16 +140,16 @@ DapperLibrary exposes both synchronous and asynchronous versions of most operati
 ## Offered functionality (high level)
 
 - Basic ADO.NET style operations
-  - `GetScalar<T>` — executes a command and returns a scalar value (`ExecuteScalar` behavior)
-  - `GetDataReader` — open a reader (`ExecuteReader` behavior)
-  - `SetData` — execute non-query statements (`ExecuteNonQuery` behavior)
-  - `GetDataTable` / `GetDataSet` — build a `DataTable`/`DataSet` from reader results
-  - `SaveDataTable` — use a `DbDataAdapter` to persist a `DataTable` to the database (adapter commands created from table schema)
+  - `GetScalar<T>` ï¿½ executes a command and returns a scalar value (`ExecuteScalar` behavior)
+  - `GetDataReader` ï¿½ open a reader (`ExecuteReader` behavior)
+  - `SetData` ï¿½ execute non-query statements (`ExecuteNonQuery` behavior)
+  - `GetDataTable` / `GetDataSet` ï¿½ build a `DataTable`/`DataSet` from reader results
+  - `SaveDataTable` ï¿½ use a `DbDataAdapter` to persist a `DataTable` to the database (adapter commands created from table schema)
 
 - Dapper-based query operations
-  - `Query<T>` — maps rows to entities via Dapper `Query<T>`
-  - `QuerySingle<T>`, `QueryFirstOrDefault<T>` — single-row mapping
-  - `QueryMultiple` — use Dapper `QueryMultiple` to read multiple result sets
+  - `Query<T>` ï¿½ maps rows to entities via Dapper `Query<T>`
+  - `QuerySingle<T>`, `QueryFirstOrDefault<T>` ï¿½ single-row mapping
+  - `QueryMultiple` ï¿½ use Dapper `QueryMultiple` to read multiple result sets
 
 - Entity-oriented persistence helpers
   - `Save<T>` and `SaveEnumerable<T>` to persist entities (single and enumerable)
@@ -161,12 +163,12 @@ DapperLibrary exposes both synchronous and asynchronous versions of most operati
 ## Entity mapping attributes
 
 - To customize entity-to-table mapping the library supports attributes on entity classes and properties. Typical attributes include:
-  - `TableNameAttribute` — map a CLR type to a specific database table
-  - `ColumnNameAttribute` — map a CLR property to a specific column name
-  - `PrimaryKeyAttribute(int position)` — define primary key properties and their order
-  - `TimestampAttribute` — mark a property as a timestamp/rowversion
+  - `TableNameAttribute` ï¿½ map a CLR type to a specific database table
+  - `ColumnNameAttribute` ï¿½ map a CLR property to a specific column name
+  - `PrimaryKeyAttribute(int position)` ï¿½ define primary key properties and their order
+  - `TimestampAttribute` ï¿½ mark a property as a timestamp/rowversion
 
-  These attributes are used by the library’s `DatabaseModel` and `ParameterModel` to generate correct SQL and mapping behavior.
+  These attributes are used by the libraryï¿½s `DatabaseModel` and `ParameterModel` to generate correct SQL and mapping behavior.
 
 ## Test support and mocking
 

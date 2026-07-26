@@ -104,6 +104,55 @@ public class DatabaseModelExtensionTests
         // Assert
         Assert.Equal(string.Empty, result);
     }
+
+    [Theory]
+    // A name carrying the closing delimiter must stay a single identifier: without doubling the
+    // delimiter, "Orders] ; DROP TABLE Audit --" closed the quoted name and appended a statement.
+    [InlineData("Orders] ; DROP TABLE Audit --", "[Orders]] ; DROP TABLE Audit --]")]
+    [InlineData("a]b", "[a]]b]")]
+    // A name that merely starts with the opening delimiter is not trusted as pre-quoted.
+    [InlineData("[Orders]; DROP TABLE Audit --", "[[Orders]]; DROP TABLE Audit --]")]
+    public void EncloseInIdentifiers_EscapesTheClosingDelimiter(string name, string expected)
+    {
+        // Arrange
+        var databaseModel = new SqlDatabaseModel();
+
+        // Act
+        var result = databaseModel.EncloseInIdentifiers(name);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+
+    [Theory]
+    [InlineData("Orders", "[Orders]")]
+    [InlineData("[Orders]", "[Orders]")]
+    [InlineData("[dbo].[Orders]", "[dbo].[Orders]")]
+    public void EncloseInIdentifiers_LeavesWellFormedNamesUnchanged(string name, string expected)
+    {
+        // Arrange
+        var databaseModel = new SqlDatabaseModel();
+
+        // Act
+        var result = databaseModel.EncloseInIdentifiers(name);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void EncloseInIdentifiers_WithNoName_ThrowsArgumentException(string? name)
+    {
+        // Arrange
+        var databaseModel = new SqlDatabaseModel();
+
+        // Act & Assert
+        var exception = Assert.Throws<ArgumentException>(() => databaseModel.EncloseInIdentifiers(name));
+        Assert.Equal("name", exception.ParamName);
+    }
+
     private class MockLogger : ILogger
     {
 #pragma warning disable CS8633 // Nullability in constraints for type parameter doesn't match the constraints for type parameter in implicitly implemented interface method'.

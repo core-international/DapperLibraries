@@ -14,7 +14,8 @@ internal static class DataTableSchemaTransformer
     {
         if (source == null) throw new ArgumentNullException(nameof(source));
         if (!source.Columns.Contains(columnName))
-            throw new ArgumentException(nameof(columnName));
+            throw new ArgumentException($@"Column '{columnName}' does not exist in table '{source.TableName}'.",
+                nameof(columnName));
 
         if (culture == null)
         {

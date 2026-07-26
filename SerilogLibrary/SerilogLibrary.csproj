@@ -55,9 +55,9 @@
         <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'net461'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Serilog.Sinks.File" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SerilogSinksFileVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemTextJsonVersion)" />
-        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemTextJsonVersion)" />
-        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'net461'" Version="$(SystemTextJsonVersion)" />
+        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemTextJson9Version)" />
+        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemTextJson9Version)" />
+        <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'net461'" Version="$(SystemTextJson9Version)" />
     </ItemGroup>
     <ItemGroup>
         <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net35'" PrivateAssets="all" />

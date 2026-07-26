@@ -22,31 +22,44 @@ internal partial class ConnectionOperations
         try
         {
             var dbConnection = dapperContext.CreateConnection(connectionStringName);
-            var dbCommand = dbConnection.CreateCommand();
-            if (dapperContext.CommandTimeout != null)
+            // This is a metadata probe, so the command and the connection are both released before
+            // returning: neither was disposed previously.
+            using var dbCommand = dbConnection.CreateCommand();
+            try
             {
-                dbCommand.CommandTimeout = dapperContext.CommandTimeout.Value;
-            }
-            dbCommand.Transaction = dapperContext.Transaction;
-            dbCommand.CommandText = dataTable?.ToSelect(dapperContext.DatabaseModel);
-            await dbConnection.OpenConnectionAsync(dapperContext.Runner);
-            if (dapperContext.DatabaseModel.DumpCommand)
-            {
-                dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
-            }
-            if (!dapperContext.PauseExecution)
-            {
-                // ReSharper disable once UseAwaitUsing
-                using var dataReader = await dbCommand.ExecuteReaderAsync(dapperContext.Behavior.CommandBehavior
+                if (dapperContext.CommandTimeout != null)
+                {
+                    dbCommand.CommandTimeout = dapperContext.CommandTimeout.Value;
+                }
+                dbCommand.Transaction = dapperContext.Transaction;
+                dbCommand.CommandText = dataTable?.ToSelect(dapperContext.DatabaseModel);
+                await dbConnection.OpenConnectionAsync(dapperContext.Runner);
+                if (dapperContext.DatabaseModel.DumpCommand)
+                {
+                    dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
+                }
+                if (!dapperContext.PauseExecution)
+                {
+                    // ReSharper disable once UseAwaitUsing
+                    using var dataReader = await dbCommand.ExecuteReaderAsync(dapperContext.Behavior.CommandBehavior
 #if NET35 || NET40
-                    , dapperContext.Runner
+                        , dapperContext.Runner
 #endif
-                );
-                var table = dataReader.ToDataTable();
-                return table.Columns;
-            }
+                    );
+                    var table = dataReader.ToDataTable();
+                    return table.Columns;
+                }
 
-            return null;
+                return null;
+            }
+            finally
+            {
+                if (dapperContext.Behavior.CommandBehavior != CommandBehavior.CloseConnection &&
+                    !dapperContext.Behavior.KeepOpen)
+                {
+                    dbConnection.CloseConnection();
+                }
+            }
         }
         catch (Exception e)
         {

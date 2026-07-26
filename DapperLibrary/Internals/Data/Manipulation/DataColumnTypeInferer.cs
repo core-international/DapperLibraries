@@ -33,7 +33,8 @@ internal static class DataColumnTypeInferer
 
         if (!table.Columns.Contains(columnName))
         {
-            throw new ArgumentException(nameof(columnName));
+            throw new ArgumentException($@"Column '{columnName}' does not exist in table '{table.TableName}'.",
+                nameof(columnName));
         }
 
         culture ??= CultureInfo.InvariantCulture;

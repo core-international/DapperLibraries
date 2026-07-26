@@ -40,55 +40,63 @@ internal partial class ConnectionOperations
         try
         {
             var dbConnection = dapperContext.CreateConnection(connectionStringName);
-            var dbCommand = dbConnection.CreateCommand();
-            if (dapperContext.CommandTimeout != null)
-            {
-                dbCommand.CommandTimeout = dapperContext.CommandTimeout.Value;
-            }
-
-            dbCommand.CommandType = commandType;
-            dbCommand.Transaction = dapperContext.Transaction;
-            await dbConnection.OpenConnectionAsync(dapperContext.Runner);
-            dbCommand.PrepareCommandParameters(dapperContext.DatabaseModel, dapperContext.ParameterModel, commandText, values);
-
-            int executeNonQueryAsync;
+            // Disposed on every path; the conditional close moves into a finally block so that a
+            // throwing command no longer leaves the connection checked out of the pool.
+            using var dbCommand = dbConnection.CreateCommand();
             try
             {
-                if (dapperContext.DatabaseModel.DumpCommand)
+                if (dapperContext.CommandTimeout != null)
                 {
-                    dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
+                    dbCommand.CommandTimeout = dapperContext.CommandTimeout.Value;
                 }
 
-                var tableName = dapperContext.IsCreateAlterOrDropStatement(dbCommand);
-                if (!string.IsNullOrEmpty(tableName))
-                {
-                    dapperContext.CleanCacheForTable(tableName);
-                }
+                dbCommand.CommandType = commandType;
+                dbCommand.Transaction = dapperContext.Transaction;
+                await dbConnection.OpenConnectionAsync(dapperContext.Runner);
+                dbCommand.PrepareCommandParameters(dapperContext.DatabaseModel, dapperContext.ParameterModel, commandText, values);
 
-                executeNonQueryAsync = dapperContext.PauseExecution
-                    ? 0
-                    :
+                int executeNonQueryAsync;
+                try
+                {
+                    if (dapperContext.DatabaseModel.DumpCommand)
+                    {
+                        dapperContext.DatabaseModel.AppendDumpedCommand(dbCommand.DumpCommand());
+                    }
+
+                    var tableName = dapperContext.IsCreateAlterOrDropStatement(dbCommand);
+                    if (!string.IsNullOrEmpty(tableName))
+                    {
+                        dapperContext.CleanCacheForTable(tableName);
+                    }
+
+                    executeNonQueryAsync = dapperContext.PauseExecution
+                        ? 0
+                        :
 #if NET35 || NET40
-                    (await dbCommand.ExecuteNonQueryAsync(dapperContext.Runner))!.Value;
+                        (await dbCommand.ExecuteNonQueryAsync(dapperContext.Runner))!.Value;
 #else
-                    (await dbCommand.ExecuteNonQueryAsync())!;
+                        (await dbCommand.ExecuteNonQueryAsync())!;
 #endif
-                if (values != null)
+                    if (values != null)
+                    {
+                        dapperContext.SetOutputParameterValues(values!, dbCommand);
+                    }
+                }
+                catch (Exception e)
                 {
-                    dapperContext.SetOutputParameterValues(values!, dbCommand);
+                    throw new DapperContextException(dbCommand.DumpErrorInCommand(), e);
+                }
+
+                return executeNonQueryAsync;
+            }
+            finally
+            {
+                if (dapperContext.Behavior.CommandBehavior != CommandBehavior.CloseConnection &&
+                    !dapperContext.Behavior.KeepOpen)
+                {
+                    dbConnection.CloseConnection();
                 }
             }
-            catch (Exception e)
-            {
-                throw new DapperContextException(dbCommand.DumpErrorInCommand(), e);
-            }
-
-            if (dapperContext.Behavior.CommandBehavior != CommandBehavior.CloseConnection && !dapperContext.Behavior.KeepOpen)
-            {
-                dbConnection.CloseConnection();
-            }
-
-            return executeNonQueryAsync;
         }
         catch (Exception e)
         {

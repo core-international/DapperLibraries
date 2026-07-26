@@ -1,0 +1,87 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    # The libraries multi-target net35..net10.0 and the test projects target net48 and
+    # net8.0-windows, so a Windows image with the full MSBuild is required.
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Restore
+        run: msbuild DapperLibraries.sln -t:restore -p:RestorePackagesConfig=true -m
+
+      - name: Build
+        # GeneratePackageOnBuild is off outside Release, so CI compiles without writing packages.
+        run: msbuild DapperLibraries.sln -m -p:Configuration=Debug
+
+      - name: Test
+        # Only the suites that need no external database. The LocalDB and Docker suites run in the
+        # separate job below, which is allowed to fail without blocking the build.
+        run: |
+          $projects = @(
+            'DapperLibrary.Tests\DapperLibrary.Tests.csproj',
+            'DapperLibrary.InMemory.Tests\DapperLibrary.InMemory.Tests.csproj',
+            'DapperLibrary.SQLite.Tests\DapperLibrary.SQLite.Tests.csproj',
+            'DapperLibrary.Pivot.Tests\DapperLibrary.Pivot.Tests.csproj',
+            'DapperLibrary.Merge.Tests\DapperLibrary.Merge.Tests.csproj',
+            'DependencyInjectionLibrary.Tests\DependencyInjectionLibrary.Test.csproj',
+            'PropertyBagLibrary.Tests\PropertyBagLibrary.Test.csproj',
+            'SerilogLibrary.Tests\SerilogLibrary.Test.csproj',
+            'SpreedsheetLibrary.Tests\SpreedsheetLibrary.Tests.csproj',
+            'ExcelReader.Tests\ExcelReader.Tests.csproj'
+          )
+          $failed = $false
+          foreach ($p in $projects) {
+            Write-Host "=== $p ==="
+            $name = [System.IO.Path]::GetFileNameWithoutExtension($p)
+            dotnet test $p -c Debug --no-build --nologo --logger "trx;LogFileName=$name.trx"
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+        shell: pwsh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: '**/TestResults/*.trx'
+          if-no-files-found: ignore
+
+  integration-tests:
+    # Needs LocalDB / Docker, so it is reported separately and does not gate the build.
+    runs-on: windows-latest
+    continue-on-error: true
+    needs: build-and-test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Restore
+        run: msbuild DapperLibraries.sln -t:restore -p:RestorePackagesConfig=true -m
+
+      - name: SqlServer tests
+        run: dotnet test DapperLibrary.SqlServer.Tests\DapperLibrary.SqlServer.Tests.csproj -c Debug --nologo

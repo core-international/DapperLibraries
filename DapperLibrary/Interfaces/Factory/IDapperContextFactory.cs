@@ -13,7 +13,12 @@ public interface IDapperContextFactory
 
     string DefaultConnectionStringToRead { get; set; }
 
-    List<IDapperContext> DapperContexts { get; }
+    /// <summary>
+    /// The live contexts known to the factory. Entries are held weakly, so a context that the
+    /// caller failed to dispose can still be garbage collected and disappears from this list when
+    /// it is.
+    /// </summary>
+    IList<IDapperContext> DapperContexts { get; }
 
     IDapperContext CreateDapperContext(CloseConnection closeConnection = CloseConnection.WhenDataReaderCloses);
 

@@ -50,7 +50,7 @@ public class ClassificaFastbookHandlerTests
                             ex, ex.ToString(),null);
                     }
 #endif
-                    Assert.Fail(ex.ToString());
+                    throw;
                 }
             }
 

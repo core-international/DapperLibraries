@@ -4,13 +4,28 @@
 	<PropertyGroup>
 		<VersionPrefix>$(DapperLibraryVersion)</VersionPrefix>
 		<SolutionDir Condition="'$(SolutionDir)'==''">$(MSBuildThisFileDirectory)</SolutionDir>
-		<VersionSuffix>7</VersionSuffix>
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<VersionSuffix>9</VersionSuffix>
+		<!--
+			Packing is a publish step, not a side effect of compiling. Every Debug build used to
+			write .nupkg files into the shared Packages feed that this and other repositories
+			restore from, so simply opening the solution and pressing build changed what other
+			builds resolved. Pack explicitly (dotnet pack / MSBuild -t:Pack) or build Release.
+			Override with -p:GeneratePackageOnBuild=true when a local Debug package is wanted.
+		-->
+		<GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'=='' and '$(Configuration)'=='Release'">true</GeneratePackageOnBuild>
+		<GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'==''">false</GeneratePackageOnBuild>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<RepositoryUrl>https://pieroviano@bitbucket.org/pieroviano/dapperlibraries.git</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
-		<NuGetAudit>false</NuGetAudit>
+		<!--
+			Auditing is only suppressed for the legacy targets, where the transitive graph is full
+			of packages that have no fixed version for those TFMs and the noise is unactionable.
+			Modern targets are audited so a published advisory is actually surfaced.
+		-->
+		<NuGetAudit Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">false</NuGetAudit>
+		<NuGetAudit Condition="'$(NuGetAudit)'==''">true</NuGetAudit>
+		<NuGetAuditLevel Condition="'$(NuGetAuditLevel)'==''">high</NuGetAuditLevel>
 		<NoWarn>$(NoWarn);CS1685;CS0463</NoWarn>
 	</PropertyGroup>
 	<ItemGroup>

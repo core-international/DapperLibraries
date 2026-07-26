@@ -3,10 +3,27 @@
   <PropertyGroup>
     <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))' == 'true'">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
     <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))' != 'true'">~/.nuget/packages/</NuGetPackageRoot>
+    <!--
+      Sibling Net4x.* packages are referenced as $(XxxVersion).$(VersionBuildSuffix). A floating
+      "*" means a rebuild of the same commit can resolve different dependency builds, so a release
+      should pin it by passing -p:VersionBuildSuffix=BUILDNUMBER on the command line. The two
+      Release / non-Release conditions that used to sit here both produced "*", so the intent to
+      pin Release was already dead code. The value is now overridable from CI.
+    -->
     <VersionBuildSuffix Condition="'$(Configuration)'!='Release'">*</VersionBuildSuffix>
     <VersionBuildSuffix Condition="'$(Configuration)'=='Release'">*</VersionBuildSuffix>
     <NuGetUtilityVersion Condition="'$(NuGetUtilityVersion)' == ''">2.1.0</NuGetUtilityVersion>
     <DirectoryNuGet>true</DirectoryNuGet>
+    <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))' == 'true'">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
+    <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))' != 'true'">~/.nuget/packages/</NuGetPackageRoot>
+    <VersionBuildSuffix Condition="'$(Configuration)' != 'Release'">*</VersionBuildSuffix>
+    <VersionBuildSuffix Condition="'$(Configuration)' == 'Release'">*</VersionBuildSuffix>
+    <VersionBuildSuffix Condition="'$(VersionBuildSuffix)'==''">*</VersionBuildSuffix>
+    <!--
+      Opt-in reproducible restore. Turn on with -p:UseLockFiles=true, commit the generated
+      packages.lock.json files, then have CI restore in locked mode.
+    -->
+    <RestorePackagesWithLockFile Condition="'$(UseLockFiles)'=='true'">true</RestorePackagesWithLockFile>
     <AggiuntaSTAVersion>1.0.0</AggiuntaSTAVersion>
     <Antlr4Version>4.13.1</Antlr4Version>
     <AntlrPostBuildVersion>1.0.0</AntlrPostBuildVersion>
@@ -28,6 +45,7 @@
     <CefSharpLibraryVersion>2.4.3</CefSharpLibraryVersion>
     <CertificateLibraryVersion>1.0.0</CertificateLibraryVersion>
     <ChromeLibraryVersion>1.0.0</ChromeLibraryVersion>
+    <ChromiumEmbeddedFrameworkRuntimeVersion>135.0.17</ChromiumEmbeddedFrameworkRuntimeVersion>
     <CodeDomExtVersion>2.2.0</CodeDomExtVersion>
     <CodeDomModifierVersion>1.0.0</CodeDomModifierVersion>
     <CodiceFiscaleVersion>1.1.0</CodiceFiscaleVersion>
@@ -37,6 +55,7 @@
     <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
     <ConsoleApp1Version>2.0.12</ConsoleApp1Version>
     <ConsoleApp2Version>1.0.0</ConsoleApp2Version>
+    <ConsumerVersion>1.0.0</ConsumerVersion>
     <CoreLibrarySerilog1514LoggerVersion>1.5.14</CoreLibrarySerilog1514LoggerVersion>
     <CoreLibrarySerilog2100LoggerVersion>2.10.0</CoreLibrarySerilog2100LoggerVersion>
     <CoreLibrarySerilog250LoggerVersion>2.5.0</CoreLibrarySerilog250LoggerVersion>
@@ -65,7 +84,7 @@
     <EntityFramework6Version>6.4.4</EntityFramework6Version>
     <EntityFrameworkLibVersion>1.5.0</EntityFrameworkLibVersion>
     <EntityFrameworkVersion>6.4.4</EntityFrameworkVersion>
-    <EnvironmentLibraryVersion>1.0.0</EnvironmentLibraryVersion>
+    <EnvironmentLibraryVersion>1.0.1</EnvironmentLibraryVersion>
     <ExcelLibraryVersion>1.18.0</ExcelLibraryVersion>
     <FatturaElettronicaVersion>3.2.1</FatturaElettronicaVersion>
     <FluentAssertionsVersion>6.12.2</FluentAssertionsVersion>
@@ -73,6 +92,7 @@
     <FluentValidationVersion>9.2.2</FluentValidationVersion>
     <FormLoggingVersion>1.4.0</FormLoggingVersion>
     <FreeImageDotnetCoreVersion>4.5.0</FreeImageDotnetCoreVersion>
+    <GtkSharpLatestVersion>3.24.24</GtkSharpLatestVersion>
     <GtkSharpVersion>3.24.24</GtkSharpVersion>
     <GtkWindowsFormsExtensionVersion>1.4.2463</GtkWindowsFormsExtensionVersion>
     <GtkWindowsFormsVersion>1.4.2464</GtkWindowsFormsVersion>
@@ -81,6 +101,7 @@
     <HostAppInPanelVersion>1.2.0</HostAppInPanelVersion>
     <HostProcessLibrary>1.0.0</HostProcessLibrary>
     <HostProcessLibraryVersion>1.0.0</HostProcessLibraryVersion>
+    <Html2MarkdownConverterVersion>1.0.0</Html2MarkdownConverterVersion>
     <Html2XhtmlVersion>1.2.0</Html2XhtmlVersion>
     <HtmlCleanerVersion>1.4.0</HtmlCleanerVersion>
     <IdentityApplicationVersion>2.2.0</IdentityApplicationVersion>
@@ -119,6 +140,9 @@
     <MSBuildCommunityTasksVersion>1.6.0</MSBuildCommunityTasksVersion>
     <MsOrNUnitToXunitConverterVersion>1.0.0</MsOrNUnitToXunitConverterVersion>
     <MsTestsToNunitVersion>1.0.0</MsTestsToNunitVersion>
+    <Net20ActionsVersion>1.4.0</Net20ActionsVersion>
+    <Net20LinqBridgeVersion>1.6.0</Net20LinqBridgeVersion>
+    <Net20TypeInfoVersion>1.5.0</Net20TypeInfoVersion>
     <Net30LinqBridgeVersion>1.6.0</Net30LinqBridgeVersion>
     <Net35ActionsVersion>1.4.0</Net35ActionsVersion>
     <Net35BuffersVersion>1.0.0</Net35BuffersVersion>
@@ -134,10 +158,12 @@
     <Net4xConfigurationVersion>1.1.0</Net4xConfigurationVersion>
     <Net4xDataDataSetExtensionsVersion>4.8.0</Net4xDataDataSetExtensionsVersion>
     <Net4xDrawingVersion>4.8.9037</Net4xDrawingVersion>
+    <Net4xDynamicBridgeVersion>1.6.0</Net4xDynamicBridgeVersion>
     <Net4xEntityFramework6Version>6.4.4</Net4xEntityFramework6Version>
     <Net4xEntityFrameworkLibVersion>1.2.0</Net4xEntityFrameworkLibVersion>
     <Net4xEntityFrameworkVersion>6.4.4</Net4xEntityFrameworkVersion>
     <Net4xExtensionsVersion>2.5.0</Net4xExtensionsVersion>
+    <Net4xGtkWindowsFormsVersion>1.3.24</Net4xGtkWindowsFormsVersion>
     <Net4xInternetExplorerVersion>1.5.0</Net4xInternetExplorerVersion>
     <Net4xIoCompressionVersion>1.0.0</Net4xIoCompressionVersion>
     <Net4xIOCompressionVersion>1.0.0</Net4xIOCompressionVersion>
@@ -158,6 +184,7 @@
     <Net4xWshRuntimeVersion>1.0.0</Net4xWshRuntimeVersion>
     <Net4xXmlLinqVersion>1.0.0</Net4xXmlLinqVersion>
     <Net4xXUnit2Version>1.0.0</Net4xXUnit2Version>
+    <Net4xXUnitBridgeTestsVersion>1.0.0</Net4xXUnitBridgeTestsVersion>
     <Net4xXUnitBridgeVersion>1.0.0</Net4xXUnitBridgeVersion>
     <Net4xXUnitVersion>1.0.0</Net4xXUnitVersion>
     <NetClientProgramVersion>1.0.0</NetClientProgramVersion>
@@ -168,7 +195,7 @@
     <NugetOptimizerVersion>1.0.0</NugetOptimizerVersion>
     <NuGetUploaderVersion>1.0.0</NuGetUploaderVersion>
     <NuGetUtilityPocVersion>2.0.12</NuGetUtilityPocVersion>
-    <NuGetUtilityVersion>1.0.7</NuGetUtilityVersion>
+    <NuGetUtilityVersion>1.0.9</NuGetUtilityVersion>
     <NumberConverterLibVersion>1.2.0</NumberConverterLibVersion>
     <NUnitToXunitConverterVersion>1.0.0</NUnitToXunitConverterVersion>
     <ObfuscarVersion>2.2.37</ObfuscarVersion>
@@ -192,6 +219,7 @@
     <PdfToPdfAVersion>1.90.0</PdfToPdfAVersion>
     <PdfViewerLibraryVersion>2.2.0</PdfViewerLibraryVersion>
     <PinnedLibraryVersion>1.3.0</PinnedLibraryVersion>
+    <PrepareProjectsVersion>1.3.24</PrepareProjectsVersion>
     <ProjectFormatLibraryVersion>1.0.0</ProjectFormatLibraryVersion>
     <ProjectsFormatLibraryVersion>1.9.0</ProjectsFormatLibraryVersion>
     <QuestionsLibraryVersion>1.42.0</QuestionsLibraryVersion>
@@ -218,6 +246,7 @@
     <StarbNet8Version>30.0.0</StarbNet8Version>
     <StarbookAppBackEndVersion>1.0.1</StarbookAppBackEndVersion>
     <StarbookAppVersion>1.0.1</StarbookAppVersion>
+    <StarbookWebApiOnlyVersion>1.0.1</StarbookWebApiOnlyVersion>
     <starbVersion>30.0.0</starbVersion>
     <StarbVersion>30.0.0</StarbVersion>
     <SystemCodeDom5Version>5.0.0</SystemCodeDom5Version>
@@ -242,7 +271,9 @@
     <SystemSecurityPermissionsVersion>7.0.0</SystemSecurityPermissionsVersion>
     <SystemSecurityPrincipalWindowsVersion>5.0.0</SystemSecurityPrincipalWindowsVersion>
     <SystemTextEncodingVersion>4.3.0</SystemTextEncodingVersion>
-    <SystemTextJsonVersion>10.0.0</SystemTextJsonVersion>
+    <SystemTextJson10Version>10.0.3</SystemTextJson10Version>
+    <SystemTextJson9Version>9.0.0</SystemTextJson9Version>
+    <SystemTextJsonVersion>6.0.10</SystemTextJsonVersion>
     <TaskSchedulerLibraryVersion>1.3.0</TaskSchedulerLibraryVersion>
     <TestAppVersion>1.2.0</TestAppVersion>
     <TextControlVersion>1.2.0</TextControlVersion>
@@ -254,12 +285,13 @@
     <TouchLibraryVersion>1.2.0</TouchLibraryVersion>
     <UnitTestLibrary>1.2.0</UnitTestLibrary>
     <UnitTestLibraryVersion>1.3.1</UnitTestLibraryVersion>
-    <UpdateLibraryPocnet8windowsVersion>1.30.0</UpdateLibraryPocnet8windowsVersion>
-    <UpdateLibraryPoCnet8windowsVersion>1.30.0</UpdateLibraryPoCnet8windowsVersion>
-    <UpdateLibraryPocVersion>1.30.0</UpdateLibraryPocVersion>
-    <UpdateLibraryPoCVersion>1.30.0</UpdateLibraryPoCVersion>
-    <UpdateLibraryVersion>1.32.0</UpdateLibraryVersion>
+    <UpdateLibraryPocnet8windowsVersion>1.32.1</UpdateLibraryPocnet8windowsVersion>
+    <UpdateLibraryPoCnet8windowsVersion>1.32.1</UpdateLibraryPoCnet8windowsVersion>
+    <UpdateLibraryPocVersion>1.32.1</UpdateLibraryPocVersion>
+    <UpdateLibraryPoCVersion>1.32.1</UpdateLibraryPoCVersion>
+    <UpdateLibraryVersion>1.32.1</UpdateLibraryVersion>
     <UploadPackagesVersion>1.2.0</UploadPackagesVersion>
+    <UtilitiesVersion>1.3.24</UtilitiesVersion>
     <UtilityLibraryVersion>1.5.1</UtilityLibraryVersion>
     <ValuesFromSelectVersion>2.2.0</ValuesFromSelectVersion>
     <VbHelpersVersion>1.2.0</VbHelpersVersion>

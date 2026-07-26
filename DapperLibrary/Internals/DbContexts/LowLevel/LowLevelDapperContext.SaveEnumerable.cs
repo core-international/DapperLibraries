@@ -54,7 +54,8 @@ internal partial class LowLevelDapperContext
                 parent.ConnectionStrings.Current.ConnectionString, values, commandText, parameters, tableName);
         }
 
-        throw new InvalidOperationException();
+        throw new InvalidOperationException(
+            "The context has no ConnectionStrings collection, so the current connection string cannot be resolved.");
     }
 
     public int SaveEnumerable<T>(string connectionStringName, IEnumerable<T> values,
@@ -108,7 +109,8 @@ internal partial class LowLevelDapperContext
             queryAsync?.ToDataTable();
         if (originalTable == null)
         {
-            throw new InvalidOperationException();
+            throw new InvalidOperationException(
+                $"The query for '{tableName}' returned no result set, so the enumerable cannot be saved.");
         }
 
         originalTable.TableName = tableName;

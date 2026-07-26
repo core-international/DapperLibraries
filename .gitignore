@@ -289,3 +289,12 @@ __pycache__/
 *.xsd.cs
 obfuscar.xml
 /Directory.Nuget.json
+
+# Generated MSBuild artifact produced by "msbuild solution.sln" - not a source file.
+*.sln.metaproj
+*.sln.metaproj.tmp
+
+# Local secret overrides. Committed appsettings.json files must contain placeholders only:
+# an Azure SQL password and an OAuth client secret were previously committed here.
+appsettings.*.local.json
+secrets.json

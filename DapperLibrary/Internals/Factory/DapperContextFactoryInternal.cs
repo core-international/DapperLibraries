@@ -97,11 +97,14 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
                 ((ContextCreator)contextCreator).RaiseCreatingConnection(connectionStringSettings);
             if (cancelValueEventArgs.Cancel)
             {
-                throw new InvalidOperationException();
+                throw new InvalidOperationException(
+                    "Creation of the DapperContext was cancelled by a CreatingConnection handler.");
             }
 
             var context = contextCreator.CreateContext.Invoke(cancelValueEventArgs.Value);
-            var dapperContext = context ?? throw new InvalidOperationException();
+            var dapperContext = context ?? throw new InvalidOperationException(
+                "The registered context creator returned no DapperContext. Check that Use()/UseOnce() " +
+                "was called for the intended provider and that the connection string name resolves.");
             ((DapperContext)dapperContext).Disposed +=
                 new DapperContextDefaultDisposeHandler(this, ((DapperContext)dapperContext).GetConnectionString())
                     .DapperContext_Disposed;
@@ -109,13 +112,15 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
             return dapperContext;
         }
 
-        throw new ArgumentException(nameof(contextCreator));
+        throw new ArgumentException(
+            @"No context creator with a CreateContext delegate is registered. Call <Provider>DapperContext.Use() first.",
+            nameof(contextCreator));
     }
 
     public ContextCreator? ContextCreator { get; set; }
     public string? DefaultConnectionString { get; set; }
     public string DefaultConnectionStringToRead { get; set; } = "ConnectionString";
-    public List<IDapperContext> DapperContexts { get; } = new();
+    public IList<IDapperContext> DapperContexts { get; } = new WeakDapperContextList();
 
     public ContextCreator EnsureContextCreator(string? connectionString, string? providerName,
         Func<DapperConnectionStringSettings, DapperContext> createDapperContext)
