@@ -4,7 +4,7 @@
 	<PropertyGroup>
 		<VersionPrefix>$(DapperLibraryVersion)</VersionPrefix>
 		<SolutionDir Condition="'$(SolutionDir)'==''">$(MSBuildThisFileDirectory)</SolutionDir>
-		<VersionSuffix>9</VersionSuffix>
+		<VersionSuffix>$([System.DateTime]::Now.ToString("yy"))$([System.DateTime]::Now.DayOfYear.ToString("000"))</VersionSuffix>
 		<!--
 			Packing is a publish step, not a side effect of compiling. Every Debug build used to
 			write .nupkg files into the shared Packages feed that this and other repositories
@@ -14,6 +14,7 @@
 		-->
 		<GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'=='' and '$(Configuration)'=='Release'">true</GeneratePackageOnBuild>
 		<GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'==''">false</GeneratePackageOnBuild>
+		<MinimalDirectoryNuGetProps>true</MinimalDirectoryNuGetProps>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<RepositoryUrl>https://pieroviano@bitbucket.org/pieroviano/dapperlibraries.git</RepositoryUrl>
