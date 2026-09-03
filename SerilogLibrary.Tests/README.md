@@ -1,1 +1,0 @@
-SerilogLibrary.Test

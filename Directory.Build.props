@@ -30,6 +30,6 @@
 		<NoWarn>$(NoWarn);CS1685;CS0463</NoWarn>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Microsoft.SourceLink.Bitbucket.Git" Condition="'$(Configuration)' == 'Release'" Version="8.0.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+		<PackageReference Include="Microsoft.SourceLink.Bitbucket.Git" Condition="'$(Configuration)' == 'Release'" Version="10.0.400" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
 	</ItemGroup>
 </Project>

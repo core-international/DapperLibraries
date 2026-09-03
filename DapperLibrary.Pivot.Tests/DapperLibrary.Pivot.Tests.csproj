@@ -23,7 +23,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\DapperLibrary.Pivot\Pivot.csproj" />
+		<ProjectReference Include="..\DapperLibrary.Pivot\DapperLibrary.Pivot.csproj" />
 		<ProjectReference Include="..\DapperLibrary.Tests\DapperLibrary.Tests.csproj" />
 	</ItemGroup>
 
