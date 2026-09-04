@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.props')" />
+    <PropertyGroup>
+        <PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
+        <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+        <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+        <TargetFrameworks>net48;net8.0</TargetFrameworks>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <SignAssembly>True</SignAssembly>
+        <AssemblyOriginatorKeyFile>..\..\SignKey.snk</AssemblyOriginatorKeyFile>
+        <NoWarn>$(NoWarn);CS1685;CS0436</NoWarn>
+        <!--<OutputType>Exe</OutputType>-->
+    </PropertyGroup>
+    <ItemGroup Condition="'$(TargetFramework)'!='net48'">
+        <OpenApiReference Include="OpenAPIs\RestNet8.v1.json" ClassName="RestNet8Client" OutputPath="..\Properties\RestNet8.cs" Namespace="RestNet8">
+            <SourceUri>http://localhost:5000/openapi/v1.json</SourceUri>
+        </OpenApiReference>
+        <OpenApiReference Include="OpenAPIs\RestNet6.v1.json" ClassName="RestNet6Client" OutputPath="..\Properties\RestNet6.cs" Namespace="RestNet6">
+            <SourceUri>http://localhost:5002/swagger/v1/swagger.json</SourceUri>
+        </OpenApiReference>
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Remove="Program.cs" />
+        <Compile Include="..\DapperLibrary.Tests\RestClient\Rest6ApiFixture.cs" Link="Rest6ApiFixture.cs" />
+        <Compile Include="..\DapperLibrary.Tests\RestClient\Rest8ApiFixture.cs" Link="Rest8ApiFixture.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.ApiDescription.Client" Version="7.0.2" PrivateAssets="all" />
+        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
+        <PackageReference Include="NSwag.ApiDescription.Client" Version="13.0.5" PrivateAssets="all" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+        <PackageReference Include="Net4x.AsyncBridge" Version="$(Net4xAsyncBridgeVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Net4x.BaseTypes" Version="$(Net4xBaseTypesVersion).$(VersionBuildSuffix)" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.0" Condition="'$(TargetFramework)'=='net8.0'" />
+    </ItemGroup>
+    <ItemGroup>
+        <Reference Include="System.Net.Http" Condition="'$(TargetFramework)'=='net48'" />
+        <Reference Include="System.ComponentModel.DataAnnotations" Condition="'$(TargetFramework)'=='net48'" />
+    </ItemGroup>
+    <PropertyGroup>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+    </ItemGroup>
+    <ItemGroup>
+        <Folder Include="Properties\" />
+    </ItemGroup>
+    <Import Project="$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets" Condition="Exists('$(NuGetPackageRoot)net4x.nugetutility/$(NuGetUtilityVersion)/build/NuGet.Utility.targets')" />
+</Project>

@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net6.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>latest</LangVersion>
+		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+		<NoWarn>$(NoWarn);$(NoWarn);NETSDK1138</NoWarn>
+		<WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+		<IsPublishable>false</IsPublishable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Source\DapperLibrary.Extensions.DependencyInjection\DapperLibrary.Extensions.DependencyInjection.csproj" />
+		<ProjectReference Include="..\..\Source\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj" />
+	</ItemGroup>
+
+</Project>

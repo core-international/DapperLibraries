@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.0.11205.157
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Base", "DapperLibrary\DapperLibrary.Base.csproj", "{5F81D8F7-9A88-448F-AB98-C934C769F9C8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Base", "Source\DapperLibrary\DapperLibrary.Base.csproj", "{5F81D8F7-9A88-448F-AB98-C934C769F9C8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{4F9AF043-9CB9-4135-9ADE-0712FF659F76}"
 EndProject
@@ -15,77 +15,77 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Nuget.Config = Nuget.Config
 	EndProjectSection
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SqlServer.Tests", "DapperLibrary.SqlServer.Tests\DapperLibrary.SqlServer.Tests.csproj", "{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SqlServer.Tests", "Tests\DapperLibrary.SqlServer.Tests\DapperLibrary.SqlServer.Tests.csproj", "{3FBE9108-A95D-473D-AD71-A4CCA4DB293A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Tests", "DapperLibrary.Tests\DapperLibrary.Tests.csproj", "{17862483-5D15-4EC7-88BF-1A11699BEE9C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Tests", "Tests\DapperLibrary.Tests\DapperLibrary.Tests.csproj", "{17862483-5D15-4EC7-88BF-1A11699BEE9C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SqlServer", "DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj", "{3724AAD4-6A2F-47D1-9311-D5867106993A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SqlServer", "Source\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj", "{3724AAD4-6A2F-47D1-9311-D5867106993A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.OleDb", "DapperLibrary.OleDb\DapperLibrary.OleDb.csproj", "{0E7E2599-FF91-4007-A0B7-B762C18D9D85}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.OleDb", "Source\DapperLibrary.OleDb\DapperLibrary.OleDb.csproj", "{0E7E2599-FF91-4007-A0B7-B762C18D9D85}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Generic", "DapperLibrary.Generic\DapperLibrary.Generic.csproj", "{ACFA0445-92DE-45B4-A201-0489BA371C5A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Generic", "Source\DapperLibrary.Generic\DapperLibrary.Generic.csproj", "{ACFA0445-92DE-45B4-A201-0489BA371C5A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.MockSqlServer", "DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj", "{162CFBA4-A038-414C-A52F-FD98FC624499}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.MockSqlServer", "Source\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj", "{162CFBA4-A038-414C-A52F-FD98FC624499}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Installation", "DapperLibrary.Installation\DapperLibrary.Installation.csproj", "{9733C63E-C08B-43E8-A6E8-AB169C32BE63}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Installation", "Source\DapperLibrary.Installation\DapperLibrary.Installation.csproj", "{9733C63E-C08B-43E8-A6E8-AB169C32BE63}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Extensions.Archive", "DapperLibrary.Archive\DapperLibrary.Extensions.Archive.csproj", "{90C39741-B717-453E-8766-45A7A149D352}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Extensions.Archive", "Source\DapperLibrary.Archive\DapperLibrary.Extensions.Archive.csproj", "{90C39741-B717-453E-8766-45A7A149D352}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.StatementBuilder", "DapperLibrary.StatementBuilder\DapperLibrary.StatementBuilder.csproj", "{4C2E5B5C-B945-4BD4-889C-7E17EDA7A23F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.StatementBuilder", "Source\DapperLibrary.StatementBuilder\DapperLibrary.StatementBuilder.csproj", "{4C2E5B5C-B945-4BD4-889C-7E17EDA7A23F}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.MergeUtility", "DapperLibrary.MergeUtility\DapperLibrary.MergeUtility.csproj", "{E0C901E4-E802-46CB-B48F-C1847318A23A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.MergeUtility", "Source\DapperLibrary.MergeUtility\DapperLibrary.MergeUtility.csproj", "{E0C901E4-E802-46CB-B48F-C1847318A23A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.InMemory", "DapperLibrary.InMemory\DapperLibrary.InMemory.csproj", "{BC528659-87CE-4404-98C6-92A44B1594D1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.InMemory", "Source\DapperLibrary.InMemory\DapperLibrary.InMemory.csproj", "{BC528659-87CE-4404-98C6-92A44B1594D1}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.InMemory.Tests", "DapperLibrary.InMemory.Tests\DapperLibrary.InMemory.Tests.csproj", "{544F7F9A-B541-4155-846D-3CC9D13D7143}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.InMemory.Tests", "Tests\DapperLibrary.InMemory.Tests\DapperLibrary.InMemory.Tests.csproj", "{544F7F9A-B541-4155-846D-3CC9D13D7143}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SQLite", "DapperLibrary.SQLite\DapperLibrary.SQLite.csproj", "{3F1002BB-2CC2-4F0D-90B0-2467028012B6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.SQLite", "Source\DapperLibrary.SQLite\DapperLibrary.SQLite.csproj", "{3F1002BB-2CC2-4F0D-90B0-2467028012B6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DapperLibraries", "DapperLibraries", "{82115E0C-FE41-4989-BDDB-01F9A034FC18}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DapperLibraries", "DapperLibraries", "{041B9BE4-F117-42AB-8E28-782FD5B3911D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Pivot", "DapperLibrary.Pivot\DapperLibrary.Pivot.csproj", "{F1109C8C-7FB9-48D8-B378-AA635BD045B5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Pivot", "Source\DapperLibrary.Pivot\DapperLibrary.Pivot.csproj", "{F1109C8C-7FB9-48D8-B378-AA635BD045B5}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Mock", "DapperLibrary.Mock\DapperLibrary.Mock.csproj", "{53B50F49-E91D-462B-8CF1-86B23A2F191E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Mock", "Source\DapperLibrary.Mock\DapperLibrary.Mock.csproj", "{53B50F49-E91D-462B-8CF1-86B23A2F191E}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Pivot.Tests", "DapperLibrary.Pivot.Tests\DapperLibrary.Pivot.Tests.csproj", "{873C506C-327D-4BC7-9EE6-48E719D58C3D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Pivot.Tests", "Tests\DapperLibrary.Pivot.Tests\DapperLibrary.Pivot.Tests.csproj", "{873C506C-327D-4BC7-9EE6-48E719D58C3D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Installation.Tests", "DapperLibrary.Installation.Tests\DapperLibrary.Installation.Tests.csproj", "{0CD91354-E615-4EE9-963A-440069DB1996}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Installation.Tests", "Tests\DapperLibrary.Installation.Tests\DapperLibrary.Installation.Tests.csproj", "{0CD91354-E615-4EE9-963A-440069DB1996}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.SQLite.Tests", "DapperLibrary.SQLite.Tests\DapperLibrary.SQLite.Tests.csproj", "{84F71BEE-FA4E-40E8-9995-39EA5DD0EE01}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.SQLite.Tests", "Tests\DapperLibrary.SQLite.Tests\DapperLibrary.SQLite.Tests.csproj", "{84F71BEE-FA4E-40E8-9995-39EA5DD0EE01}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Postgres", "DapperLibrary.Postgres\DapperLibrary.Postgres.csproj", "{16200CA1-CDC0-65CA-0E04-854579715715}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Postgres", "Source\DapperLibrary.Postgres\DapperLibrary.Postgres.csproj", "{16200CA1-CDC0-65CA-0E04-854579715715}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.MySql", "DapperLibrary.MySql\DapperLibrary.MySql.csproj", "{530D8308-CAB2-11A6-15D2-BBCD01D6CD94}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.MySql", "Source\DapperLibrary.MySql\DapperLibrary.MySql.csproj", "{530D8308-CAB2-11A6-15D2-BBCD01D6CD94}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Firebird", "DapperLibrary.Firebird\DapperLibrary.Firebird.csproj", "{C4E206CD-4683-E49F-02B6-ECE0BD29E9CA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Firebird", "Source\DapperLibrary.Firebird\DapperLibrary.Firebird.csproj", "{C4E206CD-4683-E49F-02B6-ECE0BD29E9CA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Oracle", "DapperLibrary.Oracle\DapperLibrary.Oracle.csproj", "{C58BB179-A1C8-EBF0-0EF1-FB5952DEC470}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Oracle", "Source\DapperLibrary.Oracle\DapperLibrary.Oracle.csproj", "{C58BB179-A1C8-EBF0-0EF1-FB5952DEC470}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Merge.Tests", "DapperLibrary.Merge.Tests\DapperLibrary.Merge.Tests.csproj", "{9A8E9B9B-0E82-4E4B-AE89-AB04A93B7BE4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Merge.Tests", "Tests\DapperLibrary.Merge.Tests\DapperLibrary.Merge.Tests.csproj", "{9A8E9B9B-0E82-4E4B-AE89-AB04A93B7BE4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Extensions.DependencyInjection", "DapperLibrary.Extensions.DependencyInjection\DapperLibrary.Extensions.DependencyInjection.csproj", "{95DFDCCC-CC07-4C5A-912C-BA216A3D08C2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Extensions.DependencyInjection", "Source\DapperLibrary.Extensions.DependencyInjection\DapperLibrary.Extensions.DependencyInjection.csproj", "{95DFDCCC-CC07-4C5A-912C-BA216A3D08C2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibraryRestNet8", "DapperLibraryRest\DapperLibraryRestNet8.csproj", "{E06C4F71-B79E-454F-9E3D-4FF1C1EFD8A6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibraryRestNet8", "Tests\DapperLibraryRest\DapperLibraryRestNet8.csproj", "{E06C4F71-B79E-454F-9E3D-4FF1C1EFD8A6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibraryRestNet6", "DapperLibraryRestNet6\DapperLibraryRestNet6.csproj", "{5403EFC2-F188-4128-B268-20852D986E6E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibraryRestNet6", "Tests\DapperLibraryRestNet6\DapperLibraryRestNet6.csproj", "{5403EFC2-F188-4128-B268-20852D986E6E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Extensions", "Extensions", "{1D4FE5E8-7993-4643-9B3C-2DA266A8F9C6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Docker.Tests", "DapperLibrary.Docker.Tests\DapperLibrary.Docker.Tests.csproj", "{05338A8C-6CB6-4B27-B104-DEE746378714}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Docker.Tests", "Tests\DapperLibrary.Docker.Tests\DapperLibrary.Docker.Tests.csproj", "{05338A8C-6CB6-4B27-B104-DEE746378714}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Docker", "DapperLibrary.Docker\DapperLibrary.Docker.csproj", "{2AE5C39D-D106-4BA2-A987-057C81CAE028}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Docker", "Source\DapperLibrary.Docker\DapperLibrary.Docker.csproj", "{2AE5C39D-D106-4BA2-A987-057C81CAE028}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Odbc", "DapperLibrary.Odbc\DapperLibrary.Odbc.csproj", "{837FE3B5-AC69-216C-0D87-F3A4655BECC9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Odbc", "Source\DapperLibrary.Odbc\DapperLibrary.Odbc.csproj", "{837FE3B5-AC69-216C-0D87-F3A4655BECC9}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PoC", "PoC", "{47941D37-F7CE-4618-96D6-A3EF33FBFA3B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Extensions.Base", "DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj", "{B14E85EA-2F01-4BBE-BD52-39D98E6CC12B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Extensions.Base", "Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj", "{B14E85EA-2F01-4BBE-BD52-39D98E6CC12B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utility", "Utility", "{DCF7A4D5-3774-420D-99FE-37390E77F954}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestClient", "RestClient\RestClient.csproj", "{E977CA72-46BB-F80C-EC49-AABEADB41C8D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestClient", "Tests\RestClient\RestClient.csproj", "{E977CA72-46BB-F80C-EC49-AABEADB41C8D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
