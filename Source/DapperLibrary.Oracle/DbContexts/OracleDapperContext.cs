@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
 using DapperLibrary.DbContexts;
@@ -99,5 +99,16 @@ public class OracleDapperContext : DapperContext
         {
             e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
+    }
+
+    /// <summary>
+    /// Builds a context around a connection the caller already owns, by way of
+    /// <see cref="OracleConnectionExtension.ToDapperContext" />. The cast never takes ownership: disposing the
+    /// context leaves the connection open. Call <c>ToDapperContext(true)</c> when the context
+    /// should close it instead.
+    /// </summary>
+    public static explicit operator OracleDapperContext(OracleConnection connection)
+    {
+        return connection.ToDapperContext();
     }
 }

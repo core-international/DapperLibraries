@@ -32,7 +32,7 @@ public static partial class DropTableIfExistsExtension
 
         public async Task<string?> DropTableIfExistsAsync(DataTable? dataTable)
         {
-            return await DropTableIfExistsAsync(customConnection, 
+            return await DropTableIfExistsAsync(customConnection,
                 dataTable?.TableName ?? string.Empty);
         }
     }
@@ -51,12 +51,13 @@ public static partial class DropTableIfExistsExtension
                 {
                     CacheUtility.Instance.RemoveValueFromCacheContaining(tableName,
 #pragma warning disable CS8604 // Possible null reference argument.
-                        customConnection.Context.ConnectionStrings.Current.ConnectionString);
+                            customConnection.Context.ConnectionStrings.Current.ConnectionString);
 #pragma warning restore CS8604 // Possible null reference argument.
                     CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{tableName}");
                 }
 
                 CacheUtility.Instance.RemoveValueFromCache("Tables");
+                CacheUtility.RemoveSchemaListingsFromCache();
                 return commandText;
             }
 

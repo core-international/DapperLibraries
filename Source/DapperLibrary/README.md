@@ -77,6 +77,13 @@ DapperLibrary exposes a typed, convenient schema inspection surface through `IDa
   - `PrimaryKeyColumnNames` � indexer `PrimaryKeyColumnNames[tableName]` returns the primary key column names.
   - `SchemaTableTypes` � indexer `SchemaTableTypes[tableName]` returns an array of rich `SchemaTable` descriptors.
   - `UniqueKeyColumnNames` � indexer `UniqueKeyColumnNames[tableName]` returns unique columns.
+  - `TableNames` - property (not an indexer) returning the names of the tables of the database reached through the connection string the schema is bound to. Views are excluded.
+  - `ViewNames` - property returning the names of the views.
+  - `ProcedureNames` - property returning the names of the stored procedures. Functions are excluded, and an engine without stored procedures (SQLite) reports none rather than failing.
+  - `IndexNames` - indexer `IndexNames[tableName]` returns the indexes defined on a table.
+  - `ViewColumnNames` - indexer `ViewColumnNames[viewName]` returns the columns a view exposes (the columns the view declares, not the base-table columns it is built from).
+  - `IndexColumnNames` - indexer `IndexColumnNames[indexName]`, or `IndexColumnNames[tableName, indexName]` where index names repeat across tables, returns the indexed columns in index order.
+  - `ParameterNames` / `ParameterTypes` - indexers keyed by stored-procedure name, returning the parameter names and their CLR types in declaration order. The two arrays are position-aligned. A database type the provider's model does not describe comes back as `object`.
   - `AllowDbNull`, `ColumnOrdinal`, `ColumnSize`, `ColumnType`, `NumericPrecision`, `NumericScale`, `ProviderType` � each type exposes indexers with either a `(tableName, columnName)` or `(tableName, index)` overload for convenience.
 
 Usage examples:
@@ -84,13 +91,17 @@ Usage examples:
 - Read column names: `var names = context.Schema.ColumnNames["Orders"];`
 - Inspect column type: `var dt = context.Schema.ColumnType["Orders", "OrderDate"];`
 - Read identity ordinal: `var idx = context.Schema.IdentityColumnIndex["Orders"];`
+- List the tables of the database: `var tables = context.Schema.TableNames;` (or `context["OtherDb"].Schema.TableNames` for a named connection)
+- List views and procedures: `var views = context.Schema.ViewNames;`, `var procs = context.Schema.ProcedureNames;`
+- Inspect an index: `var cols = context.Schema.IndexColumnNames["IX_Orders_Date"];`
+- Inspect a procedure signature: `var names = context.Schema.ParameterNames["spGetOrders"]; var types = context.Schema.ParameterTypes["spGetOrders"];`
 
 With-connection overloads
 - The schema helper types have constructors that accept a `connectionStringName`. When a helper is initialized with a connection string the indexers call `*WithConnection` variants internally (for example `GetSchemaTableWithConnection`) so you can query schema on a different named connection via `context.SchemaWithConnection(name)`-style factories (the library exposes ways to build schema helpers bound to a named connection).
 
 Caching behavior
 - Reading schema metadata is relatively expensive; the library caches schema reads internally to avoid repeating database queries.
-- Under the hood the schema helpers call `GetSchemaTableWithConnection(...)`, which uses `CacheUtility.Instance.GetValueFromCache` with a cache key typically built from the resolved connection string and the table name. Common cache keys follow the pattern: `${connectionString}_${tableName}_SchemaTable`, `${connectionString}_${tableName}_ColumnNames`, etc.
+- Under the hood the schema helpers call `GetSchemaTableWithConnection(...)`, which uses `CacheUtility.Instance.GetValueFromCache` with a cache key typically built from the resolved connection string and the table name. Common cache keys follow the pattern: `${connectionString}_${tableName}_SchemaTable`, `${connectionString}_${tableName}_ColumnNames`, etc. The object listings (`TableNames`, `ViewNames`, `ProcedureNames`, `IndexNames`, `ViewColumnNames`, `IndexColumnNames`, `ParameterNames`, `ParameterTypes`) and the raw provider metadata collections they read are cached under keys carrying `_SchemaListing_`, and every create/drop table path evicts all of them at once.
 - Cache entries include the computed `SchemaTable[]`, column names arrays and other derived values. The cache reduces round-trips and speeds up repeated metadata inspection.
 
 Cache invalidation

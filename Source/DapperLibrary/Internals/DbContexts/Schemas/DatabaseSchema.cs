@@ -21,6 +21,11 @@ internal class DatabaseSchema: ISchema
         NumericPrecision = new NumericPrecision(dapperContext);
         NumericScale = new NumericScale(dapperContext);
         ProviderType = new ProviderType(dapperContext);
+        IndexNames = new IndexNames(dapperContext);
+        ViewColumnNames = new ViewColumnNames(dapperContext);
+        IndexColumnNames = new IndexColumnNames(dapperContext);
+        ParameterNames = new ParameterNames(dapperContext);
+        ParameterTypes = new ParameterTypes(dapperContext);
     }
 
     public DatabaseSchema(DapperContext dapperContext, string connectionStringName)
@@ -40,6 +45,11 @@ internal class DatabaseSchema: ISchema
         NumericPrecision = new NumericPrecision(dapperContext, connectionStringName);
         NumericScale = new NumericScale(dapperContext, connectionStringName);
         ProviderType = new ProviderType(dapperContext, connectionStringName);
+        IndexNames = new IndexNames(dapperContext, connectionStringName);
+        ViewColumnNames = new ViewColumnNames(dapperContext, connectionStringName);
+        IndexColumnNames = new IndexColumnNames(dapperContext, connectionStringName);
+        ParameterNames = new ParameterNames(dapperContext, connectionStringName);
+        ParameterTypes = new ParameterTypes(dapperContext, connectionStringName);
     }
 
     public ColumnNames ColumnNames { get; }
@@ -56,8 +66,24 @@ internal class DatabaseSchema: ISchema
     public NumericScale NumericScale { get; }
     public ProviderType ProviderType { get; }
 
+    public IndexNames IndexNames { get; }
+    public ViewColumnNames ViewColumnNames { get; }
+    public IndexColumnNames IndexColumnNames { get; }
+    public ParameterNames ParameterNames { get; }
+    public ParameterTypes ParameterTypes { get; }
+
     public string[] TableNames =>
         !string.IsNullOrEmpty(connectionStringName)
             ? dapperContext.DapperSchema.GetTableNames(connectionStringName!)
             : dapperContext.DapperSchema.GetTableNames();
+
+    public string[] ViewNames =>
+        !string.IsNullOrEmpty(connectionStringName)
+            ? dapperContext.DapperSchema.GetViewNames(connectionStringName!)
+            : dapperContext.DapperSchema.GetViewNames();
+
+    public string[] ProcedureNames =>
+        !string.IsNullOrEmpty(connectionStringName)
+            ? dapperContext.DapperSchema.GetProcedureNames(connectionStringName!)
+            : dapperContext.DapperSchema.GetProcedureNames();
 }

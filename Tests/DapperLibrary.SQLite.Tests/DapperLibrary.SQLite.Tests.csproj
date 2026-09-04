@@ -5,7 +5,7 @@
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<IsPublishable>false</IsPublishable>
 		<IsTestProject>true</IsTestProject>
-		<TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+		<TargetFrameworks>net8.0-windows</TargetFrameworks>
 		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
@@ -41,6 +41,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.SQLite\DapperLibrary.SQLite.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.Base.csproj" />
 	</ItemGroup>

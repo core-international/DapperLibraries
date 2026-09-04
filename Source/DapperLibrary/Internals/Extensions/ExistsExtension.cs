@@ -42,6 +42,7 @@ internal static class ExistsExtension
             CacheUtility.Instance.RemoveValueFromCache($"TablesConstraints_{tableName}");
         }
         CacheUtility.Instance.RemoveValueFromCache("Tables");
+        CacheUtility.RemoveSchemaListingsFromCache();
         if (notOpen)
         {
             connection.CloseConnection();

@@ -18,4 +18,21 @@ public class OdbcDapperContext : DapperContext
     {
     }
 
+    /// <summary>
+    /// Binds the context to one named connection string, as every other provider's context does.
+    /// </summary>
+    public OdbcDapperContext(DapperConnectionStringSettings? alias) : base(new OdbcProviderFactory(), alias, dapperConfigurationManager)
+    {
+    }
+
+    /// <summary>
+    /// Builds a context around a connection the caller already owns, by way of
+    /// <see cref="OdbcConnectionExtension.ToDapperContext" />. The cast never takes ownership: disposing the
+    /// context leaves the connection open. Call <c>ToDapperContext(true)</c> when the context
+    /// should close it instead.
+    /// </summary>
+    public static explicit operator OdbcDapperContext(OdbcConnection connection)
+    {
+        return connection.ToDapperContext();
+    }
 }

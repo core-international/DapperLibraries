@@ -35,6 +35,15 @@ internal class Behavior : IDisposable, ICommandBehaviorHelper
                     // so the previous DataReader != null guard leaked the common case: the
                     // connection stayed checked out of the pool and Connections.Clear() below
                     // dropped the only handle to it.
+                    //
+                    // A borrowed connection is the exception: the caller opened it, handed it to
+                    // the context to work through, and goes on using it afterwards. It is dropped
+                    // from the tracking list without being closed.
+                    if (!tuple.OwnsConnection)
+                    {
+                        continue;
+                    }
+
                     CloseAndDispose(tuple);
                 }
             }

@@ -35,6 +35,16 @@ internal static class DbDataReaderExtension
         var dapperContextCommandBehaviorContainer = 
             ((DapperContext)dapperContext).Behavior;
         var connection = dapperContextCommandBehaviorContainer.Connections[keyValuePair.Key];
-        connection.Remove(firstOrDefault!);
+        if (firstOrDefault!.OwnsConnection)
+        {
+            connection.Remove(firstOrDefault);
+        }
+        else
+        {
+            // A borrowed connection stays tracked once its reader is done: the caller lent it for
+            // the whole life of the context, and untracking it here would make the next operation
+            // open a second connection to a database only this one can reach.
+            firstOrDefault.DataReader = null;
+        }
     }
 }

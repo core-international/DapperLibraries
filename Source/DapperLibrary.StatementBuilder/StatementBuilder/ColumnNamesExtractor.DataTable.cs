@@ -32,7 +32,10 @@ namespace DapperLibrary.StatementBuilder
                 new WritableTuple<string, object>[tableContainingNames.Columns.Count];
             for (var i = 0; i < tableContainingNames.Columns.Count; i++)
             {
-                tableContainingNamesColumnNames[i].Item1 = tableContainingNames.Columns[i].ColumnName;
+                // WritableTuple<,> is a reference type, so the slots of a freshly allocated array are
+                // null: each pair has to be created before its name can be set.
+                tableContainingNamesColumnNames[i] =
+                    new WritableTuple<string, object>(tableContainingNames.Columns[i].ColumnName, null);
             }
 
             return ExtractDefaultColumnNames(tableContainingNamesColumnNames);

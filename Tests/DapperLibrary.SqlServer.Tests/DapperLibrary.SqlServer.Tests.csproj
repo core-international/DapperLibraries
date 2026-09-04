@@ -30,7 +30,6 @@
 		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.Base.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj" />
-		<ProjectReference Include="..\..\Source\DependencyInjectionLibrary\DependencyInjectionLibrary.csproj" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)'=='net6.0-windows'">

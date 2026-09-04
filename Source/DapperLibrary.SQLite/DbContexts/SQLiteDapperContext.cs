@@ -73,4 +73,14 @@ public class SQLiteDapperContext : DapperContext
     {
     }
 
+    /// <summary>
+    /// Builds a context around a connection the caller already owns, by way of
+    /// <see cref="SQLiteConnectionExtension.ToDapperContext" />. The cast never takes ownership: disposing the
+    /// context leaves the connection open. Call <c>ToDapperContext(true)</c> when the context
+    /// should close it instead.
+    /// </summary>
+    public static explicit operator SQLiteDapperContext(SQLiteConnection connection)
+    {
+        return connection.ToDapperContext();
+    }
 }

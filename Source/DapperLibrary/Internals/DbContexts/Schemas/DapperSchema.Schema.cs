@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using DapperLibrary.Cache;
@@ -123,67 +122,25 @@ internal partial class DapperSchema
 
     public string[] GetTableNames(string connectionStringName)
     {
-        var tableNames = CacheUtility.Instance.GetValueFromCache(
-            $"{dapperContext.ConnectionStrings[connectionStringName].ConnectionString}_TableNames",
-            () =>
-            {
-                var connection = dapperContext.CreateConnection(connectionStringName);
-                var wasClosed = connection.State != ConnectionState.Open;
-                if (wasClosed)
-                {
-                    connection.OpenConnection();
-                }
-
-                try
-                {
-                    // The "Tables" collection is the only table listing every ADO.NET provider is
-                    // required to expose, but neither its column order nor its column names are
-                    // fixed, so the name and type columns are located by inspection rather than by
-                    // ordinal - the same heuristic DbConnection.TableExistsAsync already relies on.
-                    var schemaTable = connection.GetSchema("Tables");
-                    var columnNames = schemaTable.Columns.Cast<DataColumn>()
-                        .Select(c => c.ColumnName?.ToLowerInvariant() ?? string.Empty).ToList();
-
-                    var nameColumnIndex = FindTableNameColumnIndex(columnNames);
-                    if (nameColumnIndex == -1)
-                    {
-                        return new string[0];
-                    }
-
-                    var typeColumnIndex = columnNames.FindIndex(c => c.Contains("type"));
-
-                    return schemaTable.Rows.Cast<DataRow>()
-                        .Where(row => typeColumnIndex == -1 || !IsView(row[typeColumnIndex]))
-                        .Select(row => Convert.ToString(row.GetValue(nameColumnIndex)))
-                        .Where(name => !name.IsNullOrWhiteSpace())
-                        .ToArray()!;
-                }
-                finally
-                {
-                    if (wasClosed)
-                    {
-                        connection.CloseConnection();
-                    }
-                }
-            });
-        return tableNames ?? new string[0];
-    }
-
-    private static int FindTableNameColumnIndex(List<string> columnNames)
-    {
-        var index = columnNames.FindIndex(c => c.Contains("table") && c.Contains("name"));
-        if (index == -1)
+        return GetCachedListing(connectionStringName, "TableNames", () =>
         {
-            index = columnNames.FindIndex(c => c.Contains("table"));
-        }
+            var tables = GetMetadataCollection(connectionStringName, "Tables");
+            var columns = LowerCaseColumnNames(tables);
+            var nameIndex = FindColumnIndex(columns,
+                new[] { "table", "name" }, new[] { "table" }, new[] { "name" });
+            if (nameIndex == -1)
+            {
+                return EmptyNames;
+            }
 
-        return index == -1 ? columnNames.FindIndex(c => c.Contains("name")) : index;
-    }
+            // SQL Server reports views in the Tables collection too; a table listing that included
+            // them would not be a table listing.
+            var typeIndex = FindColumnIndex(columns, new[] { "table", "type" }, new[] { "type" });
 
-    private static bool IsView(object? tableType)
-    {
-        return tableType != null && tableType != DBNull.Value &&
-               Convert.ToString(tableType)!.ToLowerInvariant().Contains("view");
+            return NamesIn(
+                tables.Rows.Cast<DataRow>().Where(row => !IsOfKind(row, typeIndex, "view")),
+                nameIndex);
+        }) ?? EmptyNames;
     }
 
     public string[] GetUniqueKeyColumnNames(string connectionStringName, string? tableName)

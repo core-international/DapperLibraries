@@ -20,7 +20,16 @@ internal class CommandBehaviorInternal
             {
                 connectionsByConnectionString.Remove(firstOrDefault);
             }
-            connectionsByConnectionString.Add(new ConnectionWithDataReader(dbCommand.Connection, ((DapperContext)dapperContext).GetConnectionString(connectionStringName), dataReader));
+
+            // The entry is re-wrapped to attach the new reader, so everything else it recorded about
+            // the connection has to be carried over. Ownership above all: a connection the caller
+            // lent to the context must not silently become one the context closes.
+            connectionsByConnectionString.Add(
+                new ConnectionWithDataReader(dbCommand.Connection,
+                    ((DapperContext)dapperContext).GetConnectionString(connectionStringName), dataReader)
+                {
+                    OwnsConnection = firstOrDefault?.OwnsConnection ?? true
+                });
         }
     }
 }

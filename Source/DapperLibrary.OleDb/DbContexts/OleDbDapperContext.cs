@@ -19,4 +19,21 @@ public class OleDbDapperContext : DapperContext
     {
     }
 
+    /// <summary>
+    /// Binds the context to one named connection string, as every other provider's context does.
+    /// </summary>
+    public OleDbDapperContext(DapperConnectionStringSettings? alias) : base(new OleDbProviderFactory(), alias, dapperConfigurationManager)
+    {
+    }
+
+    /// <summary>
+    /// Builds a context around a connection the caller already owns, by way of
+    /// <see cref="OleDbConnectionExtension.ToDapperContext" />. The cast never takes ownership: disposing the
+    /// context leaves the connection open. Call <c>ToDapperContext(true)</c> when the context
+    /// should close it instead.
+    /// </summary>
+    public static explicit operator OleDbDapperContext(OleDbConnection connection)
+    {
+        return connection.ToDapperContext();
+    }
 }

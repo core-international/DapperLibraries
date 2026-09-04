@@ -1,11 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<IsPublishable>false</IsPublishable>
 		<IsTestProject>true</IsTestProject>
-		<TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+		<TargetFrameworks>net8.0-windows</TargetFrameworks>
 		<NoWarn>$(NoWarn);NU1603;MSB3277;NU1608</NoWarn>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
@@ -20,12 +20,12 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
 		<PackageReference Include="Net4x.XunitTests" Version="1.2.0" />
-		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="7.0.0" />
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Source\DapperLibrary.Pivot\DapperLibrary.Pivot.csproj" />
-		<ProjectReference Include="..\..\Source\DapperLibrary.Tests\DapperLibrary.Tests.csproj" />
+		<ProjectReference Include="..\DapperLibrary.Tests\DapperLibrary.Tests.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-#pragma warning disable
+﻿#pragma warning disable
 
 using System;
 using System.Collections.Generic;
@@ -243,6 +243,14 @@ namespace DapperLibrary.Tests.Extensions.DbContexts.Data
                 public NumericPrecision NumericPrecision => throw new NotImplementedException();
                 public NumericScale NumericScale => throw new NotImplementedException();
                 public ProviderType ProviderType { get; set; }
+                public string[] TableNames => throw new NotImplementedException();
+                public string[] ViewNames => throw new NotImplementedException();
+                public string[] ProcedureNames => throw new NotImplementedException();
+                public IndexNames IndexNames => throw new NotImplementedException();
+                public ViewColumnNames ViewColumnNames => throw new NotImplementedException();
+                public IndexColumnNames IndexColumnNames => throw new NotImplementedException();
+                public ParameterNames ParameterNames => throw new NotImplementedException();
+                public ParameterTypes ParameterTypes => throw new NotImplementedException();
 
                 private class ColumnNamesForFake : ColumnNames
                 {

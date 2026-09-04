@@ -89,6 +89,7 @@ internal static class DbConnectionExtension
             }
 
             CacheUtility.Instance.RemoveValueFromCache("Tables");
+            CacheUtility.RemoveSchemaListingsFromCache();
             if (isClosed)
             {
                 connection.CloseConnection();

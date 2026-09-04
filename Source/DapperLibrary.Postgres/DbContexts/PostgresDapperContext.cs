@@ -99,4 +99,15 @@ public class PostgresDapperContext : DapperContext
             e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
     }
+
+    /// <summary>
+    /// Builds a context around a connection the caller already owns, by way of
+    /// <see cref="NpgsqlConnectionExtension.ToDapperContext" />. The cast never takes ownership: disposing the
+    /// context leaves the connection open. Call <c>ToDapperContext(true)</c> when the context
+    /// should close it instead.
+    /// </summary>
+    public static explicit operator PostgresDapperContext(NpgsqlConnection connection)
+    {
+        return connection.ToDapperContext();
+    }
 }

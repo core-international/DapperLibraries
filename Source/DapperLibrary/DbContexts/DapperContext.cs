@@ -268,8 +268,20 @@ public partial class DapperContext : IDapperContext
                     var connection = connectionsValue[index];
                     if (connection.DataReader == firstDataReader)
                     {
-                        connection.Connection.Close();
-                        connectionsValue.RemoveAt(index);
+                        if (connection.OwnsConnection)
+                        {
+                            connection.Connection.Close();
+                            connectionsValue.RemoveAt(index);
+                        }
+                        else
+                        {
+                            // A borrowed connection outlives the reader that was running on it: the
+                            // caller lent it for the whole life of the context, so only the
+                            // finished reader is forgotten and the connection stays tracked and
+                            // open for the next operation.
+                            connection.DataReader = null;
+                        }
+
                         break;
                     }
                 }

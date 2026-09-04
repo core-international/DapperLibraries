@@ -82,7 +82,15 @@ internal static class CommandBehaviorHelperExtension
                 lock (behavior.Connections)
                 {
                     connectionsByConnectionString.Remove(connectionWithoutDataReader);
-                    connectionsByConnectionString.Add(new ConnectionWithDataReader(connectionWithoutDataReader.Connection, connectionString, null));
+                    // The entry is re-wrapped to drop the finished reader, so every other fact it
+                    // carried about the connection has to be carried over with it. Ownership in
+                    // particular: losing it here would let disposal close a connection the caller
+                    // lent to the context and is still using.
+                    connectionsByConnectionString.Add(
+                        new ConnectionWithDataReader(connectionWithoutDataReader.Connection, connectionString, null)
+                        {
+                            OwnsConnection = connectionWithoutDataReader.OwnsConnection
+                        });
                 }
                 connection = connectionWithoutDataReader.Connection;
             }

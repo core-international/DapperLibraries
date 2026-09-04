@@ -1,4 +1,4 @@
-﻿using DapperLibrary.DbContexts;
+using DapperLibrary.DbContexts;
 using FirebirdSql.Data.FirebirdClient;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -99,5 +99,16 @@ public class FirebirdDapperContext : DapperContext
         {
             e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
         }
+    }
+
+    /// <summary>
+    /// Builds a context around a connection the caller already owns, by way of
+    /// <see cref="FbConnectionExtension.ToDapperContext" />. The cast never takes ownership: disposing the
+    /// context leaves the connection open. Call <c>ToDapperContext(true)</c> when the context
+    /// should close it instead.
+    /// </summary>
+    public static explicit operator FirebirdDapperContext(FbConnection connection)
+    {
+        return connection.ToDapperContext();
     }
 }

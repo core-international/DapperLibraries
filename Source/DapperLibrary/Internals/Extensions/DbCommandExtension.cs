@@ -98,6 +98,7 @@ internal static class DbCommandExtension
         }
 
         CacheUtility.Instance.RemoveValueFromCache("Tables");
+        CacheUtility.RemoveSchemaListingsFromCache();
         if (notOpen)
         {
             try

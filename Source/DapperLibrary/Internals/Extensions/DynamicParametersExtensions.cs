@@ -29,7 +29,16 @@ internal static class DynamicParametersExtensions
                         p.Direction == ParameterDirection.InputOutput ||
                         p.Direction == ParameterDirection.ReturnValue).Select(p => 
                 p.ParameterName).ToArray();
-        var dictionary = dbParameters.Select(p => p.ParameterName).ToDictionary(n => 
+        if (outputParameterNames.Length == 0)
+        {
+            // Nothing to copy back. The index map below is built by parsing every parameter's name,
+            // which only succeeds for names the parameter model generated with its own prefix; a
+            // command whose parameters were named some other way would throw here while having no
+            // output value to copy in the first place.
+            return;
+        }
+
+        var dictionary = dbParameters.Select(p => p.ParameterName).ToDictionary(n =>
             n.TrimStart(databaseModel.ParameterPrefix)
             .Substring(databaseModel.ParameterName.Length)
             .ToInt32());
