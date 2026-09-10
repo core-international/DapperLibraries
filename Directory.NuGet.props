@@ -1,31 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Project>
-    <PropertyGroup>
-        <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))'=='true'">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
-        <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))'!='true'">~/.nuget/packages/</NuGetPackageRoot>
-        <VersionBuildSuffix Condition="'$(Configuration)'!='Release'">*</VersionBuildSuffix>
-        <VersionBuildSuffix Condition="'$(Configuration)'=='Release'">*</VersionBuildSuffix>
-        <DirectoryNuGet>true</DirectoryNuGet>
-        <VersionBuildSuffix Condition="'$(VersionBuildSuffix)'==''">*</VersionBuildSuffix>
-        <NuGetUtilityVersion Condition="'$(NuGetUtilityVersion)'==''">1.0.13</NuGetUtilityVersion>
-        <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
-        <CoreLibraryVersion>2.5.0</CoreLibraryVersion>
-        <DapperLibrariesVersion>1.9.9</DapperLibrariesVersion>
-        <DapperLibraryVersion>1.9.9</DapperLibraryVersion>
-        <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
-        <MicrosoftExtensionsLogging10Version>10.0.0</MicrosoftExtensionsLogging10Version>
-        <MicrosoftExtensionsLoggingVersion>7.0.0</MicrosoftExtensionsLoggingVersion>
-        <MockAdoNetVersion>1.1.0</MockAdoNetVersion>
-        <Net4xAsyncBridgeExtensionsVersion>1.0.0</Net4xAsyncBridgeExtensionsVersion>
-        <Net4xAsyncBridgeVersion>1.5.0</Net4xAsyncBridgeVersion>
-        <Net4xBaseTypesVersion>1.3.1</Net4xBaseTypesVersion>
-        <Net4xExtensionsVersion>2.5.0</Net4xExtensionsVersion>
-        <Net4XRuntimeCachingVersion>1.3.0</Net4XRuntimeCachingVersion>
-        <NewtonsoftJsonVersion>13.0.4</NewtonsoftJsonVersion>
-        <NuGetUtilityVersion>1.0.13</NuGetUtilityVersion>
-        <ObfuscarVersion>2.2.37</ObfuscarVersion>
-        <SystemConfigurationConfigurationManager9Version>9.0.0</SystemConfigurationConfigurationManager9Version>
-        <SystemDataCommonVersion>4.3.0</SystemDataCommonVersion>
-        <SystemTextJsonVersion>6.0.10</SystemTextJsonVersion>
-        <WrapperGeneratorVersion>1.2.0</WrapperGeneratorVersion>
-    </PropertyGroup>
+  <PropertyGroup>
+    <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))'=='true'">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
+    <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))'!='true'">~/.nuget/packages/</NuGetPackageRoot>
+    <VersionBuildSuffix Condition="'$(Configuration)'!='Release'">*</VersionBuildSuffix>
+    <VersionBuildSuffix Condition="'$(Configuration)'=='Release'">*</VersionBuildSuffix>
+    <DirectoryNuGet Condition="'$(DirectoryNuGet)'==''">true</DirectoryNuGet>
+    <VersionBuildSuffix Condition="'$(VersionBuildSuffix)'==''">*</VersionBuildSuffix>
+    <NuGetUtilityVersion Condition="'$(NuGetUtilityVersion)'==''">1.0.15</NuGetUtilityVersion>
+    <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
+    <CoreLibraryVersion>2.5.0</CoreLibraryVersion>
+    <DapperLibrariesVersion>1.9.9</DapperLibrariesVersion>
+    <DapperLibraryVersion>1.9.9</DapperLibraryVersion>
+    <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
+    <MicrosoftExtensionsLogging10Version>10.0.0</MicrosoftExtensionsLogging10Version>
+    <MicrosoftExtensionsLoggingVersion>7.0.0</MicrosoftExtensionsLoggingVersion>
+    <MockAdoNetVersion>1.1.0</MockAdoNetVersion>
+    <Net4xAsyncBridgeExtensionsVersion>1.0.0</Net4xAsyncBridgeExtensionsVersion>
+    <Net4xAsyncBridgeVersion>1.5.0</Net4xAsyncBridgeVersion>
+    <Net4xBaseTypesVersion>1.3.1</Net4xBaseTypesVersion>
+    <Net4xExtensionsVersion>2.5.0</Net4xExtensionsVersion>
+    <Net4XRuntimeCachingVersion>1.3.0</Net4XRuntimeCachingVersion>
+    <NewtonsoftJsonVersion>13.0.4</NewtonsoftJsonVersion>
+    
+    <ObfuscarVersion>2.2.37</ObfuscarVersion>
+    <SystemConfigurationConfigurationManager9Version>9.0.0</SystemConfigurationConfigurationManager9Version>
+    <SystemDataCommonVersion>4.3.0</SystemDataCommonVersion>
+    <SystemTextJsonVersion>6.0.10</SystemTextJsonVersion>
+    <WrapperGeneratorVersion>1.2.0</WrapperGeneratorVersion>
+  </PropertyGroup>
 </Project>

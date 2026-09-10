@@ -49,7 +49,7 @@ public partial class DapperContext
             // These two assignments are CloseConnection.AtDispose - nothing closes the connection
             // before the context is disposed, and Behavior.Dispose then leaves it alone because the
             // context does not own it. Callers who want something else can still set
-            // CloseConnection afterwards.
+            // CloseConnection afterward.
             Behavior.CommandBehavior = CommandBehavior.Default;
             Behavior.KeepOpen = true;
         }
