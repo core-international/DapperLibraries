@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-    <Import Condition="Exists('$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props')" Project="$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.props" />
     <PropertyGroup>
         <TargetFrameworks>net40;net45;net461;net6.0;net8.0;net10.0</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
@@ -70,5 +69,4 @@
         <ProjectReference Include="..\DapperLibrary.Docker\DapperLibrary.Docker.csproj" Condition="'$(TargetFramework)' == 'net8.0'" />
         <ProjectReference Include="..\DapperLibrary.Docker\DapperLibrary.Docker.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
     </ItemGroup>
-    <Import Condition="Exists('$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets')" Project="$(UserProfile)\.nuget\packages\net4x.nugetutility\$(NuGetUtilityVersion)\build\NuGet.Utility.targets" />
 </Project>

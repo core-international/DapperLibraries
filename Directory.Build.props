@@ -1,35 +1,33 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-	<Import Project="Directory.NuGet.props" />
-	<PropertyGroup>
-		<VersionPrefix>$(DapperLibraryVersion)</VersionPrefix>
-		<SolutionDir Condition="'$(SolutionDir)'==''">$(MSBuildThisFileDirectory)</SolutionDir>
-		<VersionSuffix>$([System.DateTime]::Now.ToString("yy"))$([System.DateTime]::Now.DayOfYear.ToString("000"))</VersionSuffix>
-		<!--
+    <Import Project="Directory.NuGet.props" />
+    <PropertyGroup>
+        <VersionPrefix>$(DapperLibraryVersion)</VersionPrefix>
+        <SolutionDir Condition="'$(SolutionDir)'==''">$(MSBuildThisFileDirectory)</SolutionDir>
+        <VersionSuffix>$([System.DateTime]::Now.ToString("yy"))$([System.DateTime]::Now.DayOfYear.ToString("000"))</VersionSuffix>
+        <!--
 			Packing is a publish step, not a side effect of compiling. Every Debug build used to
 			write .nupkg files into the shared Packages feed that this and other repositories
 			restore from, so simply opening the solution and pressing build changed what other
 			builds resolved. Pack explicitly (dotnet pack / MSBuild -t:Pack) or build Release.
 			Override with -p:GeneratePackageOnBuild=true when a local Debug package is wanted.
 		-->
-		<GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'=='' and '$(Configuration)'=='Release'">true</GeneratePackageOnBuild>
-		<GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'==''">false</GeneratePackageOnBuild>
-		<MinimalDirectoryNuGetProps>true</MinimalDirectoryNuGetProps>
-		<IncludeSymbols>true</IncludeSymbols>
-		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
-		<RepositoryUrl>https://pieroviano@bitbucket.org/pieroviano/dapperlibraries.git</RepositoryUrl>
-		<RepositoryType>git</RepositoryType>
-		<!--
-			Auditing is only suppressed for the legacy targets, where the transitive graph is full
-			of packages that have no fixed version for those TFMs and the noise is unactionable.
-			Modern targets are audited so a published advisory is actually surfaced.
+        <GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'=='' and '$(Configuration)'=='Release'">true</GeneratePackageOnBuild>
+        <GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'==''">false</GeneratePackageOnBuild>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <RepositoryUrl>https://pieroviano@bitbucket.org/pieroviano/dapperlibraries.git</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <!--
+			NuGetAudit itself is decided in Directory.Build.targets: it is a restore-wide setting
+			that NuGet requires to hold a single value across all of a project's target frameworks,
+			so it has to be keyed on the project's TargetFrameworks list rather than on the current
+			TargetFramework, and that list is not yet visible this early. See the comment there.
 		-->
-		<NuGetAudit Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'">false</NuGetAudit>
-		<NuGetAudit Condition="'$(NuGetAudit)'==''">true</NuGetAudit>
-		<NuGetAuditLevel Condition="'$(NuGetAuditLevel)'==''">high</NuGetAuditLevel>
-		<NoWarn>$(NoWarn);CS1685;CS0463</NoWarn>
-	</PropertyGroup>
-	<ItemGroup>
-		<PackageReference Include="Microsoft.SourceLink.Bitbucket.Git" Version="11.0.100-preview.7.26381.103" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
-	</ItemGroup>
+        <NuGetAuditLevel Condition="'$(NuGetAuditLevel)'==''">high</NuGetAuditLevel>
+        <NoWarn>$(NoWarn);CS1685;CS0463</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.SourceLink.Bitbucket.Git" Version="11.0.100-preview.7.26381.103" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+    </ItemGroup>
 </Project>

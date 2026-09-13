@@ -16,4 +16,39 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 	</ItemGroup>
+	<!--
+		NuGetAudit is a restore-wide setting. NuGet evaluates the project once per target
+		framework and fails restore with NU1105 ("The property NuGetAudit was expected to have a
+		single value across all target frameworks") if those evaluations disagree, so it cannot be
+		conditioned on $(TargetFramework). Doing so left every multi-targeting project with an
+		empty project.assets.json, which then surfaced as the misleading MSB3644 "reference
+		assemblies for .NETFramework,Version=v3.5 were not found" - the net35 targeting pack comes
+		from the implicitly referenced Microsoft.NETFramework.ReferenceAssemblies package, which a
+		failed restore never resolves.
+
+		The opt-out is therefore per project, keyed on the whole TargetFrameworks list: a project
+		that ships any legacy target is not audited, because that transitive graph is full of
+		packages with no fixed version for those TFMs and the noise is unactionable. Projects that
+		target only modern frameworks stay audited so a published advisory is still surfaced.
+
+		This only ever opts out. There is deliberately no "'$(NuGetAudit)'==''" guard: the .NET SDK
+		has already defaulted the property to true by the time this file is imported, so such a
+		guard would never fire. Leaving the non-legacy case unset lets that SDK default stand, and
+		-p:NuGetAudit=true still wins over the assignment below, being a global property.
+	-->
+	<PropertyGroup>
+		<_AuditedTargetFrameworks Condition="'$(TargetFrameworks)'!=''">$(TargetFrameworks)</_AuditedTargetFrameworks>
+		<_AuditedTargetFrameworks Condition="'$(TargetFrameworks)'==''">$(TargetFramework)</_AuditedTargetFrameworks>
+		<NuGetAudit Condition="'$(_AuditedTargetFrameworks)'!='' and ($(_AuditedTargetFrameworks.Contains('net35')) or $(_AuditedTargetFrameworks.Contains('net40')) or $(_AuditedTargetFrameworks.Contains('net45')))">false</NuGetAudit>
+	</PropertyGroup>
+	<!--
+		Re-asserted after the props layer because NuGetUtility's NuGet.Utility.props, imported by
+		the per-project Directory.Build.Props, sets GeneratePackageOnBuild=true unconditionally and
+		so overrode the repository's "packing is a publish step, never a side effect of a Debug
+		build" policy documented in Directory.Build.props. -p:GeneratePackageOnBuild=true still
+		wins over this, because a command line global property outranks any project assignment.
+	-->
+	<PropertyGroup Condition="'$(Configuration)'!='Release'">
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+	</PropertyGroup>
 </Project>
