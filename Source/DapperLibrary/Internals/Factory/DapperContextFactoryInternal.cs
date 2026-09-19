@@ -112,7 +112,7 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
                 new DapperContextDefaultDisposeHandler(this, ((DapperContext)dapperContext).GetConnectionString())
                     .DapperContext_Disposed;
             dapperContext.CloseConnection = closeConnection;
-            if (DefaultCreateDatabaseModel!=null)
+            if (DefaultCreateDatabaseModel != null)
             {
                 ((DapperContext)dapperContext).DatabaseModel = DefaultCreateDatabaseModel.Invoke();
             }
