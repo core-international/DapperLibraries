@@ -1,9 +1,10 @@
-using System;
-using System.Data.Common;
 using DapperLibrary.Mock.DbContexts;
 using DapperLibrary.Model;
 using DapperLibrary.Providers;
 using Mock.Data;
+using System;
+using System.Data.Common;
+using System.Runtime.ConstrainedExecution;
 
 namespace DapperLibrary.Mock;
 
@@ -17,7 +18,7 @@ public class MockProviderFactory : ProviderFactoryBase
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new MockDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new MockDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

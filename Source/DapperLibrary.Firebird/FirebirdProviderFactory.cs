@@ -9,13 +9,14 @@ namespace DapperLibrary.Firebird;
 
 public class FirebirdProviderFactory : ProviderFactoryBase
 {
+
     public FirebirdProviderFactory() : base(FirebirdClientFactory.Instance)
     {
         ParameterModel.AddIndex = true;
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new FirebirdDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new FirebirdDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

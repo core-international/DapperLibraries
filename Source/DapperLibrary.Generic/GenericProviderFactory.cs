@@ -7,8 +7,8 @@ using System.Data.Common;
 
 namespace DapperLibrary.Generic;
 
-public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFactoryBase 
-    where TFactory: DbProviderFactory 
+public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFactoryBase
+    where TFactory : DbProviderFactory
     where TRowUpdatedEventArgs : RowUpdatedEventArgs
 {
 
@@ -41,8 +41,7 @@ public class GenericProviderFactory<TFactory, TRowUpdatedEventArgs> : ProviderFa
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new GenericDatabaseModel();
-
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new GenericDatabaseModel();
     public override DbDataAdapter CreateDataAdapter()
     {
         var dbDataAdapter = base.CreateDataAdapter();

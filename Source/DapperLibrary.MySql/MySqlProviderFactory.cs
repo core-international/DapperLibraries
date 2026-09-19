@@ -15,7 +15,7 @@ public class MySqlProviderFactory : ProviderFactoryBase
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new MySqlDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new MySqlDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

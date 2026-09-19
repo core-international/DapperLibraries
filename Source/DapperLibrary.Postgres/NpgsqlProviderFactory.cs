@@ -16,7 +16,7 @@ public class NpgsqlProviderFactory : ProviderFactoryBase
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new PostgresDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new PostgresDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

@@ -18,7 +18,7 @@ public class OracleProviderFactory : ProviderFactoryBase
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new OracleDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new OracleDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

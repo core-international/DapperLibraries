@@ -20,7 +20,7 @@ public class SqlProviderFactory : ProviderFactoryBase
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; }= () => new SqlDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new SqlDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {
@@ -32,7 +32,7 @@ public class SqlProviderFactory : ProviderFactoryBase
 
     internal void OnRowUpdating(object sender, SqlRowUpdatingEventArgs e)
     {
-        RealRowUpdating?.Invoke(sender,e);
+        RealRowUpdating?.Invoke(sender, e);
     }
 
     protected override event EventHandler<RowUpdatingEventArgs>? RealRowUpdating;

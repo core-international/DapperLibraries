@@ -40,7 +40,7 @@ public class OleDbProviderFactory : ProviderFactoryBase
         return dbCommand.CommandText;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new OleDbDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new OleDbDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

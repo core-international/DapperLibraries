@@ -16,7 +16,7 @@ public class SQLiteProviderFactory : ProviderFactoryBase
         ParameterModel.PrepareCommandParameters = PrepareCommandParameters;
     }
 
-    public override Func<IDatabaseModel> CreateDatabaseModel { get; } = () => new SQLiteDatabaseModel();
+    public override Func<IDatabaseModel> CreateDatabaseModel { get; set; } = () => new SQLiteDatabaseModel();
 
     public override DbDataAdapter CreateDataAdapter()
     {

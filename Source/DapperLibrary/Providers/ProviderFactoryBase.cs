@@ -33,7 +33,7 @@ public abstract class ProviderFactoryBase : IProviderFactory
         set;
     }
 
-    public abstract Func<IDatabaseModel> CreateDatabaseModel { get; }
+    public abstract Func<IDatabaseModel> CreateDatabaseModel { get; set; }
 
     public Func<string, string?, string>? CreateTableAsSelect { get; set; }
 
