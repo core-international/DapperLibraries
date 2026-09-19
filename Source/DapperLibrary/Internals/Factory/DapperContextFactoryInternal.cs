@@ -1,12 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
 using DapperLibrary.Data;
 using DapperLibrary.DbContexts;
 using DapperLibrary.DbContexts.Creation;
 using DapperLibrary.Internals.DbContexts;
+using DapperLibrary.Model;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace DapperLibrary.Factory;
@@ -15,6 +16,8 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
 {
     public Dictionary<(string ConnectionStringName, IDapperContext DapperContext), InstanceOnConnectionStringPatching>
         instancesOnConnectionStringPatching = new();
+
+    public Func<IDatabaseModel> DefaultCreateDatabaseModel { get; set; }
 
     public void AddConnectionStringPatching(string connectionString, IDapperContext context, string? pathName,
         Func<IDetachDatabase> detachDb)
@@ -109,6 +112,10 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
                 new DapperContextDefaultDisposeHandler(this, ((DapperContext)dapperContext).GetConnectionString())
                     .DapperContext_Disposed;
             dapperContext.CloseConnection = closeConnection;
+            if (DefaultCreateDatabaseModel!=null)
+            {
+                ((DapperContext)dapperContext).DatabaseModel = DefaultCreateDatabaseModel.Invoke();
+            }
             return dapperContext;
         }
 

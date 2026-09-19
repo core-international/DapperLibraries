@@ -2,6 +2,7 @@ using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
 using DapperLibrary.DbContexts;
 using DapperLibrary.DbContexts.Creation;
+using DapperLibrary.Model;
 using System;
 using System.Collections.Generic;
 
@@ -10,6 +11,8 @@ namespace DapperLibrary.Factory;
 public interface IDapperContextFactory
 {
     event EventHandler<ConnectionStringEventArgs>? ConnectionStringPatching;
+
+    Func<IDatabaseModel> DefaultCreateDatabaseModel { get; set; }
 
     string DefaultConnectionStringToRead { get; set; }
 
