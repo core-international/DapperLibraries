@@ -11,7 +11,7 @@
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <SignAssembly>True</SignAssembly>
         <AssemblyOriginatorKeyFile>..\..\SignKey.snk</AssemblyOriginatorKeyFile>
-	    <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
