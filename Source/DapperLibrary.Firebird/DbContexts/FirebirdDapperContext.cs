@@ -56,6 +56,11 @@ public class FirebirdDapperContext : DapperContext
             };
 
             contextCreator.RaiseContextCreated(dapperContext);
+            if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+            {
+                ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+            }
+
             return dapperContext;
         };
 

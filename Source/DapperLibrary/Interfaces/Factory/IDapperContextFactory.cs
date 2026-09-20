@@ -12,7 +12,7 @@ public interface IDapperContextFactory
 {
     event EventHandler<ConnectionStringEventArgs>? ConnectionStringPatching;
 
-    Func<IDatabaseModel> DefaultCreateDatabaseModel { get; set; }
+    Func<IDatabaseModel, IDatabaseModel> PostCreateDatabaseModel { get; set; }
 
     string DefaultConnectionStringToRead { get; set; }
 

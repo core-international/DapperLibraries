@@ -33,6 +33,11 @@ public static class OdbcConnectionExtension
             connection.ConnectionString,
             typeof(OdbcConnection).Namespace));
         context.EnlistConnection(connection, ownsConnection);
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 }

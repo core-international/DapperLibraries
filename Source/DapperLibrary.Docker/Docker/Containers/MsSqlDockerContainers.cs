@@ -1,14 +1,15 @@
-using System;
-using System.Diagnostics;
-using System.Threading.Tasks;
-using System.Threading.Tasks.Wait;
 using DapperLibrary.Configuration;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Docker.Model;
+using DapperLibrary.Factory;
 using DapperLibrary.SqlServer;
 using DapperLibrary.SqlServer.DbContexts;
 using DapperLibrary.Use;
 using DotNet.Testcontainers.Containers;
+using System;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Threading.Tasks.Wait;
 using Testcontainers.MsSql;
 
 namespace DapperLibrary.Docker.Containers;
@@ -41,6 +42,10 @@ public class MsSqlDockerContainers : IDatabaseDockerContainer
         catch (Exception e)
         {
             LoggerFactoryContainer.Instance.LoggerFactory.Error(e);
+        }
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+        {
+            ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
         }
 
         return dapperContext;

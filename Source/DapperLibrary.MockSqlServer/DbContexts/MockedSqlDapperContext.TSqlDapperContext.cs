@@ -78,6 +78,11 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 
@@ -98,6 +103,11 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 
@@ -135,6 +145,11 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 
@@ -156,6 +171,11 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
             dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 
@@ -166,6 +186,11 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         {
             var dapperContext = GetInstance();
             ((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator!.RaiseContextCreated(dapperContext);
+            if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+            {
+                ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+            }
+
             return dapperContext;
         };
         return ((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator!;

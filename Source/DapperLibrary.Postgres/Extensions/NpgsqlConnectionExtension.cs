@@ -33,6 +33,11 @@ public static class NpgsqlConnectionExtension
             connection.ConnectionString,
             typeof(NpgsqlConnection).Namespace));
         context.EnlistConnection(connection, ownsConnection);
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 }

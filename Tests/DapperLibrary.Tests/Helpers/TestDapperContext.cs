@@ -1,12 +1,13 @@
-using System.Data;
-using System.Data.Common;
 using DapperLibrary.DbContexts;
 using DapperLibrary.DbContexts.Schemas;
+using DapperLibrary.Factory;
 using DapperLibrary.MockSqlServer.DbContexts;
 using DapperLibrary.Model;
 using DapperLibrary.SqlServer;
 using DapperLibrary.SqlServer.DbContexts;
 using NSubstitute;
+using System.Data;
+using System.Data.Common;
 
 #pragma warning disable CS8620
 
@@ -91,6 +92,11 @@ public class TestDapperContext : SqlDapperContext
         context.DataTable = dataTable;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+        {
+            ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+        }
+
         return dapperContext;
     }
 
@@ -101,6 +107,11 @@ public class TestDapperContext : SqlDapperContext
         context.Behavior = behavior;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+        {
+            ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+        }
+
         return dapperContext;
     }
 
@@ -111,6 +122,11 @@ public class TestDapperContext : SqlDapperContext
         context.DbDataReader = dbDataReader;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+        {
+            ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+        }
+
         return dapperContext;
     }
 
@@ -121,6 +137,11 @@ public class TestDapperContext : SqlDapperContext
         context.ConnectionStringName = connectionStringName;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+        {
+            ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+        }
+
         return dapperContext;
     }
 
@@ -135,6 +156,11 @@ public class TestDapperContext : SqlDapperContext
         context.CreateConnection(Arg.Any<string>()).Returns(dbConnection);
         var databaseModel = (IDatabaseModel)new SqlProviderFactory().DatabaseModel;
         context.DatabaseModel = databaseModel;
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 }

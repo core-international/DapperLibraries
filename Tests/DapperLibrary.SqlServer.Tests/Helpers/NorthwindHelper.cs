@@ -1,8 +1,9 @@
-﻿using System;
-using System.IO;
-using DapperLibrary.DbContexts;
+﻿using DapperLibrary.DbContexts;
+using DapperLibrary.Factory;
 using DapperLibrary.MockSqlServer.DbContexts;
 using DapperLibrary.SqlServer.Tests.Properties;
+using System;
+using System.IO;
 
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
 
@@ -25,6 +26,10 @@ public static class NorthwindHelper
         {
             var s = strings[index];
             dapperContext.Operations.SetData(s);
+        }
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+        {
+            ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
         }
 
         return dapperContext;

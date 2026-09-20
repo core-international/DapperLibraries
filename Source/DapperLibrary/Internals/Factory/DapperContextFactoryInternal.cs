@@ -17,7 +17,7 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
     public Dictionary<(string ConnectionStringName, IDapperContext DapperContext), InstanceOnConnectionStringPatching>
         instancesOnConnectionStringPatching = new();
 
-    public Func<IDatabaseModel> DefaultCreateDatabaseModel { get; set; }
+    public Func<IDatabaseModel, IDatabaseModel> PostCreateDatabaseModel { get; set; }
 
     public void AddConnectionStringPatching(string connectionString, IDapperContext context, string? pathName,
         Func<IDetachDatabase> detachDb)
@@ -112,10 +112,15 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
                 new DapperContextDefaultDisposeHandler(this, ((DapperContext)dapperContext).GetConnectionString())
                     .DapperContext_Disposed;
             dapperContext.CloseConnection = closeConnection;
-            if (DefaultCreateDatabaseModel != null)
+            if (PostCreateDatabaseModel != null)
             {
-                ((DapperContext)dapperContext).DatabaseModel = DefaultCreateDatabaseModel.Invoke();
+                ((DapperContext)dapperContext).DatabaseModel = PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
             }
+            if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+            {
+                ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+            }
+
             return dapperContext;
         }
 
@@ -144,6 +149,11 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
                 ? null
                 : createDapperContext.Invoke(connectionStringSettings);
             contextCreator.RaiseContextCreated(dapperContext);
+            if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
+            {
+                ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
+            }
+
             return dapperContext;
         };
         return contextCreator;

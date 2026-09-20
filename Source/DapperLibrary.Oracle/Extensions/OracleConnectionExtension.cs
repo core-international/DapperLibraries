@@ -33,6 +33,11 @@ public static class OracleConnectionExtension
             connection.ConnectionString,
             typeof(OracleConnection).Namespace));
         context.EnlistConnection(connection, ownsConnection);
+        if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
+        {
+            ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
+        }
+
         return context;
     }
 }
