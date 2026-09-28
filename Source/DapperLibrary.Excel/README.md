@@ -9,7 +9,7 @@ Built on `Net4x.DapperLibrary.Isam`, which serves the other ISAM formats (Text, 
 
 | Type | Role |
 | --- | --- |
-| `ExcelDapperContext` | `DapperContext` for a workbook; `Use()` / `UseOnce()` register it with `DapperContextFactory.Instance`. Its static constructor registers the Excel format |
+| `ExcelDapperContext` | An `IsamDapperContext` for a workbook: `ForWorkbook` / `ForDirectory` write its connection string, `Use()` / `UseOnce()` / `UseWorkbook()` register it with `DapperContextFactory.Instance`. Its static constructor registers the Excel format |
 | `ExcelProviderFactory` | `IsamProviderFactory` with the workbook dialect |
 | `ExcelDatabaseModel`, `ExcelDatabaseModelTypes` | The ISAM dialect with the type map a cell can actually hold |
 | `ExcelConnectionExtension.ToExcelDapperContext()` | Context over a caller-owned `IsamConnection` |
@@ -18,6 +18,19 @@ Built on `Net4x.DapperLibrary.Isam`, which serves the other ISAM formats (Text, 
 
 `Data Source` is a workbook file, or a directory of them; its tables are the worksheets (`Sheet1$`), ranges
 (`Sheet1$A1:C10`) and named ranges.
+
+Name the workbook and the context writes the connection string, taking the ISAM name from the extension:
+
+```csharp
+using var book  = ExcelDapperContext.ForWorkbook(@"C:\Data\book.xlsx");   // Excel 12.0 Xml
+using var old   = ExcelDapperContext.ForWorkbook(@"C:\Data\book.xls");    // Excel 8.0
+using var books = ExcelDapperContext.ForDirectory(@"C:\Data\Books");
+
+var rows = book.Operations.GetDataTable("SELECT * FROM [Sheet1$]");
+```
+
+`ForWorkbook(file, isamName, headerRow, configure)` overrides any of it, `UseWorkbook(...)` registers the context
+with the factory, and `ConnectionStringFor(...)` returns just the string. Or bring your own:
 
 ```csharp
 ExcelDapperContext.Use(
@@ -30,10 +43,10 @@ using var connection = new IsamConnection(@"Data Source=C:\Data\book.xls;Extende
 using var context2 = connection.ToExcelDapperContext();
 ```
 
-| Workbook | `Extended Properties` |
-| --- | --- |
-| `.xlsx` | `Excel 12.0 Xml;HDR=YES` |
-| `.xls` | `Excel 8.0;HDR=YES` |
+| Workbook | `Extended Properties` | Inferred from |
+| --- | --- | --- |
+| `.xlsx` | `Excel 12.0 Xml;HDR=YES` | any extension but `.xls`, and a directory |
+| `.xls` | `Excel 8.0;HDR=YES` | the `.xls` extension |
 
 `HDR` says whether the first row holds column names; `IMEX=1` reads every column as text, and `TypeGuessRows`
 sets how many rows are sniffed to infer a column's type.

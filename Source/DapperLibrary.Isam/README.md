@@ -13,11 +13,31 @@ Excel workbooks are the same provider but a separate package: `Net4x.DapperLibra
 | `IsamProviderFactory` | Wraps `IsamClientFactory`; forwards `IsamDataAdapter.RowUpdating` / `RowUpdated` |
 | `IsamDatabaseModel`, `IsamDatabaseModelTypes`, `IsamDatabaseEnumTypes` | Dialect, SQL type names, `IsamDbType` map |
 | `IsamConnectionExtension.ToDapperContext()` | Context over a caller-owned `IsamConnection` |
+| `DBaseDapperContext`, `FoxProDapperContext`, `TextDapperContext`, `LotusDapperContext`, `HtmlDapperContext` | One per format: each writes its own connection string, so you name a directory or a file |
+| `IsamConnectionString` | Writes an ISAM connection string through the provider's own `IsamConnectionStringBuilder` |
 
 ## Usage
 
-One context serves every format: which one you get is the connection string's business, exactly as with the
-provider. `Data Source` is a directory for the multi-file formats and a file for the single-document ones.
+Name the format and let its context write the connection string:
+
+```csharp
+using var customers = DBaseDapperContext.ForDirectory(@"C:\Data\Tables");
+using var legacy    = FoxProDapperContext.ForDirectory(@"C:\Data\Fox");
+using var exports   = TextDapperContext.ForDirectory(@"C:\Data\Csv", "FMT=Delimited(;)");
+using var sheets    = LotusDapperContext.ForDirectory(@"C:\Data\Wk1");
+using var page      = HtmlDapperContext.ForDocument(@"C:\Data\report.html");
+
+var rich = customers.Operations.Query<Customer>("SELECT * FROM Customers WHERE Credit > {0}", 100m);
+```
+
+Each format also registers with the factory — `DBaseDapperContext.UseDirectory(path)`,
+`FoxProDapperContext.ForDatabase(dbc)`, `LotusDapperContext.ForWorksheet(file)`,
+`HtmlDapperContext.UseDocument(file)` — and each exposes `ConnectionStringFor(...)` when you only want the string.
+A trailing `Action<IsamConnectionStringBuilder>` sets anything else (read-only, locking, code page) and runs last,
+so it can override what the format chose.
+
+`IsamDapperContext` itself still serves any source, for a connection string you already have. `Data Source` is a
+directory for the multi-file formats and a file for the single-document ones.
 
 ```csharp
 IsamDapperContext.Use(@"Data Source=C:\Data\Tables;Extended Properties=""dBASE IV;""", "Isam.Data.IsamClient");
@@ -28,20 +48,20 @@ using var connection = new IsamConnection(@"Data Source=C:\Data\Tables;Extended 
 using var context2 = connection.ToDapperContext();
 ```
 
-| Format | `Data Source` | Written as |
-| --- | --- | --- |
-| Text | a directory | `Extended Properties="Text;"` (`FMT=`, `CharacterSet=`, …) |
-| dBASE | a directory | `Extended Properties="dBASE IV;"` |
-| FoxPro | a directory or a `.dbc` | `Extended Properties="FoxPro 2.6;"` / `"Visual FoxPro;"` |
-| HTML | an `.htm`/`.html` file | `Format=Html` |
-| Lotus | a directory of `.wk*`, or one file | `Format=Lotus` |
+| Format | `Data Source` | Context | Written as |
+| --- | --- | --- | --- |
+| Text | a directory | `TextDapperContext.ForDirectory` | `Extended Properties="Text;"` (`FMT=`, `CharacterSet=`, …) |
+| dBASE | a directory | `DBaseDapperContext.ForDirectory` | `Extended Properties="dBASE IV;"` |
+| FoxPro | a directory or a `.dbc` | `FoxProDapperContext.ForDirectory` / `.ForDatabase` | `Extended Properties="FoxPro 2.6;"` / `"Visual FoxPro;"` |
+| HTML | an `.htm`/`.html` file | `HtmlDapperContext.ForDocument` | `Format=Html` |
+| Lotus | a directory of `.wk*`, or one file | `LotusDapperContext.ForDirectory` / `.ForWorksheet` | `Format=Lotus` |
 
 A connection string written for `Microsoft.Jet.OLEDB.4.0` or `Microsoft.ACE.OLEDB.12.0` works unchanged.
 
 ## Dialect
 
 One dialect covers every format: they all run the same Jet SQL engine, the one
-`Access.Data.AccessClient` runs on.
+`Access.Data.AccessClient` runs on. `FoxProDapperContext` narrows one thing — see the date/time note below.
 
 | Setting | Value |
 | --- | --- |
@@ -69,7 +89,9 @@ Type names: `Int64` → `BIGINT`, `Int32` → `INTEGER`, `Bool` → `BIT`, `Date
   hold Date/Time Extended.
 - dBASE `DELETE` flags the record, as dBASE does; indexes (`.ndx`/`.mdx`/`.cdx`) are left untouched and never used
   for seeks.
-- A dBASE `DATETIME` column is a `D` field: it holds the date and drops the time. Only FoxPro keeps both.
+- A `DATETIME` column is a date-only `D` field in dBASE *and* FoxPro. **`FoxProDapperContext` therefore maps
+  `DateTime` onto `DATETIME2`** — FoxPro's `T` field, which keeps the time of day. No other format has one, so
+  through any other context a time is dropped.
 - A dBASE numeric column reads back as a `decimal` whatever it was declared as — `Convert.ToDouble`, don't cast.
 - **`SaveDataTable` inserts only.** An ISAM table has no primary key for a SELECT to report, so ADO.NET cannot
   generate an UPDATE or a DELETE for one; setting `DataTable.PrimaryKey` does not help, since the builder asks the
