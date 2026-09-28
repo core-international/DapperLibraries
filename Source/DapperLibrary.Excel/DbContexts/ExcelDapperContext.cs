@@ -1,23 +1,26 @@
-using DapperLibrary.DbContexts;
-using Microsoft.Extensions.Configuration;
 using System;
 using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
-using DapperLibrary.DbContexts.Creation;
-using DapperLibrary.Factory;
+using DapperLibrary.Isam;
+using DapperLibrary.Isam.DbContexts;
 using Isam.Data.IsamClient;
 using Isam.Data.IsamClient.Excel;
+using Microsoft.Extensions.Configuration;
 
 namespace DapperLibrary.Excel.DbContexts;
 
 /// <summary>
-/// A <see cref="DapperContext" /> over an Excel workbook, through the same ISAM provider: the connection
-/// string's Data Source is an .xls/.xlsx file (or a directory of them) and its tables are the worksheets,
-/// ranges and named ranges.
+/// An <see cref="IsamDapperContext" /> over an Excel workbook: the data source is an <c>.xls</c>/<c>.xlsx</c>
+/// file, or a directory of them, and its tables are the worksheets (<c>Sheet1$</c>), ranges
+/// (<c>Sheet1$A1:C10</c>) and named ranges.
 /// </summary>
-public class ExcelDapperContext : DapperContext
+public class ExcelDapperContext : IsamDapperContext
 {
-    private static readonly IDapperConfigurationManager dapperConfigurationManager = new DapperConfigurationManager(typeof(IsamClientFactory).Namespace);
+    /// <summary>The ISAM name of an <c>.xlsx</c> workbook.</summary>
+    public const string Excel12Xml = "Excel 12.0 Xml";
+
+    /// <summary>The ISAM name of an <c>.xls</c> workbook.</summary>
+    public const string Excel8 = "Excel 8.0";
 
     static ExcelDapperContext()
     {
@@ -27,82 +30,78 @@ public class ExcelDapperContext : DapperContext
     }
 
     public ExcelDapperContext()
-        : this(dapperConfigurationManager.ConnectionStrings[DapperContextFactory.Instance.DefaultConnectionStringToRead])
+        : this(ConfiguredSettings)
     {
     }
 
     public ExcelDapperContext(DapperConnectionStringSettings? alias)
-        : base(new ExcelProviderFactory(), alias, dapperConfigurationManager)
+        : base(new ExcelProviderFactory(), alias)
     {
     }
 
     public ExcelDapperContext(IConfiguration? configuration = null)
-        : base(new ExcelProviderFactory(), configuration, dapperConfigurationManager)
+        : base(new ExcelProviderFactory(), configuration)
     {
     }
 
-    public static IContextCreator Use()
+    /// <summary>
+    /// The connection string for a workbook.
+    /// </summary>
+    /// <param name="dataSource">The workbook file, or a directory of workbooks.</param>
+    /// <param name="isamName">
+    /// <see cref="Excel12Xml" /> for an <c>.xlsx</c>, <see cref="Excel8" /> for an <c>.xls</c>. Left out, it is
+    /// inferred from the data source's extension, and <see cref="Excel12Xml" /> for a directory.
+    /// </param>
+    /// <param name="headerRow">Whether the first row holds the column names (<c>HDR</c>).</param>
+    /// <param name="configure">Anything else to set on the connection string.</param>
+    public static string ConnectionStringFor(string dataSource, string? isamName = null, bool headerRow = true,
+        Action<IsamConnectionStringBuilder>? configure = null)
     {
-        return Use(((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator());
+        var name = isamName ?? (IsXls(dataSource) ? Excel8 : Excel12Xml);
+        return IsamConnectionString.ForIsamName(dataSource, name + ";HDR=" + (headerRow ? "YES" : "NO"), configure);
     }
 
-    public static IContextCreator Use(IContextCreator contextCreator)
+    /// <summary>A context over one workbook.</summary>
+    public static ExcelDapperContext ForWorkbook(string workbookFile, string? isamName = null,
+        bool headerRow = true, Action<IsamConnectionStringBuilder>? configure = null)
     {
-        DapperContextDefaults.GetInstance(contextCreator.GetLogger).ProviderName = typeof(IsamClientFactory).Namespace;
-        contextCreator.CreateContext = connection =>
-        {
-            var dapperContext = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureConnection(connection, typeof(IsamClientFactory).Namespace!) == null
-                ? null
-                : new ExcelDapperContext(connection);
-
-            contextCreator.RaiseContextCreated(dapperContext);
-            if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && dapperContext != null)
-            {
-                ((DapperContext)dapperContext).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(dapperContext.DatabaseModel);
-            }
-
-            return dapperContext;
-        };
-
-        return contextCreator;
+        return new ExcelDapperContext(
+            SettingsFor(ConnectionStringFor(workbookFile, isamName, headerRow, configure)));
     }
 
-    public static IContextCreator Use(string connectionString, string providerName)
+    /// <summary>A context over a directory of workbooks.</summary>
+    public static ExcelDapperContext ForDirectory(string directory, string isamName = Excel12Xml,
+        bool headerRow = true, Action<IsamConnectionStringBuilder>? configure = null)
     {
-        var contextCreator = ((DapperContextFactoryInternal)DapperContextFactory.Instance).EnsureContextCreator(
-            connectionString,
-            providerName,
-            settings => new ExcelDapperContext(settings)
-        );
-        return Use(contextCreator);
+        return new ExcelDapperContext(
+            SettingsFor(ConnectionStringFor(directory, isamName, headerRow, configure)));
     }
 
-    public static IContextCreator UseOnce()
+    /// <summary>Registers this context for <paramref name="dataSource" />.</summary>
+    public static IContextCreator UseWorkbook(string dataSource, string? isamName = null, bool headerRow = true,
+        Action<IsamConnectionStringBuilder>? configure = null)
     {
-        var contextCreator = Use();
-        contextCreator.ContextCreated += ContextCreator_ContextCreated;
-        return contextCreator;
+        return Use(ConnectionStringFor(dataSource, isamName, headerRow, configure), ProviderName);
     }
 
-    public static IContextCreator UseOnce(IContextCreator contextCreator)
+    private static bool IsXls(string dataSource)
     {
-        contextCreator = Use(contextCreator);
-        contextCreator.ContextCreated += ContextCreator_ContextCreated;
-        return contextCreator;
+        return dataSource != null
+               && dataSource.EndsWith(".xls", StringComparison.OrdinalIgnoreCase);
     }
 
-    public static IContextCreator UseOnce(string connectionString, string providerName)
-    {
-        var contextCreator = Use(connectionString, providerName);
-        contextCreator.ContextCreated += ContextCreator_ContextCreated;
-        return Use(contextCreator);
-    }
+    public new static IContextCreator Use() => Use(EnsureCreator());
 
-    private static void ContextCreator_ContextCreated(object sender, ValueEventArgs<IDapperContext> e)
-    {
-        if (e.Value != null)
-        {
-            e.Value.Disposed += new DisposedHandler((ContextCreator)sender).Value_Disposed;
-        }
-    }
+    public new static IContextCreator Use(IContextCreator contextCreator) =>
+        Register(contextCreator, settings => new ExcelDapperContext(settings));
+
+    public new static IContextCreator Use(string connectionString, string providerName) =>
+        Register(connectionString, providerName, settings => new ExcelDapperContext(settings));
+
+    public new static IContextCreator UseOnce() => Once(Use());
+
+    public new static IContextCreator UseOnce(IContextCreator contextCreator) => Once(Use(contextCreator));
+
+    public new static IContextCreator UseOnce(string connectionString, string providerName) =>
+        Once(Use(connectionString, providerName));
 }
