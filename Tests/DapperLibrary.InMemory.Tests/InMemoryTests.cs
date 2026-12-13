@@ -20,7 +20,7 @@ public class InMemoryTests
     {
         InMemoryDapperContext.Use();
         using var context = DapperContextFactory.Instance.CreateDapperContext();
-        var scalar = context.Operations.GetScalar<long>("select {0}", 1);
+        var scalar = context?.Operations.GetScalar<long>("select {0}", 1);
         Assert.Equal(1, scalar);
     }
 }

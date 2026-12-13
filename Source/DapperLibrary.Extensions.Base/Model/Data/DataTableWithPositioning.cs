@@ -12,13 +12,13 @@ namespace DapperLibrary.Data;
 
 public partial class DataTableWithPositioning : IDataTable
 {
-    private readonly IDapperContext _database;
+    private readonly IDapperContext? _database;
 
     [NonSerialized] private TablePosition? _positionHelper;
 
     public DataTable Table { get; }
 
-    internal DataTableWithPositioning(IDapperContext database, DataTable table)
+    internal DataTableWithPositioning(IDapperContext? database, DataTable table)
     {
         _database = database;
         Table = table;
@@ -37,7 +37,7 @@ public partial class DataTableWithPositioning : IDataTable
 
     private static DataTableWithPositioning? OpImplicit(DataTable? source)
     {
-        return source==null?null:new DataTableWithPositioning(DapperContextFactory.Instance.CreateDapperContext(), source);
+        return source == null ? null : new DataTableWithPositioning(DapperContextFactory.Instance.CreateDapperContext(), source);
     }
 
     public int AllowOverBy
@@ -50,7 +50,7 @@ public partial class DataTableWithPositioning : IDataTable
 
     public int Bookmark { get; set; }
 
-    public IDapperContext Database => _database;
+    public IDapperContext? Database => _database;
 
     public bool Eof => TablePosition.Eof(Table);
 
@@ -63,7 +63,7 @@ public partial class DataTableWithPositioning : IDataTable
     {
         get
         {
-            if (_database.ConvertNamesToUpperCase)
+            if (_database?.ConvertNamesToUpperCase ?? false)
             {
                 fieldName = fieldName.ToUpper();
                 for (var i = 0; i < Columns.Count; i++)
@@ -81,7 +81,7 @@ public partial class DataTableWithPositioning : IDataTable
         }
         set
         {
-            if (_database.ConvertNamesToUpperCase)
+            if (_database?.ConvertNamesToUpperCase ?? false)
             {
                 fieldName = fieldName.ToUpper();
                 for (var i = 0; i < Columns.Count; i++)
@@ -116,7 +116,7 @@ public partial class DataTableWithPositioning : IDataTable
     {
         get
         {
-            if (_database.ConvertNamesToUpperCase)
+            if (_database?.ConvertNamesToUpperCase ?? false)
             {
                 columnName = columnName.ToUpper();
                 for (var i = 0; i < Columns.Count; i++)
@@ -134,7 +134,7 @@ public partial class DataTableWithPositioning : IDataTable
         }
         set
         {
-            if (_database.ConvertNamesToUpperCase)
+            if (_database?.ConvertNamesToUpperCase ?? false)
             {
                 columnName = columnName.ToUpper();
                 for (var i = 0; i < Columns.Count; i++)
@@ -271,7 +271,7 @@ public partial class DataTableWithPositioning : IDataTable
 
     public bool ContainsColumn(string columnName)
     {
-        if (_database.ConvertNamesToUpperCase)
+        if (_database?.ConvertNamesToUpperCase ?? false)
         {
             columnName = columnName.ToUpper();
             for (var i = 0; i < Columns.Count; i++)
@@ -340,23 +340,23 @@ public partial class DataTableWithPositioning : IDataTable
 
     public int FindKey(params object[] keyValues)
     {
-        var context = ((DapperContext)_database);
-        var fieldNames = context.Schema.ColumnNames[TableName].ToArray();
+        var context = ((DapperContext?)_database);
+        var fieldNames = context?.Schema.ColumnNames[TableName].ToArray();
 
-        var fieldTypes = context.DapperSchema.GetColumnTypes(TableName);
-        var primaryKeys = context.DapperSchema.GetPrimaryKeyColumnNames(TableName).ToArray();
+        var fieldTypes = context?.DapperSchema.GetColumnTypes(TableName);
+        var primaryKeys = context?.DapperSchema.GetPrimaryKeyColumnNames(TableName).ToArray();
         var found = true;
         for (var i = 0; i < Rows.Count; i++)
         {
-            for (var j = 0; j < keyValues.Length && j < primaryKeys.Length; j++)
+            for (var j = 0; j < keyValues.Length && j < primaryKeys?.Length; j++)
             {
                 found = true;
                 Type? type = null;
-                for (var n = 0; n < fieldNames.Length; n++)
+                for (var n = 0; n < fieldNames?.Length; n++)
                 {
                     if (fieldNames[n] == primaryKeys[j])
                     {
-                        type = fieldTypes[n];
+                        type = fieldTypes?[n];
                         break;
                     }
                 }
@@ -380,7 +380,7 @@ public partial class DataTableWithPositioning : IDataTable
 
     public string GetTableNameWithQuotedIdentifiers()
     {
-        return _database.DatabaseModel.EncloseInIdentifiers(TableName);
+        return _database?.DatabaseModel.EncloseInIdentifiers(TableName)??TableName;
     }
 
     public int Locate(string columnName, object value)
@@ -406,7 +406,7 @@ public partial class DataTableWithPositioning : IDataTable
 
     public virtual int Save()
     {
-        int tmp;
+        int tmp = 0;
         try
         {
             var ev = new CancelEventArgs();
@@ -416,7 +416,11 @@ public partial class DataTableWithPositioning : IDataTable
                 return 0;
             }
 
-            tmp = _database.Operations.SaveDataTable(Table);
+            if (_database != null)
+            {
+                tmp = _database.Operations.SaveDataTable(Table);
+            }
+
         }
         finally
         {
@@ -438,7 +442,7 @@ public partial class DataTableWithPositioning : IDataTable
                 return 0;
             }
 
-            tmp = _database.Operations.SaveDataTable(Table);
+            tmp = _database?.Operations.SaveDataTable(Table) ?? 0;
         }
         finally
         {

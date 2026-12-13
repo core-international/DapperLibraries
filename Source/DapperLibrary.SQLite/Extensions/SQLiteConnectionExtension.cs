@@ -21,7 +21,7 @@ public static class SQLiteConnectionExtension
     /// operations open it on demand.</param>
     /// <param name="ownsConnection">Whether disposing the returned context should close and dispose
     /// the connection. Defaults to false: the caller created the connection and keeps using it.</param>
-    public static SQLiteDapperContext ToDapperContext(this SQLiteConnection connection, bool ownsConnection = false)
+    public static SQLiteDapperContext? ToDapperContext(this SQLiteConnection connection, bool ownsConnection = false)
     {
         if (connection == null)
         {

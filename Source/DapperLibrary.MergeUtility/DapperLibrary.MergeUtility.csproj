@@ -60,7 +60,6 @@
         <PackageReference Include="Microsoft.Data.SqlClient" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="5.2.1" />
         <PackageReference Include="Microsoft.Data.SqlClient" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="5.2.1" />
         <PackageReference Include="Net4x.CoreLibrary.Logging" Version="$(CoreLibraryVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
         <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJsonVersion)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="10.0.12" />
         <PackageReference Include="System.Data.Odbc" Condition="'$(TargetFramework)' == 'net461'" Version="7.0.0" />

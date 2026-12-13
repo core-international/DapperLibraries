@@ -21,6 +21,7 @@
         <IsPackable>true</IsPackable>
         <RootNamespace>DapperLibrary</RootNamespace>
         <DisableImplicitFrameworkReferences Condition="'$(TargetFramework)'!='netstandard2.0' and '$(TargetFramework)'!='netstandard2.1'">true</DisableImplicitFrameworkReferences>
+		<NoWarn>$(NoWarn);MSB3277</NoWarn>
     </PropertyGroup>
     <ItemGroup>
         <Reference Include="System" Condition="'$(TargetFramework)' == 'net35'" />
@@ -42,7 +43,6 @@
         <PackageReference Include="Net4x.Configuration.Library" Version="$(ConfigurationLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.CoreLibrary.Base" Version="$(CoreLibraryVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.CoreLibrary.Logging" Version="$(CoreLibraryVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>

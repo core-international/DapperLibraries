@@ -34,6 +34,8 @@ public class OleDbDapperContext : DapperContext
     /// </summary>
     public static explicit operator OleDbDapperContext(OleDbConnection connection)
     {
+#pragma warning disable CS8603
         return connection.ToDapperContext();
+#pragma warning restore CS8603
     }
 }

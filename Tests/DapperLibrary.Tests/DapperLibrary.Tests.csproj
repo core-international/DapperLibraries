@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
-		<NoWarn>$(NoWarn);CS0067;NU1603;MSB3277;CS0463;CS0436</NoWarn>
+		<NoWarn>$(NoWarn);CS0067;NU1603;MSB3277;CS0463;CS0436;CS8600;CS8602</NoWarn>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<IsPublishable>false</IsPublishable>
@@ -24,7 +24,7 @@
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
 		<PackageReference Include="Net4x.WindowsFormsLibrary" Version="$(InputBoxLibraryVersion).$(VersionBuildSuffix)" />
 		<PackageReference Include="Net4x.XunitTests" Version="1.2.0" />
-		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.1" />
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
 	</ItemGroup>
 	<ItemGroup>
 		<Reference Include="System.Configuration" Condition="'$(TargetFramework)'=='net35' or '$(TargetFramework)'=='net40' or '$(TargetFramework)'=='net45'" />

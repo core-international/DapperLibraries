@@ -9,13 +9,13 @@ namespace DapperLibrary.Tests.Extensions.Data.Context;
 [Collection("Non-Parallel Collection")]
 public class DapperExtensionTests
 {
-    private readonly IDapperContext _context = TestDapperContext.GetInstance();
+    private readonly IDapperContext? _context = TestDapperContext.GetInstance();
 
     [Fact]
     public void RemoveIdentifiers_Returns_Correct_Value()
     {
         // Act
-        var result = _context.DatabaseModel.RemoveIdentifiers("[TableName]");
+        var result = _context?.DatabaseModel.RemoveIdentifiers("[TableName]");
 
         // Assert
         Assert.Equal("TableName", result);
@@ -28,7 +28,7 @@ public class DapperExtensionTests
         var columns = new[] { new DataColumn("Column1"),new DataColumn("Column2"),new DataColumn("Column3") };
 
         // Act
-        var result = _context.DatabaseModel.MakeList(columns, 100);
+        var result = _context?.DatabaseModel.MakeList(columns, 100);
 
         // Assert
         Assert.Equal("[Column1], [Column2], [Column3]", result);

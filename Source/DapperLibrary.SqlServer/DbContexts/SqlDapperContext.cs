@@ -108,6 +108,8 @@ public class SqlDapperContext : DapperContext
     /// </summary>
     public static explicit operator SqlDapperContext(SqlConnection connection)
     {
+#pragma warning disable CS8603
         return connection.ToDapperContext();
+#pragma warning restore CS8603
     }
 }

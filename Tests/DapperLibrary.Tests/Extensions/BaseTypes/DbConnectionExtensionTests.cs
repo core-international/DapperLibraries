@@ -20,7 +20,9 @@ public class DbConnectionExtensionTests
         var keyValuePair = new KeyValuePair<string, List<ConnectionWithDataReader>>("Key", new List<ConnectionWithDataReader> { new(connection, string.Empty, Substitute.For<DbDataReader>()) });
         commandBehaviorContainer.Connections.Add(keyValuePair.Key, keyValuePair.Value);
         using var dapperContext = TestDapperContext.GetInstance(commandBehaviorContainer);
+#pragma warning disable CS8604
         DapperContextFactory.Instance.DapperContexts.Add(dapperContext);
+#pragma warning restore CS8604
 
         // Act
         connection.CloseConnection();

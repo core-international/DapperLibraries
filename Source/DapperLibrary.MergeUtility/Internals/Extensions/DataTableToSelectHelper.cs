@@ -94,13 +94,15 @@ internal static class DataTableToSelectHelper
                 else
                 {
                     var value = dataTable.Rows[i][columnCollection[j].ColumnName];
-                    emptyField = database.MergeValueAsString(value);
+                    emptyField = database?.MergeValueAsString(value);
                 }
 
                 if (noRows)
                 {
+#pragma warning disable CS8604
                     emptyField =
                         InitializeEmptyField(database, dataTable, j, selectIdentity, useIdentityInitializer);
+#pragma warning restore CS8604
                     if (string.IsNullOrEmpty(emptyField))
                     {
                         continue;
@@ -108,8 +110,8 @@ internal static class DataTableToSelectHelper
                 }
 
                 returnValue.Append(i == 0
-                    ? string.Format(" {0} {1}{2}{3}", emptyField, database.DatabaseModel.BeginDelimiter,
-                        columnCollection[j].ColumnName, database.DatabaseModel.EndDelimiter)
+                    ? string.Format(" {0} {1}{2}{3}", emptyField, database?.DatabaseModel.BeginDelimiter,
+                        columnCollection[j].ColumnName, database?.DatabaseModel.EndDelimiter)
                     : emptyField);
                 if (j < columnCollection.Count - 1)
                 {

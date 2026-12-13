@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<PackageOutputPath>$(SolutionDir)Packages/</PackageOutputPath>
 		<TargetFrameworks>net8.0-windows</TargetFrameworks>
-		<NoWarn>$(NoWarn);NU1603</NoWarn>
+		<NoWarn>$(NoWarn);NU1603;CS8600;CS8602</NoWarn>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<IsPublishable>false</IsPublishable>
 		<IsTestProject>true</IsTestProject>
@@ -22,6 +22,7 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.1.0" />
 		<PackageReference Include="Net4x.XunitTests" Version="1.2.0" />
+		<PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJsonVersion)" />
 	</ItemGroup>
 
 	<ItemGroup>

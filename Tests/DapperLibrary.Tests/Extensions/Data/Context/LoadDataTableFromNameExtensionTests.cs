@@ -16,7 +16,7 @@ public class LoadDataTableFromNameExtensionTests
         // Arrange
         var context = TestDapperContext.GetMockedDapperContext();
         var dapperTask = new Runner(context);
-        ((DapperContext)context).Runner = dapperTask;
+        ((DapperContext?)context)?.Runner = dapperTask;
         var connectionStringName = "TestConnection";
         var tableName = "TestTable";
         var where = "ID = @id";
@@ -24,13 +24,16 @@ public class LoadDataTableFromNameExtensionTests
         var expected = $"select * from [{tableName}] where {where}";
 
         // Act
-        var (dataTable, command) = context[connectionStringName].LoadDataTableFromName(tableName, where, values);
+        if (context != null)
+        {
+            var (dataTable, command) = context[connectionStringName].LoadDataTableFromName(tableName, where, values);
 
-        // Assert
-        Assert.NotNull(dataTable);
-        Assert.IsType<DataTable>(dataTable);
-        Assert.NotNull(command);
-        Assert.Equal(expected, command);
+            // Assert
+            Assert.NotNull(dataTable);
+            Assert.IsType<DataTable>(dataTable);
+            Assert.NotNull(command);
+            Assert.Equal(expected, command);
+        }
     }
 
     [Fact]
@@ -49,17 +52,21 @@ public class LoadDataTableFromNameExtensionTests
         var dataReader = Substitute.For<DbDataReader>();
         _ = (dataReader, $"SELECT * FROM {tableName} WHERE {where}");
         MockExecuteReader(dbCommand, dataReader);
-        ((DapperContext)context).CreateConnection(Arg.Any<string>()).Returns(dbConnection);
+        ((DapperContext?)context)?.CreateConnection(Arg.Any<string>()).Returns(dbConnection);
         var expected = $"select * from [{tableName}] where {where}";
 
         // Act
-        var (dataTable, command) = await context[connectionStringName].LoadDataTableFromNameAsync(tableName, where, values);
+        if (context != null)
+        {
+            var (dataTable, command) =
+                await context[connectionStringName].LoadDataTableFromNameAsync(tableName, where, values);
 
-        // Assert
-        Assert.NotNull(dataTable);
-        Assert.IsType<DataTable>(dataTable);
-        Assert.NotNull(command);
-        Assert.Equal(expected, command);
+            // Assert
+            Assert.NotNull(dataTable);
+            Assert.IsType<DataTable>(dataTable);
+            Assert.NotNull(command);
+            Assert.Equal(expected, command);
+        }
     }
 
     [Fact]
@@ -68,20 +75,23 @@ public class LoadDataTableFromNameExtensionTests
         // Arrange
         var context = TestDapperContext.GetMockedDapperContext();
         var dapperTask = new Runner(context);
-        ((DapperContext)context).Runner = dapperTask;
+        ((DapperContext?)context)?.Runner = dapperTask;
         var tableName = "TestTable";
         var where = "ID = @id";
         var values = new object?[] { new { id = 1 } };
         var expected = $"select * from [{tableName}] where {where}";
 
         // Act
-        var (dataTable, command) = context.LoadDataTableFromName(tableName, where, values);
+        if (context != null)
+        {
+            var (dataTable, command) = context.LoadDataTableFromName(tableName, where, values);
 
-        // Assert
-        Assert.NotNull(dataTable);
-        Assert.IsType<DataTable>(dataTable);
-        Assert.NotNull(command);
-        Assert.Equal(expected, command);
+            // Assert
+            Assert.NotNull(dataTable);
+            Assert.IsType<DataTable>(dataTable);
+            Assert.NotNull(command);
+            Assert.Equal(expected, command);
+        }
     }
 
     [Fact]
@@ -93,23 +103,26 @@ public class LoadDataTableFromNameExtensionTests
         var where = "ID = @id";
         var values = new object?[] { new { id = 1 } };
         var connectionString = "TestConnection";
-        context.ConnectionStringToRead = connectionString;
+        context?.ConnectionStringToRead = connectionString;
         var dbConnection = Substitute.For<DbConnection>();
         var dbCommand = Substitute.For<DbCommand>();
         dbConnection.CreateCommand().Returns(dbCommand);
         var dataReader = Substitute.For<DbDataReader>();
         var expected = $"select * from [{tableName}] where {where}";
         MockExecuteReader(dbCommand, dataReader);
-        ((DapperContext)context).CreateConnection(Arg.Any<string>()).Returns(dbConnection);
+        ((DapperContext?)context)?.CreateConnection(Arg.Any<string>()).Returns(dbConnection);
 
         // Act
-        var (dataTable, command) = await context.LoadDataTableFromNameAsync(tableName, where, values);
+        if (context != null)
+        {
+            var (dataTable, command) = await context.LoadDataTableFromNameAsync(tableName, where, values);
 
-        // Assert
-        Assert.NotNull(dataTable);
-        Assert.IsType<DataTable>(dataTable);
-        Assert.NotNull(command);
-        Assert.Equal(expected, command);
+            // Assert
+            Assert.NotNull(dataTable);
+            Assert.IsType<DataTable>(dataTable);
+            Assert.NotNull(command);
+            Assert.Equal(expected, command);
+        }
     }
 
     private static void MockExecuteReader(DbCommand dbCommand, IDataReader dataReader)

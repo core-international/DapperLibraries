@@ -113,6 +113,8 @@ public class PostgresDapperContext : DapperContext
     /// </summary>
     public static explicit operator PostgresDapperContext(NpgsqlConnection connection)
     {
+#pragma warning disable CS8603
         return connection.ToDapperContext();
+#pragma warning restore CS8603
     }
 }

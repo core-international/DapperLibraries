@@ -1,3 +1,4 @@
+using System.Data;
 using System.Data.Common;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Tests.Helpers;
@@ -17,7 +18,10 @@ public class LoadDataTableExtensionTests
         var dapperContext = TestDapperContext.GetInstance(dbConnection);
         var connectionStringName = "TestConnection";
         var dataTable = TestDataTableHelper.GetDataTable();
-        await dapperContext.CreateDataTableIfNotExistsAsync(dataTable);
+        if (dapperContext != null)
+        {
+            await dapperContext.CreateDataTableIfNotExistsAsync(dataTable);
+        }
         var whereClause = "Id = 0";
         var values = new object[] { };
 
@@ -28,8 +32,12 @@ public class LoadDataTableExtensionTests
         dbCommand.ExecuteReaderAsync().Returns(reader);
 
         // Act
-        var result = await dapperContext[connectionStringName].LoadDataTableAsync(dataTable, whereClause, values);
-        await dapperContext.DropTableIfExistsAsync(dataTable);
+        DataTable? result = null;
+        if(dapperContext != null)
+        {
+            result = await dapperContext[connectionStringName].LoadDataTableAsync(dataTable, whereClause, values);
+            await dapperContext.DropTableIfExistsAsync(dataTable);
+        }
 
         // Assert
         Assert.Equal(0, result!.Rows.Count);

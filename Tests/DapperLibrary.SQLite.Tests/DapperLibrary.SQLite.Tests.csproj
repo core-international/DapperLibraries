@@ -37,7 +37,7 @@
 		<PackageReference Include="System.Data.SQLite" Version="1.0.118" Condition="'$(TargetFramework)'=='net461'" />
 		<PackageReference Include="System.Data.SQLite" Version="1.0.118" Condition="'$(TargetFramework)'=='net45'" />
 		<PackageReference Include="System.Data.SQLite" Version="1.0.118" Condition="'$(TargetFramework)'=='net48'" />
-		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.1" />
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
 	</ItemGroup>
 
 	<ItemGroup>

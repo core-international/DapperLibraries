@@ -11,7 +11,7 @@ namespace DapperLibrary.SqlServer.Tests.Helpers;
 
 public static class NorthwindHelper
 {
-    public static IDapperContext CreateNorthwindInMemory()
+    public static IDapperContext? CreateNorthwindInMemory()
     {
         var combine = Path.Combine(Environment.GetEnvironmentVariable("TEMP")!, "Northwind.mdb");
         if (File.Exists(combine))

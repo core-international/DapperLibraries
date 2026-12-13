@@ -18,11 +18,11 @@
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
         <IsPublishable>False</IsPublishable>
         <IsPackable>true</IsPackable>
+		<NoWarn>$(NoWarn);NU1608</NoWarn>
         <DisableImplicitFrameworkReferences Condition="'$(TargetFramework)'!='netstandard2.0' and '$(TargetFramework)'!='netstandard2.1'">true</DisableImplicitFrameworkReferences>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Isam.Data.IsamClient.Excel" Version="$(IsamDataIsamClientExcelVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'net472'" Version="$(SystemConfigurationConfigurationManager9Version)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemConfigurationConfigurationManager9Version)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemConfigurationConfigurationManager9Version)" />

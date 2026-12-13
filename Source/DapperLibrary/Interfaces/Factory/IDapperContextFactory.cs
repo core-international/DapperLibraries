@@ -12,7 +12,7 @@ public interface IDapperContextFactory
 {
     event EventHandler<ConnectionStringEventArgs>? ConnectionStringPatching;
 
-    Func<IDatabaseModel, IDatabaseModel> PostCreateDatabaseModel { get; set; }
+    Func<IDatabaseModel, IDatabaseModel>? PostCreateDatabaseModel { get; set; }
 
     string DefaultConnectionStringToRead { get; set; }
 
@@ -23,12 +23,12 @@ public interface IDapperContextFactory
     /// </summary>
     IList<IDapperContext> DapperContexts { get; }
 
-    IDapperContext CreateDapperContext(CloseConnection closeConnection = CloseConnection.WhenDataReaderCloses);
+    IDapperContext? CreateDapperContext(CloseConnection closeConnection = CloseConnection.WhenDataReaderCloses);
 
-    IDapperContext CreateDapperContext(IContextCreator? contextCreator, CloseConnection closeConnection = CloseConnection.WhenDataReaderCloses);
+    IDapperContext? CreateDapperContext(IContextCreator? contextCreator, CloseConnection closeConnection = CloseConnection.WhenDataReaderCloses);
 
-    IDapperContext CreateDapperContext(DapperConnectionStringSettings? connectionStringSettings, CloseConnection closeConnection = CloseConnection.WhenDataReaderCloses);
+    IDapperContext? CreateDapperContext(DapperConnectionStringSettings? connectionStringSettings, CloseConnection closeConnection = CloseConnection.WhenDataReaderCloses);
 
-    IDapperContext CreateDapperContext(IContextCreator? contextCreator,
+    IDapperContext? CreateDapperContext(IContextCreator? contextCreator,
         DapperConnectionStringSettings? connectionStringSettings, CloseConnection closeConnection);
 }

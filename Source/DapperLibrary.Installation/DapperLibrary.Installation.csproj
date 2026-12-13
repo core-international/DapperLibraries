@@ -48,7 +48,6 @@
         <PackageReference Include="Microsoft.Win32.Registry" Condition="'$(TargetFramework)' == 'net8.0'" Version="5.0.0.0" />
         <PackageReference Include="Net4x.Extensions.Logging.Library" Condition="'$(TargetFramework)' == 'net40'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Extensions.Logging.Library" Condition="'$(TargetFramework)' == 'net45'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
         <PackageReference Include="Net4x.StandardTypesWrappers" Version="$(WrapperGeneratorVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'net461'" Version="$(SystemConfigurationConfigurationManager9Version)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemConfigurationConfigurationManager9Version)" />

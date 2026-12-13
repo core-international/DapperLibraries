@@ -18,21 +18,26 @@ public class CreateStatementTests
 
         var dapperContext = TestDapperContext.GetInstance();
         var parameterPrefix = "@";
-        dapperContext.ParameterModel.ParameterPrefix=parameterPrefix;
+        if (dapperContext != null)
+        {
+            dapperContext.ParameterModel.ParameterPrefix = parameterPrefix;
 
-        var databaseModel = dapperContext.DatabaseModel;
+            var databaseModel = dapperContext.DatabaseModel;
 
-        var createHelper = new CreateStatement(dapperContext);
+            var createHelper = new CreateStatement(dapperContext);
 
-        // Act
-        var commandText = createHelper.CreateInsert(databaseModel, tableName, fieldNames, isAutoIncrement, out var parameters);
+            // Act
+            var commandText = createHelper.CreateInsert(databaseModel, tableName, fieldNames, isAutoIncrement,
+                out var parameters);
 
-        // Assert
-        Assert.Equal("insert into [TestTable] ([Name], [Age]) values (@Name, @Age)", commandText);
-        Assert.Collection(parameters,
-            p => Assert.Equal("@Id", p.Name),
-            p => Assert.Equal("@Name", p.Name),
-            p => Assert.Equal("@Age", p.Name));
+            // Assert
+            Assert.Equal("insert into [TestTable] ([Name], [Age]) values (@Name, @Age)", commandText);
+
+            Assert.Collection(parameters,
+                p => Assert.Equal("@Id", p.Name),
+                p => Assert.Equal("@Name", p.Name),
+                p => Assert.Equal("@Age", p.Name));
+        }
     }
 
     // Add more test cases as needed

@@ -13,7 +13,9 @@ public class NorthwindSchemaTests
         using var dapperContext = NorthwindHelper.CreateNorthwindInMemory();
 
         // Column names
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
         var columnNames = dapperContext.Schema.ColumnNames["Orders"];
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
         Assert.Contains("OrderID", columnNames);
         Assert.Contains("OrderDate", columnNames);
         Assert.Contains("ShipName", columnNames);

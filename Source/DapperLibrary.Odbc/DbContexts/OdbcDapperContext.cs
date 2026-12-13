@@ -33,6 +33,8 @@ public class OdbcDapperContext : DapperContext
     /// </summary>
     public static explicit operator OdbcDapperContext(OdbcConnection connection)
     {
+#pragma warning disable CS8603
         return connection.ToDapperContext();
+#pragma warning restore CS8603
     }
 }

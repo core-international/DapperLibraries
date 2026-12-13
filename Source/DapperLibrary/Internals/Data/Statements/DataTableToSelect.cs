@@ -87,7 +87,7 @@ internal static class DataTableToSelect
 
                     returnValue.Append(i == 0
                         ? string.Format(" {0} {1}", emptyField,
-                            database.DatabaseModel.EncloseInIdentifiers(columnCollection[j].ColumnName))
+                            database?.DatabaseModel.EncloseInIdentifiers(columnCollection[j].ColumnName))
                         : emptyField);
                     if (j < columnCollection.Count - 1)
                     {

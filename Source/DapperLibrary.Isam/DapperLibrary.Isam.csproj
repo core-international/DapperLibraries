@@ -27,7 +27,6 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Isam.Data.IsamClient.Base" Version="$(IsamDataIsamClientVersion).$(VersionBuildSuffix)" />
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'net461'" Version="$(SystemConfigurationConfigurationManager9Version)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemConfigurationConfigurationManager9Version)" />
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="$(SystemConfigurationConfigurationManager9Version)" />

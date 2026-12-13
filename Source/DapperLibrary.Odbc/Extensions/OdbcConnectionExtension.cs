@@ -21,7 +21,7 @@ public static class OdbcConnectionExtension
     /// operations open it on demand.</param>
     /// <param name="ownsConnection">Whether disposing the returned context should close and dispose
     /// the connection. Defaults to false: the caller created the connection and keeps using it.</param>
-    public static OdbcDapperContext ToDapperContext(this OdbcConnection connection, bool ownsConnection = false)
+    public static OdbcDapperContext? ToDapperContext(this OdbcConnection connection, bool ownsConnection = false)
     {
         if (connection == null)
         {

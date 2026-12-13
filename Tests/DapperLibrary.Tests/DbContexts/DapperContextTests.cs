@@ -68,7 +68,7 @@ public class DapperContextTests
         var mockTransaction = Substitute.For<DbTransaction>();
         mockConnection.BeginTransaction().Returns(mockTransaction);
         mockFactory.CreateConnection().Returns(mockConnection);
-        mockFactory.DatabaseModel.Returns(TestDapperContext.GetInstance().DatabaseModel);
+        mockFactory.DatabaseModel.Returns(TestDapperContext.GetInstance()?.DatabaseModel);
         using var context = new DapperContext(mockFactory, new DapperConfigurationManager(null));
 
         // Act
@@ -88,7 +88,7 @@ public class DapperContextTests
         var mockFactory = Substitute.For<IProviderFactory>();
         var mockConnection = Substitute.For<DbConnection>();
         mockFactory.CreateConnection().Returns(mockConnection);
-        mockFactory.DatabaseModel.Returns(TestDapperContext.GetInstance().DatabaseModel);
+        mockFactory.DatabaseModel.Returns(TestDapperContext.GetInstance()?.DatabaseModel);
         var context = new DapperContext(mockFactory, new DapperConfigurationManager(null));
 
         // Act
@@ -100,7 +100,7 @@ public class DapperContextTests
     {
         // Arrange
         var mockFactory = Substitute.For<IProviderFactory>();
-        mockFactory.DatabaseModel.Returns(TestDapperContext.GetInstance().DatabaseModel);
+        mockFactory.DatabaseModel.Returns(TestDapperContext.GetInstance()?.DatabaseModel);
         using var context = new DapperContext(mockFactory, new DapperConfigurationManager(null));
         var handlerCalled = false;
         EventHandler<ConnectionStringEventArgs> handler = (sender, args) => handlerCalled = true;
@@ -131,7 +131,7 @@ public class DapperContextTests
     {
         // Arrange
         var factory = Substitute.For<IProviderFactory>();
-        factory.DatabaseModel.Returns(TestDapperContext.GetInstance().DatabaseModel);
+        factory.DatabaseModel.Returns(TestDapperContext.GetInstance()?.DatabaseModel);
         var configuration = Substitute.For<IConfiguration>();
         var model = new DapperConnectionStringSettings("MockConnectionString", "MockConnectionString");
 
@@ -160,7 +160,7 @@ public class DapperContextTests
         var context = TestDapperContext.GetInstance();
 
         // Act
-        context.Dispose();
+        context?.Dispose();
 
         // Assert
         Assert.DoesNotContain(context, DapperContextFactory.Instance.DapperContexts);
@@ -171,13 +171,13 @@ public class DapperContextTests
     {
         // Arrange
         using var context = TestDapperContext.GetInstance();
-        context.Behavior.CommandBehavior = CommandBehavior.Default;
+        context?.Behavior.CommandBehavior = CommandBehavior.Default;
 
         // Act
-        context.CloseConnection = CloseConnection.AsSoonAsPossible;
+        context?.CloseConnection = CloseConnection.AsSoonAsPossible;
 
         // Assert
-        Assert.Equal(CommandBehavior.Default, context.Behavior.CommandBehavior);
+        Assert.Equal(CommandBehavior.Default, context?.Behavior.CommandBehavior);
     }
 
     [Fact]
@@ -185,13 +185,13 @@ public class DapperContextTests
     {
         // Arrange
         using var context = TestDapperContext.GetInstance();
-        context.Behavior.CommandBehavior = CommandBehavior.Default;
+        context?.Behavior.CommandBehavior = CommandBehavior.Default;
 
         // Act
-        context.CloseConnection = CloseConnection.WhenDataReaderCloses;
+        context?.CloseConnection = CloseConnection.WhenDataReaderCloses;
 
         // Assert
-        Assert.Equal(CommandBehavior.CloseConnection, context.Behavior.CommandBehavior);
+        Assert.Equal(CommandBehavior.CloseConnection, context?.Behavior.CommandBehavior);
     }
 
     [Fact]
@@ -199,13 +199,13 @@ public class DapperContextTests
     {
         // Arrange
         using var context = TestDapperContext.GetInstance();
-        context.Behavior.CommandBehavior = CommandBehavior.CloseConnection;
+        context?.Behavior.CommandBehavior = CommandBehavior.CloseConnection;
 
         // Act
-        context.CloseConnection = CloseConnection.AtDispose;
+        context?.CloseConnection = CloseConnection.AtDispose;
 
         // Assert
-        Assert.Equal(CommandBehavior.Default, context.Behavior.CommandBehavior);
+        Assert.Equal(CommandBehavior.Default, context?.Behavior.CommandBehavior);
     }
 
     [Fact]
@@ -231,7 +231,7 @@ public class DapperContextTests
         using var context = TestDapperContext.GetInstance();
 
         // Act
-        var connection = context.CreateConnection();
+        var connection = context?.CreateConnection();
 
         // Assert
         Assert.NotNull(connection);
@@ -244,7 +244,7 @@ public class DapperContextTests
         using var context = TestDapperContext.GetInstance("abc");
 
         // Act
-        var connection = context.CreateConnection("abc");
+        var connection = context?.CreateConnection("abc");
 
         // Assert
         Assert.NotNull(connection);
@@ -257,9 +257,9 @@ public class DapperContextTests
         using var context = TestDapperContext.GetInstance();
 
         // Act
-        var connection = context.CreateConnection();
-        connection.Open();
-        context.BeginTransaction();
+        var connection = context?.CreateConnection();
+        connection?.Open();
+        context?.BeginTransaction();
     }
 
     [Fact]
@@ -269,9 +269,9 @@ public class DapperContextTests
         using var context = TestDapperContext.GetInstance();
 
         // Act
-        var connection = context.CreateConnection();
-        connection.Open();
-        context.CommitTransaction();
+        var connection = context?.CreateConnection();
+        connection?.Open();
+        context?.CommitTransaction();
     }
 
     [Fact]
@@ -281,9 +281,9 @@ public class DapperContextTests
         using var context = TestDapperContext.GetInstance();
 
         // Act
-        var connection = context.CreateConnection();
-        connection.Open();
-        context.RollbackTransaction();
+        var connection = context?.CreateConnection();
+        connection?.Open();
+        context?.RollbackTransaction();
     }
 }
 

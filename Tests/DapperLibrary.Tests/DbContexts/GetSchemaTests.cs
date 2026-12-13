@@ -18,11 +18,11 @@ public class GetSchemaTests
         dataTable.Columns.Add("IsIdentity", typeof(bool));
         dataTable.Rows.Add(true); // Simulating a row with IsIdentity set to true
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetIdentityColumnIndex(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetIdentityColumnIndex(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
         Assert.Equal(0, result);
@@ -38,11 +38,11 @@ public class GetSchemaTests
         dataTable.Columns.Add("IsIdentity", typeof(bool));
         dataTable.Rows.Add(false); // Simulating a row with IsIdentity set to false
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetIdentityColumnIndex(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetIdentityColumnIndex(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
         Assert.Equal(-1, result);
@@ -59,14 +59,14 @@ public class GetSchemaTests
         dataTable.Columns.Add("ColumnName", typeof(string));
         dataTable.Rows.Add(true, "ID"); // Simulating a row with IsKey set to true
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetPrimaryKeyColumnNames(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetPrimaryKeyColumnNames(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
-        Assert.Contains("ID", result);
+        Assert.Contains("ID", result ?? []);
     }
 
     [Fact]
@@ -80,16 +80,16 @@ public class GetSchemaTests
         dataTable.Columns.Add("ColumnOrdinal", typeof(int));
         dataTable.Rows.Add("ID", 1); // Simulating a row with column name "ID" and ordinal 1
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetSchemaTable(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetSchemaTable(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
-        Assert.NotEmpty(result);
-        Assert.Equal("ID", result[0].ColumnName);
-        Assert.Equal(1, result[0].ColumnOrdinal);
+        Assert.NotEmpty(result ?? []);
+        Assert.Equal("ID", result?[0]?.ColumnName);
+        Assert.Equal(1, result?[0]?.ColumnOrdinal);
     }
 
     [Fact]
@@ -103,14 +103,14 @@ public class GetSchemaTests
         dataTable.Columns.Add("ColumnName", typeof(string));
         dataTable.Rows.Add(true, "Name"); // Simulating a row with IsUnique set to true
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetUniqueKeyColumnNames(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetUniqueKeyColumnNames(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
-        Assert.Contains("Name", result);
+        Assert.Contains("Name", result ?? []);
     }
 
     [Fact]
@@ -124,15 +124,15 @@ public class GetSchemaTests
         dataTable.Rows.Add("ID"); // Simulating a row with column name "ID"
         dataTable.Rows.Add("Name"); // Simulating a row with column name "Name"
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetColumnNames(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetColumnNames(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
-        Assert.Contains("ID", result);
-        Assert.Contains("Name", result);
+        Assert.Contains("ID", result ?? []);
+        Assert.Contains("Name", result ?? []);
     }
 
     [Fact]
@@ -146,11 +146,11 @@ public class GetSchemaTests
         dataTable.Columns.Add("ColumnName", typeof(string));
         dataTable.Rows.Add(true, "ID"); // Simulating a row with IsIdentity set to true and column name "ID"
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetIdentityColumn(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetIdentityColumn(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
         Assert.Equal("ID", result);
@@ -167,14 +167,14 @@ public class GetSchemaTests
         dataTable.Columns.Add("ColumnName", typeof(string));
         dataTable.Rows.Add(false, "ID"); // Simulating a row with IsKey set to false and column name "ID"
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetPrimaryKeyColumnNames(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetPrimaryKeyColumnNames(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
-        Assert.Empty(result);
+        Assert.Empty(result ?? []);
     }
 
     [Fact]
@@ -188,14 +188,14 @@ public class GetSchemaTests
         dataTable.Columns.Add("ColumnName", typeof(string));
         dataTable.Rows.Add(false, "ID"); // Simulating a row with IsUnique set to false and column name "ID"
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetUniqueKeyColumnNames(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetUniqueKeyColumnNames(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
-        Assert.Empty(result);
+        Assert.Empty(result ?? []);
     }
 
     [Fact]
@@ -208,10 +208,10 @@ public class GetSchemaTests
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetSchemaTable(tableName);
+        var result = dapperContext?.DapperSchema.GetSchemaTable(tableName);
 
         // Assert
-        Assert.Empty(result);
+        Assert.Empty(result ?? []);
     }
 
     [Fact]
@@ -225,11 +225,11 @@ public class GetSchemaTests
         dataTable.Columns.Add("ColumnName", typeof(string));
         dataTable.Rows.Add(false, "ID"); // Simulating a row with IsIdentity set to false and column name "ID"
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetIdentityColumn(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetIdentityColumn(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
         Assert.Null(result);
@@ -244,10 +244,10 @@ public class GetSchemaTests
         using var dapperContext = TestDapperContext.GetInstance(new DataTable(tableName));
 
         // Act
-        var result = dapperContext.DapperSchema.GetSchemaTable(tableName);
+        var result = dapperContext?.DapperSchema.GetSchemaTable(tableName);
 
         // Assert
-        Assert.Empty(result);
+        Assert.Empty(result ?? []);
     }
 
     [Fact]
@@ -262,18 +262,18 @@ public class GetSchemaTests
         dataTable.Rows.Add("ID", 1); // Simulating a row with column name "ID" and ordinal 1
         dataTable.Rows.Add("Name", 2); // Simulating a row with column name "Name" and ordinal 2
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
-        dapperContext.CreateDataTableIfNotExists(dataTable);
+        dapperContext?.CreateDataTableIfNotExists(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetSchemaTable(tableName);
-        dapperContext.DropTableIfExists(dataTable);
+        var result = dapperContext?.DapperSchema.GetSchemaTable(tableName);
+        dapperContext?.DropTableIfExists(dataTable);
 
         // Assert
-        Assert.Equal(2, result.Length);
-        Assert.Equal("ID", result[0].ColumnName);
-        Assert.Equal(1, result[0].ColumnOrdinal);
-        Assert.Equal("Name", result[1].ColumnName);
-        Assert.Equal(2, result[1].ColumnOrdinal);
+        Assert.Equal(2, result?.Length);
+        Assert.Equal("ID", result?[0].ColumnName);
+        Assert.Equal(1, result?[0].ColumnOrdinal);
+        Assert.Equal("Name", result?[1].ColumnName);
+        Assert.Equal(2, result?[1].ColumnOrdinal);
     }
 
 
@@ -287,10 +287,10 @@ public class GetSchemaTests
         using var dapperContext = TestDapperContext.GetInstance(dataTable);
 
         // Act
-        var result = dapperContext.DapperSchema.GetSchemaTable(tableName);
+        var result = dapperContext?.DapperSchema.GetSchemaTable(tableName);
 
         // Assert
-        Assert.Empty(result);
+        Assert.Empty(result ?? []);
     }
 
 }

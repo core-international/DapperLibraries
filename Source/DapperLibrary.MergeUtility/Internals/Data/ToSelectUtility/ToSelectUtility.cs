@@ -87,16 +87,20 @@ public class ToSelectUtility : IToSelectUtility
         params string[] columnNames)
     {
         using var dataBase = DapperContextFactory.Instance.CreateDapperContext();
+#pragma warning disable CS8604
         return ToSelectWithParameters(dataBase, false, false,
             columnNames);
+#pragma warning restore CS8604
     }
 
     public (string Statement, Common_DbParameter[] dbParameters) ToSelectWithParameters(bool selectIdentity,
         bool useIdentityInitializer, params string[] columnNames)
     {
         using var dataBase = DapperContextFactory.Instance.CreateDapperContext();
+#pragma warning disable CS8604
         return ToSelectWithParameters(dataBase, selectIdentity, useIdentityInitializer,
             columnNames);
+#pragma warning restore CS8604
     }
 
     public (string Statement, Common_DbParameter[] dbParameters) ToSelectWithParameters(IDapperContext database,

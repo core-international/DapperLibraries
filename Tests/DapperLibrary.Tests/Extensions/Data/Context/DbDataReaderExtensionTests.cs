@@ -22,13 +22,16 @@ public class DbDataReaderExtensionTests
         var commandBehaviorHelper = new TestBehaviorHelper();
         var connections = new Dictionary<string, List<ConnectionWithDataReader>>
         {
-            { "key", new List<ConnectionWithDataReader> { new ConnectionWithDataReader(connection, dapperContext.GetConnectionString(), reader) } }
+            { "key", new List<ConnectionWithDataReader> { new ConnectionWithDataReader(connection, dapperContext?.GetConnectionString()??string.Empty, reader) } }
         };
 
         dapperContextInternal.Behavior = commandBehaviorHelper;
         commandBehaviorHelper.Connections = connections;
         DapperContextFactory.Instance.DapperContexts.Clear();
-        DapperContextFactory.Instance.DapperContexts.Add(dapperContext);
+        if(dapperContext != null)
+        {
+            DapperContextFactory.Instance.DapperContexts.Add(dapperContext);
+        }
 
         // Act
         reader.CloseDataReader();

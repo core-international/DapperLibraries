@@ -61,7 +61,7 @@ public class TestDapperContext : SqlDapperContext
         return base.CreateConnection();
     }
 
-    public static DapperContext GetInstance(DbConnection connection)
+    public static DapperContext? GetInstance(DbConnection connection)
     {
         Connection = connection;
         return GetInstance();
@@ -84,7 +84,7 @@ public class TestDapperContext : SqlDapperContext
         return base.CreateConnection(connectionStringName);
     }
 
-    public static DapperContext GetInstance(DataTable? dataTable = null)
+    public static DapperContext? GetInstance(DataTable? dataTable = null)
     {
         var mockedSqlDapperContext = new MockedSqlDapperContext<TestDapperContext>();
         var instance = (object)mockedSqlDapperContext.GetInstance()!;
@@ -100,7 +100,7 @@ public class TestDapperContext : SqlDapperContext
         return dapperContext;
     }
 
-    internal static DapperContext GetInstance(Behavior behavior)
+    internal static DapperContext? GetInstance(Behavior behavior)
     {
         var instance = (object)new MockedSqlDapperContext<TestDapperContext>().GetInstance()!;
         using var context = (TestDapperContext)instance;
@@ -115,7 +115,7 @@ public class TestDapperContext : SqlDapperContext
         return dapperContext;
     }
 
-    public static DapperContext GetInstance(DbDataReader? dbDataReader)
+    public static DapperContext? GetInstance(DbDataReader? dbDataReader)
     {
         var instance = (object)new MockedSqlDapperContext<TestDapperContext>().GetInstance()!;
         using var context = (TestDapperContext)instance;
@@ -130,7 +130,7 @@ public class TestDapperContext : SqlDapperContext
         return dapperContext;
     }
 
-    public static DapperContext GetInstance(string connectionStringName)
+    public static DapperContext? GetInstance(string connectionStringName)
     {
         var instance = (object)new MockedSqlDapperContext<TestDapperContext>().GetInstance()!;
         using var context = (TestDapperContext)instance;
@@ -145,7 +145,7 @@ public class TestDapperContext : SqlDapperContext
         return dapperContext;
     }
 
-    public static IDapperContext GetMockedDapperContext()
+    public static IDapperContext? GetMockedDapperContext()
     {
         var context = Substitute.ForPartsOf<TestDapperContext>();
         var dbConnection = Substitute.For<DbConnection>();

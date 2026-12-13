@@ -17,7 +17,7 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
     public Dictionary<(string ConnectionStringName, IDapperContext DapperContext), InstanceOnConnectionStringPatching>
         instancesOnConnectionStringPatching = new();
 
-    public Func<IDatabaseModel, IDatabaseModel> PostCreateDatabaseModel { get; set; }
+    public Func<IDatabaseModel, IDatabaseModel>? PostCreateDatabaseModel { get; set; }
 
     public void AddConnectionStringPatching(string connectionString, IDapperContext context, string? pathName,
         Func<IDetachDatabase> detachDb)
@@ -58,13 +58,13 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
         return LoggerFactoryContainer.Instance.LoggerFactory.GetLogger() as ILogger;
     }
 
-    public IDapperContext CreateDapperContext(CloseConnection closeConnection)
+    public IDapperContext? CreateDapperContext(CloseConnection closeConnection)
     {
         var contextCreator = ContextCreator;
         return CreateDapperContext(contextCreator, closeConnection);
     }
 
-    public IDapperContext CreateDapperContext(IContextCreator? contextCreator, CloseConnection closeConnection)
+    public IDapperContext? CreateDapperContext(IContextCreator? contextCreator, CloseConnection closeConnection)
     {
         DapperConnectionStringSettings? connectionStringSettings;
         if (contextCreator != null &&
@@ -84,14 +84,14 @@ internal class DapperContextFactoryInternal : IDapperContextFactory
         return CreateDapperContext(contextCreator, connectionStringSettings, closeConnection);
     }
 
-    public IDapperContext CreateDapperContext(DapperConnectionStringSettings? connectionStringSettings,
+    public IDapperContext? CreateDapperContext(DapperConnectionStringSettings? connectionStringSettings,
         CloseConnection closeConnection)
     {
         var contextCreator = ContextCreator;
         return CreateDapperContext(contextCreator, connectionStringSettings, closeConnection);
     }
 
-    public IDapperContext CreateDapperContext(IContextCreator? contextCreator,
+    public IDapperContext? CreateDapperContext(IContextCreator? contextCreator,
         DapperConnectionStringSettings? connectionStringSettings, CloseConnection closeConnection)
     {
         if (contextCreator is { CreateContext: not null })

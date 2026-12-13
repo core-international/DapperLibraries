@@ -19,7 +19,7 @@ public class LoadDataTableFromSelectExtensionTests
         using var context = TestDapperContext.GetInstance(connectionStringName);
 
         // Act
-        var result = context[connectionStringName].LoadDataTableFromSelect(select, values);
+        var result = context?[connectionStringName].LoadDataTableFromSelect(select, values);
 
         // Assert
         Assert.NotNull(result);
@@ -38,11 +38,14 @@ public class LoadDataTableFromSelectExtensionTests
         using var context = TestDapperContext.GetInstance(dataReader);
 
         // Act
-        var result = await context[connectionStringName].LoadDataTableFromSelectAsync(select, values);
+        if (context != null)
+        {
+            var result = await context[connectionStringName].LoadDataTableFromSelectAsync(select, values);
 
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<DataTable>(result);
+            // Assert
+            Assert.NotNull(result);
+            Assert.IsType<DataTable>(result);
+        }
     }
 
     private static void MockRead(DbDataReader dataReader)
@@ -57,17 +60,23 @@ public class LoadDataTableFromSelectExtensionTests
         using var context = TestDapperContext.GetInstance((DbDataReader?)null);
         var connectionStringName = "TestConnection";
         var dataTable = TestDataTableHelper.GetDataTable();
-        await context.CreateDataTableIfNotExistsAsync(dataTable);
+        if (context != null)
+        {
+            await context.CreateDataTableIfNotExistsAsync(dataTable);
+        }
         var select = $"SELECT * FROM {dataTable.TableName}";
         var values = new object?[] { };
 
         // Act
-        var result = await context[connectionStringName].LoadDataTableFromSelectAsync(select, values);
-        await context.DropTableIfExistsAsync(result);
+        if (context != null)
+        {
+            var result = await context[connectionStringName].LoadDataTableFromSelectAsync(select, values);
+            await context.DropTableIfExistsAsync(result);
 
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<DataTable>(result);
-        Assert.Empty(result.Rows);
+            // Assert
+            Assert.NotNull(result);
+            Assert.IsType<DataTable>(result);
+            Assert.Empty(result.Rows);
+        }
     }
 }

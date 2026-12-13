@@ -29,5 +29,12 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.SourceLink.Bitbucket.Git" Version="11.0.100-preview.7.26381.103" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+        <PackageReference Include="Net4x.CleanCache" Version="1.0.0" PrivateAssets="all" />
+    </ItemGroup>
+    <PropertyGroup>
+	    <PackageIcon>nuget-icon.png</PackageIcon>
+    </PropertyGroup>
+    <ItemGroup>
+	    <None Include="$(MSBuildThisFileDirectory)nuget-icon.png" Pack="true" PackagePath="\" />
     </ItemGroup>
 </Project>

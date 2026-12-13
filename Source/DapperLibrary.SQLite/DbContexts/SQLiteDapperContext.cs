@@ -86,6 +86,8 @@ public class SQLiteDapperContext : DapperContext
     /// </summary>
     public static explicit operator SQLiteDapperContext(SQLiteConnection connection)
     {
+#pragma warning disable CS8603
         return connection.ToDapperContext();
+#pragma warning restore CS8603
     }
 }

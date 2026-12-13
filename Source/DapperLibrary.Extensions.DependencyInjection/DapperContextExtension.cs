@@ -63,7 +63,9 @@ public static class DapperContextExtension
                 return dictionary;
             });
         services.AddSingleton<IDapperContextFactory>(provider => DapperContextFactory.Instance);
+#pragma warning disable CS8603 // Type or member is obsolete
         services.AddScoped<IDapperContext>(provider => DapperContextFactory.Instance.CreateDapperContext(closeConnection));
+#pragma warning restore CS8603 // Type or member is obsolete
     }
 
 #if NET35 || NET40 || NET45

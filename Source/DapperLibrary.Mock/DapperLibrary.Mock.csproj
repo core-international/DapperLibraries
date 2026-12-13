@@ -51,9 +51,6 @@
         <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net45'" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
-    </ItemGroup>
-    <ItemGroup>
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
     </ItemGroup>
     <PropertyGroup>

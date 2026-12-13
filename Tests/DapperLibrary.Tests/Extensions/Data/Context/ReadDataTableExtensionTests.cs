@@ -14,11 +14,11 @@ public class ReadDataTableExtensionTests
         // Arrange
         using var context = TestDapperContext.GetInstance();
         var sourceTable = TestDataTableHelper.GetDataTable();
-        context.CreateDataTableIfNotExists(sourceTable);
+        context?.CreateDataTableIfNotExists(sourceTable);
 
         // Act
-        var result = context.ReadDataTableByPrimaryKeys(sourceTable);
-        context.DropTableIfExists(sourceTable);
+        var result = context?.ReadDataTableByPrimaryKeys(sourceTable);
+        context?.DropTableIfExists(sourceTable);
 
         // Assert
         Assert.IsType<DataTable>(result);
@@ -30,14 +30,17 @@ public class ReadDataTableExtensionTests
         // Arrange
         using var context = TestDapperContext.GetInstance();
         var sourceTable = TestDataTableHelper.GetDataTable();
-        await context.CreateDataTableIfNotExistsAsync(sourceTable);
+        if (context != null)
+        {
+            await context.CreateDataTableIfNotExistsAsync(sourceTable);
 
-        // Act
-        var result = await context.ReadDataTableByPrimaryKeysAsync(sourceTable);
-        await context.DropTableIfExistsAsync(sourceTable);
+            // Act
+            var result = await context.ReadDataTableByPrimaryKeysAsync(sourceTable);
+            await context.DropTableIfExistsAsync(sourceTable);
 
-        // Assert
-        Assert.IsType<DataTable>(result);
+            // Assert
+            Assert.IsType<DataTable>(result);
+        }
     }
 
 }

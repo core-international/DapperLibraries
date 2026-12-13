@@ -114,6 +114,8 @@ public class MySqlDapperContext : DapperContext
     /// </summary>
     public static explicit operator MySqlDapperContext(MySqlConnection connection)
     {
+#pragma warning disable CS8603
         return connection.ToDapperContext();
+#pragma warning restore CS8603
     }
 }

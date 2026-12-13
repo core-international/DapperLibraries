@@ -14,8 +14,8 @@ public class ContextCreatorTests
         ((DapperContextFactoryInternal)DapperContextFactory.Instance).ContextCreator = null;
         var contextCreator = MockedSqlDapperContext.UseOnce();
         var dapperContext = DapperContextFactory.Instance.CreateDapperContext();
-        var dateTime = dapperContext.Operations.GetScalar<DateTime>("select getdate()");
-        dapperContext.Dispose();
+        var dateTime = dapperContext?.Operations.GetScalar<DateTime>("select getdate()");
+        dapperContext?.Dispose();
         Assert.True(null != contextCreator.CreateContext);
     }
 }

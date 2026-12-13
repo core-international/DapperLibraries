@@ -114,6 +114,8 @@ public class OracleDapperContext : DapperContext
     /// </summary>
     public static explicit operator OracleDapperContext(OracleConnection connection)
     {
+#pragma warning disable CS8603
         return connection.ToDapperContext();
+#pragma warning restore CS8603
     }
 }

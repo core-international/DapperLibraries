@@ -14,7 +14,6 @@
         <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Net4x.NuGetUtility" PrivateAssets="All" Version="$(NuGetUtilityVersion)" />
         <PackageReference Include="Net4x.Extensions.Configuration.Json" Condition="'$(TargetFramework)' == 'net35'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Extensions.Configuration.Json" Condition="'$(TargetFramework)' == 'net40'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
         <PackageReference Include="Net4x.Extensions.Configuration.Json" Condition="'$(TargetFramework)' == 'net45'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />

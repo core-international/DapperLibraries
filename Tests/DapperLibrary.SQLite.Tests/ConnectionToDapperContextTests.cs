@@ -37,7 +37,7 @@ public class ConnectionToDapperContextTests
 
         // Act
         using var context = connection.ToDapperContext();
-        var notes = context.Operations.GetDataTable("select * from Notes")!;
+        var notes = context?.Operations.GetDataTable("select * from Notes")!;
 
         // Assert
         Assert.Single(notes.Rows);
@@ -54,7 +54,7 @@ public class ConnectionToDapperContextTests
         using var context = connection.ToDapperContext();
 
         // Assert
-        Assert.Same(connection, context.CreateConnection());
+        Assert.Same(connection, context?.CreateConnection());
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class ConnectionToDapperContextTests
         // Act
         using (var context = connection.ToDapperContext())
         {
-            context.Operations.SetData("insert into Notes (Id, Text) values ({0}, {1})", 2, "from the context");
+            context?.Operations.SetData("insert into Notes (Id, Text) values ({0}, {1})", 2, "from the context");
         }
 
         // Assert - read back with the caller's own command, not through the library.
@@ -85,15 +85,15 @@ public class ConnectionToDapperContextTests
         using var context = connection.ToDapperContext();
 
         // Act
-        var first = context.Operations.GetDataTable("select * from Notes")!;
-        context.Operations.SetData("insert into Notes (Id, Text) values ({0}, {1})", 2, "second");
-        var second = context.Operations.GetDataTable("select * from Notes order by Id")!;
+        var first = context?.Operations.GetDataTable("select * from Notes")!;
+        context?.Operations.SetData("insert into Notes (Id, Text) values ({0}, {1})", 2, "second");
+        var second = context?.Operations.GetDataTable("select * from Notes order by Id")!;
 
         // Assert
         Assert.Single(first.Rows);
         Assert.Equal(2, second.Rows.Count);
         Assert.Equal("second", second.Rows[1]["Text"]);
-        Assert.Same(connection, context.CreateConnection());
+        Assert.Same(connection, context?.CreateConnection());
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public class ConnectionToDapperContextTests
         // Act
         using (var context = connection.ToDapperContext())
         {
-            context.Operations.GetDataTable("select * from Notes");
+            context?.Operations.GetDataTable("select * from Notes");
         }
 
         // Assert
@@ -125,7 +125,7 @@ public class ConnectionToDapperContextTests
         // Act
         using (var context = connection.ToDapperContext(ownsConnection: true))
         {
-            context.Operations.GetDataTable("select * from Notes");
+            context?.Operations.GetDataTable("select * from Notes");
         }
 
         // Assert
@@ -182,11 +182,11 @@ public class ConnectionToDapperContextTests
 
             // Act
             using var context = connection.ToDapperContext();
-            context.Operations.SetData("insert into Notes (Id, Text) values ({0}, {1})", 1, "opened later");
+            context?.Operations.SetData("insert into Notes (Id, Text) values ({0}, {1})", 1, "opened later");
 
             // Assert
             Assert.Equal(ConnectionState.Open, connection.State);
-            Assert.Equal(1L, context.Operations.GetScalar<long>("select count(*) from Notes"));
+            Assert.Equal(1L, context?.Operations.GetScalar<long>("select count(*) from Notes"));
         }
         finally
         {

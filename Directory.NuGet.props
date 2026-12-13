@@ -4,15 +4,15 @@
         <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'=='' and '$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))'!='true'">~/.nuget/packages/</NuGetPackageRoot>
         <VersionBuildSuffix Condition="'$(Configuration)'!='Release'">*</VersionBuildSuffix>
         <VersionBuildSuffix Condition="'$(Configuration)'=='Release'">*</VersionBuildSuffix>
-        <NuGetUtilityVersion Condition="'$(NuGetUtilityVersion)'==''">1.0.17</NuGetUtilityVersion>
+        <NuGetUtilityVersion Condition="'$(NuGetUtilityVersion)'==''">1.0.20</NuGetUtilityVersion>
         <DirectoryNuGet Condition="'$(DirectoryNuGet)'==''">true</DirectoryNuGet>
         <VersionBuildSuffix Condition="'$(VersionBuildSuffix)'==''">*</VersionBuildSuffix>
         <NuGetPackageRoot Condition="'$(NuGetPackageRoot)'==''">$(USERPROFILE)\.nuget\packages\</NuGetPackageRoot>
         <AccessDataAccessClientVersion>1.0.0</AccessDataAccessClientVersion>
         <ConfigurationLibraryVersion>2.5.0</ConfigurationLibraryVersion>
         <CoreLibraryVersion>2.5.0</CoreLibraryVersion>
-        <DapperLibrariesVersion>1.9.9</DapperLibrariesVersion>
-        <DapperLibraryVersion>1.9.9</DapperLibraryVersion>
+        <DapperLibrariesVersion>2.0.0</DapperLibrariesVersion>
+        <DapperLibraryVersion>2.0.0</DapperLibraryVersion>
         <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
         <IsamDataIsamClientExcelVersion>1.0.0</IsamDataIsamClientExcelVersion>
         <IsamDataIsamClientVersion>1.0.0</IsamDataIsamClientVersion>
@@ -29,7 +29,7 @@
         <ParadoxDataParadoxClientVersion>1.0.0</ParadoxDataParadoxClientVersion>
         <SystemConfigurationConfigurationManager9Version>9.0.0</SystemConfigurationConfigurationManager9Version>
         <SystemDataCommonVersion>4.3.0</SystemDataCommonVersion>
-        <SystemTextJsonVersion>10.0.0</SystemTextJsonVersion>
+        <SystemTextJsonVersion>10.0.16</SystemTextJsonVersion>
         <WrapperGeneratorVersion>1.2.0</WrapperGeneratorVersion>
     </PropertyGroup>
     <PropertyGroup>

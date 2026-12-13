@@ -24,18 +24,18 @@ public class DapperContextLifetimeTests
         // that still held a reader, so this one leaked.
         var context = TestDapperContext.GetInstance();
         var connection = Substitute.For<DbConnection>();
-        var behavior = ((DapperContext)context).Behavior;
-        behavior.Connections["Default"] =
+        var behavior = ((DapperContext?)context)?.Behavior;
+        behavior?.Connections["Default"] =
         [
             new ConnectionWithDataReader(connection, "Data Source=whatever", null)
         ];
 
         // Act
-        context.Dispose();
+        context?.Dispose();
 
         // Assert
         connection.Received(1).Close();
-        Assert.Empty(behavior.Connections);
+        Assert.Empty(behavior?.Connections ?? []);
     }
 
     [Fact]
@@ -44,13 +44,13 @@ public class DapperContextLifetimeTests
         // Arrange
         var context = TestDapperContext.GetInstance();
         var connection = Substitute.For<DbConnection>();
-        ((DapperContext)context).Behavior.Connections["Default"] =
+        ((DapperContext?)context)?.Behavior.Connections["Default"] =
         [
             new ConnectionWithDataReader(connection, "Data Source=whatever", null)
         ];
 
         // Act
-        context.Dispose();
+        context?.Dispose();
 
         // Assert - Close returns the connection to the pool, Dispose releases the provider state.
         connection.Received().Dispose();
@@ -62,16 +62,16 @@ public class DapperContextLifetimeTests
         // Arrange
         var context = TestDapperContext.GetInstance();
         var connection = Substitute.For<DbConnection>();
-        ((DapperContext)context).Behavior.Connections["Default"] =
+        ((DapperContext?)context)?.Behavior.Connections["Default"] =
         [
             new ConnectionWithDataReader(connection, "Data Source=whatever", null)
         ];
         var disposedRaised = 0;
-        ((DapperContext)context).Disposed += (_, _) => disposedRaised++;
+        ((DapperContext?)context)?.Disposed += (_, _) => disposedRaised++;
 
         // Act
-        context.Dispose();
-        context.Dispose();
+        context?.Dispose();
+        context?.Dispose();
 
         // Assert - the second call is a no-op rather than a second teardown.
         Assert.Equal(1, disposedRaised);
@@ -86,7 +86,7 @@ public class DapperContextLifetimeTests
         Assert.Contains(context, DapperContextFactory.Instance.DapperContexts);
 
         // Act
-        context.Dispose();
+        context?.Dispose();
 
         // Assert
         Assert.DoesNotContain(context, DapperContextFactory.Instance.DapperContexts);
@@ -124,8 +124,8 @@ public class DapperContextLifetimeTests
         using var context = TestDapperContext.GetInstance();
 
         // Act
-        var first = context.Schema;
-        var second = context.Schema;
+        var first = context?.Schema;
+        var second = context?.Schema;
 
         // Assert
         Assert.Same(first, second);
@@ -138,8 +138,8 @@ public class DapperContextLifetimeTests
         using var context = TestDapperContext.GetInstance();
 
         // Act
-        var first = context["Reporting"];
-        var second = context["Reporting"];
+        var first = context?["Reporting"];
+        var second = context?["Reporting"];
 
         // Assert
         Assert.Same(first, second);

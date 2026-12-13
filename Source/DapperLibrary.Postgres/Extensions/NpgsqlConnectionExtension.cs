@@ -21,7 +21,7 @@ public static class NpgsqlConnectionExtension
     /// operations open it on demand.</param>
     /// <param name="ownsConnection">Whether disposing the returned context should close and dispose
     /// the connection. Defaults to false: the caller created the connection and keeps using it.</param>
-    public static PostgresDapperContext ToDapperContext(this NpgsqlConnection connection, bool ownsConnection = false)
+    public static PostgresDapperContext? ToDapperContext(this NpgsqlConnection connection, bool ownsConnection = false)
     {
         if (connection == null)
         {
