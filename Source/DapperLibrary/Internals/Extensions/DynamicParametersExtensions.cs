@@ -56,6 +56,21 @@ internal static class DynamicParametersExtensions
     public static void SetOutputParameterValues(this IDapperContext context, object[] values, 
         DbCommand command)
     {
+        if (context is DapperContext { ParameterModel.IsPositional: true } dapperContext)
+        {
+            // Positional parameters follow the text, not the values, so their names carry the index.
+            foreach (var parameter in command.Parameters.Cast<DbParameter>())
+            {
+                var index = dapperContext.ParameterModel.PositionalIndex(parameter.ParameterName);
+                if (parameter.Direction != ParameterDirection.Input && index >= 0 && index < values.Length)
+                {
+                    values[index] = parameter.Value;
+                }
+            }
+
+            return;
+        }
+
         var databaseModel = context.DatabaseModel;
         SetOutputParameterValues(databaseModel, values, command);
     }

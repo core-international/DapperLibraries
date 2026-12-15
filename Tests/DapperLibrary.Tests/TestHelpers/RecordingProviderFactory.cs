@@ -57,6 +57,9 @@ internal sealed class RecordingProviderFactory : DbProviderFactory
     {
         public override CommandType CommandType { get; set; } = CommandType.Text;
 
+        /// <summary>The switch Oracle's command exposes; found by name, as the library looks for it.</summary>
+        public bool BindByName { get; set; }
+
         public override int ExecuteNonQuery()
         {
             Record();
@@ -89,13 +92,15 @@ internal sealed class RecordingProviderFactory : DbProviderFactory
 
             owner.Commands.Add(new RecordedCommand(CommandType, CommandText,
                 Parameters.Cast<DbParameter>().Select(p => p.ParameterName).ToArray(),
-                Parameters.Cast<DbParameter>().Select(p => p.Value).ToArray()));
+                Parameters.Cast<DbParameter>().Select(p => p.Value).ToArray(), BindByName));
         }
     }
 }
 
-internal sealed class RecordedCommand(CommandType type, string text, string[] names, object?[] values)
+internal sealed class RecordedCommand(CommandType type, string text, string[] names, object?[] values,
+    bool bindByName)
 {
+    public bool BindByName { get; } = bindByName;
     public CommandType Type { get; } = type;
     public string Text { get; } = text;
     public string[] Names { get; } = names;

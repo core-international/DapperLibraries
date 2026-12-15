@@ -29,6 +29,38 @@ internal class ParameterModel: IParameterModel
     public string ParameterName { get; set; } = "Par";
     public bool AddIndex { get; set; } = true;
 
+    /// <summary>
+    /// True for the providers that bind a bare <c>?</c> by position (ODBC, OLE DB). Every placeholder
+    /// then becomes one marker and one parameter of its own, in the order it appears in the text.
+    /// </summary>
+    internal bool IsPositional => !AddIndex && ParameterPrefix == "?";
+
+    /// <summary>
+    /// The prefix generated INSERT/UPDATE/DELETE statements name their parameters with. A positional
+    /// provider keeps the <c>@</c> those statements always used, because they bind by source column.
+    /// </summary>
+    internal string StatementParameterPrefix => IsPositional ? "@" : ParameterPrefix;
+
+    /// <summary>
+    /// Takes the conventions the provider factory configured. Only the conventions are copied: the
+    /// factories' own <c>PrepareCommandParameters</c> do not understand the full placeholder grammar.
+    /// </summary>
+    internal void CopyConventionsFrom(IParameterModel? source)
+    {
+        // A factory that never configured its model (a test double, typically) leaves the defaults.
+        if (source == null || string.IsNullOrEmpty(source.ParameterPrefix))
+        {
+            return;
+        }
+
+        ParameterPrefix = source.ParameterPrefix;
+        AddIndex = source.AddIndex;
+        if (!string.IsNullOrEmpty(source.ParameterName))
+        {
+            ParameterName = source.ParameterName;
+        }
+    }
+
     public Func<IDatabaseModel, IDbCommand, string, object?[]?, string> PrepareCommandParameters
     {
         get => field ??= DefaultPrepareCommandParameters;
@@ -49,13 +81,19 @@ internal class ParameterModel: IParameterModel
         }
         var matches = Regex.Matches(commandText, RegExValue, RegexOptions.IgnoreCase);
         var parameters = new Dictionary<int, DbParameter>();
+        var positionalIndexes = new HashSet<int>();
+        var allNamed = true;
 
         foreach (Match match in matches)
         {
             var index = int.Parse(match.Groups[1].Value);
+            allNamed &= match.Groups[2].Success;
 
-            // Optional [parameterName]
-            var customName = match.Groups[2].Success ? match.Groups[2].Value : $"{ParameterName}{index}";
+            // Positional providers get one parameter per occurrence, keyed by position in the text.
+            var key = IsPositional ? parameters.Count : index;
+            var customName = IsPositional
+                ? PositionalName(index, key, positionalIndexes)
+                : match.Groups[2].Success ? match.Groups[2].Value : $"{ParameterName}{index}";
 
             var directionText = match.Groups[3].Success ? match.Groups[3].Value : "in";
             var dbTypeText = match.Groups[4].Success ? match.Groups[4].Value : null;
@@ -63,7 +101,7 @@ internal class ParameterModel: IParameterModel
             var scaleText = match.Groups[6].Success ? match.Groups[6].Value : null;
 
             var dbParameter = (DbParameter)dbCommand.CreateParameter();
-            dbParameter.ParameterName = $"{ParameterPrefix}{customName}";
+            dbParameter.ParameterName = IsPositional ? customName : $"{ParameterPrefix}{customName}";
             dbParameter.Direction = GetParameterDirection(directionText);
 
             var dbType = ParseDbType(dbTypeText);
@@ -99,9 +137,9 @@ internal class ParameterModel: IParameterModel
                 dbParameter.Value = DBNull.Value;
             }
 
-            if (!parameters.ContainsKey(index))
+            if (!parameters.ContainsKey(key))
             {
-                parameters.Add(index, dbParameter);
+                parameters.Add(key, dbParameter);
             }
         }
 
@@ -114,15 +152,7 @@ internal class ParameterModel: IParameterModel
             dbCommand.Parameters.Add(p);
         }
 
-        dbCommand.CommandText = Regex.Replace(
-            commandText??string.Empty,
-            RegExValue,
-            m =>
-            {
-                var name = m.Groups[2].Success ? m.Groups[2].Value : $"{ParameterName}{m.Groups[1].Value}";
-                return
-                    $"{ParameterPrefix}{name}";
-            });
+        dbCommand.CommandText = ReplacePlaceholders(commandText ?? string.Empty);
 
         dbCommand.CommandText = RestoreEscapedParameterPatterns(dbCommand.CommandText);
         if (dbCommand.CommandType == CommandType.StoredProcedure)
@@ -132,8 +162,16 @@ internal class ParameterModel: IParameterModel
             var outputParametersNames = dbCommand.Parameters.Cast<DbParameter>().Where(p =>
                 p.Direction != ParameterDirection.Input).Select(p => p.ParameterName).ToArray();
             commandText = CleanParamatersBeforeProcedureName(commandText, outputParametersNames);
-            commandText = RemoveParameterList(commandText, databaseModel.ParameterPrefix);
+            commandText = RemoveParameterList(commandText);
             dbCommand.CommandText = commandText;
+        }
+
+        // Oracle binds by position unless told otherwise, which a placeholder out of order or used
+        // twice would turn into a silently wrong value. A procedure keeps positional binding unless
+        // every parameter was named, because generated names mean nothing to the procedure.
+        if (ParameterPrefix == ":" && (dbCommand.CommandType == CommandType.Text || allNamed))
+        {
+            dbCommand.GetType().GetProperty("BindByName", typeof(bool))?.SetValue(dbCommand, true, null);
         }
 
         return dbCommand.CommandText;
@@ -165,12 +203,16 @@ internal class ParameterModel: IParameterModel
         var outputParameterNames = new List<string>();
 
         var dictionary = new Dictionary<int, string>();
+        var positionalIndexes = new HashSet<int>();
+        var occurrence = 0;
         foreach (Match match in matches)
         {
             var index = int.Parse(match.Groups[1].Value);
 
-            // Optional [parameterName]
-            var customName = match.Groups[2].Success ? match.Groups[2].Value : $"{ParameterName}{index}";
+            // Optional [parameterName]; a positional provider gets one parameter per occurrence.
+            var customName = IsPositional
+                ? PositionalName(index, occurrence++, positionalIndexes)
+                : match.Groups[2].Success ? match.Groups[2].Value : $"{ParameterName}{index}";
 
             var directionText = match.Groups[3].Success ? match.Groups[3].Value : "in";
             var dbTypeText = match.Groups[4].Success ? match.Groups[4].Value : null;
@@ -178,7 +220,7 @@ internal class ParameterModel: IParameterModel
             var scaleText = match.Groups[6].Success ? match.Groups[6].Value : null;
 
             var direction = GetParameterDirection(directionText);
-            var paramName = $"{ParameterPrefix}{customName}";
+            var paramName = IsPositional ? customName : $"{ParameterPrefix}{customName}";
             if (!dictionary.ContainsKey(index))
             {
                 dictionary.Add(index, paramName);
@@ -235,21 +277,14 @@ internal class ParameterModel: IParameterModel
             }
         }
 
-        var formattedCommandText = regex.Replace(commandText ?? string.Empty,
-            m =>
-            {
-                var name = m.Groups[2].Success ? m.Groups[2].Value : $"{ParameterName}{m.Groups[1].Value}";
-                return
-                    $"{ParameterPrefix}{name}";
-            });
+        var formattedCommandText = ReplacePlaceholders(commandText ?? string.Empty);
 
         formattedCommandText = RestoreEscapedParameterPatterns(formattedCommandText);
         if (commandType == CommandType.StoredProcedure)
         {
             formattedCommandText = CleanParamatersBeforeProcedureName(formattedCommandText,
                 outputParameterNames);
-            formattedCommandText = RemoveParameterList(formattedCommandText,
-                context.DatabaseModel.ParameterPrefix);
+            formattedCommandText = RemoveParameterList(formattedCommandText);
         }
 
         return (formattedCommandText, parameters, outputParameterNames.ToArray(),
@@ -304,10 +339,46 @@ internal class ParameterModel: IParameterModel
     /// <summary>
     /// Keeps the procedure name only. A procedure called without parameters has no list to remove.
     /// </summary>
-    private static string RemoveParameterList(string commandText, string parameterPrefix)
+    private string RemoveParameterList(string commandText)
     {
-        var index = commandText.IndexOf(parameterPrefix, StringComparison.InvariantCultureIgnoreCase);
+        if (IsPositional)
+        {
+            // "{2:ret} = Proc ..." leaves a nameless "? =" in front of the procedure name.
+            commandText = Regex.Replace(commandText, @"^\s*\?\s*=\s*", string.Empty);
+        }
+
+        var index = commandText.IndexOf(ParameterPrefix, StringComparison.InvariantCultureIgnoreCase);
         return (index < 0 ? commandText : commandText.Substring(0, index)).Trim();
+    }
+
+    private string ReplacePlaceholders(string commandText)
+    {
+        return Regex.Replace(commandText, RegExValue, m =>
+        {
+            if (IsPositional)
+            {
+                return ParameterPrefix;
+            }
+
+            var name = m.Groups[2].Success ? m.Groups[2].Value : $"{ParameterName}{m.Groups[1].Value}";
+            return $"{ParameterPrefix}{name}";
+        }, RegexOptions.IgnoreCase);
+    }
+
+    /// <summary>
+    /// The name of a positional parameter: <c>Par1</c> for the first use of <c>{1}</c>, and
+    /// <c>Par1_3</c> for a later one, so the value index can still be read back from the name.
+    /// </summary>
+    private string PositionalName(int index, int occurrence, HashSet<int> seen)
+    {
+        return seen.Add(index) ? $"{ParameterName}{index}" : $"{ParameterName}{index}_{occurrence}";
+    }
+
+    /// <summary>The value index a positional parameter name stands for, or -1.</summary>
+    internal int PositionalIndex(string parameterName)
+    {
+        var match = Regex.Match(parameterName, "^" + Regex.Escape(ParameterName) + @"(\d+)(?:_\d+)?$");
+        return match.Success ? int.Parse(match.Groups[1].Value) : -1;
     }
 
     private static string EscapeParameterPatterns(string commandText)

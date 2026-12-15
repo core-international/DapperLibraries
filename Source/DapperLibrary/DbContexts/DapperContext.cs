@@ -9,6 +9,7 @@ using DapperLibrary.DbContexts.Model;
 using DapperLibrary.DbContexts.Schemas;
 using DapperLibrary.Factory;
 using DapperLibrary.Model;
+using DapperLibrary.Providers;
 using DapperLibrary.Tasks;
 using Microsoft.Extensions.Configuration;
 
@@ -390,6 +391,10 @@ public partial class DapperContext : IDapperContext
     {
         Factory = factory;
         DatabaseModel = Factory.DatabaseModel.Clone();
+
+        // The provider factory configures its parameter model (Oracle's ':', ODBC's positional '?'),
+        // but every command is prepared by this one, which used to keep the '@' default regardless.
+        ParameterModel.CopyConventionsFrom((factory as ProviderFactoryBase)?.ParameterModel);
         lock (DapperContextFactory.Instance.DapperContexts)
         {
             DapperContextFactory.Instance.DapperContexts.Add(this);

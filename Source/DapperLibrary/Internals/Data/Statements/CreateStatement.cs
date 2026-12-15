@@ -30,7 +30,7 @@ internal class CreateStatement
                 strDelete += " WHERE ";
             }
             var fieldName = fieldNames[i];
-            var parameterPrefix = ((DapperContext)_dapperContext).ParameterModel.ParameterPrefix;
+            var parameterPrefix = ((DapperContext)_dapperContext).ParameterModel.StatementParameterPrefix;
             parametersList.Add(
                 new FieldProperties($"{parameterPrefix}{"Original_" + fieldNames[i]}", fieldName, 
                     DataRowVersion.Original));
@@ -86,7 +86,7 @@ internal class CreateStatement
                 strValues += ", ";
             }
 
-            strValues += $"{((DapperContext)_dapperContext).ParameterModel.ParameterPrefix}{fieldNames[i]}";
+            strValues += $"{((DapperContext)_dapperContext).ParameterModel.StatementParameterPrefix}{fieldNames[i]}";
         }
 
         strValues += ")";
@@ -94,7 +94,7 @@ internal class CreateStatement
         for (i = 0; i < fieldNames.Length; i++)
         {
             var item3 = fieldNames[i];
-            var parameterPrefix = ((DapperContext)_dapperContext).ParameterModel.ParameterPrefix;
+            var parameterPrefix = ((DapperContext)_dapperContext).ParameterModel.StatementParameterPrefix;
             parametersList.Add(
                 new FieldProperties($"{parameterPrefix}{fieldNames[i]}", item3, 
                     DataRowVersion.Current));
@@ -122,7 +122,7 @@ internal class CreateStatement
                 }
 
                 strUpdate += databaseModel.EncloseInIdentifiers(fieldNames[i]) + " = " +
-                             $"{((DapperContext)_dapperContext).ParameterModel.ParameterPrefix}{fieldNames[i]}";
+                             $"{((DapperContext)_dapperContext).ParameterModel.StatementParameterPrefix}{fieldNames[i]}";
             }
             else
             {
@@ -131,7 +131,7 @@ internal class CreateStatement
 
             var fieldName = fieldNames[i];
             parametersList.Add(
-                new FieldProperties($"{((DapperContext)_dapperContext).ParameterModel.ParameterPrefix}{fieldNames[i]}", fieldName, DataRowVersion.Current));
+                new FieldProperties($"{((DapperContext)_dapperContext).ParameterModel.StatementParameterPrefix}{fieldNames[i]}", fieldName, DataRowVersion.Current));
         }
 
         for (i = 0; i < fieldNames.Length; i++)
@@ -141,7 +141,7 @@ internal class CreateStatement
                 strUpdate += " WHERE ";
             }
             var fieldName = fieldNames[i];
-            var parameterPrefix = ((DapperContext)_dapperContext).ParameterModel.ParameterPrefix;
+            var parameterPrefix = ((DapperContext)_dapperContext).ParameterModel.StatementParameterPrefix;
             parametersList.Add(
                 new FieldProperties($"{parameterPrefix}{"Original_" + fieldNames[i]}", fieldName, 
                     DataRowVersion.Original));
