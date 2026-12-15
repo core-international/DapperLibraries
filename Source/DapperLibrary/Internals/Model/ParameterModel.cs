@@ -132,8 +132,7 @@ internal class ParameterModel: IParameterModel
             var outputParametersNames = dbCommand.Parameters.Cast<DbParameter>().Where(p =>
                 p.Direction != ParameterDirection.Input).Select(p => p.ParameterName).ToArray();
             commandText = CleanParamatersBeforeProcedureName(commandText, outputParametersNames);
-            commandText = commandText.Substring(0, commandText.IndexOf(
-                databaseModel.ParameterPrefix, StringComparison.InvariantCultureIgnoreCase)).Trim();
+            commandText = RemoveParameterList(commandText, databaseModel.ParameterPrefix);
             dbCommand.CommandText = commandText;
         }
 
@@ -249,9 +248,8 @@ internal class ParameterModel: IParameterModel
         {
             formattedCommandText = CleanParamatersBeforeProcedureName(formattedCommandText,
                 outputParameterNames);
-            formattedCommandText = formattedCommandText
-                .Substring(0, formattedCommandText.IndexOf(
-                    context.DatabaseModel.ParameterPrefix, StringComparison.InvariantCultureIgnoreCase)).Trim();
+            formattedCommandText = RemoveParameterList(formattedCommandText,
+                context.DatabaseModel.ParameterPrefix);
         }
 
         return (formattedCommandText, parameters, outputParameterNames.ToArray(),
@@ -301,6 +299,15 @@ internal class ParameterModel: IParameterModel
         }
 
         return commandText;
+    }
+
+    /// <summary>
+    /// Keeps the procedure name only. A procedure called without parameters has no list to remove.
+    /// </summary>
+    private static string RemoveParameterList(string commandText, string parameterPrefix)
+    {
+        var index = commandText.IndexOf(parameterPrefix, StringComparison.InvariantCultureIgnoreCase);
+        return (index < 0 ? commandText : commandText.Substring(0, index)).Trim();
     }
 
     private static string EscapeParameterPatterns(string commandText)

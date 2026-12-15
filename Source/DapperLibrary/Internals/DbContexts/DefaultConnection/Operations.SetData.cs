@@ -16,12 +16,12 @@ internal partial class Operations
     }
     public virtual int SetData(string? commandText, CommandType commandType, params object?[] values)
     {
-        return dapperContext.ConnectionOperations.SetData(dapperContext.ConnectionStringToRead, commandText, values);
+        return dapperContext.ConnectionOperations.SetData(dapperContext.ConnectionStringToRead, commandText, commandType, values);
     }
 
     public virtual Task<int> SetDataAsync(string? commandText, CommandType commandType, 
         params object?[] values)
     {
-        return dapperContext.ConnectionOperations.SetDataAsync(dapperContext.ConnectionStringToRead, commandText, values);
+        return dapperContext.ConnectionOperations.SetDataAsync(dapperContext.ConnectionStringToRead, commandText, commandType, values);
     }
 }
