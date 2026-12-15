@@ -56,8 +56,8 @@ public class CachingTests
         var key = "TestKey";
 
         var cacheMock = Substitute.For<TestMemoryCache>();
-        cacheMock.GetCacheItem(key, Arg.Any<string>()).Returns(new CacheItem(key, "CachedValue"));
-        cacheMock.Remove(key, Arg.Any<string>());
+        // RemoveValueFromCache reports success from the entry MemoryCache.Remove returns.
+        cacheMock.Remove(key, Arg.Any<string>()).Returns("CachedValue");
         cacheUtilityInternal.Default = cacheMock;
 
         // Act

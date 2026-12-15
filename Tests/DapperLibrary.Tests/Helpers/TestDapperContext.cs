@@ -88,7 +88,7 @@ public class TestDapperContext : SqlDapperContext
     {
         var mockedSqlDapperContext = new MockedSqlDapperContext<TestDapperContext>();
         var instance = (object)mockedSqlDapperContext.GetInstance()!;
-        using var context = (TestDapperContext)instance;
+        var context = (TestDapperContext)instance;
         context.DataTable = dataTable;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);
@@ -103,7 +103,7 @@ public class TestDapperContext : SqlDapperContext
     internal static DapperContext? GetInstance(Behavior behavior)
     {
         var instance = (object)new MockedSqlDapperContext<TestDapperContext>().GetInstance()!;
-        using var context = (TestDapperContext)instance;
+        var context = (TestDapperContext)instance;
         context.Behavior = behavior;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);
@@ -118,7 +118,7 @@ public class TestDapperContext : SqlDapperContext
     public static DapperContext? GetInstance(DbDataReader? dbDataReader)
     {
         var instance = (object)new MockedSqlDapperContext<TestDapperContext>().GetInstance()!;
-        using var context = (TestDapperContext)instance;
+        var context = (TestDapperContext)instance;
         context.DbDataReader = dbDataReader;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);
@@ -133,7 +133,7 @@ public class TestDapperContext : SqlDapperContext
     public static DapperContext? GetInstance(string connectionStringName)
     {
         var instance = (object)new MockedSqlDapperContext<TestDapperContext>().GetInstance()!;
-        using var context = (TestDapperContext)instance;
+        var context = (TestDapperContext)instance;
         context.ConnectionStringName = connectionStringName;
         var dapperContext = (DapperContext)instance;
         dapperContext.DapperSchema = new TestDapperSchema(dapperContext, context);

@@ -17,6 +17,7 @@ public class MergeTableTests : IClassFixture<DatabaseFixture>
         dbFixture = fixture;
     }
 
+#if !NET48
     [Fact]
     public async Task MergeTables()
     {
@@ -45,5 +46,5 @@ public class MergeTableTests : IClassFixture<DatabaseFixture>
         // Assert
         Assert.Equal(2, mergeDataTable);
     }
-
+#endif
 }

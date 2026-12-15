@@ -2,6 +2,7 @@ using System.Data.Common;
 using System.Runtime.CompilerServices;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Factory;
+using DapperLibrary.SqlServer.DbContexts;
 using DapperLibrary.Tests.Helpers;
 using NSubstitute;
 using Xunit;
@@ -111,10 +112,12 @@ public class DapperContextLifetimeTests
     }
 
     // Kept out of the caller so the local does not stay rooted on the stack frame under test.
+    // A plain context, not TestDapperContext.GetInstance(): MockSqlServer contexts are also held
+    // by the factory's connection-string patching map until disposed, which would mask the registry.
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void CreateAndAbandonContext()
     {
-        _ = TestDapperContext.GetInstance();
+        _ = new SqlDapperContext();
     }
 
     [Fact]

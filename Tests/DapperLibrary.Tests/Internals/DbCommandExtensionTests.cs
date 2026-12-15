@@ -16,7 +16,7 @@ public class DbCommandExtensionTests
         // Arrange
         var dbCommand = Substitute.For<DbCommand>();
         dbCommand.Connection.Returns(Substitute.For<DbConnection>());
-        var dataTable = new DataTable();
+        var dataTable = new DataTable("TestTable");
         var primaryKeySize = 10;
         var databaseModel = new SqlDatabaseModel();
         var pauseExecute = false;
@@ -62,7 +62,7 @@ public class DbCommandExtensionTests
         dbCommand.CreateParameter().Returns(Substitute.For<DbParameter>());
         dbCommand.Connection.Returns(Substitute.For<DbConnection>());
         dbCommand.Parameters.Returns(Substitute.For<DbParameterCollection>());
-        var dataTable = new DataTable();
+        var dataTable = new DataTable("TestTable");
         var primaryKeySize = 10;
         var databaseModel = new SqlDatabaseModel();
         var pauseExecute = false;

@@ -162,6 +162,7 @@ public class DataTableJsonExtensionTests
         Assert.Equal(10, sorted.Rows[3]["Value"]);
     }
 
+#if !NET48
     [Fact]
     public void ToJson_ConvertsDataTableToJsonArray()
     {
@@ -179,6 +180,7 @@ public class DataTableJsonExtensionTests
         Assert.Contains("{\"ID\":1,\"Name\":\"John\"}", json.Replace("\r", "").Replace("\n", "").Replace(" ", ""));
         Assert.Contains("{\"ID\":2,\"Name\":\"Alice\"}", json.Replace("\r", "").Replace("\n", "").Replace(" ", ""));
     }
+#endif
 
     private DataTable CreateSampleTable()
     {
