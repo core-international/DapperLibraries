@@ -8,15 +8,10 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-using System.CodeDom.Compiler;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.Resources;
-using System.Runtime.CompilerServices;
-
 namespace DapperLibrary.Properties {
+    using System;
+    
+    
     /// <summary>
     ///   A strongly-typed resource class, for looking up localized strings, etc.
     /// </summary>
@@ -24,27 +19,27 @@ namespace DapperLibrary.Properties {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [GeneratedCode("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
-    [DebuggerNonUserCode()]
-    [CompilerGenerated()]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+    [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources {
         
-        private static ResourceManager resourceMan;
+        private static global::System.Resources.ResourceManager resourceMan;
         
-        private static CultureInfo resourceCulture;
+        private static global::System.Globalization.CultureInfo resourceCulture;
         
-        [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
+        [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal Resources() {
         }
         
         /// <summary>
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
-        [EditorBrowsable(EditorBrowsableState.Advanced)]
-        internal static ResourceManager ResourceManager {
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
+        internal static global::System.Resources.ResourceManager ResourceManager {
             get {
-                if (ReferenceEquals(resourceMan, null)) {
-                    ResourceManager temp = new ResourceManager("DapperLibrary.Properties.Resources", typeof(Resources).Assembly);
+                if (object.ReferenceEquals(resourceMan, null)) {
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("DapperLibrary.Properties.Resources", typeof(Resources).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -55,8 +50,8 @@ namespace DapperLibrary.Properties {
         ///   Overrides the current thread's CurrentUICulture property for all
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
-        [EditorBrowsable(EditorBrowsableState.Advanced)]
-        internal static CultureInfo Culture {
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
+        internal static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
@@ -79,8 +74,7 @@ namespace DapperLibrary.Properties {
         /// </summary>
         internal static string AssertDataTable_IsEquivalent_Cells_are_not_equal__In_Row__0__and_Column__1__Expected__2__Actual__3_ {
             get {
-                return ResourceManager.GetString("AssertDataTable_IsEquivalent_Cells_are_not_equal__In_Row__0__and_Column__1__Expec" +
-                        "ted__2__Actual__3_", resourceCulture);
+                return ResourceManager.GetString("AssertDataTable_IsEquivalent_Cells_are_not_equal__In_Row__0__and_Column__1__Expected__2__Actual__3_", resourceCulture);
             }
         }
         
@@ -89,8 +83,7 @@ namespace DapperLibrary.Properties {
         /// </summary>
         internal static string AssertDataTable_IsEquivalent_Column_names_do_not_match__Expected__0__Actual__1__for_index__2_ {
             get {
-                return ResourceManager.GetString("AssertDataTable_IsEquivalent_Column_names_do_not_match__Expected__0__Actual__1__f" +
-                        "or_index__2_", resourceCulture);
+                return ResourceManager.GetString("AssertDataTable_IsEquivalent_Column_names_do_not_match__Expected__0__Actual__1__for_index__2_", resourceCulture);
             }
         }
         
@@ -126,15 +119,12 @@ namespace DapperLibrary.Properties {
         /// </summary>
         internal static string AssertDataTable_IsEquivalent_The_type_of_of_columns_is_not_the_same_in_both_tables__Expected__0__Actual__1__for_index__2_ {
             get {
-                return ResourceManager.GetString("AssertDataTable_IsEquivalent_The_type_of_of_columns_is_not_the_same_in_both_table" +
-                        "s__Expected__0__Actual__1__for_index__2_", resourceCulture);
+                return ResourceManager.GetString("AssertDataTable_IsEquivalent_The_type_of_of_columns_is_not_the_same_in_both_tables__Expected__0__Actual__1__for_index__2_", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Error executing command:
-        ///
-        ///{0}.
+        ///   Looks up a localized string similar to Error executing command:  {0}.
         /// </summary>
         internal static string DbCommandExtension_DumpCommand_Error {
             get {
