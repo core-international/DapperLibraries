@@ -492,7 +492,7 @@ internal static class DapperContextExtension
             }
             else if (value is DateTimeOffset offset)
             {
-                placeHolder = $"'{offset}'";
+                placeHolder = AsStringExtensionInternal.FormatDateTimeOffset(offset);
             }
             else if (value is DateTime)
             {

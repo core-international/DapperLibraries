@@ -14,7 +14,7 @@ internal static class AsStringExtensionInternal
         }
         else if (value is DateTimeOffset offset)
         {
-            placeHolder = $"'{offset}'";
+            placeHolder = FormatDateTimeOffset(offset);
         }
         else if (value is DateTime)
         {
@@ -35,6 +35,12 @@ internal static class AsStringExtensionInternal
         }
 
         return placeHolder??string.Empty;
+    }
+
+    // ISO 8601: a culture-dependent literal lets the server swap day and month.
+    public static string FormatDateTimeOffset(DateTimeOffset value)
+    {
+        return $"'{value.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture)}'";
     }
 
 }

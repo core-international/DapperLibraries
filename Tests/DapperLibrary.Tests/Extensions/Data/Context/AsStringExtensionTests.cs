@@ -24,9 +24,10 @@ public class AsStringExtensionTests
     }
 
     [Theory]
-    [InlineData("2024-02-06T12:00:00+00:00", "'06/02/2024 12:00:00 +00:00'")]
-    [InlineData("2024-02-06T12:00:00+02:00", "'06/02/2024 12:00:00 +02:00'")]
-    public void ValueAsString_DateTimeOffset_Returns_Correct_String(string input, string expected)
+    [InlineData("it-IT", "2024-02-06T12:00:00+00:00", "'2024-02-06T12:00:00+00:00'")]
+    [InlineData("en-US", "2024-02-06T12:00:00+02:00", "'2024-02-06T12:00:00+02:00'")]
+    [InlineData("fi-FI", "2024-02-06T23:05:09-05:30", "'2024-02-06T23:05:09-05:30'")]
+    public void ValueAsString_DateTimeOffset_IsIso8601InEveryCulture(string culture, string input, string expected)
     {
         // Arrange
         var database = MockedSqlDapperContext.GetInstance();
@@ -37,8 +38,7 @@ public class AsStringExtensionTests
         string result;
         try
         {
-            // The offset is formatted with the current culture.
-            CultureInfo.CurrentCulture = new CultureInfo("it-IT", false);
+            CultureInfo.CurrentCulture = new CultureInfo(culture, false);
             result = AsStringExtension.ValueAsString(database, value);
         }
         finally
