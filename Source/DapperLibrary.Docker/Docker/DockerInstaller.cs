@@ -113,7 +113,7 @@ fi
         try
         {
             Console.WriteLine(@"⬇️ Downloading Docker Desktop installer...");
-            DownloadFileAsync(dockerUrl, installerPath).GetAwaiter().GetResult();
+            BlockingTask.Run(() => DownloadFileAsync(dockerUrl, installerPath));
 
             Console.WriteLine(@"Launching installer...");
             var process = Process.Start(new ProcessStartInfo
