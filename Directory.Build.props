@@ -16,7 +16,7 @@
         <GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'==''">false</GeneratePackageOnBuild>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <RepositoryUrl>https://pieroviano@bitbucket.org/pieroviano/dapperlibraries.git</RepositoryUrl>
+        <RepositoryUrl>https://github.com/pieroviano/DapperLibraries.git</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <!--
 			NuGetAudit itself is decided in Directory.Build.targets: it is a restore-wide setting
@@ -28,7 +28,7 @@
         <NoWarn>$(NoWarn);CS1685;CS0463</NoWarn>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.SourceLink.Bitbucket.Git" Version="11.0.100-preview.7.26381.103" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+	    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
         <PackageReference Include="Net4x.CleanCache" Version="1.0.0" PrivateAssets="all" />
     </ItemGroup>
     <PropertyGroup>
