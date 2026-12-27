@@ -6,9 +6,9 @@ MySQL provider integration for DapperLibrary. This project supplies a MySQL-spec
 
 Provide MySQL engine-specific behavior while preserving the common DapperLibrary API. The assembly includes:
 
-- `MySqlDapperContext` — a `DapperContext` configured for MySQL and wired to `MySqlProviderFactory` and `DapperConfigurationManager`.
-- `MySqlProviderFactory` — configures parameter handling, data adapter events and the database model factory for MySQL.
-- `MySqlDatabaseModel`, `MySqlDatabaseModelTypes` and `MySqlDatabaseEnumTypes` — identifier delimiters, statement terminator, parameter naming and SQL type mappings for MySQL.
+- `MySqlDapperContext` â€” a `DapperContext` configured for MySQL and wired to `MySqlProviderFactory` and `DapperConfigurationManager`.
+- `MySqlProviderFactory` â€” configures parameter handling, data adapter events and the database model factory for MySQL.
+- `MySqlDatabaseModel`, `MySqlDatabaseModelTypes` and `MySqlDatabaseEnumTypes` â€” identifier delimiters, statement terminator, parameter naming and SQL type mappings for MySQL.
 
 ## Key types
 
@@ -66,7 +66,7 @@ When contexts are created via the static helpers, the database model will be pre
 ## Notes and best practices
 
 - Use `WithConnection` overloads when executing operations against a different named connection for a single call to avoid contention around `ConnectionStringToRead`.
-- Rely on schema helpers (`IDapperContext.Schema`) and the library’s caching for efficient metadata reads.
+- Rely on schema helpers (`IDapperContext.Schema`) and the libraryâ€™s caching for efficient metadata reads.
 - When persisting entities or DataTables, verify the MySQL server character set and collation settings to avoid unexpected conversions for binary/text data.
 
 For implementation details consult the source files under `DbContexts` and `MySqlProviderFactory`.

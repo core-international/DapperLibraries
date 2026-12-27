@@ -6,10 +6,10 @@ SQLite provider integration for DapperLibrary. This project provides a SQLite-sp
 
 Make DapperLibrary work naturally with SQLite by providing:
 
-- `SQLiteDapperContext` — a `DapperContext` configured for the SQLite ADO.NET provider with convenient `Use` / `UseOnce` helpers.
-- `SQLiteProviderFactory` — configures parameter behavior, data adapter hooks and the `DatabaseModel` factory for SQLite.
-- `SQLiteDatabaseModel` / `SQLiteDatabaseModelTypes` / `SQLiteDatabaseEnumTypes` — SQLite-specific delimiters, batch terminator, parameter naming and SQL type mappings.
-- `SQLiteClientFactory` — a small `DbProviderFactory` wrapper producing `SQLite` ADO.NET objects used by the provider factory.
+- `SQLiteDapperContext` â€” a `DapperContext` configured for the SQLite ADO.NET provider with convenient `Use` / `UseOnce` helpers.
+- `SQLiteProviderFactory` â€” configures parameter behavior, data adapter hooks and the `DatabaseModel` factory for SQLite.
+- `SQLiteDatabaseModel` / `SQLiteDatabaseModelTypes` / `SQLiteDatabaseEnumTypes` â€” SQLite-specific delimiters, batch terminator, parameter naming and SQL type mappings.
+- `SQLiteClientFactory` â€” a small `DbProviderFactory` wrapper producing `SQLite` ADO.NET objects used by the provider factory.
 
 ## Key types
 

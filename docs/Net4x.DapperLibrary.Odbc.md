@@ -6,9 +6,9 @@ ODBC provider integration for DapperLibrary. This project provides an ODBC-speci
 
 Provide ODBC engine-specific behavior while preserving the common DapperLibrary API. The assembly includes:
 
-- `OdbcDapperContext` — a `DapperContext` wired to ODBC via `OdbcProviderFactory` and `DapperConfigurationManager` for `System.Data.Odbc`.
-- `OdbcProviderFactory` — configures parameter handling, command parameter preparation and adapter events for ODBC semantics.
-- `OdbcDatabaseModel`, `OleDbDatabaseModelTypes` and `OdbcDatabaseEnumTypes` — identifier delimiters, statement terminator, parameter naming and provider-specific type mappings.
+- `OdbcDapperContext` â€” a `DapperContext` wired to ODBC via `OdbcProviderFactory` and `DapperConfigurationManager` for `System.Data.Odbc`.
+- `OdbcProviderFactory` â€” configures parameter handling, command parameter preparation and adapter events for ODBC semantics.
+- `OdbcDatabaseModel`, `OleDbDatabaseModelTypes` and `OdbcDatabaseEnumTypes` â€” identifier delimiters, statement terminator, parameter naming and provider-specific type mappings.
 
 ## Key types
 
@@ -51,7 +51,7 @@ Example flow:
 
 ## Multi-targeting & compatibility
 
-- The project is included in a multi-targeted repository with many framework targets. `System.Data.Odbc` is available on .NET Framework and certain .NET Core/.NET runtimes—ensure your target runtime supports ODBC if you plan to use this provider.
+- The project is included in a multi-targeted repository with many framework targets. `System.Data.Odbc` is available on .NET Framework and certain .NET Core/.NET runtimesâ€”ensure your target runtime supports ODBC if you plan to use this provider.
 - Conditional compilation across the solution allows producing framework-specific binaries where necessary.
 
 ## Synchronous vs asynchronous behavior

@@ -8,9 +8,9 @@ Provide a fast, deterministic, test-friendly mock provider that implements the s
 
 ## Features
 
-- `MockedDapperContext` — a `DapperContext` implementation backed by a mock provider.
-- `MockProviderFactory` — a provider factory that delegates to a mock `DbProviderFactory` (`MockFactory`) and configures `ParameterModel` behavior.
-- `MockDatabaseModel`, `MockDatabaseModelTypes`, `MockDatabaseEnumTypes` — type and model mappings that mirror common SQL Server behaviors for compatibility with DapperLibrary APIs.
+- `MockedDapperContext` â€” a `DapperContext` implementation backed by a mock provider.
+- `MockProviderFactory` â€” a provider factory that delegates to a mock `DbProviderFactory` (`MockFactory`) and configures `ParameterModel` behavior.
+- `MockDatabaseModel`, `MockDatabaseModelTypes`, `MockDatabaseEnumTypes` â€” type and model mappings that mirror common SQL Server behaviors for compatibility with DapperLibrary APIs.
 - Adapter event forwarding for `RowUpdating` / `RowUpdated` on the mock data adapter used by the provider factory.
 
 ## Key types

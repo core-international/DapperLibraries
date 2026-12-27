@@ -9,14 +9,14 @@ Utilities to merge in-memory data (primarily `DataTable`) into a relational data
 
 ## Main components
 
-- `IMergeHelper` — simple public interface exposing `Merge()` and `MergeDataTable(params string[]? primaryKeys)`.
+- `IMergeHelper` â€” simple public interface exposing `Merge()` and `MergeDataTable(params string[]? primaryKeys)`.
 
-- `MergeHelper` (extensions) — extension methods on `IDapperContext` that:
-  - `MergeDataTable(DataTable? dataTable, params string[] primaryKeys)` — convenience wrapper to run a merge for a `DataTable`.
-  - `MergeDataTable(DataTable? dataTable, bool deleteNonExisting, params string[] primaryKeys)` — same but optionally delete rows in the DB that are not present in the source.
+- `MergeHelper` (extensions) â€” extension methods on `IDapperContext` that:
+  - `MergeDataTable(DataTable? dataTable, params string[] primaryKeys)` â€” convenience wrapper to run a merge for a `DataTable`.
+  - `MergeDataTable(DataTable? dataTable, bool deleteNonExisting, params string[] primaryKeys)` â€” same but optionally delete rows in the DB that are not present in the source.
   - Factory methods to create `IMergeHelper` instances from `DataTable`, `DbDataReader` or arrays of key/value pairs.
 
-- `MergeHelperInternal` and supporting internals — the core implementation (split across files) that:
+- `MergeHelperInternal` and supporting internals â€” the core implementation (split across files) that:
   - Computes table metadata (`TableMetaData`) and column mappings.
   - Builds parameterized SQL statements for `INSERT`, `UPDATE` and `DELETE` operations using `SqlFormatter` and `RowHelperBase`/`RowInsertHelper`/`RowUpdateHelper`/`RowDeleteHelper`.
   - Manages value extraction/wrapping for `DataTable` and `DbDataReader` sources via data wrappers.

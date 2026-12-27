@@ -9,24 +9,24 @@ Helpers to provision and use transient Docker database containers for integratio
 
 ## Main components
 
-- `DockerInstaller` — convenience class that can check whether the Docker CLI is available (`IsInstalled`) and on some platforms attempts an automated install flow. On Windows it downloads the Docker Desktop installer and launches it (requires elevation). On Linux it runs the official install script. macOS requires manual installation.
+- `DockerInstaller` â€” convenience class that can check whether the Docker CLI is available (`IsInstalled`) and on some platforms attempts an automated install flow. On Windows it downloads the Docker Desktop installer and launches it (requires elevation). On Linux it runs the official install script. macOS requires manual installation.
 
-- `DockerRun` — detects whether a local Docker daemon is reachable using `Docker.DotNet` (supports Unix socket and named pipe) and exposes `IsRunning()` / `IsRunningAsync()` helpers.
+- `DockerRun` â€” detects whether a local Docker daemon is reachable using `Docker.DotNet` (supports Unix socket and named pipe) and exposes `IsRunning()` / `IsRunningAsync()` helpers.
 
-- `DockerImage` — small helper that checks whether a given Docker image exists locally (uses `docker image inspect`) and returns boolean result. Used to determine whether to pull an image before starting a container.
+- `DockerImage` â€” small helper that checks whether a given Docker image exists locally (uses `docker image inspect`) and returns boolean result. Used to determine whether to pull an image before starting a container.
 
-- `SqlDockerContainers<TBuilder>` (base class) — common logic for SQL-based containers using Testcontainers builders. It will pull images when not present, start/stop containers and create `IDapperContext` instances using provider-specific builders.
+- `SqlDockerContainers<TBuilder>` (base class) â€” common logic for SQL-based containers using Testcontainers builders. It will pull images when not present, start/stop containers and create `IDapperContext` instances using provider-specific builders.
 
 - Provider-specific container classes
-  - `MsSqlDockerContainers` — helpers for SQL Server containers and a `GetDapperContextUsingDockerContainer` that returns a `SqlDapperContext` tied to the Testcontainers `MsSqlContainer`. Includes logic to restore a backup into the container via `MsSqlContainerExtensions.RestoreDatabaseFromBackupAsync`.
-  - `PostgresDockerContainers` — starts a PostgreSQL container and returns a `PostgresDapperContext`.
-  - `MySqlDockerContainers` — starts a MySQL container and returns a `MySqlDapperContext`.
-  - `OracleDockerContainers` — starts an Oracle container (via Testcontainers Oracle) and returns an `OracleDapperContext`.
-  - `FirebirdDockerContainers` — Firebird support if available in the build.
+  - `MsSqlDockerContainers` â€” helpers for SQL Server containers and a `GetDapperContextUsingDockerContainer` that returns a `SqlDapperContext` tied to the Testcontainers `MsSqlContainer`. Includes logic to restore a backup into the container via `MsSqlContainerExtensions.RestoreDatabaseFromBackupAsync`.
+  - `PostgresDockerContainers` â€” starts a PostgreSQL container and returns a `PostgresDapperContext`.
+  - `MySqlDockerContainers` â€” starts a MySQL container and returns a `MySqlDapperContext`.
+  - `OracleDockerContainers` â€” starts an Oracle container (via Testcontainers Oracle) and returns an `OracleDapperContext`.
+  - `FirebirdDockerContainers` â€” Firebird support if available in the build.
 
 - Extensions and helpers
-  - `DockerContainerExtensions.CopyFileIntoContainerUsingDockerCopy` — uses `docker exec`/`docker cp` to copy a local backup file into a container path (used mainly by SQL Server restore helpers).
-  - `MsSqlContainerExtensions.RestoreDatabaseFromBackupAsync` — copies a backup into a SQL Server container and triggers a restore operation via the container's attached `IDapperContext`.
+  - `DockerContainerExtensions.CopyFileIntoContainerUsingDockerCopy` â€” uses `docker exec`/`docker cp` to copy a local backup file into a container path (used mainly by SQL Server restore helpers).
+  - `MsSqlContainerExtensions.RestoreDatabaseFromBackupAsync` â€” copies a backup into a SQL Server container and triggers a restore operation via the container's attached `IDapperContext`.
 
 ## Usage (typical test bootstrap)
 
@@ -68,7 +68,7 @@ Helpers to provision and use transient Docker database containers for integratio
 ## Security and CI
 
 - In CI environments prefer pre-pulled images or caching to reduce test startup time.
-- Running the install flows (automatic installers) requires elevated privileges and is not suitable for most CI setups — prefer pre-configured runners with Docker already installed.
+- Running the install flows (automatic installers) requires elevated privileges and is not suitable for most CI setups â€” prefer pre-configured runners with Docker already installed.
 
 ## Extensibility
 

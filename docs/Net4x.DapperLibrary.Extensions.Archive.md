@@ -11,14 +11,14 @@ Utilities to create archive tables and move old data to archive tables when savi
 
 - `ArchiveSetting`
   - Configuration model that contains:
-    - `PrefixToArchive` and `PrefixArchived` — prefixes used to identify tables to archive and the archived target name.
-    - `IsArchiveEnabled` — toggle archiving behaviour.
-    - `PrimaryKeysForTableType` — strategy for determining primary keys for tables (`IPrimaryKeysForTableType` from `DapperLibrary.Data`).
+    - `PrefixToArchive` and `PrefixArchived` â€” prefixes used to identify tables to archive and the archived target name.
+    - `IsArchiveEnabled` â€” toggle archiving behaviour.
+    - `PrimaryKeysForTableType` â€” strategy for determining primary keys for tables (`IPrimaryKeysForTableType` from `DapperLibrary.Data`).
 
 - `ITableArchiver`
   - Interface describing archive operations that can be implemented to customize archiving behavior. Main methods:
-    - `ArchiveOldTableAsync(...)` — move or save existing rows to the archive and remove them from the original table.
-    - `CreateArchiveTableIfNotExists(...)` — ensure the archive table exists with the appropriate schema before archiving.
+    - `ArchiveOldTableAsync(...)` â€” move or save existing rows to the archive and remove them from the original table.
+    - `CreateArchiveTableIfNotExists(...)` â€” ensure the archive table exists with the appropriate schema before archiving.
 
 - `TableArchiver` (default implementation)
   - Implements `ITableArchiver` and provides the default archiving logic:
@@ -33,13 +33,13 @@ Utilities to create archive tables and move old data to archive tables when savi
   - Provide `SaveDataTable`/`SaveDataSet` and async overloads that integrate archiving into the save flow.
   - Default overloads use the context's `ConnectionStringToRead` but connection-specific methods are available.
   - Parameters commonly used:
-    - `primaryKeySize` — size to use when creating primary key columns on new tables.
-    - `chunkSize` — number of rows to delete at once when removing archived rows from the original table.
-    - `columnsToAdd` — extra columns that get added to the primary key of archived rows (for example `ModifiedDate`).
-    - `emptyTable` — whether to empty/replace the original table before saving.
-    - `addDateSuffix` — append a date suffix to the table name when saving (useful to avoid name collisions).
-    - `rowPreProcessor` — optional `IRowPreProcessor` called before save to modify rows (e.g. generate UUIDs).
-    - `tableArchiver` — custom `ITableArchiver` implementation (if `null`, default `TableArchiver` logic is used).
+    - `primaryKeySize` â€” size to use when creating primary key columns on new tables.
+    - `chunkSize` â€” number of rows to delete at once when removing archived rows from the original table.
+    - `columnsToAdd` â€” extra columns that get added to the primary key of archived rows (for example `ModifiedDate`).
+    - `emptyTable` â€” whether to empty/replace the original table before saving.
+    - `addDateSuffix` â€” append a date suffix to the table name when saving (useful to avoid name collisions).
+    - `rowPreProcessor` â€” optional `IRowPreProcessor` called before save to modify rows (e.g. generate UUIDs).
+    - `tableArchiver` â€” custom `ITableArchiver` implementation (if `null`, default `TableArchiver` logic is used).
 
 - `CreateTableExtension` / `CreateOrEmptyOriginalAndSaveTableExtension`
   - Helpers to create or recreate the target table and then save the data while optionally archiving the old contents.

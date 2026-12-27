@@ -10,7 +10,7 @@ Make it easy to spin up a disposable or reusable SQL Server instance for unit an
 
 - Create or attach a LocalDB `.mdf` database and return a configured `IDapperContext`.
 - Optionally reuse a single database file across tests via the `ReuseDb` flag to speed test runs.
-- Support for using Docker-based SQL Server containers on modern runtimes (Testcontainers) — enabled under `NET6_0_OR_GREATER` compilation.
+- Support for using Docker-based SQL Server containers on modern runtimes (Testcontainers) â€” enabled under `NET6_0_OR_GREATER` compilation.
 - Automatic configuration of `DatabaseModel` defaults for SQL Server (identity initializer and datetime literal formatting).
 - Helpers to create/drop/attach/detach databases programmatically.
 
@@ -90,8 +90,8 @@ var ctx = MockedSqlDapperContext.GetInstance();
 
 ## Where to look in the codebase
 
-- `DbContexts/MockedSqlDapperContext.*` — the high-level context wrappers used by tests.
-- `Internals/SqlServer/LocalDbEnsurerInternal.cs` and `LocalDbInternal.cs` — LocalDB provisioning, creation, attach/detach and helper functions.
-- `Internals/MockedSqlUseDapperContext.cs` — the glue between high-level APIs and the LocalDB/Docker provisioning logic.
+- `DbContexts/MockedSqlDapperContext.*` â€” the high-level context wrappers used by tests.
+- `Internals/SqlServer/LocalDbEnsurerInternal.cs` and `LocalDbInternal.cs` â€” LocalDB provisioning, creation, attach/detach and helper functions.
+- `Internals/MockedSqlUseDapperContext.cs` â€” the glue between high-level APIs and the LocalDB/Docker provisioning logic.
 
 This README summarizes usage and integration points. Inspect the source code and XML docs for detailed implementation and further customization.

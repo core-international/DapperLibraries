@@ -1,7 +1,3 @@
-DapperLibrary.Generic
-
-````````
-
 # DapperLibrary.Generic
 
 A small, provider-agnostic layer that adapts ADO.NET `DbProviderFactory` implementations into the DapperLibrary plumbing.

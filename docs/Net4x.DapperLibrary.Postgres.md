@@ -6,9 +6,9 @@ PostgreSQL provider integration for DapperLibrary. This project supplies a Postg
 
 Provide PostgreSQL engine-specific behavior while preserving the common DapperLibrary API. This includes:
 
-- `PostgresDapperContext` — a `DapperContext` configured for Npgsql with `Use` / `UseOnce` helpers.
-- `NpgsqlProviderFactory` — configures parameter handling and adapter events for the Npgsql provider.
-- `PostgresDatabaseModel`, `PostgresDatabaseModelTypes` and `PostgresDatabaseEnumTypes` — identifier delimiters, statement terminator, parameter naming and SQL type mappings for PostgreSQL.
+- `PostgresDapperContext` â€” a `DapperContext` configured for Npgsql with `Use` / `UseOnce` helpers.
+- `NpgsqlProviderFactory` â€” configures parameter handling and adapter events for the Npgsql provider.
+- `PostgresDatabaseModel`, `PostgresDatabaseModelTypes` and `PostgresDatabaseEnumTypes` â€” identifier delimiters, statement terminator, parameter naming and SQL type mappings for PostgreSQL.
 
 ## Key types
 

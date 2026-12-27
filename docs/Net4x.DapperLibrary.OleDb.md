@@ -6,9 +6,9 @@ OLE DB provider integration for DapperLibrary. This project supplies an OLE DB-s
 
 Provide OLE DB engine-specific behavior while preserving the common DapperLibrary API. The assembly includes:
 
-- `OleDbDapperContext` — a `DapperContext` configured for OLE DB and wired to configuration via `DapperConfigurationManager`.
-- `OleDbProviderFactory` — configures parameter handling, data adapter event forwarding and command parameter preparation tailored for OLE DB semantics.
-- `OleDbDatabaseModel`, `OleDbDatabaseModelTypes` and `OleDbDatabaseEnumTypes` — identifier delimiters, statement terminator, parameter naming and provider-specific type/string mappings.
+- `OleDbDapperContext` â€” a `DapperContext` configured for OLE DB and wired to configuration via `DapperConfigurationManager`.
+- `OleDbProviderFactory` â€” configures parameter handling, data adapter event forwarding and command parameter preparation tailored for OLE DB semantics.
+- `OleDbDatabaseModel`, `OleDbDatabaseModelTypes` and `OleDbDatabaseEnumTypes` â€” identifier delimiters, statement terminator, parameter naming and provider-specific type/string mappings.
 
 ## Key types
 

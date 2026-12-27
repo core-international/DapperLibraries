@@ -9,8 +9,8 @@ This small library provides extension methods to register Dapper context service
 - Registers the `IDapperContextFactory` as a singleton (uses `DapperContextFactory.Instance`).
 - Registers an `IDapperContext` as a scoped service created via the factory.
 - Reads connection strings from configuration sections:
-  - `ConnectionStrings` — simple name ? connection string
-  - `ConnectionStringsWithProvider` — each child can contain `ConnectionString` and `ProviderName`
+  - `ConnectionStrings` â€” simple name ? connection string
+  - `ConnectionStringsWithProvider` â€” each child can contain `ConnectionString` and `ProviderName`
 - Supports controlling when connections are closed via the `CloseConnection` parameter.
 
 ## Supported targets

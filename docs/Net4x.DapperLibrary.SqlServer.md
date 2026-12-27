@@ -13,13 +13,13 @@ Provide SQL Server engine-specific behavior and defaults while keeping the Dappe
 
 ## Key types
 
-- `SqlDapperContext` — derived `DapperContext` configured for SQL Server. Convenience static `Use` / `UseOnce` methods register a `ContextCreator` that sets SQL Server defaults (for instance `IdentityInitializer` and `FormatDatetimeAsString`). Constructors accept `DapperConnectionStringSettings` or `IConfiguration`.
+- `SqlDapperContext` â€” derived `DapperContext` configured for SQL Server. Convenience static `Use` / `UseOnce` methods register a `ContextCreator` that sets SQL Server defaults (for instance `IdentityInitializer` and `FormatDatetimeAsString`). Constructors accept `DapperConnectionStringSettings` or `IConfiguration`.
 
-- `SqlProviderFactory` — provider factory based on the underlying SQL client factory (`System.Data.SqlClient` on older frameworks or `Microsoft.Data.SqlClient` on newer). It sets `ParameterModel.AddIndex = true` and installs a `PrepareCommandParameters` delegate. It also exposes row-updating/updated event raising hooks.
+- `SqlProviderFactory` â€” provider factory based on the underlying SQL client factory (`System.Data.SqlClient` on older frameworks or `Microsoft.Data.SqlClient` on newer). It sets `ParameterModel.AddIndex = true` and installs a `PrepareCommandParameters` delegate. It also exposes row-updating/updated event raising hooks.
 
-- `SqlDatabaseModel` — implements `DatabaseModel` specifics for SQL Server (begin/end delimiters `[` / `]`, batch separator `GO`, parameter prefix `@`, and SQL Server-specific type mappings).
+- `SqlDatabaseModel` â€” implements `DatabaseModel` specifics for SQL Server (begin/end delimiters `[` / `]`, batch separator `GO`, parameter prefix `@`, and SQL Server-specific type mappings).
 
-- `RestoreExtension` — utility extension providing `RestoreDatabaseFromBackupAsync` which reads backup logical names, computes file move clauses and executes a restore statement. It demonstrates safe closing of open readers and connections and updates the context's active connection string to point at the restored database.
+- `RestoreExtension` â€” utility extension providing `RestoreDatabaseFromBackupAsync` which reads backup logical names, computes file move clauses and executes a restore statement. It demonstrates safe closing of open readers and connections and updates the context's active connection string to point at the restored database.
 
 ## Usage
 
@@ -69,7 +69,7 @@ Restore will close any open readers and connections used by the `DapperContext` 
 
 ## Notes and best practices
 
-- Prefer the `Use` / `UseOnce` static helpers when wiring SQL Server contexts—these helpers preconfigure common SQL Server behaviors.
+- Prefer the `Use` / `UseOnce` static helpers when wiring SQL Server contextsâ€”these helpers preconfigure common SQL Server behaviors.
 - When running restore or other administrative operations, ensure the process has sufficient permissions and that no external process is locking the target files.
 - Use async APIs in server applications to avoid blocking thread-pool threads.
 

@@ -6,9 +6,9 @@ Provider-specific integration for Firebird (using `FirebirdSql.Data.FirebirdClie
 
 ### Main types:
 
-- **`FirebirdDapperContext`** — `DapperContext` implementation wired for Firebird.
-- **`FirebirdProviderFactory`** — provider factory that configures parameter handling and adapter events for Firebird.
-- **`FirebirdDatabaseModel`, `FirebirdDatabaseModelTypes`, `FirebirdDatabaseEnumTypes`** — Firebird-specific database model, SQL type mappings and enum type values.
+- **`FirebirdDapperContext`** â€” `DapperContext` implementation wired for Firebird.
+- **`FirebirdProviderFactory`** â€” provider factory that configures parameter handling and adapter events for Firebird.
+- **`FirebirdDatabaseModel`, `FirebirdDatabaseModelTypes`, `FirebirdDatabaseEnumTypes`** â€” Firebird-specific database model, SQL type mappings and enum type values.
 
 ## Key behaviors and defaults
 
@@ -47,7 +47,7 @@ When the context is created via the registered creator, the `DatabaseModel` is a
 ## Notes and recommendations
 
 - Use the Firebird ADO.NET provider matching your target runtime. The project expects `FirebirdSql.Data.FirebirdClient`.
-- Firebird uses sequences/generators historically; newer Firebird versions support identity columns — the library configures the `IdentityInitializer` accordingly when creating contexts.
+- Firebird uses sequences/generators historically; newer Firebird versions support identity columns â€” the library configures the `IdentityInitializer` accordingly when creating contexts.
 - The library configures parameter and type mappings suitable for Firebird; if you need custom type strings or delimiters, provide a custom `DatabaseModel` or override the model types.
 - When using the in-process embedded or server Firebird instances, ensure connection string and client libraries are set up properly for your environment.
 

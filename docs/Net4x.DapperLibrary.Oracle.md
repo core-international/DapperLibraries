@@ -1,7 +1,3 @@
-DapperLibrary.SqlServer
-
-````````
-
 # DapperLibrary.Oracle
 
 Oracle provider integration for DapperLibrary. This project provides an Oracle-specific `DapperContext` implementation, a provider factory and Oracle-specific database model and type mappings.
@@ -10,9 +6,9 @@ Oracle provider integration for DapperLibrary. This project provides an Oracle-s
 
 Provide Oracle engine-specific behavior while keeping the DapperLibrary public API consistent across providers. The assembly includes:
 
-- `OracleDapperContext` — a `DapperContext` configured for Oracle (Oracle Managed Data Access).
-- `OracleProviderFactory` — configures parameter handling, adapter event forwarding and the `DatabaseModel` factory for Oracle.
-- `OracleDatabaseModel`, `OracleDatabaseModelTypes` and `OracleDatabaseEnumTypes` — identifier delimiters, statement terminator, parameter naming and Oracle-specific SQL type strings and enum mappings.
+- `OracleDapperContext` â€” a `DapperContext` configured for Oracle (Oracle Managed Data Access).
+- `OracleProviderFactory` â€” configures parameter handling, adapter event forwarding and the `DatabaseModel` factory for Oracle.
+- `OracleDatabaseModel`, `OracleDatabaseModelTypes` and `OracleDatabaseEnumTypes` â€” identifier delimiters, statement terminator, parameter naming and Oracle-specific SQL type strings and enum mappings.
 
 ## Key types
 

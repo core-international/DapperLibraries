@@ -11,9 +11,9 @@ Utilities to pivot a `DataTable` (rows ? columns) with a small, dependency-light
 
 ## Main types
 
-- `Pivot` — factory with `CreateInstance()` returning an `IPivot` implementation.
-- `IPivot` — interface exposing `Pivot(DataTable? sourceDatatable, Dictionary<string,string[]>? columnsWithDataToPivot, params string[] columnsAsPivotPrimaryKey)`.
-- `PivotInternal` — internal implementation that performs the pivot logic. It uses `ArgumentGetter.Instance` to obtain the default `CountColumnName` and logs exceptions via `CoreLibrary.Logging`.
+- `Pivot` â€” factory with `CreateInstance()` returning an `IPivot` implementation.
+- `IPivot` â€” interface exposing `Pivot(DataTable? sourceDatatable, Dictionary<string,string[]>? columnsWithDataToPivot, params string[] columnsAsPivotPrimaryKey)`.
+- `PivotInternal` â€” internal implementation that performs the pivot logic. It uses `ArgumentGetter.Instance` to obtain the default `CountColumnName` and logs exceptions via `CoreLibrary.Logging`.
 - Extensions: helper methods under `Extensions` (`DataTableHelper`, `PivotExtensions`) assist with table operations and lookups.
 
 ## API
