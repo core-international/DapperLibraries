@@ -15,7 +15,7 @@ public class DockerRun : IDockerRun
 
     public bool IsRunning()
     {
-        return IsRunningAsync().Result;
+        return Task.Run(IsRunningAsync).GetAwaiter().GetResult();
     }
 
     public async Task<bool> IsRunningAsync()

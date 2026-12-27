@@ -14,7 +14,7 @@ public class DockerImage : IDockerImage
 
     public bool Exists(string imageName)
     {
-        return ExistsAsync(imageName).GetAwaiter().GetResult();
+        return Task.Run(() => ExistsAsync(imageName)).GetAwaiter().GetResult();
     }
 
     public async Task<bool> ExistsAsync(string imageName)
