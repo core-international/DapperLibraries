@@ -2,7 +2,6 @@ using Microsoft.Win32;
 using System.Diagnostics;
 #if NET6_0_OR_GREATER
 using DapperLibrary.Docker;
-using System.Runtime.InteropServices;
 #endif
 
 namespace DapperLibrary.Installation;
@@ -23,8 +22,7 @@ internal class InstallationEnsurerInternal : IInstallationEnsurer
 #if NET6_0_OR_GREATER
         try
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
-                useDocker)
+            if (useDocker)
             {
                 DockerInstaller.Instance.EnsureIsInstalled();
                 return false;
