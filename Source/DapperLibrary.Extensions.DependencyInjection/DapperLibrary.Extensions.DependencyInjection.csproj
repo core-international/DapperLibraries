@@ -30,6 +30,6 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="README.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+        <None Include="..\..\docs\Net4x.DapperLibrary.Extensions.DependencyInjection.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
 </Project>
