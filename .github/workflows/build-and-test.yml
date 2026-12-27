@@ -53,6 +53,9 @@ jobs:
 
       # One project and one target framework at a time: the suites share the LocalDB instance and ports 5000/5002.
       - name: Test
+        env:
+          # The REST hosts default to a full SQL Server on localhost; the image has only LocalDB.
+          ConnectionStrings__ConnectionString: 'Server=(localdb)\MSSQLLocalDB; Database=tempdb; Integrated Security=True; TrustServerCertificate=True; MultipleActiveResultSets=True; Connect Timeout=60'
         run: |
           $failed = @()
           $projects = Get-ChildItem Tests/*/*.Tests.csproj | Where-Object BaseName -ne 'DapperLibrary.Docker.Tests'
