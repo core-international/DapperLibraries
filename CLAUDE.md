@@ -92,7 +92,7 @@ Reference implementation: [SqlDapperContext.cs](Source/DapperLibrary.SqlServer/D
 - Test-support stack: `InMemory` (SQLite in-memory) → `Mock` (fake ADO.NET provider) → `MockSqlServer` (LocalDB `.mdf`, optional Testcontainers) → `Docker` (Testcontainers for SQL Server/Postgres/MySQL/Oracle/Firebird) → `Installation` (MSI/Docker presence detection).
 - `Tests/DapperLibraryRest`, `DapperLibraryRestNet6`, `RestClient` (NSwag-generated) — PoC hosts, not test suites.
 
-Most projects have a `README.md` packed into the package — the best per-project API reference; read it before changing a satellite. [CODE_REVIEW.md](CODE_REVIEW.md) is a 2026-07 review (paths predate the `Source/` move; some findings since fixed).
+Each package's README is `docs/<PackageId>.md` (index: [docs/README.md](docs/README.md)), linked into the project and packed as `README.md` — the best per-project API reference; read it before changing a satellite. [CODE_REVIEW.md](CODE_REVIEW.md) is a 2026-07 review (paths predate the `Source/` move; some findings since fixed).
 
 ## Conventions and traps
 
