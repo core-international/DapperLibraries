@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Model;
 
@@ -23,7 +24,7 @@ public class AccessDatabaseModel : DatabaseModel
 
     /// <summary>Access SQL writes date/time literals between <c>#</c> signs.</summary>
     public override Func<DateTime, string>? FormatDatetimeAsString { get; set; } =
-        d => $"#{d:yyyy-MM-dd HH:mm:ss}#";
+        d => $"#{d.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}#";
 
     public override IDatabaseModelTypes Types { get; } = new AccessDatabaseModelTypes();
     public override IDatabaseEnumTypes EnumTypes { get; } = new AccessDatabaseEnumTypes();

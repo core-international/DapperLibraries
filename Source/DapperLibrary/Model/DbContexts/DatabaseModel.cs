@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using DapperLibrary.Model;
 using DapperLibrary.Parameters;
 using DapperLibrary.Progress;
@@ -47,7 +48,7 @@ public abstract class DatabaseModel : IDatabaseModel
 
     public virtual string? IdentityInitializer { get; set; } = "identity(int, 1, 1)";
 
-    public virtual Func<DateTime, string>? FormatDatetimeAsString { get; set; } = d => $"'{d:yyyy-MM-dd HH:mm:ss.fff}'";
+    public virtual Func<DateTime, string>? FormatDatetimeAsString { get; set; } = d => $"'{d.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)}'";
 
     public ILogger? Logger { get; set; } = null!;
 

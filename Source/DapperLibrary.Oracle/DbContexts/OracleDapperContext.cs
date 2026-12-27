@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
 using DapperLibrary.DbContexts;
@@ -51,7 +52,7 @@ public class OracleDapperContext : DapperContext
 
                     // Oracle datetime format — use TO_DATE with format mask
                     e.Value.DatabaseModel.FormatDatetimeAsString = dateTime =>
-                        $"TO_DATE('{dateTime:yyyy-MM-dd HH:mm:ss}', 'YYYY-MM-DD HH24:MI:SS')";
+                        $"TO_DATE('{dateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}', 'YYYY-MM-DD HH24:MI:SS')";
                 }
             };
 

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using DapperLibrary.DbContexts;
 using DapperLibrary.Model;
 
@@ -23,7 +24,7 @@ public class ParadoxDatabaseModel : DatabaseModel
 
     /// <summary>The provider has no typed timestamp literal; a CAST from ISO text is the portable form.</summary>
     public override Func<DateTime, string>? FormatDatetimeAsString { get; set; } =
-        d => $"CAST('{d:yyyy-MM-dd HH:mm:ss}' AS TIMESTAMP)";
+        d => $"CAST('{d.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}' AS TIMESTAMP)";
 
     public override IDatabaseModelTypes Types { get; } = new ParadoxDatabaseModelTypes();
     public override IDatabaseEnumTypes EnumTypes { get; } = new ParadoxDatabaseEnumTypes();

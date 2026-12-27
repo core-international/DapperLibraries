@@ -2,6 +2,7 @@ using DapperLibrary.DbContexts;
 using FirebirdSql.Data.FirebirdClient;
 using Microsoft.Extensions.Configuration;
 using System;
+using System.Globalization;
 using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
 using DapperLibrary.DbContexts.Creation;
@@ -51,7 +52,7 @@ public class FirebirdDapperContext : DapperContext
 
                     // Use Firebird's TIMESTAMP literal or CAST
                     e.Value.DatabaseModel.FormatDatetimeAsString = dateTime =>
-                        $"TIMESTAMP '{dateTime:yyyy-MM-dd HH:mm:ss}'";
+                        $"TIMESTAMP '{dateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}'";
                 }
             };
 

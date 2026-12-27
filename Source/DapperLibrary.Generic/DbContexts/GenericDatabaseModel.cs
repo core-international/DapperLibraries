@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using DapperLibrary.Model;
 using DapperLibrary.Parameters;
 using DapperLibrary.Progress;
@@ -38,7 +39,7 @@ public class GenericDatabaseModel : IDatabaseModel
 
     public virtual string Max { get; set; } = "MAX";
 
-    public virtual Func<DateTime, string>? FormatDatetimeAsString { get; set; }= d=> $"'{d:yyyy-MM-dd HH:mm:ss.fff}'";
+    public virtual Func<DateTime, string>? FormatDatetimeAsString { get; set; }= d=> $"'{d.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)}'";
 
     public void AppendDumpedCommand(string value)
     {

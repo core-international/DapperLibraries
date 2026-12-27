@@ -2,6 +2,7 @@ using DapperLibrary.DbContexts;
 using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
 using System;
+using System.Globalization;
 using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
 using DapperLibrary.DbContexts.Creation;
@@ -51,7 +52,7 @@ public class MySqlDapperContext : DapperContext
 
                     // Use MySQL's STR_TO_DATE or literal DATETIME formatting
                     e.Value.DatabaseModel.FormatDatetimeAsString = dateTime =>
-                        $"STR_TO_DATE('{dateTime:yyyy-MM-dd HH:mm:ss}', '%Y-%m-%d %H:%i:%s')";
+                        $"STR_TO_DATE('{dateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}', '%Y-%m-%d %H:%i:%s')";
                 }
             };
 

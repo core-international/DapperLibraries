@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using DapperLibrary.Configuration;
 using DapperLibrary.Creation;
 using DapperLibrary.DbContexts;
@@ -51,7 +52,7 @@ public class PostgresDapperContext : DapperContext
 
                     // PostgreSQL date literal format (ISO 8601, single quotes)
                     e.Value.DatabaseModel.FormatDatetimeAsString =
-                        dateTime => $"TIMESTAMP '{dateTime:yyyy-MM-dd HH:mm:ss.fff}'";
+                        dateTime => $"TIMESTAMP '{dateTime.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)}'";
                 }
             };
 
