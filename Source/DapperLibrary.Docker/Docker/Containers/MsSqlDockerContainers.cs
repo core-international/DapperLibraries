@@ -91,7 +91,8 @@ public class MsSqlDockerContainers : IDatabaseDockerContainer
 
         if (!string.IsNullOrEmpty(DockerDapperContextState.DatabaseToRestorePath))
         {
-            var runAsync = context.Runner.ExecuteAsync(Fulc);
+            // Off the caller's synchronization context, whose thread is blocked by the wait below.
+            var runAsync = context.Runner.ExecuteAsync(() => Task.Run(Fulc));
             WaiterContainer.Instance.Waiter.WaitForTask(runAsync);
         }
 

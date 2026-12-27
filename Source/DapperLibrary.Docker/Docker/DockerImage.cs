@@ -32,7 +32,7 @@ public class DockerImage : IDockerImage
         using var process = new Process { StartInfo = startInfo };
         process.Start();
 
-        await process.WaitForExitAsync();
+        await process.WaitForExitAsync().ConfigureAwait(false);
 
         return process.ExitCode == 0;
     }

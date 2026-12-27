@@ -35,7 +35,7 @@ public class DockerRun : IDockerRun
                     new Uri("unix:///var/run/docker.sock")).CreateClient();
             }
 
-            var version = await client.System.GetVersionAsync();
+            var version = await client.System.GetVersionAsync().ConfigureAwait(false);
             return version != null;
         }
         catch
