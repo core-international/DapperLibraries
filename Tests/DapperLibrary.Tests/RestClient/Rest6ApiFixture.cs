@@ -23,8 +23,7 @@ public class Rest6ApiFixture :
                 AppContext.BaseDirectory,
                 @"..\..\..\..\DapperLibraryRestNet6\DapperLibraryRestNet6.csproj"));
 
-        // CI builds the solution first. Without --no-build both hosts rebuild the same projects at the same time,
-        // which takes longer than the timeout.
+        // CI builds the solution first, so the two hosts need not rebuild the same projects at the same time.
         var noBuild = Environment.GetEnvironmentVariable("CI") == "true" ? "--no-build " : string.Empty;
 
         _process = new Process
@@ -32,7 +31,9 @@ public class Rest6ApiFixture :
             StartInfo = new ProcessStartInfo
             {
                 FileName = "dotnet",
-                Arguments = $"run {noBuild}--project \"{projectPath}\" --urls {BaseUri}",
+                // The OpenAPI document exists only in Development, and launchSettings.json, which would select it, is
+                // not in git.
+                Arguments = $"run {noBuild}--no-launch-profile --project \"{projectPath}\" -- --urls {BaseUri} --environment Development",
             }
         };
 
