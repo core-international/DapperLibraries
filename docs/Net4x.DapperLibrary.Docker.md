@@ -9,7 +9,7 @@ Helpers to provision and use transient Docker database containers for integratio
 
 ## Main components
 
-- `DockerInstaller` — convenience class that can check whether the Docker CLI is available (`IsInstalled`) and on some platforms attempts an automated install flow. On Windows it downloads the Docker Desktop installer and launches it (requires elevation). On Linux it runs the official install script. macOS requires manual installation.
+- `DockerInstaller` — convenience class that can check whether the Docker CLI is available (`IsInstalled`) and installs Docker when it is missing (`EnsureIsInstalled`): Docker Desktop on Windows and macOS, Docker Engine through the official install script on Linux, on both AMD64 and ARM64. It requires administrator, root or `sudo` privileges.
 
 - `DockerRun` — detects whether a local Docker daemon is reachable using `Docker.DotNet` (supports Unix socket and named pipe) and exposes `IsRunning()` / `IsRunningAsync()` helpers.
 
@@ -58,9 +58,12 @@ Helpers to provision and use transient Docker database containers for integratio
 
 - **Testcontainers dependency**: the code uses `DotNet.Testcontainers` (Testcontainers.MsSql, Testcontainers.PostgreSql, Testcontainers.MySql, etc.) to manage container lifecycles. Include compatible package versions for your target runtime.
 - **Platform differences**:
-  - Windows: Docker Desktop installer path is downloaded and launched by `DockerInstaller` and may require administrator privileges.
-  - Linux: the installer runs the official `get.docker.com` script and requires `sudo` to complete.
-  - macOS: user must install Docker Desktop manually.
+  - Windows: the Docker Desktop installer (x64 or ARM64) is downloaded and launched, and requires administrator privileges.
+  - Linux: the installer runs the official `get.docker.com` script as root, or with `sudo`. Using Docker without `sudo` afterwards takes membership of the `docker` group.
+  - macOS: Docker Desktop (Apple silicon or Intel) is downloaded, installed with `sudo` and started.
+  - `sudo` asks for the password in the terminal: without one, it must be allowed to run without a password.
+  - Docker Desktop asks to accept its license when it first starts; the installer does not accept it.
+  - On ARM64, the PostgreSQL, MySQL and Firebird images are native. SQL Server and Oracle XE publish AMD64 images only, which need emulation.
 - The helpers will pull container images when missing; this can take time on CI or first-run.
 - Calling `GetDapperContextUsingDockerContainer` returns a context that will attempt to stop & dispose the container when the context is disposed (helps keep tests isolated).
 - Copying large backup files into containers uses the `docker` CLI (`docker cp`) under the hood. Ensure the CLI is available on PATH and the current user has permissions to interact with Docker.

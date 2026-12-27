@@ -37,10 +37,17 @@ public class DockerInstaller : IDockerInstaller
 
     public bool IsInstalled()
     {
+        // On macOS the command-line tools may not be on the PATH of a program started before they were linked.
+        return IsInstalled("docker") || RuntimeInformation.IsOSPlatform(OSPlatform.OSX) &&
+            IsInstalled("/Applications/Docker.app/Contents/Resources/bin/docker");
+    }
+
+    private static bool IsInstalled(string fileName)
+    {
         var process = new Process();
         process.StartInfo = new ProcessStartInfo
         {
-            FileName = "docker",
+            FileName = fileName,
             Arguments = "--version",
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -65,37 +72,30 @@ public class DockerInstaller : IDockerInstaller
     // -------------------- Linux --------------------
     private bool InstallDockerOnLinux()
     {
-        Console.WriteLine(@"Installing Docker on Linux (requires sudo privileges)...");
+        Console.WriteLine(@"Installing Docker on Linux (requires root or sudo privileges)...");
 
-        var script = @"
-set -e
-if ! command -v docker >/dev/null 2>&1; then
-  echo 'Installing Docker...'
-  curl -fsSL https://get.docker.com -o get-docker.sh
-  sudo sh get-docker.sh
-  rm -f get-docker.sh
-  echo 'Docker installed successfully.'
-else
-  echo 'Docker is already installed.'
-fi
-";
-
-        return RunShellScript("/bin/bash", script);
+        return RunScript(DockerInstallScripts.Linux);
     }
 
     // -------------------- macOS --------------------
     private bool InstallDockerOnMac()
     {
-        Console.WriteLine(@"Docker Desktop must be installed manually on macOS.");
-        Console.WriteLine(@"Please download and install it from:");
-        Console.WriteLine(@"https://www.docker.com/products/docker-desktop/");
-        return false;
+        Console.WriteLine(@"Installing Docker Desktop on macOS (requires root or sudo privileges)...");
+
+        return RunScript(DockerInstallScripts.MacOs);
     }
 
     // -------------------- Windows --------------------
     private bool InstallDockerOnWindows()
     {
         Console.WriteLine(@"Installing Docker on Windows...");
+
+        var dockerUrl = GetWindowsInstallerUrl(RuntimeInformation.OSArchitecture);
+        if (dockerUrl == null)
+        {
+            Console.WriteLine(@"Docker Desktop is available for AMD64 and ARM64 only.");
+            return false;
+        }
 
         // Check if running as admin
 #if NET6_0_OR_GREATER
@@ -106,7 +106,6 @@ fi
         }
 #endif
 
-        var dockerUrl = "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe";
         var installerPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), 
             "DockerDesktopInstaller.exe");
 
@@ -135,6 +134,17 @@ fi
         }
     }
 
+    internal static string? GetWindowsInstallerUrl(Architecture architecture)
+    {
+        var name = architecture switch
+        {
+            Architecture.X64 => "amd64",
+            Architecture.Arm64 => "arm64",
+            _ => null
+        };
+        return name == null ? null : $"https://desktop.docker.com/win/main/{name}/Docker%20Desktop%20Installer.exe";
+    }
+
     // -------------------- Helpers --------------------
     private async Task DownloadFileAsync(string url, string filePath)
     {
@@ -149,44 +159,13 @@ fi
         await stream.CopyToAsync(fs);
     }
 
-    private bool RunShellScript(string shell, string script)
+    private static bool RunScript(string script)
     {
-        try
-        {
-            var psi = new ProcessStartInfo
-            {
-                FileName = shell,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using var process = new Process();
-            process.StartInfo = psi;
-            process.Start();
-            process.StandardInput.WriteLine(script);
-            process.StandardInput.Close();
-
-            var output = process.StandardOutput.ReadToEnd();
-            var error = process.StandardError.ReadToEnd();
-            process.WaitForExit();
-
-            Console.WriteLine(output);
-            if (!string.IsNullOrWhiteSpace(error))
-            {
-                Console.WriteLine(@"Errors:\n" + error);
-                return false;
-            }
-
-            return process.ExitCode == 0;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(@"Error running shell script: " + ex.Message);
-            return false;
-        }
+        var installed = ShellScript.Run(script);
+        Console.WriteLine(installed
+            ? @"Docker installation complete."
+            : @"Failed to install Docker. See https://docs.docker.com/get-started/get-docker/");
+        return installed;
     }
 
 #if NET6_0_OR_GREATER

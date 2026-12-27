@@ -9,6 +9,8 @@
 		<IsPackable>false</IsPackable>
 		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
 		<IsTestProject>true</IsTestProject>
+		<SignAssembly>True</SignAssembly>
+		<AssemblyOriginatorKeyFile>..\..\SignKey.snk</AssemblyOriginatorKeyFile>
 	</PropertyGroup>
 
 	<ItemGroup>

@@ -29,7 +29,7 @@ This project contains small utilities used by the DapperLibraries to ensure requ
   - The temporary file is deleted after the installer process exits (best-effort; deletion failures are logged but do not fail the method).
 
 - Docker support
-  - When compiled for modern runtimes (`NET6_0_OR_GREATER`) the internal ensurer checks `RuntimeInformation` and will attempt to invoke `DockerInstaller.Instance.EnsureIsInstalled()` when `useDocker` is requested on Windows. The Docker installation flow is platform-specific and may require elevation.
+  - When compiled for modern runtimes (`NET6_0_OR_GREATER`) the internal ensurer will attempt to invoke `DockerInstaller.Instance.EnsureIsInstalled()` when `useDocker` is requested, on Windows, Linux and macOS. The Docker installation flow is platform-specific and may require elevation.
 
 ## Usage example
 

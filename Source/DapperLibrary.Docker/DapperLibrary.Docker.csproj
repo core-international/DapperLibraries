@@ -34,6 +34,11 @@
         <None Include="..\..\docs\Net4x.DapperLibrary.Docker.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
     <ItemGroup>
+        <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+            <_Parameter1>DapperLibrary.Docker.Tests, PublicKey=002400000480000094000000060200000024000052534131000400000100010041c23647581173cd64456781bdeca5d2d95f82d27af80d3ba54c1e34900913dc1f79062d3acbfc1fba568eb7a835d3f734282936d2bd45ab2fc29aff390fe59822ec16377170fdcc957e30e85f76bd7ad63a2fbbce94653498e10e91a9b0fc570b7ccf8a5aca0c32630ba2fefea28e61c4438cf7231f37ba35f62bff56d0bbf0</_Parameter1>
+        </AssemblyAttribute>
+    </ItemGroup>
+    <ItemGroup>
         <Compile Remove="Docker\Containers\Builders\DockerOracleBuilder.cs" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
         <Compile Remove="Docker\Containers\OracleDockerContainers.cs" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
     </ItemGroup>
