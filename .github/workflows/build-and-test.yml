@@ -1,0 +1,100 @@
+name: Build and test
+
+# Dependencies restore from nuget.org only: the 'Local' feed of Nuget.Config (Packages/) is empty on a runner, so the
+# floating Net4x.* / *.Data.*Client references resolve to the newest published build, which can be older than a local one.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  windows:
+    name: Build solution and test (Windows)
+    # Needs Visual Studio 2026 MSBuild (the net35-net45 targets do not build with 'dotnet build') and LocalDB.
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 60
+    steps:
+      # The Northwind tests split Northwind.sql on "\r\nGO\r\n", and the repository stores it with LF.
+      - name: Check out text files with CRLF
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v7
+
+      # 6.0 runs DapperLibraryRestNet6, which DapperLibrary.Tests starts; it is not on the image.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            6.0.x
+            8.0.x
+            10.0.x
+
+      - uses: microsoft/setup-msbuild@v3
+
+      - name: Restore
+        run: msbuild DapperLibraries.sln -t:restore -p:RestorePackagesConfig=true -m -v:m -nologo
+
+      # Debug: Release also packs, and the REST tests 'dotnet run' the hosts in Debug.
+      - name: Build
+        run: msbuild DapperLibraries.sln -p:Configuration=Debug -m -v:m -nologo
+
+      # One project and one target framework at a time: the suites share the LocalDB instance and ports 5000/5002.
+      - name: Test
+        run: |
+          $failed = @()
+          $projects = Get-ChildItem Tests/*/*.Tests.csproj | Where-Object BaseName -ne 'DapperLibrary.Docker.Tests'
+          foreach ($project in $projects) {
+            Write-Host "::group::$($project.BaseName)"
+            dotnet test $project.FullName --no-build -c Debug -p:TestTfmsInParallel=false --blame-hang-timeout 10m `
+              --logger trx --results-directory "TestResults/$($project.BaseName)"
+            if ($LASTEXITCODE -ne 0) { $failed += $project.BaseName }
+            Write-Host '::endgroup::'
+          }
+          if ($failed) { Write-Host "::error::Failed: $($failed -join ', ')"; exit 1 }
+          exit 0
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-windows
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker tests (Linux)
+    # The database images are Linux containers, which the Docker engine of the Windows runners cannot run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: >
+          dotnet test Tests/DapperLibrary.Docker.Tests/DapperLibrary.Docker.Tests.csproj -c Debug
+          --blame-hang-timeout 20m --logger trx --logger "console;verbosity=normal" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-docker
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
