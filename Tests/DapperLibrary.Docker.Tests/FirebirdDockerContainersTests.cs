@@ -15,7 +15,7 @@ public class FirebirdDockerContainersTests
         var (context, container)=FirebirdDockerContainers.Instance.GetDapperContextUsingDockerContainer();
         using (context)
         {
-            var dateTime = context.Operations.GetScalar<DateTime>("SELECT {0}", DateTime.Now);
+            var dateTime = context.Operations.GetScalar<DateTime>("SELECT CAST({0} AS TIMESTAMP) FROM RDB$DATABASE", DateTime.Now);
             await container.DisposeAsync();
             Assert.True(dateTime>default(DateTime));
         }

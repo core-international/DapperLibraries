@@ -15,7 +15,7 @@ public class OracleDockerContainersTests
         var (context, container)=OracleDockerContainers.Instance.GetDapperContextUsingDockerContainer();
         using (context)
         {
-            var dateTime = context.Operations.GetScalar<DateTime>("SELECT {0}", DateTime.Now);
+            var dateTime = context.Operations.GetScalar<DateTime>("SELECT {0} FROM DUAL", DateTime.Now);
             await container.DisposeAsync();
             Assert.True(dateTime>default(DateTime));
         }

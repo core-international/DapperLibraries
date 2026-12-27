@@ -18,6 +18,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Include="..\DapperLibrary.SqlServer.Tests\Resources\Northwind.bak" Link="Resources\Northwind.bak" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\..\Source\DapperLibrary.Docker\DapperLibrary.Docker.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MySql\DapperLibrary.MySql.csproj" />
