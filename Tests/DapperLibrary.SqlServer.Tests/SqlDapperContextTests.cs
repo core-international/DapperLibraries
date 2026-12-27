@@ -1,5 +1,6 @@
 ﻿using System;
 using DapperLibrary.Configuration;
+using DapperLibrary.Creation;
 using DapperLibrary.DbContexts;
 using DapperLibrary.DbContexts.Creation;
 using DapperLibrary.Factory;
@@ -27,14 +28,16 @@ public class SqlDapperContextTests
     public void Use_WithContextCreator_ShouldInvokeCreateContext()
     {
         // Arrange
-        var contextCreator = Substitute.For<ContextCreator>();
+        // The interface, because ContextCreator has no virtual members: NSubstitute cannot intercept them and the
+        // unused Arg.Any leaks into the next test on the same thread.
+        var contextCreator = Substitute.For<IContextCreator>();
 
         // Act
         var result = SqlDapperContext.Use(contextCreator);
 
         // Assert
         Assert.NotNull(result.CreateContext);
-        contextCreator.Received().CreateContext!(Arg.Any<DapperConnectionStringSettings>());
+        contextCreator.Received().CreateContext = Arg.Any<Func<DapperConnectionStringSettings, IDapperContext?>>();
     }
 
     [Fact]
@@ -56,13 +59,13 @@ public class SqlDapperContextTests
     public void UseOnce_ShouldReturnContextCreatorAndSubscribeToContextCreated()
     {
         // Arrange
-        var contextCreator = Substitute.For<ContextCreator>();
+        var contextCreator = Substitute.For<IContextCreator>();
 
         // Act
-        var result = SqlDapperContext.UseOnce();
+        var result = SqlDapperContext.UseOnce(contextCreator);
 
         // Assert
-        Assert.NotNull(result);
+        Assert.Same(contextCreator, result);
         contextCreator.Received().ContextCreated += Arg.Any<EventHandler<ValueEventArgs<IDapperContext>>>();
     }
 
