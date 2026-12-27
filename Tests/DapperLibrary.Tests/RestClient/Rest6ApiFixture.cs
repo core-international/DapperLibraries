@@ -23,12 +23,16 @@ public class Rest6ApiFixture :
                 AppContext.BaseDirectory,
                 @"..\..\..\..\DapperLibraryRestNet6\DapperLibraryRestNet6.csproj"));
 
+        // CI builds the solution first. Without --no-build both hosts rebuild the same projects at the same time,
+        // which takes longer than the timeout.
+        var noBuild = Environment.GetEnvironmentVariable("CI") == "true" ? "--no-build " : string.Empty;
+
         _process = new Process
         {
             StartInfo = new ProcessStartInfo
             {
                 FileName = "dotnet",
-                Arguments = $"run --project \"{projectPath}\" --urls {BaseUri}",
+                Arguments = $"run {noBuild}--project \"{projectPath}\" --urls {BaseUri}",
             }
         };
 
@@ -72,7 +76,7 @@ public class Rest6ApiFixture :
     private static async Task WaitUntilAvailableAsync()
     {
         using var http = new HttpClient();
-        var timeout = DateTime.UtcNow.AddSeconds(60);
+        var timeout = DateTime.UtcNow.AddSeconds(120);
 
         while (DateTime.UtcNow < timeout)
         {
@@ -90,7 +94,7 @@ public class Rest6ApiFixture :
             await Task.Delay(500);
         }
 
-        throw new TimeoutException("Web API did not start within 60 seconds.");
+        throw new TimeoutException("Web API did not start within 120 seconds.");
     }
 
 }
