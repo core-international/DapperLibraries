@@ -18,6 +18,9 @@ public class SqlDatabaseModel : DatabaseModel
 
     public override string Max { get; } = "MAX";
 
+    public override Func<DateTime, string>? FormatDatetimeAsString { get; set; } =
+        AsStringExtensionInternal.FormatSqlServerDatetime;
+
     public override IDatabaseModelTypes Types { get; } = new SqlDatabaseModelTypes();
 
     public override IDatabaseEnumTypes EnumTypes { get; } = new SqlDatabaseEnumTypes();

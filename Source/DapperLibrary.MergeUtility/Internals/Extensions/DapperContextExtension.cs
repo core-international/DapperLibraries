@@ -452,17 +452,13 @@ internal static class DapperContextExtension
     {
         public string FormatDatetimeAsString(DateTime dateTime)
         {
-            if (((DapperContext)context).Factory.GetType().Name.Contains("SqlClient"))
+            // A generic provider can front SQL Server, whose default format depends on the language of the login.
+            if (((DapperContext)context).Factory.ClientFactory?.GetType().Name == "SqlClientFactory")
             {
-                return $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+                return AsStringExtensionInternal.FormatSqlServerDatetime(dateTime);
             }
 
-            if (context.DatabaseModel.FormatDatetimeAsString != null)
-            {
-                context.DatabaseModel.FormatDatetimeAsString.Invoke(dateTime);
-            }
-
-            return $"'{dateTime:s}'";
+            return context.DatabaseModel.FormatDatetimeAsString?.Invoke(dateTime) ?? $"'{dateTime:s}'";
         }
 
         public string? FormatSql(string? commandText, object?[]? values)
@@ -494,9 +490,9 @@ internal static class DapperContextExtension
             {
                 placeHolder = AsStringExtensionInternal.FormatDateTimeOffset(offset);
             }
-            else if (value is DateTime)
+            else if (value is DateTime dateTime)
             {
-                placeHolder = context.FormatDatetimeAsString(minimumDateTime);
+                placeHolder = context.FormatDatetimeAsString(dateTime < minimumDateTime ? minimumDateTime : dateTime);
             }
             else if (value is bool b)
             {

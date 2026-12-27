@@ -76,7 +76,7 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         }
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
-            dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+            AsStringExtensionInternal.FormatSqlServerDatetime;
         if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
         {
             ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
@@ -101,7 +101,7 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         }
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
-            dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+            AsStringExtensionInternal.FormatSqlServerDatetime;
         if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
         {
             ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
@@ -143,7 +143,7 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         }
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
-            dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+            AsStringExtensionInternal.FormatSqlServerDatetime;
         if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
         {
             ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);
@@ -169,7 +169,7 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         }
         context?.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
         context?.DatabaseModel.FormatDatetimeAsString =
-            dateTime => $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+            AsStringExtensionInternal.FormatSqlServerDatetime;
         if (DapperContextFactory.Instance.PostCreateDatabaseModel != null && context != null)
         {
             ((DapperContext)context).DatabaseModel = DapperContextFactory.Instance.PostCreateDatabaseModel.Invoke(context.DatabaseModel);

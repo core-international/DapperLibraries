@@ -43,4 +43,9 @@ internal static class AsStringExtensionInternal
         return $"'{value.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture)}'";
     }
 
+    // Style 126 (ISO 8601) reads the same whatever the language of the login.
+    public static string FormatSqlServerDatetime(DateTime value)
+    {
+        return $"CONVERT(datetime, '{value.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture)}', 126)";
+    }
 }

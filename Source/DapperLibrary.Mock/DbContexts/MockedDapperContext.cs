@@ -42,8 +42,8 @@ public class MockedDapperContext : DapperContext
                 if (e.Value != null)
                 {
                     e.Value.DatabaseModel.IdentityInitializer = "IDENTITY(int, 1, 1)";
-                    e.Value.DatabaseModel.FormatDatetimeAsString = dateTime => 
-                        $"CONVERT(datetime, '{dateTime:yyyy-MM-ddTHH:mm:ss.mmm}', 126)";
+                    e.Value.DatabaseModel.FormatDatetimeAsString =
+                        AsStringExtensionInternal.FormatSqlServerDatetime;
                 }
             };
             contextCreator.RaiseContextCreated(dapperContext);
