@@ -44,8 +44,7 @@ public class MockedSqlDapperContext<TSqlDapperContext>
                 // Here, If I'm using Testcontainers.MsSql, please release the docker container
                 if (msSqlTestContainer != null)
                 {
-                    msSqlTestContainer.StopAsync().GetAwaiter().GetResult();
-                    msSqlTestContainer.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                    Task.Run(() => msSqlTestContainer.DisposeAsync().AsTask()).GetAwaiter().GetResult();
                     msSqlTestContainer = null;
                 }
 #endif
@@ -228,7 +227,6 @@ public class MockedSqlDapperContext<TSqlDapperContext>
         // Here, If I'm using Testcontainers.MsSql, please release the docker container
         if (msSqlTestContainer != null)
         {
-            await msSqlTestContainer.StopAsync();
             await msSqlTestContainer.DisposeAsync();
             msSqlTestContainer = null;
         }

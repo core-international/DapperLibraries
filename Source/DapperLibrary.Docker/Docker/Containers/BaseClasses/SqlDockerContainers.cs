@@ -33,7 +33,7 @@ public abstract class SqlDockerContainers<TDockerSqlBuilder> : IDatabaseDockerCo
         }
         var databaseContainer = builder.Build();
 
-        databaseContainer.StartAsync().GetAwaiter().GetResult();
+        BlockingTask.Run(() => databaseContainer.StartAsync());
         container = databaseContainer;
 
         var connectionString = databaseContainer.GetConnectionString();
@@ -72,8 +72,7 @@ public abstract class SqlDockerContainers<TDockerSqlBuilder> : IDatabaseDockerCo
     {
         if (databaseContainer != null)
         {
-            databaseContainer.StopAsync().GetAwaiter().GetResult();
-            databaseContainer.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            BlockingTask.Run(() => databaseContainer.DisposeAsync().AsTask());
             databaseContainer = null;
         }
     }

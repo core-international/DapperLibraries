@@ -56,8 +56,7 @@ public class MsSqlDockerContainers : IDatabaseDockerContainer
     {
         if (container != null)
         {
-            container.StopAsync().GetAwaiter().GetResult();
-            container.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            BlockingTask.Run(() => container.DisposeAsync().AsTask());
             container = null;
         }
 
@@ -74,7 +73,7 @@ public class MsSqlDockerContainers : IDatabaseDockerContainer
         }
         var containerBuilder = builder.Build();
 
-        containerBuilder.StartAsync().GetAwaiter().GetResult();
+        BlockingTask.Run(() => containerBuilder.StartAsync());
         container = containerBuilder;
 
         var connectionString = containerBuilder.GetConnectionString();
@@ -100,8 +99,7 @@ public class MsSqlDockerContainers : IDatabaseDockerContainer
         {
             if (container != null)
             {
-                container.StopAsync().GetAwaiter().GetResult();
-                container.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                BlockingTask.Run(() => container.DisposeAsync().AsTask());
                 container = null;
             }
         };
