@@ -11,6 +11,7 @@ public static partial class DeleteRowByPrimaryKeyExtension
         public string? DeleteRowByPrimaryKey(DataRow tableRow,
             int chunkSize)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = customConnection.Context.Runner.ExecuteAsync(() =>
                 customConnection.DeleteRowByPrimaryKeyAsync(tableRow, chunkSize));
             WaiterContainer.Instance.Waiter.WaitForTask(runAsync);

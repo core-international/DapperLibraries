@@ -14,6 +14,7 @@ public static partial class CreateTableIfNotExistsExtension
         public bool CreateTableIfNotExists(
             DataTable? dataTable, int primaryKeySize)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() => 
                 CreateTableIfNotExistsAsync(customConnection, dataTable, 
                     primaryKeySize));

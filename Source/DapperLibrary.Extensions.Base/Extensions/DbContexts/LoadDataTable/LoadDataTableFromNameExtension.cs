@@ -13,6 +13,7 @@ public static partial class LoadDataTableFromNameExtension
             string tableName, bool asInserted = false, string where = "1=1", 
             params object?[] values)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() => 
                 LoadDataTableFromNameAsync(customConnection, tableName, 
                     asInserted, where));
@@ -24,6 +25,7 @@ public static partial class LoadDataTableFromNameExtension
         public (DataTable? Table, string SqlStatement) LoadDataTableFromName(
              string tableName, string where = "1=1", params object?[] values)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() => 
                 LoadDataTableFromNameAsync(customConnection, tableName, 
                     false, where));

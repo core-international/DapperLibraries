@@ -14,6 +14,7 @@ public static partial class DropTableIfExistsExtension
     {
         public string? DropTableIfExists(DataTable? dataTable)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)dapperContext).Runner.ExecuteAsync(async () =>
                 await dapperContext.DropTableIfExistsAsync(dataTable));
 
@@ -23,6 +24,7 @@ public static partial class DropTableIfExistsExtension
 
         public string? DropTableIfExists(string tableName)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)dapperContext).Runner.ExecuteAsync(() =>
                 dapperContext[dapperContext.ConnectionStringToRead].DropTableIfExistsAsync(tableName));
 

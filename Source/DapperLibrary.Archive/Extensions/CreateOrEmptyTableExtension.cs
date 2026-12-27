@@ -29,6 +29,7 @@ public static partial class CreateOrEmptyTableExtension
         ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, int chunkSize,
         IProgressNotifier? progressNotifier = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = customConnection.Context.Runner.ExecuteAsync(() => customConnection.CreateOrEmptyTableAsync(
             dataTable, primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver, chunkSize, 
             progressNotifier));

@@ -94,6 +94,7 @@ internal class WithDynamicParametersAndConnection
     public virtual IEnumerable<T>? Query<T>(string connectionStringName,
         string? commandText, object? dynamicParameters, CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             QueryAsync<T>(connectionStringName, commandText, dynamicParameters, commandType));
 
@@ -105,6 +106,7 @@ internal class WithDynamicParametersAndConnection
         string commandText, DbTransaction? transaction, object? dynamicParameters = null,
         bool buffered = true, CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             DoQueryAsync<T>(connectionStringName, commandText,
                 dynamicParameters, buffered, commandType));
@@ -156,6 +158,7 @@ internal class WithDynamicParametersAndConnection
         string commandText, object? dynamicParameters = null,
         CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             QueryFirstOrDefaultAsync<T>(
                 connectionStringName, commandText, dynamicParameters, commandType));
@@ -167,6 +170,7 @@ internal class WithDynamicParametersAndConnection
     public virtual T? QueryFirstOrDefault<T>(string connectionStringName, string? commandText,
         object? dynamicParameters, CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             QueryFirstOrDefaultAsync<T>(connectionStringName, commandText, dynamicParameters!, commandType));
 
@@ -238,6 +242,7 @@ internal class WithDynamicParametersAndConnection
         object? dynamicParameters = null,
         int? commandTimeout = null, CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             QueryMultipleAsync(connectionStringName,
                 commandText, dynamicParameters, commandType));
@@ -258,6 +263,7 @@ internal class WithDynamicParametersAndConnection
         string commandText, object? dynamicParameters = null,
         CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             QuerySingleAsync<T>(connectionStringName,
                 commandText, dynamicParameters, commandType));
@@ -276,6 +282,7 @@ internal class WithDynamicParametersAndConnection
     public T? QueryFirstOrDefault<T>(string connectionStringName, string commandText,
         CommandType? commandType = null, object? dynamicParameters = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             QueryFirstOrDefaultAsync<T>(connectionStringName, commandText, commandType, dynamicParameters));
 

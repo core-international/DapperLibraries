@@ -10,6 +10,7 @@ internal partial class ConnectionOperations
 {
     public DataColumnCollection? GetTableColumnsFromDb(string connectionStringName, DataTable? dataTable)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             GetTableColumnsFromDbAsync(connectionStringName, dataTable));
 

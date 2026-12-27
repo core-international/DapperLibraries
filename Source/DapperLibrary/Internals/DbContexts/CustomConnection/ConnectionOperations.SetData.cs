@@ -11,6 +11,7 @@ internal partial class ConnectionOperations
     public virtual int SetData(string connectionStringName, string? commandText,
         params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() => SetDataAsync(connectionStringName,
             commandText, CommandType.Text, values));
 
@@ -27,6 +28,7 @@ internal partial class ConnectionOperations
     public virtual int SetData(string connectionStringName, string? commandText,
         CommandType commandType, params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             SetDataAsync(connectionStringName, commandText, commandType, values));
 

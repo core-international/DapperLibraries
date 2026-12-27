@@ -64,6 +64,7 @@ internal class WithDynamicParameters
     public SqlMapper.GridReader? QueryMultiple(string commandText,
         object? dynamicParameters = null, CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             dapperContext.WithDynamicParametersAndConnection.QueryMultipleAsync(
                 dapperContext.ConnectionStringToRead, commandText, dynamicParameters, commandType));
@@ -82,6 +83,7 @@ internal class WithDynamicParameters
     public T? QuerySingle<T>(string commandText, object? dynamicParameters = null,
         CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             dapperContext.WithDynamicParametersAndConnection.QuerySingleAsync<T>(
                 dapperContext.ConnectionStringToRead, commandText, dynamicParameters, commandType));
@@ -100,6 +102,7 @@ internal class WithDynamicParameters
     public IEnumerable<T>? DoQuery<T>(string commandText,
         object? dynamicParameters = null, bool buffered = true, CommandType? commandType = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             dapperContext.WithDynamicParametersAndConnection.DoQueryAsync<T>(
                 dapperContext.ConnectionStringToRead,

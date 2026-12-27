@@ -23,6 +23,7 @@ internal partial class ConnectionOperations
     public virtual DataSet? GetDataSet(string connectionStringName, string? commandText,
         CommandType commandType, params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             GetDataSetAsync(connectionStringName, commandText, commandType, values));
 

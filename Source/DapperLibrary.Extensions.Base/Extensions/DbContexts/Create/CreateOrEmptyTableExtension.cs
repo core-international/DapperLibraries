@@ -24,6 +24,7 @@ public static partial class CreateOrEmptyTableExtension
             bool emptyTable, string where, object?[] values,
             IProgressNotifier? progressNotifier = null)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = customConnection.Context.Runner.ExecuteAsync(() =>
                 customConnection.Context.WithConnection.CreateOrEmptyTableAsync(
                     customConnection.ConnectionStringName, dataTable,

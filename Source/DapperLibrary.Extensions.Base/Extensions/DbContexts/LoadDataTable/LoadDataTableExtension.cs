@@ -10,6 +10,7 @@ public static partial class LoadDataTableExtension
     public static DataTable? LoadDataTable(this ICustomConnection customConnection,
         DataTable dataTable, string where = "1=1", params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = customConnection.Context.Runner.ExecuteAsync(() =>
             customConnection.LoadDataTableAsync(dataTable, where, values));
         WaiterContainer.Instance.Waiter.WaitForTask(runAsync);

@@ -15,6 +15,7 @@ public static partial class SaveDataSetExtension
             IRowPreProcessor? rowPreProcessor, int primaryKeySize, ArchiveSetting archiveSetting,
             ITableArchiver? tableArchiver, bool emptyTable, int chunkSize, bool addDateSuffix = false)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() => customConnection.SaveDataSetAsync(
                 dataSet, rowPreProcessor, primaryKeySize, archiveSetting, tableArchiver, emptyTable,
                 chunkSize, addDateSuffix));

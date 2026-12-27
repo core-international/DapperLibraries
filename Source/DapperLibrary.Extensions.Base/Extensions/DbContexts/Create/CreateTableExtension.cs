@@ -13,6 +13,7 @@ public static partial class CreateTableExtension
             DataTable dataTable, string tableName,
             int primaryKeySize)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = customConnection.Context.Runner.ExecuteAsync(() =>
                 customConnection.CreateTableIfNotExistsAsync(
                     tableName, dataTable, primaryKeySize));

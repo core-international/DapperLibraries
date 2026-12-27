@@ -23,6 +23,7 @@ internal class WithConnection
     public virtual DbDataReader? GetDataReader(string connectionStringName, CommandBehavior behavior, string? commandText,
         CommandType commandType, params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             dapperContext.ConnectionOperations.GetDataReaderAsync(connectionStringName, behavior, commandText, commandType, values));
 

@@ -13,6 +13,7 @@ public static class DapperContextSaveDataSetExtension
             IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable,
             bool addDateSuffix = false)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() => 
                 customConnection.SaveDataSetAsync(dataSet, 
                 rowPreProcessor, primaryKeySize, emptyTable, addDateSuffix: addDateSuffix));

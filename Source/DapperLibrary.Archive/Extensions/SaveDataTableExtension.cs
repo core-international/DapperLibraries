@@ -16,6 +16,7 @@ public static partial class SaveDataTableExtension
             IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable,
             ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, int chunkSize, bool addDateSuffix = false)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = customConnection.Context.Runner.ExecuteAsync(() =>
                 customConnection.SaveDataTableAsync(table, rowPreProcessor,
                 primaryKeySize, emptyTable, archiveSetting, tableArchiver, chunkSize, addDateSuffix));

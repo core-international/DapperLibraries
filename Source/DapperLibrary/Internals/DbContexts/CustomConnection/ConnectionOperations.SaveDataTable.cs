@@ -17,6 +17,7 @@ internal partial class ConnectionOperations
         IRowPreProcessor? rowPreProcessor, int primaryKeySize, bool emptyTable,
         bool addDateSuffix = false)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(async () =>
             await SaveDataTableAsync(connectionStringName,
                 table, rowPreProcessor, primaryKeySize, emptyTable, addDateSuffix));
@@ -30,6 +31,7 @@ internal partial class ConnectionOperations
         ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
         EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null, bool useTransaction = false)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             SaveDataTableAsync(connectionStringName, dataTable,
                 logSavedRows, conflictOption, rowUpdatedHandler));

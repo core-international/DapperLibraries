@@ -13,6 +13,7 @@ internal partial class ConnectionOperations
         (commandText, var parameters, var outputParameterNames, var parametersNames) =
             dapperContext.ParameterModel.PrepareDynamicParameters(dapperContext, commandText ?? string.Empty, values);
 
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             QueryMultipleAsync(connectionStringName, commandText, parameters));
 

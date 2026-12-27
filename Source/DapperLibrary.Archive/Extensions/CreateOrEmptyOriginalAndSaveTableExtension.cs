@@ -18,6 +18,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             bool emptyTable, ArchiveSetting archiveSetting, ITableArchiver? tableArchiver, int chunkSize,
             IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = customConnection.Context.Runner.ExecuteAsync(() => 
                 customConnection.CreateOrEmptyOriginalAndSaveTableAsync(table,  
                     conflictOption, primaryKeySize, emptyTable, "1=1", new object[0], archiveSetting, 
@@ -33,6 +34,7 @@ public static partial class CreateOrEmptyOriginalAndSaveTableExtension
             ITableArchiver? tableArchiver, int chunkSize, IRowPreProcessor? rowPreProcessor = null, 
             bool addDateSuffix = false)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = customConnection.Context.Runner.ExecuteAsync(() => 
                 customConnection.CreateOrEmptyOriginalAndSaveTableAsync(table,  
                     conflictOption, primaryKeySize, emptyTable, where, values, archiveSetting, tableArchiver,

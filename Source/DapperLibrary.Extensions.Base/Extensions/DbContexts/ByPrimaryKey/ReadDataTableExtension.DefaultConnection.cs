@@ -16,6 +16,7 @@ public static partial class ReadDataTableExtension
 
         public DataTable? ReadDataTableByPrimaryKeys(DataTable sourceTable)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)dapperContext).Runner.ExecuteAsync(() =>
                 dapperContext[dapperContext.ConnectionStringToRead].ReadDataTableByPrimaryKeysAsync(
                     sourceTable));

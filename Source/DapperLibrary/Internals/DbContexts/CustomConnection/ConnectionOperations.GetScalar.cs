@@ -23,6 +23,7 @@ internal partial class ConnectionOperations
     public virtual T? GetScalar<T>(string connectionStringName, string? commandText, 
         CommandType commandType, params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync =
             dapperContext.Runner.ExecuteAsync(() => GetScalarAsync<T>(connectionStringName, commandText, 
                 commandType, values));

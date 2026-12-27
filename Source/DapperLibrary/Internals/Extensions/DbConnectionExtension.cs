@@ -36,6 +36,7 @@ internal static class DbConnectionExtension
             bool pauseExecute, int? commandTimeout, DbTransaction? transaction = null, IRunner? dapperTask = null)
         {
             dapperTask ??= Runner.Instance;
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = dapperTask.ExecuteAsync(() => 
                 connection.CreateTableIfNotExistsAsync(loadedEntityTable, tableName, primaryKeySize,
                     databaseModel, pauseExecute, dapperTask, transaction, commandTimeout, databaseModel.Logger));

@@ -27,6 +27,7 @@ internal partial class ConnectionOperations
         string? commandText,
         CommandType commandType, params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             GetDataReaderAsync(connectionStringName, commandBehavior, commandText, commandType, values));
 

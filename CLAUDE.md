@@ -12,17 +12,13 @@ The defining constraint is **extreme multi-targeting**: core libraries build for
 
 ## Build and test
 
-Build with **VS18 Enterprise MSBuild** (`C:\Program Files\Microsoft Visual Studio\18\Enterprise\MSBuild\Current\Bin\MSBuild.exe`). `dotnet build`/`dotnet msbuild` fails on the legacy TFMs (`ResGen.exe not supported on .NET Core MSBuild`). There is no `global.json` and no CI.
+Build with **VS18 Enterprise MSBuild** (`C:\Program Files\Microsoft Visual Studio\18\Enterprise\MSBuild\Current\Bin\MSBuild.exe`). `dotnet build`/`dotnet msbuild` fails on the legacy TFMs (`ResGen.exe not supported on .NET Core MSBuild`). There is no `global.json`. CI is [build-and-test.yml](.github/workflows/build-and-test.yml): a Windows job (build + tests) and a Linux job (`Docker.Tests`).
 
 ```powershell
 MSBuild.exe DapperLibraries.sln -t:restore -p:RestorePackagesConfig=true
 MSBuild.exe DapperLibraries.sln -m /property:Configuration=Release
 MSBuild.exe Source\DapperLibrary\DapperLibrary.Base.csproj /property:Configuration=Debug   # single project
-
-Publish.bat "message" 42   # restore + build + Test.bat + pack + commit + PUSH, pins VersionBuildSuffix=42
 ```
-
-`Publish.bat` calls `Test.bat`, which currently does not exist in the repo — it will fail at that step.
 
 Restore is slow (minutes) because `Net4x.*` references float. **Never run two restores concurrently** — racing restores corrupt `obj/project.assets.json` (`NETSDK1005 … doesn't have a target for 'netstandard2.1'`); fix with a clean full-solution restore. An `MSB3644 "reference assemblies for v3.5 not found"` means restore failed, not missing tooling (see the NuGetAudit comment in [Directory.Build.targets](Directory.Build.targets)).
 
@@ -92,13 +88,14 @@ Reference implementation: [SqlDapperContext.cs](Source/DapperLibrary.SqlServer/D
 - Test-support stack: `InMemory` (SQLite in-memory) → `Mock` (fake ADO.NET provider) → `MockSqlServer` (LocalDB `.mdf`, optional Testcontainers) → `Docker` (Testcontainers for SQL Server/Postgres/MySQL/Oracle/Firebird) → `Installation` (MSI/Docker presence detection).
 - `Tests/DapperLibraryRest`, `DapperLibraryRestNet6`, `RestClient` (NSwag-generated) — PoC hosts, not test suites.
 
-Each package's README is `docs/<PackageId>.md` (index: [docs/README.md](docs/README.md)), linked into the project and packed as `README.md` — the best per-project API reference; read it before changing a satellite. [CODE_REVIEW.md](CODE_REVIEW.md) is a 2026-07 review (paths predate the `Source/` move; some findings since fixed).
+Each package's README is `docs/<PackageId>.md` (index: [docs/README.md](docs/README.md)), linked into the project and packed as `README.md` — the best per-project API reference; read it before changing a satellite.
 
 ## Conventions and traps
 
 - **Identifiers are quoted through one funnel**: `IDatabaseModel.EncloseInIdentifiers` ([DatabaseModelExtension.cs](Source/DapperLibrary/Internals/Extensions/DbContexts/Model/DatabaseModelExtension.cs)), which escapes the closing delimiter. Never hand-roll `"[" + name + "]"`.
 - **Values go through `ParameterModel` placeholders**, never interpolation; only identifiers are interpolated.
 - **Contexts must be disposed** — the weak registry lets an undisposed context be collected, but its pooled connections stay checked out until then.
+- **Synchronous wrappers over async code** open with `using var blockingCall = BlockingCall.Enter();` ([BlockingCall.cs](Source/DapperLibrary/Internals/Tasks/BlockingCall.cs)) before starting the task they wait for; without it they deadlock on a UI thread.
 - **Multi-targeting first.** Check any BCL API exists on `net35`. Guards: `#if NET35 || NET40 || NET45` / `#if NET6_0_OR_GREATER`. Polyfills: `Net4x.AsyncBridge`, `Net4x.BaseTypes`, `Net4x.Runtime.Caching`, `Net4x.Extensions.Configuration.*`, `Net4x.Extensions.Logging.Library`. JSON: `Newtonsoft.Json` on legacy TFMs, `System.Text.Json` on netstandard/net461. Dapper pinned per TFM (`Dapper.StrongName` 1.38 net35, 1.50 net4x, 2.0.123 netstandard). Non-netstandard TFMs set `DisableImplicitFrameworkReferences`.
 - `Nullable` + `LangVersion=latest` everywhere; modern C# (e.g. `field` keyword, [DapperContext.cs:61](Source/DapperLibrary/DbContexts/DapperContext.cs#L61)) is used even in net35 code.
 - **`InternalsVisibleTo` is declared manually with full public keys** as `AssemblyAttribute` items in [DapperLibrary.Base.csproj](Source/DapperLibrary/DapperLibrary.Base.csproj). A new project touching core internals must be added there, or it fails with inscrutable accessibility errors.

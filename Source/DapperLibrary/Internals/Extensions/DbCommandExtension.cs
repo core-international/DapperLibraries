@@ -63,6 +63,7 @@ internal static class DbCommandExtension
         ILogger? logger)
     {
         var instance = dapperTask ?? Runner.Instance;
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = instance.ExecuteAsync(() => dbCommand.CreateDataTableAsync(dataTable,
             primaryKeySize, databaseModel, pauseExecute, instance, logger));
 
@@ -120,6 +121,7 @@ internal static class DbCommandExtension
         params object?[] values)
     {
         var instance = dapperTask ?? Runner.Instance;
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = instance.ExecuteAsync(() => dbCommand.EmptyDataTableAsync(databaseModel,
             parameterModel, tableName, where, pauseExecute, instance, values));
 

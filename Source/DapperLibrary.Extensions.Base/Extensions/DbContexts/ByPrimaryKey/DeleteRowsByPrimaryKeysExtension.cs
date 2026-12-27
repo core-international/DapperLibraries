@@ -13,6 +13,7 @@ public static partial class DeleteRowsByPrimaryKeysExtension
     public static int DeleteRowsByPrimaryKeys(this ICustomConnection customConnection, 
         DataTable? dataTable, int chunkSize = 100)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = customConnection.Context.Runner.ExecuteAsync(() =>
             customConnection.DeleteRowsByPrimaryKeysAsync(dataTable, chunkSize));
 

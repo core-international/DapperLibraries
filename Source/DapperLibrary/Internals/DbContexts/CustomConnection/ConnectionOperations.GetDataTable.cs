@@ -23,6 +23,7 @@ internal partial class ConnectionOperations
     public virtual DataTable? GetDataTable(string connectionStringName, string? commandText,
         CommandType commandType, params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             GetDataTableAsync(connectionStringName, commandText, commandType, values));
 

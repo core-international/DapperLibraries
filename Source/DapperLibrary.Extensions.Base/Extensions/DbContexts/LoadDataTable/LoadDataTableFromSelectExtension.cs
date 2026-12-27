@@ -11,6 +11,7 @@ public static partial class LoadDataTableFromSelectExtension
         public DataTable? LoadDataTableFromSelect(string? select, 
             params object?[] values)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() => 
                 customConnection.LoadDataTableFromSelectAsync(select, values));
 

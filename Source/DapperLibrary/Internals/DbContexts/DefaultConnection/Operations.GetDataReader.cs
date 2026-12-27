@@ -20,6 +20,7 @@ internal partial class Operations
     public virtual DbDataReader? GetDataReader(string? commandText, CommandType commandType,
         params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             GetDataReaderAsync(CommandBehavior.Default, commandText, commandType, values));
 
@@ -42,6 +43,7 @@ internal partial class Operations
     public virtual DbDataReader? GetDataReader(CommandBehavior behavior, string? commandText,
         CommandType commandType, params object?[] values)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = dapperContext.Runner.ExecuteAsync(() =>
             GetDataReaderAsync(behavior, commandText, commandType, values));
 

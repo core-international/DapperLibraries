@@ -12,6 +12,7 @@ public static partial class TableExistsExtension
     {
         public bool TableExists(string tableName)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync<bool>(() =>
                 customConnection.TableExistsAsync(tableName));
 

@@ -24,6 +24,7 @@ public static partial class CreateTableExtension
             ITableArchiver? tableArchiver, int chunkSize,
             IRowPreProcessor? rowPreProcessor = null, bool addDateSuffix = false)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = ((DapperContext)customConnection.Context).Runner.ExecuteAsync(() =>
                 customConnection.CreateOrEmptyOriginalAndSaveTableAsync(table,
                     conflictOption, primaryKeySize, emptyTable, archiveSetting, tableArchiver, chunkSize,

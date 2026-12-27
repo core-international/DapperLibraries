@@ -15,6 +15,7 @@ public static partial class ChunksExension
             ConflictOption conflictOption = ConflictOption.CompareAllSearchableValues,
             EventHandler<RowUpdatedEventArgs>? rowUpdatedHandler = null)
         {
+            using var blockingCall = BlockingCall.Enter();
             var runAsync = SaveDataTableInChunksAsync(dapperContext, dataTable, batchSize,
                 chunkProgressHandler, logSavedRows, conflictOption,
                 rowUpdatedHandler);

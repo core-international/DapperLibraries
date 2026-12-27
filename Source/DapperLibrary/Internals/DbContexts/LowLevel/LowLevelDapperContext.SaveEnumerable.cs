@@ -25,6 +25,7 @@ internal partial class LowLevelDapperContext
     public int SaveEnumerableUsingCommandText<T>(IEnumerable<T> values, string commandText, object? parameters,
         string? tableName = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = parent.Runner.ExecuteAsync(() =>
             SaveEnumerableUsingCommandTextAsync(values, commandText, values, tableName));
 
@@ -76,6 +77,7 @@ internal partial class LowLevelDapperContext
     public int SaveEnumerableUsingCommandText<T>(string connectionStringName, 
         IEnumerable<T> values, string commandText, object? parameters, string? tableName = null)
     {
+        using var blockingCall = BlockingCall.Enter();
         var runAsync = parent.Runner.ExecuteAsync(() =>
             SaveEnumerableUsingCommandTextAsync(connectionStringName, values, commandText, 
                 values, tableName));
