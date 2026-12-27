@@ -31,9 +31,20 @@ public class AsStringExtensionTests
         // Arrange
         var database = MockedSqlDapperContext.GetInstance();
         var value = DateTimeOffset.Parse(input, CultureInfo.InvariantCulture);
+        var previousCulture = CultureInfo.CurrentCulture;
 
         // Act
-        var result = AsStringExtension.ValueAsString(database, value);
+        string result;
+        try
+        {
+            // The offset is formatted with the current culture.
+            CultureInfo.CurrentCulture = new CultureInfo("it-IT", false);
+            result = AsStringExtension.ValueAsString(database, value);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
 
         // Assert
         Assert.Equal(expected, result);
