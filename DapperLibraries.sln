@@ -108,6 +108,37 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utility", "Utility", "{DCF7
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestClient", "Tests\RestClient\RestClient.csproj", "{E977CA72-46BB-F80C-EC49-AABEADB41C8D}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{3AA91BF2-AB6F-490A-A59F-6EE3B2EFC507}"
+	ProjectSection(SolutionItems) = preProject
+		docs\Net4x.DapperLibrary.Access.md = docs\Net4x.DapperLibrary.Access.md
+		docs\Net4x.DapperLibrary.Base.md = docs\Net4x.DapperLibrary.Base.md
+		docs\Net4x.DapperLibrary.Docker.md = docs\Net4x.DapperLibrary.Docker.md
+		docs\Net4x.DapperLibrary.Excel.md = docs\Net4x.DapperLibrary.Excel.md
+		docs\Net4x.DapperLibrary.Extensions.Archive.md = docs\Net4x.DapperLibrary.Extensions.Archive.md
+		docs\Net4x.DapperLibrary.Extensions.Base.md = docs\Net4x.DapperLibrary.Extensions.Base.md
+		docs\Net4x.DapperLibrary.Extensions.DependencyInjection.md = docs\Net4x.DapperLibrary.Extensions.DependencyInjection.md
+		docs\Net4x.DapperLibrary.Firebird.md = docs\Net4x.DapperLibrary.Firebird.md
+		docs\Net4x.DapperLibrary.Generic.md = docs\Net4x.DapperLibrary.Generic.md
+		docs\Net4x.DapperLibrary.InMemory.md = docs\Net4x.DapperLibrary.InMemory.md
+		docs\Net4x.DapperLibrary.Installation.md = docs\Net4x.DapperLibrary.Installation.md
+		docs\Net4x.DapperLibrary.Isam.md = docs\Net4x.DapperLibrary.Isam.md
+		docs\Net4x.DapperLibrary.MergeUtility.md = docs\Net4x.DapperLibrary.MergeUtility.md
+		docs\Net4x.DapperLibrary.Mock.md = docs\Net4x.DapperLibrary.Mock.md
+		docs\Net4x.DapperLibrary.MockSqlServer.md = docs\Net4x.DapperLibrary.MockSqlServer.md
+		docs\Net4x.DapperLibrary.MySql.md = docs\Net4x.DapperLibrary.MySql.md
+		docs\Net4x.DapperLibrary.Odbc.md = docs\Net4x.DapperLibrary.Odbc.md
+		docs\Net4x.DapperLibrary.OleDb.md = docs\Net4x.DapperLibrary.OleDb.md
+		docs\Net4x.DapperLibrary.Oracle.md = docs\Net4x.DapperLibrary.Oracle.md
+		docs\Net4x.DapperLibrary.Paradox.md = docs\Net4x.DapperLibrary.Paradox.md
+		docs\Net4x.DapperLibrary.Pivot.md = docs\Net4x.DapperLibrary.Pivot.md
+		docs\Net4x.DapperLibrary.Postgres.md = docs\Net4x.DapperLibrary.Postgres.md
+		docs\Net4x.DapperLibrary.SQLite.md = docs\Net4x.DapperLibrary.SQLite.md
+		docs\Net4x.DapperLibrary.SqlServer.md = docs\Net4x.DapperLibrary.SqlServer.md
+		docs\Net4x.DapperLibrary.StatementBuilder.md = docs\Net4x.DapperLibrary.StatementBuilder.md
+		docs\README.md = docs\README.md
+		docs\Repo.md = docs\Repo.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -333,6 +364,7 @@ Global
 		{B14E85EA-2F01-4BBE-BD52-39D98E6CC12B} = {1D4FE5E8-7993-4643-9B3C-2DA266A8F9C6}
 		{DCF7A4D5-3774-420D-99FE-37390E77F954} = {82115E0C-FE41-4989-BDDB-01F9A034FC18}
 		{E977CA72-46BB-F80C-EC49-AABEADB41C8D} = {47941D37-F7CE-4618-96D6-A3EF33FBFA3B}
+		{3AA91BF2-AB6F-490A-A59F-6EE3B2EFC507} = {82115E0C-FE41-4989-BDDB-01F9A034FC18}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0423FD35-D410-45A5-95B7-088865713FC7}

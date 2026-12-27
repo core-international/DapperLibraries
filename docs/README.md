@@ -4,6 +4,12 @@ One page per NuGet package, named after its package ID. Each page is also the RE
 
 New here? Start with [Net4x.DapperLibrary.Base](Net4x.DapperLibrary.Base.md), then read the page of the provider for your database.
 
+## Repository documentation
+
+| Repository |
+| --- |
+| [DapperLibraries](Repo.md) |
+
 ## Core
 
 | Package | Description |
