@@ -22,7 +22,7 @@
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
         <IsPublishable>False</IsPublishable>
         <IsPackable>true</IsPackable>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Core.$(MSBuildProjectName)</PackageId>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
     </PropertyGroup>
     <ItemGroup>
@@ -31,7 +31,7 @@
         <Reference Include="System.Data" Condition="'$(TargetFramework)' == 'net45'" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
+        <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
     <ItemGroup>
         <Content Include="Net4x.$(MSBuildProjectName).props" Condition="Exists('Net4x.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />

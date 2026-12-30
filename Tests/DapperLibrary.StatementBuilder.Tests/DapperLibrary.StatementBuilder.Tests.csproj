@@ -30,6 +30,6 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Source\DapperLibrary.SQLite\DapperLibrary.SQLite.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.StatementBuilder\DapperLibrary.StatementBuilder.csproj" />
-		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.Base.csproj" />
+		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.csproj" />
 	</ItemGroup>
 </Project>

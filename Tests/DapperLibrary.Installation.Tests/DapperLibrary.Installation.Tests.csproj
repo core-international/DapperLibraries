@@ -35,7 +35,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Source\DapperLibrary.Installation\DapperLibrary.Installation.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
-		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.Base.csproj" />
+		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

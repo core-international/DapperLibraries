@@ -13,7 +13,7 @@
         <Company>Piero Viano</Company>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
         <Copyright>Copyright (c) Piero Viano. All rights reserved.</Copyright>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Core.$(MSBuildProjectName)</PackageId>
         <DisableImplicitFrameworkReferences Condition="'$(TargetFramework)'!='netstandard2.0' and '$(TargetFramework)'!='netstandard2.1'">true</DisableImplicitFrameworkReferences>
         <LangVersion>latest</LangVersion>
         <IncludeSymbols>true</IncludeSymbols>
@@ -78,7 +78,7 @@
     <ItemGroup>
         <ProjectReference Include="..\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj" />
         <ProjectReference Include="..\DapperLibrary.StatementBuilder\DapperLibrary.StatementBuilder.csproj" />
-        <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
+        <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
     <ItemGroup>
         <Content Include="Net4x.$(MSBuildProjectName).props" Condition="Exists('Net4x.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />

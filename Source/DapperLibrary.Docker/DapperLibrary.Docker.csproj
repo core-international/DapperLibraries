@@ -9,11 +9,11 @@
         <DelaySign>false</DelaySign>
         <Authors>Piero Viano</Authors>
         <Company>Piero Viano</Company>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Core.$(MSBuildProjectName)</PackageId>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
         <Copyright>Copyright (c) Piero Viano. All rights reserved.</Copyright>
         <Title>$(AssemblyName)</Title>
-        <PackageId>Net4x.$(AssemblyName)</PackageId>
+        <PackageId>Core.$(AssemblyName)</PackageId>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
         <IncludeSymbols>True</IncludeSymbols>
         <LangVersion>latest</LangVersion>
@@ -64,6 +64,6 @@
         <ProjectReference Include="..\DapperLibrary.Oracle\DapperLibrary.Oracle.csproj" Condition="'$(TargetFramework)' != 'netstandard2.0'" />
         <ProjectReference Include="..\DapperLibrary.Postgres\DapperLibrary.Postgres.csproj" />
         <ProjectReference Include="..\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj" />
-        <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
+        <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
 </Project>

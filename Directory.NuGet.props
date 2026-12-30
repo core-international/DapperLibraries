@@ -13,6 +13,7 @@
         <CoreLibraryVersion>2.5.0</CoreLibraryVersion>
         <DapperLibrariesVersion>2.0.0</DapperLibrariesVersion>
         <DapperLibraryVersion>2.0.0</DapperLibraryVersion>
+        <CoreDapperLibraryVersion>1.0.0</CoreDapperLibraryVersion>
         <InputBoxLibraryVersion>2.0.0</InputBoxLibraryVersion>
         <IsamDataIsamClientExcelVersion>1.0.0</IsamDataIsamClientExcelVersion>
         <IsamDataIsamClientVersion>1.0.0</IsamDataIsamClientVersion>

@@ -11,7 +11,7 @@
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <SignAssembly>True</SignAssembly>
         <AssemblyOriginatorKeyFile>..\..\SignKey.snk</AssemblyOriginatorKeyFile>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Core.$(MSBuildProjectName)</PackageId>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Net4x.Extensions.Configuration.Json" Condition="'$(TargetFramework)' == 'net35'" Version="$(Net4xExtensionsVersion).$(VersionBuildSuffix)" />
@@ -24,7 +24,7 @@
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Condition="'$(TargetFramework)' == 'net10.0'" Version="10.0.0" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
+        <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>

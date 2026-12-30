@@ -10,7 +10,7 @@
         <SignAssembly>True</SignAssembly>
         <AssemblyOriginatorKeyFile>..\..\SignKey.snk</AssemblyOriginatorKeyFile>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Core.$(MSBuildProjectName)</PackageId>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
         <IsPublishable>True</IsPublishable>
         <IsPackable>true</IsPackable>

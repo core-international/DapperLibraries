@@ -11,7 +11,7 @@
         <SignAssembly>True</SignAssembly>
         <AssemblyOriginatorKeyFile>..\..\SignKey.snk</AssemblyOriginatorKeyFile>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Core.$(MSBuildProjectName)</PackageId>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -36,7 +36,7 @@
         <Reference Include="System.Xml" Condition="'$(TargetFramework)' == 'net472'" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
+        <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
         <ProjectReference Include="..\DapperLibrary.Isam\DapperLibrary.Isam.csproj" />
     </ItemGroup>
     <ItemGroup>

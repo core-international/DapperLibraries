@@ -35,7 +35,7 @@
 		<ProjectReference Include="..\..\Source\DapperLibrary.Generic\DapperLibrary.Generic.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MergeUtility\DapperLibrary.MergeUtility.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
-		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.Base.csproj" />
+		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.csproj" />
 		<ProjectReference Include="..\RestClient\RestClient.csproj" />
 	</ItemGroup>
 	<ItemGroup>

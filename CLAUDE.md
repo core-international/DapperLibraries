@@ -38,7 +38,7 @@ dotnet test Tests\DapperLibrary.Tests\DapperLibrary.Tests.csproj --filter "Fully
 
 - **Pack only in Release.** `GeneratePackageOnBuild` is Release-only ([Directory.Build.props](Directory.Build.props)) and re-forced to `false` for non-Release in [Directory.Build.targets](Directory.Build.targets), because the per-project `Net4x.NuGetUtility` props set it unconditionally. Override with `-p:GeneratePackageOnBuild=true`.
 - Output goes to `Packages\` — a symlink to `D:\Starb\Packages`, also the `Local` feed in [Nuget.Config](Nuget.Config), shared with other repositories.
-- `PackageId` = `Net4x.$(MSBuildProjectName)`; version = `$(DapperLibraryVersion)` (from [Directory.NuGet.props](Directory.NuGet.props)) + a `yyDDD` date `VersionSuffix`.
+- `PackageId` = `Net4x.$(MSBuildProjectName)`; version = `$(CoreDapperLibraryVersion)` (from [Directory.NuGet.props](Directory.NuGet.props)) + a `yyDDD` date `VersionSuffix`.
 - [Directory.NuGet.props](Directory.NuGet.props) is a huge shared property bag of `<XxxVersion>` variables, **not** Central Package Management. References look like `Version="$(SomethingVersion).$(VersionBuildSuffix)"`; `VersionBuildSuffix` defaults to `*` (float to latest local build). Pin for releases with `-p:VersionBuildSuffix=<n>`.
 - Each project has its own `Directory.Build.Props/.Targets` that chain to the root ones and import `Net4x.NuGetUtility` from the NuGet cache.
 - `NuGetAudit` is disabled per project when its `TargetFrameworks` contain `net35`/`net40`/`net45` (must be one value across TFMs, else NU1105).

@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.0.11205.157
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary.Base", "Source\DapperLibrary\DapperLibrary.Base.csproj", "{5F81D8F7-9A88-448F-AB98-C934C769F9C8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DapperLibrary", "Source\DapperLibrary\DapperLibrary.csproj", "{5F81D8F7-9A88-448F-AB98-C934C769F9C8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{4F9AF043-9CB9-4135-9ADE-0712FF659F76}"
 EndProject

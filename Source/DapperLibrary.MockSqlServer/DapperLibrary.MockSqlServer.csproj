@@ -22,7 +22,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>latest</LangVersion>
         <Version>$(VersionPrefix).$(VersionSuffix)</Version>
-        <PackageId>Net4x.$(MSBuildProjectName)</PackageId>
+        <PackageId>Core.$(MSBuildProjectName)</PackageId>
         <PackageOutputPath>$(SolutionDir)Packages\</PackageOutputPath>
         <DisableImplicitFrameworkReferences Condition="'$(TargetFramework)'!='net10.0' and '$(TargetFramework)'!='net6.0' and '$(TargetFramework)'!='net7.0' and '$(TargetFramework)'!='net8.0'">true</DisableImplicitFrameworkReferences>
         <Nullable>enable</Nullable>
@@ -73,7 +73,7 @@
     <ItemGroup>
         <ProjectReference Include="..\DapperLibrary.Installation\DapperLibrary.Installation.csproj" />
         <ProjectReference Include="..\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj" />
-        <ProjectReference Include="..\DapperLibrary\DapperLibrary.Base.csproj" />
+        <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.Data.SqlClient" Condition="'$(TargetFramework)'=='net10.0' or '$(TargetFramework)'=='net6.0' or '$(TargetFramework)'=='net8.0'" Version="5.2.1" />

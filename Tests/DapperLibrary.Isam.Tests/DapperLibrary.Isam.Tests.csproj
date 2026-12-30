@@ -22,6 +22,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Source\DapperLibrary.Isam\DapperLibrary.Isam.csproj" />
-		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.Base.csproj" />
+		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.csproj" />
 	</ItemGroup>
 </Project>
