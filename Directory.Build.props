@@ -16,8 +16,8 @@
 		<GeneratePackageOnBuild Condition="'$(GeneratePackageOnBuild)'==''">false</GeneratePackageOnBuild>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
-		<RepositoryUrl>https://github.com/pieroviano/DapperLibraries.git</RepositoryUrl>
-		<PackageProjectUrl>https://pieroviano.github.io/DapperLibraries/</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/core-international/DapperLibraries.git</RepositoryUrl>
+		<PackageProjectUrl>https://core-international.github.io/DapperLibraries/</PackageProjectUrl>
 		<RepositoryType>git</RepositoryType>
 		<!--
 			NuGetAudit itself is decided in Directory.Build.targets: it is a restore-wide setting
