@@ -62,7 +62,7 @@
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <Content Include="Net4x.$(MSBuildProjectName).props" Condition="Exists('Net4x.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
+        <Content Include="Core.$(MSBuildProjectName).props" Condition="Exists('Core.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="System.Text.RegularExpressions" Condition="'$(TargetFramework)' == 'net45' or '$(TargetFramework)' == 'net461' or '$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'" Version="4.3.1" />
@@ -71,6 +71,6 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\docs\Net4x.DapperLibrary.Extensions.Archive.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+        <None Include="..\..\docs\Core.DapperLibrary.Extensions.Archive.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
 </Project>

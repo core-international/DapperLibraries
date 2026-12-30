@@ -1,6 +1,6 @@
 # DapperLibraries
 
-An engine-agnostic data-access layer for .NET, built on ADO.NET and [Dapper](https://github.com/DapperLib/Dapper) and published as the `Net4x.DapperLibrary.*` NuGet packages.
+An engine-agnostic data-access layer for .NET, built on ADO.NET and [Dapper](https://github.com/DapperLib/Dapper) and published as the `Core.DapperLibrary.*` NuGet packages.
 
 - **One API for many databases**: SQL Server, PostgreSQL, MySQL, Oracle, Firebird, SQLite, Access, Excel, Paradox, dBASE, CSV, ODBC, OLE DB and more.
 - **Old and new .NET**: the core packages target .NET Framework 3.5, 4.0, 4.5 and 4.6.1, and .NET Standard 2.0 and 2.1. Some providers support fewer frameworks.
@@ -9,7 +9,7 @@ An engine-agnostic data-access layer for .NET, built on ADO.NET and [Dapper](htt
 
 ## Quick start
 
-Install the package for your database, for example `Net4x.DapperLibrary.SqlServer`:
+Install the package for your database, for example `Core.DapperLibrary.SqlServer`:
 
 ```csharp
 using DapperLibrary.Factory;
@@ -36,10 +36,10 @@ Always dispose contexts. An abandoned one keeps its pooled connections checked o
 
 **[Browse the documentation of every package](docs/README.md)**, or go straight to:
 
-- [Core concepts](docs/Net4x.DapperLibrary.Base.md): contexts, connection strings, parameters, schema and entity mapping
-- [Dependency injection](docs/Net4x.DapperLibrary.Extensions.DependencyInjection.md)
-- [Merging data](docs/Net4x.DapperLibrary.MergeUtility.md)
-- [Testing without a database server](docs/Net4x.DapperLibrary.InMemory.md)
+- [Core concepts](docs/Core.DapperLibrary.Base.md): contexts, connection strings, parameters, schema and entity mapping
+- [Dependency injection](docs/Core.DapperLibrary.Extensions.DependencyInjection.md)
+- [Merging data](docs/Core.DapperLibrary.MergeUtility.md)
+- [Testing without a database server](docs/Core.DapperLibrary.InMemory.md)
 
 ## Repository layout
 

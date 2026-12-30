@@ -3,7 +3,7 @@
 DapperLibrary provider for the non-Access Jet/ACE ISAM formats — Text/CSV, dBASE, FoxPro, HTML and Lotus — over the
 fully managed `Isam.Data.IsamClient` ADO.NET provider (no Jet, ACE, OLE DB, ODBC or native code).
 
-Excel workbooks are the same provider but a separate package: `Net4x.DapperLibrary.Excel`.
+Excel workbooks are the same provider but a separate package: `Core.DapperLibrary.Excel`.
 
 ## Types
 

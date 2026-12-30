@@ -46,7 +46,7 @@
         <PackageReference Include="System.Configuration.ConfigurationManager" Condition="'$(TargetFramework)' == 'netstandard2.0'" Version="$(SystemConfigurationConfigurationManager9Version)" />
     </ItemGroup>
     <ItemGroup>
-        <Content Include="Net4x.$(MSBuildProjectName).props" Condition="Exists('Net4x.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
+        <Content Include="Core.$(MSBuildProjectName).props" Condition="Exists('Core.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
@@ -58,6 +58,6 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\docs\Net4x.DapperLibrary.StatementBuilder.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+        <None Include="..\..\docs\Core.DapperLibrary.StatementBuilder.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
 </Project>

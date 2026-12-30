@@ -56,12 +56,12 @@
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <Content Include="Net4x.$(MSBuildProjectName).props" Condition="Exists('Net4x.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
+        <Content Include="Core.$(MSBuildProjectName).props" Condition="Exists('Core.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
     </ItemGroup>
     <PropertyGroup>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\docs\Net4x.DapperLibrary.OleDb.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+        <None Include="..\..\docs\Core.DapperLibrary.OleDb.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
 </Project>

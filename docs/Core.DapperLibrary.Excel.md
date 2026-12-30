@@ -3,7 +3,7 @@
 DapperLibrary provider for Excel workbooks — `.xlsx` and `.xls` — over the fully managed `Isam.Data.IsamClient`
 ADO.NET provider and its Excel format (NPOI). No Jet, ACE, OLE DB, ODBC, and no Excel installation.
 
-Built on `Net4x.DapperLibrary.Isam`, which serves the other ISAM formats (Text, dBASE, FoxPro, HTML, Lotus).
+Built on `Core.DapperLibrary.Isam`, which serves the other ISAM formats (Text, dBASE, FoxPro, HTML, Lotus).
 
 ## Types
 

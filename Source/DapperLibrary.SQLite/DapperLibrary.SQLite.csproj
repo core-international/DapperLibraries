@@ -65,6 +65,6 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\docs\Net4x.DapperLibrary.SQLite.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+        <None Include="..\..\docs\Core.DapperLibrary.SQLite.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
 </Project>

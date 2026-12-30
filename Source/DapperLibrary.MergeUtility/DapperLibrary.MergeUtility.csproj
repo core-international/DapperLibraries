@@ -81,7 +81,7 @@
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <Content Include="Net4x.$(MSBuildProjectName).props" Condition="Exists('Net4x.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
+        <Content Include="Core.$(MSBuildProjectName).props" Condition="Exists('Core.$(MSBuildProjectName).props')" Pack="True" PackagePath="build\" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Azure.Identity" Condition="'$(TargetFramework)' == 'net461' or '$(TargetFramework)' == 'netstandard2.0'" Version="1.13.1" />
@@ -90,6 +90,6 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\docs\Net4x.DapperLibrary.MergeUtility.md" Link="README.md" Pack="true" PackagePath="\README.md" />
+        <None Include="..\..\docs\Core.DapperLibrary.MergeUtility.md" Link="README.md" Pack="true" PackagePath="\README.md" />
     </ItemGroup>
 </Project>
