@@ -76,7 +76,7 @@
         <PackageReference Include="System.Drawing.Common" Condition="'$(TargetFramework)' == 'netstandard2.1'" Version="7.0.0" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj" />
+        <ProjectReference Include="..\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.csproj" />
         <ProjectReference Include="..\DapperLibrary.StatementBuilder\DapperLibrary.StatementBuilder.csproj" />
         <ProjectReference Include="..\DapperLibrary\DapperLibrary.csproj" />
     </ItemGroup>

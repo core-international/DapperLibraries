@@ -31,7 +31,7 @@
 		<Reference Include="System.Configuration" Condition="'$(TargetFramework)'=='net461' or '$(TargetFramework)'=='net45'" Aliases="ms" />
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\..\Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj" />
+		<ProjectReference Include="..\..\Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.Generic\DapperLibrary.Generic.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MergeUtility\DapperLibrary.MergeUtility.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />

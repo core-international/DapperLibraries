@@ -27,7 +27,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Source\DapperLibrary.Docker\DapperLibrary.Docker.csproj" />
-		<ProjectReference Include="..\..\Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj" />
+		<ProjectReference Include="..\..\Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary\DapperLibrary.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.MockSqlServer\DapperLibrary.MockSqlServer.csproj" />
 		<ProjectReference Include="..\..\Source\DapperLibrary.SqlServer\DapperLibrary.SqlServer.csproj" />

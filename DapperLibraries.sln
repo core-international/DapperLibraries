@@ -102,7 +102,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Odbc", "Sourc
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PoC", "PoC", "{47941D37-F7CE-4618-96D6-A3EF33FBFA3B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Extensions.Base", "Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.Base.csproj", "{B14E85EA-2F01-4BBE-BD52-39D98E6CC12B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DapperLibrary.Extensions", "Source\DapperLibrary.Extensions.Base\DapperLibrary.Extensions.csproj", "{B14E85EA-2F01-4BBE-BD52-39D98E6CC12B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utility", "Utility", "{DCF7A4D5-3774-420D-99FE-37390E77F954}"
 EndProject
