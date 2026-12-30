@@ -30,7 +30,7 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
-		<PackageReference Include="Net4x.CleanCache" Version="1.0.0" PrivateAssets="all" />
+		<PackageReference Include="Net4x.CleanCache" Version="1.0.1" PrivateAssets="all" />
 	</ItemGroup>
 	<PropertyGroup>
 		<PackageIcon>nuget-icon.png</PackageIcon>
